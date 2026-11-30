@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { 
   Gamepad2, ShieldCheck, Sparkles, ShoppingCart, Phone, 
-  ArrowRight, CheckCircle2, Youtube, BookOpen, Clock, 
+  ArrowRight, CheckCircle2, MessageCircle, BookOpen, Clock, 
   Award, Zap, Check, HelpCircle, AlertCircle, Lock, 
   ExternalLink, ChevronRight, Play, Star, Disc, Layers,
   Flame, HeartHandshake, Eye, MapPin, Globe, Compass, Filter,
@@ -54,25 +54,43 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'ps5' | 'ps4' | 'controls' | 'audio'>('all')
   const [catalogSearch, setCatalogSearch] = useState('')
 
-  const getProductImage = (imagesStr?: string | null) => {
-    if (!imagesStr) return '/images/gaming/ps4-slim-1tb-god-of-war.jpg'
-    if (imagesStr.startsWith('[')) {
+  const getProductImage = (imagesStr?: string | null, productName?: string) => {
+    let img = imagesStr
+    if (img && img.startsWith('[')) {
       try {
-        const arr = JSON.parse(imagesStr)
-        if (Array.isArray(arr) && arr.length > 0) return arr[0]
+        const arr = JSON.parse(img)
+        if (Array.isArray(arr) && arr.length > 0) img = arr[0]
       } catch (e) {}
     }
-    return imagesStr
+    // Fix broken Amazon image link for DualShock 4
+    if (img && img.includes('_AC_UF1000') && !img.includes('.jpg')) {
+      img = 'https://m.media-amazon.com/images/I/71d9U+F5lbL._AC_UF1000,1000_QL80_.jpg'
+    }
+    // Only use God of War photo if it's explicitly an actual PS4 console
+    if ((!img || img === '/images/gaming/ps4-slim-1tb-god-of-war.jpg') && productName && /ps4|playstation 4/i.test(productName)) {
+      return '/images/gaming/ps4-slim-1tb-god-of-war.jpg'
+    }
+    if (!img) return '/images/gaming/placeholder-gaming.svg'
+    return img
   }
 
   const filteredCatalog = useMemo(() => {
     return (initialProducts || []).filter(p => {
       const text = `${p.name} ${p.description || ''} ${p.sku || ''}`.toLowerCase()
       if (catalogSearch && !text.includes(catalogSearch.toLowerCase())) return false
-      if (catalogFilter === 'ps5') return text.includes('ps5') || text.includes('playstation 5')
-      if (catalogFilter === 'ps4') return text.includes('ps4') || text.includes('playstation 4')
-      if (catalogFilter === 'controls') return text.includes('mando') || text.includes('control') || text.includes('dualsense') || text.includes('dualshock') || text.includes('volante') || text.includes('joystick')
-      if (catalogFilter === 'audio') return text.includes('headset') || text.includes('audifono') || text.includes('audífono') || text.includes('turtle') || text.includes('teclado') || text.includes('monitor')
+      const nameLower = (p.name || '').toLowerCase()
+      if (catalogFilter === 'ps5') {
+        return (nameLower.includes('playstation 5') || nameLower.includes('ps5 slim') || nameLower.includes('ps5 pro') || nameLower.includes('ps5 1tb') || nameLower.includes('portal')) && !nameLower.includes('headset') && !nameLower.includes('audifono') && !nameLower.includes('ssd') && !nameLower.includes('volante')
+      }
+      if (catalogFilter === 'ps4') {
+        return (nameLower.includes('playstation 4') || nameLower.includes('ps4 slim') || nameLower.includes('ps4 pro') || nameLower.includes('ps4 1tb') || nameLower.includes('pandora')) && !nameLower.includes('headset') && !nameLower.includes('audifono') && !nameLower.includes('volante') && !nameLower.includes('joystick') && !nameLower.includes('dualshock')
+      }
+      if (catalogFilter === 'controls') {
+        return nameLower.includes('mando') || nameLower.includes('control') || nameLower.includes('dualsense') || nameLower.includes('dualshock') || nameLower.includes('volante') || nameLower.includes('joystick') || nameLower.includes('racing wheel')
+      }
+      if (catalogFilter === 'audio') {
+        return nameLower.includes('headset') || nameLower.includes('audifono') || nameLower.includes('audífono') || nameLower.includes('turtle') || nameLower.includes('ssd') || nameLower.includes('memoria')
+      }
       return true
     })
   }, [initialProducts, catalogSearch, catalogFilter])
@@ -83,7 +101,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
       name: prod.name,
       price: prod.price,
       quantity: 1,
-      image: getProductImage(prod.images)
+      image: getProductImage(prod.images, prod.name)
     })
     setAddedItem(prod.id)
     setTimeout(() => setAddedItem(null), 2500)
@@ -94,8 +112,8 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
   const [selectedPinId, setSelectedPinId] = useState<string>("sold-ps4-gow-quito")
   const [viewMode, setViewMode] = useState<'map' | 'grid'>('map')
 
-  const officialPhone = "593980319050"
-  const formattedPhone = "098 031 9050"
+  const officialPhone = "593963226319"
+  const formattedPhone = "096 322 6319"
 
   const PS4_CONFIGS = [
     {
@@ -796,7 +814,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredCatalog.map((prod) => {
-              const imgUrl = getProductImage(prod.images);
+              const imgUrl = getProductImage(prod.images, prod.name);
               const waBuyMsg = encodeURIComponent(
                 `Hola ATOMIC Gaming! Deseo comprar/consultar disponibilidad de:\n` +
                 `🎮 *Producto:* ${prod.name}\n` +
@@ -827,7 +845,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
                         alt={prod.name}
                         className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/gaming/ps4-slim-1tb-god-of-war.jpg';
+                          (e.target as HTMLImageElement).src = '/images/gaming/placeholder-gaming.svg';
                         }}
                       />
                     </div>
@@ -1264,58 +1282,58 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════════
-          APARTADO 3: ATOMIC GAMING CANAL DE YOUTUBE & ARTÍCULOS DE BLOG
+          APARTADO 3: ATOMIC GAMING RESEÑAS EN VIDEO & ARTÍCULOS DE BLOG
       ══════════════════════════════════════════════════════════════════════════════ */}
       <section className="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-blue-950" id="seccion-blog">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left Column: YouTube Channel Feature Card */}
-          <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0c1830] via-[#091224] to-[#0c1830] border-2 border-red-500/40 shadow-2xl space-y-5">
+          {/* Left Column: Video Showcase Feature Card */}
+          <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0c1830] via-[#091224] to-[#0c1830] border-2 border-blue-500/40 shadow-2xl space-y-5">
             
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 text-red-400 text-xs font-mono font-bold uppercase tracking-wider border border-red-500/40">
-                <Youtube size={15} className="text-red-500 fill-red-500" />
-                <span>Canal Oficial de YouTube</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/20 text-blue-300 text-xs font-mono font-bold uppercase tracking-wider border border-blue-500/40">
+                <Play size={14} className="text-blue-400 fill-blue-400" />
+                <span>Pruebas &amp; Demostraciones</span>
               </div>
               <span className="text-[10px] font-mono text-stone-400 uppercase">Streaming & Reviews</span>
             </div>
 
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-white uppercase tracking-tight font-sans">
-                ATOMIC Gaming en YouTube
+                Pruebas Reales ATOMIC Gaming
               </h3>
               <p className="text-xs text-stone-300 leading-relaxed">
-                Subimos unboxings de cada lote de consolas, pruebas de framerate en juegos pesados (God of War Ragnarok, Warzone, FIFA), tutoriales de instalación de magia y gameplays en vivo.
+                Cada consola pasa por pruebas de rendimiento, temperatura, framerate en juegos exigentes (God of War Ragnarok, Warzone, FIFA) y control de calidad antes de su despacho.
               </p>
             </div>
 
             {/* Video Preview Mockup */}
-            <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-red-500/30 group cursor-pointer shadow-lg">
+            <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-blue-500/30 group shadow-lg">
               <Image
                 src="/images/gaming/ps4-slim-1tb-god-of-war.jpg"
-                alt="ATOMIC Gaming YouTube Showcase"
+                alt="ATOMIC Gaming Showcase"
                 fill
                 className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                <div className="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center shadow-[0_0_30px_rgba(239,68,68,0.8)] group-hover:scale-110 transition-transform">
+                <div className="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform">
                   <Play size={24} className="fill-white translate-x-0.5" />
                 </div>
               </div>
               <div className="absolute bottom-2 left-2 right-2 p-2 rounded-lg bg-black/80 backdrop-blur-md text-[10px] font-mono text-stone-200">
-                🔴 EN VIVO: Testeando PlayStation 4 Slim 1TB con 2 Controles en 2026
+                ✅ CERTIFICADO: PlayStation 4 Slim 1TB con 2 Controles probada en laboratorio
               </div>
             </div>
 
             <a
-              href="https://youtube.com"
+              href={`https://wa.me/${officialPhone}?text=Hola%20ATOMIC%20Gaming%2C%20deseo%20cotizar%20una%20consola%20con%20garant%C3%ADa.`}
               target="_blank"
               rel="noreferrer"
-              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider font-mono shadow-[0_0_25px_rgba(239,68,68,0.4)] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider font-mono shadow-[0_0_25px_rgba(16,185,129,0.4)] transition-all cursor-pointer"
             >
-              <Youtube size={16} className="fill-white" />
-              <span>Suscribirse a ATOMIC Gaming en YouTube</span>
+              <MessageCircle size={16} />
+              <span>Solicitar Demo y Stock por WhatsApp</span>
             </a>
 
           </div>

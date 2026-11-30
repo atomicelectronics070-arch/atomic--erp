@@ -15,11 +15,11 @@ export default function PlayStationClient() {
   const handleOrderWhatsApp = (type: "ps4-bundle" | "control-gaming") => {
     let msg = ""
     if (type === "ps4-bundle") {
-      msg = `🎮 *PEDIDO PLAYSTATION 4 SLIM REACONDICIONADA CERTIFICADA*%0A%0A` +
-        `*Consola:* PS4 Slim (${selectedStorage.toUpperCase()})%0A` +
-        `*Precio Fijo:* $325 USD%0A` +
-        `*Incluye:* 2 Controles DualShock + Parlante Bluetooth de Regalo + Cables HDMI/Poder%0A` +
-        `*Garantía:* 2 Años de Respaldo + Mantenimiento Preventivo Gratis a los 6 Meses%0A%0A` +
+      msg = `🎮 *PEDIDO PLAYSTATION 4 SLIM GOD OF WAR EDITION CERTIFICADA*%0A%0A` +
+        `*Consola:* PS4 Slim 1TB Edición God of War%0A` +
+        `*Precio Promocional:* $280 USD (Antes: $350 USD)%0A` +
+        `*Incluye:* 2 Controles DualShock 4 (God of War + Camo Red) + Parlante Bluetooth de Regalo + Cables HDMI/Poder%0A` +
+        `*Garantía:* 2 Años de Respaldo Certificado ATOMIC + Mantenimiento Preventivo Gratis a los 6 Meses%0A%0A` +
         `_Deseo confirmar el pedido y coordinar entrega inmediata._`
     } else {
       msg = `🎮 *PEDIDO CONTROL WIRELESS BLUETOOTH GAMING (AMC-2885)*%0A%0A` +
@@ -29,7 +29,7 @@ export default function PlayStationClient() {
         `_Deseo confirmar la compra inmediata._`
     }
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (
@@ -130,10 +130,13 @@ export default function PlayStationClient() {
 
             <div className="pt-4 border-t border-white/10 flex items-baseline justify-between">
               <div>
-                <span className="block text-xs text-slate-400">Precio Fijo Garantizado</span>
-                <span className="text-4xl font-black text-indigo-400">$325 <span className="text-lg text-slate-400">USD</span></span>
+                <span className="block text-xs text-slate-400">Precio Promocional Garantizado</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-black text-indigo-400">$280 <span className="text-lg text-slate-400">USD</span></span>
+                  <span className="text-sm text-stone-500 line-through font-mono">$350 USD</span>
+                </div>
               </div>
-              <span className="text-xs text-slate-400">Stock Limitado Disponible</span>
+              <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-full">¡Ahorras $70 USD!</span>
             </div>
 
             <button
