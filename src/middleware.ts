@@ -11,12 +11,9 @@ export async function middleware(req: NextRequest) {
 
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
 
-  if (path.startsWith("/dashboard/precios-vendedor")) {
-    return NextResponse.redirect(new URL("/web/precios-vendedor", req.url))
-  }
-
-  // Rutas de Matriz de Precios y Catálogo: Acceso estrictamente con login
+  // Rutas de Matriz de Precios, Escritorio Virtual y Catálogo: Acceso estrictamente con login
   if (
+    path.startsWith("/web/precios-vendedor") ||
     path.startsWith("/web/matriz-precios") ||
     path.startsWith("/precios-internos") ||
     path.startsWith("/dashboard/matriz-precios") ||
@@ -25,7 +22,10 @@ export async function middleware(req: NextRequest) {
   ) {
     if (!token) {
       const loginUrl = new URL("/login", req.url)
-      loginUrl.searchParams.set("callbackUrl", path)
+      loginUrl.searchParams.set(
+        "callbackUrl",
+        path.startsWith("/web/precios-vendedor") ? "/dashboard/precios-vendedor" : path
+      )
       return NextResponse.redirect(loginUrl)
     }
   }
@@ -52,7 +52,9 @@ export async function middleware(req: NextRequest) {
   }
 
   if (path.startsWith("/dashboard") && !token) {
-    return NextResponse.redirect(new URL("/login", req.url))
+    const loginUrl = new URL("/login", req.url)
+    loginUrl.searchParams.set("callbackUrl", path)
+    return NextResponse.redirect(loginUrl)
   }
 
   const response = NextResponse.next()
