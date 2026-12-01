@@ -100,6 +100,26 @@ export default function DirectoryLinksPage() {
           url: '/contrataciones',
           desc: 'Convocatoria oficial para asesores comerciales: 7 actividades ordinarias, 2h/día, escala $100 a $450 y matriz de entrega.',
         },
+        {
+          title: 'Empleo & Carrera Comercial ATOMIC',
+          url: '/web/empleo',
+          desc: 'Convocatoria comercial, sistema de puntos, escalafón y postulación directa para asesores.',
+        },
+        {
+          title: 'Empleo Freelance & Afiliados por Comisión',
+          url: '/web/empleo-freelance',
+          desc: 'Modalidad freelance bajo comisión para vendedores independientes.',
+        },
+        {
+          title: 'Portal Web de Contrataciones',
+          url: '/web/contrataciones',
+          desc: 'Formulario de postulación y detalles del ecosistema de contrataciones ATOMIC.',
+        },
+        {
+          title: 'Black Friday Stock Real de Oficina (26 Productos)',
+          url: '/web/black-friday',
+          desc: 'Liquidación de inventario físico en oficina con fotos reales verificadas.',
+        },
       ],
     },
     {

@@ -1625,6 +1625,20 @@ export default function PublicWebClient({
               >
                 NOSOTROS
               </Link>
+              <Link
+                href="/contrataciones"
+                onClick={() => setIsMegaMenuOpen(false)}
+                className="shrink-0 px-2 lg:px-2.5 xl:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-bold tracking-wider font-heading transition-all duration-200 whitespace-nowrap border bg-transparent text-cyan-700 border-transparent hover:bg-white hover:text-cyan-900"
+              >
+                EMPLEO
+              </Link>
+              <Link
+                href="/web/black-friday"
+                onClick={() => setIsMegaMenuOpen(false)}
+                className="shrink-0 px-2 lg:px-2.5 xl:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-black tracking-wider font-heading transition-all duration-200 whitespace-nowrap border bg-amber-100/80 text-amber-800 border-amber-300 hover:bg-amber-200"
+              >
+                BLACK FRIDAY
+              </Link>
               {[
                 { id: 'contacto', label: 'CONTACTO' },
                 { id: 'resenas', label: 'RESEÑAS' },
