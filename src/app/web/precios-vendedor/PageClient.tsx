@@ -13,9 +13,10 @@ import {
   MapPin, Building2, Clock, Zap, Phone, ArrowUpRight,
   Filter, BadgeCheck, SlidersHorizontal, Send, Globe, Tag, FileText, BatteryCharging,
   Calculator, Loader2, Plus, Minus, Trash2, ShoppingCart,
-  Lock, Unlock, Briefcase, ShoppingBag
+  Lock, Unlock, Briefcase, ShoppingBag, FolderOpen
 } from "lucide-react"
 import QuotationClient from "@/app/dashboard/quotes/QuotationClient"
+import EscritorioVirtualClient from "@/app/dashboard/escritorio-virtual/EscritorioVirtualClient"
 
 // ─── 100 MENSAJES CLASIFICADOS EN 10 CATEGORÍAS ───
 const MESSAGE_CATEGORIES = [
@@ -174,6 +175,7 @@ const LANDINGS_LIST = [
 ]
 
 type TabType = 
+  | "escritorio-pro"
   | "pvp-todos" 
   | "pvp-categorias" 
   | "pvp-landings" 
@@ -1120,9 +1122,16 @@ ${productWebUrl}
   )
 }
 
-export default function PreciosVendedorClient() {
+interface UnifiedPageProps {
+  initialUserName?: string
+  initialUserRole?: string
+}
+
+export default function PreciosVendedorClient({ initialUserName, initialUserRole }: UnifiedPageProps = {}) {
   const { data: session } = useSession()
-  const isAuthenticated = Boolean(session?.user)
+  const isAuthenticated = Boolean(session?.user || initialUserName)
+  const resolvedUserName = session?.user?.name || session?.user?.email || initialUserName || "Usuario ATOMIC"
+  const resolvedUserRole = String((session?.user as { role?: string } | undefined)?.role || initialUserRole || "USER").toUpperCase()
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false)
   const [unlockReason, setUnlockReason] = useState<"cotizar" | "descuentos">("cotizar")
 
@@ -1131,7 +1140,7 @@ export default function PreciosVendedorClient() {
     setIsUnlockModalOpen(true)
   }
 
-  const [activeTab, setActiveTab] = useState<TabType>("pvp-todos")
+  const [activeTab, setActiveTab] = useState<TabType>("escritorio-pro")
   const [textScale, setTextScale] = useState<"normal" | "large" | "xl">("large")
 
   useEffect(() => {
@@ -1601,6 +1610,7 @@ export default function PreciosVendedorClient() {
   }, [selectedMsgCat, msgSearchTerm])
 
   const navigationTabs = [
+    { id: "escritorio-pro", label: "Carpetas Drive (PRO)", icon: FolderOpen },
     { id: "pvp-todos", label: "Buscador PVP", icon: Search },
     { id: "pvp-categorias", label: "Líneas de Negocio", icon: Layers },
     { id: "pvp-landings", label: "Landings Web", icon: ExternalLink },
@@ -1725,11 +1735,13 @@ export default function PreciosVendedorClient() {
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold tracking-tight text-white">ATOMIC</span>
                 <span className="text-zinc-600">/</span>
-                <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">Sales Console</span>
+                <span className="text-xs font-mono uppercase tracking-widest text-orange-300 font-bold">Escritorio Virtual PRO</span>
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[10px] font-mono text-zinc-400 tracking-wider">Red Operativa 2026 · Quito & Provincias</span>
+                <span className="text-[10px] font-mono text-zinc-400 tracking-wider">
+                  {resolvedUserName} ({resolvedUserRole}) · Red Operativa 2026
+                </span>
               </div>
             </div>
           </div>
@@ -1749,9 +1761,18 @@ export default function PreciosVendedorClient() {
             ) : (
               <span className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-300 flex items-center gap-1.5">
                 <Unlock size={11} />
-                <span className="hidden sm:inline">Desbloqueado</span>
+                <span className="hidden sm:inline">Sesión Activa</span>
               </span>
             )}
+            <a
+              href="/ATOMIC_Tabla_Asesores_Categorias_2026.png"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-xs font-medium text-indigo-200 hover:text-white transition-all flex items-center gap-1.5"
+            >
+              <span>Tabla Asesores PNG</span>
+              <ArrowUpRight size={13} className="text-indigo-300" />
+            </a>
             <Link
               href="/web"
               className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white transition-all flex items-center gap-1.5"
@@ -1940,6 +1961,23 @@ export default function PreciosVendedorClient() {
         className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-6"
         style={{ zoom: textScale === "xl" ? 1.2 : textScale === "large" ? 1.08 : 1 }}
       >
+        {/* ═══════════ PESTAÑA PRINCIPAL PRO: ESCRITORIO VIRTUAL (CARPETAS DRIVE + RESUMENES + EXCEL) ═══════════ */}
+        {activeTab === "escritorio-pro" && (
+          <EscritorioVirtualClient
+            embeddedMode
+            initialUserName={resolvedUserName}
+            initialUserRole={resolvedUserRole}
+            onAddToQuote={(prod) =>
+              handleAddToQuoteDraft({
+                id: prod.id,
+                sku: prod.sku,
+                name: prod.name,
+                salePrice: prod.price,
+                images: prod.images,
+              })
+            }
+          />
+        )}
 
         {/* ═══════════ PESTAÑA 1: TODOS LOS PVP (COMMAND SEARCH) ═══════════ */}
         {activeTab === "pvp-todos" && (

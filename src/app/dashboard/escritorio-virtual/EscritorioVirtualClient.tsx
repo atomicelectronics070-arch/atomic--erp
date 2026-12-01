@@ -20,6 +20,7 @@ import {
   Search,
   Share2,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
   TrendingUp,
   UserCheck,
@@ -110,9 +111,13 @@ interface ApiPayload {
 
 type DesktopTab = 'drive' | 'precios' | 'fichas' | 'imagenes';
 
+export interface EscritorioProductItem extends ProductItem {}
+
 interface Props {
   initialUserName: string;
   initialUserRole: string;
+  embeddedMode?: boolean;
+  onAddToQuote?: (product: ProductItem) => void;
 }
 
 function money(n: number | null | undefined): string {
@@ -120,7 +125,12 @@ function money(n: number | null | undefined): string {
   return `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export default function EscritorioVirtualClient({ initialUserName, initialUserRole }: Props) {
+export default function EscritorioVirtualClient({
+  initialUserName,
+  initialUserRole,
+  embeddedMode = false,
+  onAddToQuote,
+}: Props) {
   const [data, setData] = useState<ApiPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -289,7 +299,7 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
     : `Todas las Categorías · Catálogo Completo (${(summary?.globalTotalProducts || 0).toLocaleString()} productos)`;
 
   return (
-    <div className="min-h-screen text-slate-100 pb-16 space-y-5">
+    <div className={embeddedMode ? 'text-slate-100 space-y-5' : 'min-h-screen text-slate-100 pb-16 space-y-5'}>
       {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl border border-emerald-400/40 text-sm font-medium flex items-center gap-2">
@@ -298,8 +308,8 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
         </div>
       )}
 
-      {/* Security & Identity Header */}
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/80 p-4 sm:p-5 shadow-xl">
+      {/* Security & Identity Header / Embedded PRO Bar */}
+      <div className="rounded-2xl border border-sky-500/20 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/80 p-4 sm:p-5 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -313,13 +323,24 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
                 Usuario: <strong className="text-slate-200">{data?.user?.name || initialUserName}</strong>
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-              <FolderOpen className="text-sky-400 shrink-0" size={24} />
-              <span>Escritorio Virtual Drive · Centro Comercial ATOMIC</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Todas las categorías, Excels descargables por línea, fichas técnicas, copies de cierre y banco de imágenes en un solo escritorio protegido.
-            </p>
+            {!embeddedMode ? (
+              <>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                  <FolderOpen className="text-sky-400 shrink-0" size={24} />
+                  <span>Escritorio Virtual · Versión PRO por Carpetas</span>
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-400">
+                  División por carpetas, Excels descargables por categoría, fichas técnicas, copies de cierre y banco de imágenes en un solo escritorio protegido.
+                </p>
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <FolderOpen className="text-sky-400 shrink-0" size={18} />
+                <span className="text-sm sm:text-base font-bold text-white">
+                  Módulo Drive PRO · División por Carpetas, Excels y Banco de Imágenes
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -907,6 +928,17 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
                       )}
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+                          {onAddToQuote && (
+                            <button
+                              type="button"
+                              onClick={() => onAddToQuote(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-xs font-semibold text-orange-200 cursor-pointer"
+                              title="Añadir al Cotizador Pro"
+                            >
+                              <ShoppingCart size={12} />
+                              <span>Cotizar</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setSelectedProduct(p)}
@@ -976,23 +1008,33 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
                     </span>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                <div className={`grid ${onAddToQuote ? 'grid-cols-3' : 'grid-cols-2'} gap-2 pt-2 border-t border-white/10`}>
                   <button
                     type="button"
                     onClick={() => copyText(buildWhatsappCopy(p), `wa-${p.id}`, 'Propuesta WhatsApp')}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
                   >
                     {copiedId === `wa-${p.id}` ? <Check size={14} /> : <Copy size={14} />}
-                    <span>Copiar WhatsApp</span>
+                    <span>WhatsApp</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(p)}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-sky-600 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-sky-600 text-xs font-semibold text-white cursor-pointer"
                   >
                     <FileText size={14} />
-                    <span>Ficha Completa</span>
+                    <span>Ficha</span>
                   </button>
+                  {onAddToQuote && (
+                    <button
+                      type="button"
+                      onClick={() => onAddToQuote(p)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-xs font-semibold text-orange-200 cursor-pointer"
+                    >
+                      <ShoppingCart size={14} />
+                      <span>Cotizar</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </article>

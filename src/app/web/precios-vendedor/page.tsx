@@ -1,13 +1,18 @@
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
+import { authOptions } from '@/lib/auth';
 
-import PageClient from './PageClient'
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Portal Maestro de Vendedores, PVPs & Políticas | ATOMIC 2026',
-  description: 'Matriz de precios públicos, políticas de entrega, cuentas bancarias, distribución y 100 mensajes de cierre.',
-}
+  title: 'Escritorio Virtual PRO | ATOMIC Ecuador',
+  description: 'Escritorio Virtual unificado con división por carpetas, listas de precios, fichas técnicas y políticas.',
+};
 
-export default function PreciosVendedorPage() {
-  return <PageClient />
+export default async function PreciosVendedorRedirectPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    redirect('/login?callbackUrl=/dashboard/escritorio-virtual');
+  }
+  redirect('/dashboard/escritorio-virtual');
 }

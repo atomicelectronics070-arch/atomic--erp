@@ -2,9 +2,15 @@ import { Suspense } from 'react';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { authOptions } from '@/lib/auth';
-import EscritorioVirtualClient from './EscritorioVirtualClient';
+import UnifiedEscritorioVirtualClient from '@/app/web/precios-vendedor/PageClient';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: 'Escritorio Virtual PRO | ATOMIC Ecuador',
+  description:
+    'Escritorio Virtual unificado: Carpetas Drive por categoría, listas PVP y Excel, fichas técnicas, cotizador flotante, políticas y 100 respuestas rápidas.',
+};
 
 export default async function EscritorioVirtualPage() {
   const session = await getServerSession(authOptions);
@@ -18,12 +24,12 @@ export default async function EscritorioVirtualPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60vh] flex items-center justify-center text-slate-300 text-sm">
-          Cargando Escritorio Virtual ATOMIC...
+        <div className="min-h-[60vh] flex items-center justify-center text-zinc-300 text-sm">
+          Cargando Escritorio Virtual PRO ATOMIC...
         </div>
       }
     >
-      <EscritorioVirtualClient initialUserName={userName} initialUserRole={userRole} />
+      <UnifiedEscritorioVirtualClient initialUserName={userName} initialUserRole={userRole} />
     </Suspense>
   );
 }

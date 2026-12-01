@@ -242,9 +242,8 @@ export default function DashboardLayout({
                                 Edición & Media · Flash
                             </div>
                             <GlassNavItem href="/dashboard/flash" icon={<Flame size={18} strokeWidth={1.8} />} label="Inicio del Día (Flash Studio)" isActive={pathname.startsWith('/dashboard/flash')} />
-                            <GlassNavItem href="/dashboard/escritorio-virtual" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Escritorio Virtual (Drive)" isActive={pathname.startsWith('/dashboard/escritorio-virtual')} />
+                            <GlassNavItem href="/dashboard/escritorio-virtual" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Escritorio Virtual" isActive={pathname.startsWith('/dashboard/escritorio-virtual') || pathname.startsWith('/dashboard/precios-vendedor') || pathname.startsWith('/web/precios-vendedor')} />
                             <GlassNavItem href="/dashboard/matriz-precios" icon={<Table size={18} strokeWidth={1.8} />} label="Matriz de Precios" isActive={pathname.startsWith('/dashboard/matriz-precios') || pathname.startsWith('/dashboard/shop')} />
-                            <GlassNavItem href="/web/precios-vendedor" icon={<Tag size={18} strokeWidth={1.8} />} label="Portal Precios Vendedor" isActive={pathname.startsWith('/web/precios-vendedor') || pathname.startsWith('/dashboard/precios-vendedor')} />
                             <GlassNavItem href="/dashboard/quotes" icon={<FileText size={18} strokeWidth={1.8} />} label="Cotizaciones" isActive={pathname.startsWith('/dashboard/quotes')} />
                             <GlassNavItem href="/dashboard/banco-publicaciones" icon={<Layers size={18} strokeWidth={1.8} />} label="Banco Publicaciones" isActive={pathname.startsWith('/dashboard/banco-publicaciones')} />
                             <GlassNavItem href="/dashboard/blogs" icon={<Share2 size={18} strokeWidth={1.8} />} label="Edición Audiovisual & Media" isActive={pathname.startsWith('/dashboard/blogs')} />
@@ -261,10 +260,9 @@ export default function DashboardLayout({
                                 Operaciones & Ventas
                             </div>
                             <GlassNavItem href="/dashboard/asistencia" icon={<CheckSquare size={18} strokeWidth={1.8} />} label="Inicio del Día (Asistencia)" isActive={pathname.startsWith('/dashboard/asistencia')} />
-                            <GlassNavItem href="/dashboard/escritorio-virtual" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Escritorio Virtual (Drive)" isActive={pathname.startsWith('/dashboard/escritorio-virtual')} />
+                            <GlassNavItem href="/dashboard/escritorio-virtual" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Escritorio Virtual" isActive={pathname.startsWith('/dashboard/escritorio-virtual') || pathname.startsWith('/dashboard/precios-vendedor') || pathname.startsWith('/web/precios-vendedor')} />
                             <GlassNavItem href="/dashboard/quotes" icon={<FileText size={18} strokeWidth={1.8} />} label="Cotizaciones" isActive={pathname.startsWith('/dashboard/quotes')} />
                             <GlassNavItem href="/dashboard/matriz-precios" icon={<Table size={18} strokeWidth={1.8} />} label="Matriz de Precios" isActive={pathname.startsWith('/dashboard/matriz-precios') || pathname.startsWith('/dashboard/shop')} />
-                            <GlassNavItem href="/web/precios-vendedor" icon={<Tag size={18} strokeWidth={1.8} />} label="Portal Precios Vendedor" isActive={pathname.startsWith('/web/precios-vendedor') || pathname.startsWith('/dashboard/precios-vendedor')} />
                             <GlassNavItem href="/dashboard/contactos-historicos" icon={<Users size={18} strokeWidth={1.8} />} label="Contactos Históricos" isActive={pathname.startsWith('/dashboard/contactos-historicos')} />
                             <GlassNavItem href="/dashboard/scanner" icon={<Scan size={18} strokeWidth={1.8} />} label="Escáner Códigos" isActive={pathname.startsWith('/dashboard/scanner')} />
                             {isStefyOrCris && (
