@@ -703,11 +703,13 @@ function ProductCard({ product: p, copiedId, copyToClipboard, onAddToQuote, onDi
 
   const isInvalidLogo = (url: string) => {
     if (!url || typeof url !== 'string') return true
-    const u = url.toLowerCase()
+    const u = url.toLowerCase().trim()
     return (
       u.includes('tms_logow') ||
-      u.includes('tecnomega') ||
-      u.includes('tecnomegastore') ||
+      u.includes('giphy.gif') ||
+      u.includes('s.w.org/images/core/emoji') ||
+      u.endsWith('sp-ao.shortpixel.ai/client/to_webp') ||
+      (u.includes('tecnomega') && !u.includes('coretms.tecnomegastore.ec/assets/images/')) ||
       u.includes('placetopay') ||
       u.includes('servientrega') ||
       u.includes('/marcas/') ||
@@ -741,37 +743,37 @@ function ProductCard({ product: p, copiedId, copyToClipboard, onAddToQuote, onDi
         ) : null}
         <div className={`img-fallback flex flex-col items-center justify-center text-zinc-600 gap-1.5 ${validImage ? 'hidden' : ''}`}>
           <Package size={28} className="text-zinc-600" />
-          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">Sin Imagen Oficial</span>
+          <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider">Sin Imagen Oficial</span>
         </div>
         
         {/* Category Tag (Top Left) */}
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-zinc-900/90 border border-white/[0.08] text-[10px] font-mono text-zinc-300">
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-zinc-900/90 border border-white/[0.08] text-xs font-mono text-zinc-300">
           {p.category || "General"}
         </span>
 
         {/* Resolution, iPhone Generation, Laptop Brand, Cerradura or Generador Badge (Top Right - Differentiator) */}
         {specs.resolution ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${specs.resolution.bg} ${specs.resolution.text} ${specs.resolution.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${specs.resolution.bg} ${specs.resolution.text} ${specs.resolution.border}`}>
             {specs.resolution.label}
           </span>
         ) : iphoneSpecs?.gen ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${iphoneSpecs.gen.bg} ${iphoneSpecs.gen.text} ${iphoneSpecs.gen.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${iphoneSpecs.gen.bg} ${iphoneSpecs.gen.text} ${iphoneSpecs.gen.border}`}>
             {iphoneSpecs.gen.label}
           </span>
         ) : laptopSpecs?.brand ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${laptopSpecs.brand.bg} ${laptopSpecs.brand.text} ${laptopSpecs.brand.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${laptopSpecs.brand.bg} ${laptopSpecs.brand.text} ${laptopSpecs.brand.border}`}>
             {laptopSpecs.brand.label}
           </span>
         ) : lockSpecs?.type ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${lockSpecs.type.bg} ${lockSpecs.type.text} ${lockSpecs.type.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${lockSpecs.type.bg} ${lockSpecs.type.text} ${lockSpecs.type.border}`}>
             {lockSpecs.type.label}
           </span>
         ) : genSpecs?.type ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${genSpecs.type.bg} ${genSpecs.type.text} ${genSpecs.type.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${genSpecs.type.bg} ${genSpecs.type.text} ${genSpecs.type.border}`}>
             {genSpecs.type.label}
           </span>
         ) : batSpecs?.type ? (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold shadow-md tracking-wide ${batSpecs.type.bg} ${batSpecs.type.text} ${batSpecs.type.border}`}>
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-md border text-[11px] font-mono font-bold shadow-md tracking-wide ${batSpecs.type.bg} ${batSpecs.type.text} ${batSpecs.type.border}`}>
             {batSpecs.type.label}
           </span>
         ) : null}
@@ -779,14 +781,14 @@ function ProductCard({ product: p, copiedId, copyToClipboard, onAddToQuote, onDi
 
       {/* Info */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-mono">
+        <div className="flex items-center justify-between text-xs font-mono">
           <span className="text-emerald-400 flex items-center gap-1 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             Stock Inmediato
           </span>
           <span className="text-zinc-400">SKU: {p.sku || "N/A"}</span>
         </div>
-        <h4 className="text-xs sm:text-sm font-semibold text-zinc-100 group-hover:text-cyan-300 transition-colors line-clamp-2 leading-snug">
+        <h4 className="text-sm sm:text-base font-semibold text-zinc-100 group-hover:text-cyan-300 transition-colors line-clamp-2 leading-snug">
           {p.name}
         </h4>
 
@@ -1130,6 +1132,48 @@ export default function PreciosVendedorClient() {
   }
 
   const [activeTab, setActiveTab] = useState<TabType>("pvp-todos")
+  const [textScale, setTextScale] = useState<"normal" | "large" | "xl">("large")
+
+  useEffect(() => {
+    try {
+      const savedScale = localStorage.getItem("atomic_seller_text_scale")
+      if (savedScale === "normal" || savedScale === "large" || savedScale === "xl") {
+        setTextScale(savedScale)
+      }
+    } catch {}
+  }, [])
+
+  const updateTextScale = (next: "normal" | "large" | "xl") => {
+    setTextScale(next)
+    try { localStorage.setItem("atomic_seller_text_scale", next) } catch {}
+  }
+
+  const handleExportVisibleCsv = () => {
+    const list = activeTab === "pvp-categorias" ? filteredCatProducts : filteredTab1Products
+    if (!list || list.length === 0) {
+      showToast("No hay productos visibles para exportar")
+      return
+    }
+    const headers = ["Nombre Producto", "SKU", "Categoria", "PVP Publico (USD)", "Stock", "Link Web Oficial"]
+    const rows = list.map((p: any) => [
+      `"${String(p.name || "").replace(/"/g, '""')}"`,
+      `"${String(p.sku || "N/A").replace(/"/g, '""')}"`,
+      `"${String(p.category || "General").replace(/"/g, '""')}"`,
+      (Number(p.salePrice) || 0).toFixed(2),
+      String(p.stock ?? 0),
+      `"https://atomiccotizador.shop/web/product/${p.id}"`
+    ].join(","))
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n")
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    const tag = activeTab === "pvp-categorias" ? activeSubCat : (searchTerm.trim() || "catalogo")
+    a.download = `ATOMIC_Lista_PVP_${tag.replace(/[^a-zA-Z0-9_-]/g, "_")}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+    showToast(`Excel/CSV exportado (${list.length} productos)`)
+  }
   const [selectedMsgCat, setSelectedMsgCat] = useState("saludos")
   const [msgSearchTerm, setMsgSearchTerm] = useState("")
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
@@ -1844,21 +1888,58 @@ export default function PreciosVendedorClient() {
                 </AnimatePresence>
               </div>
 
-              <button
-                type="button"
-                onClick={() => openFloatingQuoteModal()}
-                className="px-3 py-1.5 rounded-xl bg-zinc-900/70 hover:bg-orange-500/15 border border-white/[0.08] hover:border-orange-400/50 text-[11px] font-medium text-zinc-300 hover:text-orange-200 flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <Calculator size={13} className="text-orange-400" />
-                <span>Cotizador Rápido</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Control de Tamaño de Letra (A / A+ / XL) */}
+                <div className="inline-flex items-center rounded-xl bg-zinc-900/80 border border-white/[0.08] p-0.5 text-xs font-mono">
+                  <span className="px-2 text-[10px] text-zinc-400 hidden sm:inline">Letra:</span>
+                  {(["normal", "large", "xl"] as const).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => updateTextScale(sz)}
+                      className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                        textScale === sz
+                          ? "bg-cyan-600 text-white font-bold shadow-sm"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
+                      title={sz === "normal" ? "Letra Normal" : sz === "large" ? "Letra Grande (Recomendado móvil)" : "Letra Extra Grande"}
+                    >
+                      {sz === "normal" ? "A" : sz === "large" ? "A+" : "XL"}
+                    </button>
+                  ))}
+                </div>
+
+                {(activeTab === "pvp-todos" || activeTab === "pvp-categorias") && (
+                  <button
+                    type="button"
+                    onClick={handleExportVisibleCsv}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/35 text-xs font-medium text-emerald-300 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
+                    title="Descargar lista PVP actual para abrir en Excel"
+                  >
+                    <Download size={13} className="text-emerald-400" />
+                    <span>Excel PVP</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => openFloatingQuoteModal()}
+                  className="px-3 py-1.5 rounded-xl bg-zinc-900/70 hover:bg-orange-500/15 border border-white/[0.08] hover:border-orange-400/50 text-xs font-medium text-zinc-300 hover:text-orange-200 flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Calculator size={13} className="text-orange-400" />
+                  <span>Cotizador Rápido</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
       {/* ── MAIN CONTENT ── */}
-      <main className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <main
+        className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-6"
+        style={{ zoom: textScale === "xl" ? 1.2 : textScale === "large" ? 1.08 : 1 }}
+      >
 
         {/* ═══════════ PESTAÑA 1: TODOS LOS PVP (COMMAND SEARCH) ═══════════ */}
         {activeTab === "pvp-todos" && (

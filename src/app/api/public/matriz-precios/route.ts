@@ -448,14 +448,16 @@ export async function GET(req: NextRequest) {
         marginPercent = costPrice > 0 ? Math.round(((salePrice - costPrice) / costPrice) * 10000) / 100 : 15.0;
       }
 
-      // Extraer URL de imagen limpia descartando logos de proveedores o marcas
+      // Extraer URL de imagen limpia descartando logos de proveedores, gifs o placeholders rotos
       const isProviderLogo = (url: string) => {
         if (!url || typeof url !== 'string') return true;
-        const u = url.toLowerCase();
+        const u = url.toLowerCase().trim();
+        if (u.endsWith('sp-ao.shortpixel.ai/client/to_webp')) return true;
         return (
           u.includes('tms_logow') ||
-          u.includes('tecnomega') ||
-          u.includes('tecnomegastore') ||
+          u.includes('giphy.gif') ||
+          u.includes('s.w.org/images/core/emoji') ||
+          (u.includes('tecnomega') && !u.includes('coretms.tecnomegastore.ec/assets/images/')) ||
           u.includes('placetopay') ||
           u.includes('servientrega') ||
           u.includes('/marcas/') ||
