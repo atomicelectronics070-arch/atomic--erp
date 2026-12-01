@@ -41,6 +41,7 @@ interface MasterLineItem {
   productCount: number;
   categoryCount: number;
   previewImages?: string[];
+  isAssignedDomain?: boolean;
 }
 
 interface CategoryItem {
@@ -86,8 +87,11 @@ interface ProductItem {
 interface ApiPayload {
   user: {
     name: string;
+    email?: string;
     role: string;
     canSeeProvidersAndCosts: boolean;
+    assignedMasterLineCode?: string | null;
+    assignedMasterLineTitle?: string | null;
   };
   summary: {
     globalTotalProducts: number;
@@ -374,20 +378,26 @@ export default function EscritorioVirtualClient({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              <Lock size={11} /> Sesión Activa
+              <Lock size={11} /> {data?.user?.name || initialUserName}
+              {data?.user?.email ? ` (${data.user.email})` : ''}
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
               <ShieldCheck size={11} /> {data?.user?.role || initialUserRole}
             </span>
-            {!embeddedMode ? (
+            {data?.user?.assignedMasterLineCode && (
+              <button
+                type="button"
+                onClick={() => handleSelectMasterLine(data.user.assignedMasterLineCode!)}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 transition cursor-pointer"
+                title="Abrir primero tu categoría asignada de dominio"
+              >
+                <span>⭐ Tu Dominio: {data.user.assignedMasterLineTitle}</span>
+              </button>
+            )}
+            {!embeddedMode && (
               <span className="text-sm font-bold text-white flex items-center gap-1.5">
                 <FolderOpen className="text-sky-400" size={16} />
-                Escritorio Virtual PRO · {data?.user?.name || initialUserName}
-              </span>
-            ) : (
-              <span className="text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5">
-                <FolderOpen className="text-sky-400" size={15} />
-                Drive PRO · Carpetas, Subcarpetas y Listado Rápido
+                Escritorio Virtual PRO
               </span>
             )}
           </div>
@@ -622,10 +632,17 @@ export default function EscritorioVirtualClient({
                 key={line.code}
                 type="button"
                 onClick={() => handleSelectMasterLine(line.code)}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-slate-800/75 border-white/10 text-slate-200 hover:bg-indigo-600/40 hover:border-indigo-400/50 transition cursor-pointer"
+                className={`px-2.5 py-1 rounded-lg text-[11px] border transition cursor-pointer ${
+                  line.isAssignedDomain
+                    ? 'font-bold bg-amber-500/20 border-amber-400/60 text-amber-200 hover:bg-amber-500/35'
+                    : 'font-medium bg-slate-800/75 border-white/10 text-slate-200 hover:bg-indigo-600/40 hover:border-indigo-400/50'
+                }`}
               >
+                {line.isAssignedDomain ? '⭐ ' : ''}
                 {line.shortTitle}{' '}
-                <span className="text-slate-400 font-semibold">({line.productCount.toLocaleString()})</span>
+                <span className={line.isAssignedDomain ? 'text-amber-100 font-bold' : 'text-slate-400 font-semibold'}>
+                  ({line.productCount.toLocaleString()})
+                </span>
               </button>
             ))}
           </div>
@@ -753,15 +770,30 @@ export default function EscritorioVirtualClient({
                 <div
                   key={line.code}
                   onClick={() => handleSelectMasterLine(line.code)}
-                  className="group rounded-xl border border-white/10 hover:border-sky-400/60 bg-slate-900/85 hover:bg-slate-900 p-3.5 flex flex-col justify-between gap-2.5 transition cursor-pointer shadow-md"
+                  className={`group rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition cursor-pointer shadow-md ${
+                    line.isAssignedDomain
+                      ? 'border-amber-400/75 ring-1 ring-amber-400/30 bg-gradient-to-br from-amber-950/35 via-slate-900 to-slate-900 hover:border-amber-300'
+                      : 'border-white/10 hover:border-sky-400/60 bg-slate-900/85 hover:bg-slate-900'
+                  }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0 group-hover:bg-sky-500/25">
+                        <div
+                          className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
+                            line.isAssignedDomain
+                              ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                              : 'bg-sky-500/15 border-sky-400/30 text-sky-300 group-hover:bg-sky-500/25'
+                          }`}
+                        >
                           <Folder size={17} />
                         </div>
                         <div className="min-w-0">
+                          {line.isAssignedDomain && (
+                            <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.2 rounded mb-0.5">
+                              ⭐ Tu Categoría de Dominio
+                            </span>
+                          )}
                           <h3 className="text-xs sm:text-[13px] font-bold text-white leading-tight truncate">
                             {line.shortTitle}
                           </h3>

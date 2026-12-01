@@ -350,3 +350,29 @@ export function hasFullCatalogAndCostAccess(
   );
 }
 
+export function resolveAssignedMasterLineForUser(
+  user?: { role?: string | null; email?: string | null; name?: string | null } | null
+): MasterBusinessLine | null {
+  if (!user) return null;
+  const hay = `${user.name || ''} ${user.email || ''}`.toLowerCase();
+
+  const findByPrefix = (prefix: string) =>
+    MASTER_BUSINESS_LINES.find((l) => l.code.startsWith(prefix)) || null;
+
+  if (hay.includes('andres') || hay.includes('rosales')) return findByPrefix('01_');
+  if (hay.includes('1626') || hay.includes('corporativo') || hay.includes('biometrico')) return findByPrefix('02_');
+  if (hay.includes('2033') || hay.includes('marketplace')) return findByPrefix('03_');
+  if (hay.includes('cell') || hay.includes('celular')) return findByPrefix('04_');
+  if (hay.includes('esteban') || hay.includes('miranda') || hay.includes('patricio')) return findByPrefix('05_');
+  if (hay.includes('isabel') || hay.includes('reyes')) return findByPrefix('06_');
+  if (hay.includes('stefy') || hay.includes('edicion')) return findByPrefix('07_');
+  if (hay.includes('samanta')) return findByPrefix('08_');
+  if (hay.includes('kevin') || hay.includes('barrera') || hay.includes('soft') || hay.includes('desarrollo'))
+    return findByPrefix('09_');
+  if (hay.includes('alex') || hay.includes('mayorista')) return findByPrefix('10_');
+  if (hay.includes('cris') || hay.includes('coordinacion') || hay.includes('cordinacion')) return findByPrefix('11_');
+
+  return null;
+}
+
+

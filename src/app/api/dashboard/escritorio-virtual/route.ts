@@ -10,6 +10,7 @@ import {
   cleanProductImages,
   stripHtmlSpecs,
   hasFullCatalogAndCostAccess,
+  resolveAssignedMasterLineForUser,
 } from '@/lib/escritorioVirtualConfig';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +39,7 @@ export async function GET(req: NextRequest) {
     const sessionUser = session.user as { role?: string | null; email?: string | null; name?: string | null };
     const userRole = String(sessionUser.role || '').toUpperCase();
     const canSeeProvidersAndCosts = hasFullCatalogAndCostAccess(sessionUser);
+    const assignedLine = resolveAssignedMasterLineForUser(sessionUser);
 
     const { searchParams } = new URL(req.url);
     const masterLineParam = (searchParams.get('masterLine') || 'ALL').trim();
@@ -143,13 +145,15 @@ export async function GET(req: NextRequest) {
 
     const masterLinesSummary = MASTER_BUSINESS_LINES.map((line) => {
       const counts = lineCountMap.get(line.code) || { productCount: 0, categoryCount: 0, previews: [] };
+      const isAssignedDomain = assignedLine ? line.code === assignedLine.code : false;
       return {
         ...line,
         productCount: counts.productCount,
         categoryCount: counts.categoryCount,
         previewImages: counts.previews,
+        isAssignedDomain,
       };
-    });
+    }).sort((a, b) => Number(b.isAssignedDomain) - Number(a.isAssignedDomain));
 
     const globalTotalProducts = activeCategories.reduce((acc, c) => acc + c.count, 0) + uncategorizedCount;
 
@@ -448,8 +452,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       user: {
         name: session.user.name || session.user.email || 'Usuario ATOMIC',
+        email: session.user.email || '',
         role: userRole,
         canSeeProvidersAndCosts,
+        assignedMasterLineCode: assignedLine?.code || null,
+        assignedMasterLineTitle: assignedLine?.shortTitle || null,
       },
       summary: {
         globalTotalProducts,
