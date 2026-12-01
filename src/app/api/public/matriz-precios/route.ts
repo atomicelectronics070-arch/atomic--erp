@@ -3,12 +3,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { hasFullCatalogAndCostAccess } from '@/lib/escritorioVirtualConfig';
 
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    const userRole = String((session?.user as any)?.role || '').toUpperCase();
-    const canSeeProvidersAndCosts = userRole.includes('ADMIN') || userRole.includes('COORDINATOR') || userRole.includes('MANAGEMENT') || userRole.includes('SUPER_ADMIN');
+    const canSeeProvidersAndCosts = hasFullCatalogAndCostAccess(
+      session?.user as { role?: string | null; email?: string | null; name?: string | null } | undefined
+    );
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('search')?.trim() || '';
@@ -518,13 +520,13 @@ export async function GET(req: NextRequest) {
       select: { 
         id: true, 
         name: true,
-        _count: { select: { products: true } }
+        _count: { select: { products: { where: { isDeleted: false } } } }
       },
       where: {
         products: { some: { isDeleted: false } }
       },
       orderBy: { products: { _count: 'desc' } },
-      take: 25,
+      take: 200,
     });
 
     return NextResponse.json({

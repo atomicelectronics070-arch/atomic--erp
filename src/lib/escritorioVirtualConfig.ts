@@ -311,3 +311,42 @@ export function stripHtmlSpecs(raw: string | null | undefined, maxLen = 360): st
   }
   return text;
 }
+
+const PRIVILEGED_ROLES = new Set([
+  'ADMIN',
+  'SUPER_ADMIN',
+  'COORDINATOR',
+  'COORD_ASSISTANT',
+  'MANAGEMENT',
+  'SUPERVISOR',
+  'EDICION',
+]);
+
+export function hasFullCatalogAndCostAccess(
+  user?: { role?: string | null; email?: string | null; name?: string | null } | null
+): boolean {
+  if (!user) return false;
+  const roles = String(user.role || '')
+    .split(',')
+    .map((r) => r.trim().toUpperCase())
+    .filter(Boolean);
+
+  if (roles.some((r) => PRIVILEGED_ROLES.has(r) || r.includes('COORDINATOR') || r.includes('ADMIN'))) {
+    return true;
+  }
+
+  const email = String(user.email || '').toLowerCase();
+  const name = String(user.name || '').toLowerCase();
+  return (
+    email.includes('stefy') ||
+    name.includes('stefy') ||
+    email.includes('edicion') ||
+    email.includes('crisrivera') ||
+    email.includes('coordinacion') ||
+    email.includes('cordinacion') ||
+    email.includes('supervision') ||
+    email.includes('juanguzman') ||
+    email.includes('atomic@industrias')
+  );
+}
+

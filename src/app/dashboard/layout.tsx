@@ -243,6 +243,9 @@ export default function DashboardLayout({
                             </div>
                             <GlassNavItem href="/dashboard/flash" icon={<Flame size={18} strokeWidth={1.8} />} label="Inicio del Día (Flash Studio)" isActive={pathname.startsWith('/dashboard/flash')} />
                             <GlassNavItem href="/dashboard/escritorio-virtual" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Escritorio Virtual (Drive)" isActive={pathname.startsWith('/dashboard/escritorio-virtual')} />
+                            <GlassNavItem href="/dashboard/matriz-precios" icon={<Table size={18} strokeWidth={1.8} />} label="Matriz de Precios" isActive={pathname.startsWith('/dashboard/matriz-precios') || pathname.startsWith('/dashboard/shop')} />
+                            <GlassNavItem href="/web/precios-vendedor" icon={<Tag size={18} strokeWidth={1.8} />} label="Portal Precios Vendedor" isActive={pathname.startsWith('/web/precios-vendedor') || pathname.startsWith('/dashboard/precios-vendedor')} />
+                            <GlassNavItem href="/dashboard/quotes" icon={<FileText size={18} strokeWidth={1.8} />} label="Cotizaciones" isActive={pathname.startsWith('/dashboard/quotes')} />
                             <GlassNavItem href="/dashboard/banco-publicaciones" icon={<Layers size={18} strokeWidth={1.8} />} label="Banco Publicaciones" isActive={pathname.startsWith('/dashboard/banco-publicaciones')} />
                             <GlassNavItem href="/dashboard/blogs" icon={<Share2 size={18} strokeWidth={1.8} />} label="Edición Audiovisual & Media" isActive={pathname.startsWith('/dashboard/blogs')} />
                             <GlassNavItem href="/dashboard/lista-precios-proveedores" icon={<DollarSign size={18} strokeWidth={1.8} />} label="Precios & Proveedores 🔒" isActive={pathname.startsWith('/dashboard/lista-precios-proveedores')} />

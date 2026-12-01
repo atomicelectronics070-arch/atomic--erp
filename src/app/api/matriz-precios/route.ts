@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { hasFullCatalogAndCostAccess } from '@/lib/escritorioVirtualConfig';
 
 export async function GET(req: NextRequest) {
   try {
@@ -11,8 +12,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'No autorizado. Se requiere inicio de sesión.' }, { status: 401 });
     }
 
-    const userRole = (session.user as any)?.role;
-    const canSeeProvidersAndCosts = userRole === 'ADMIN' || userRole === 'COORDINATOR';
+    const canSeeProvidersAndCosts = hasFullCatalogAndCostAccess(
+      session.user as { role?: string | null; email?: string | null; name?: string | null }
+    );
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('search')?.trim() || '';

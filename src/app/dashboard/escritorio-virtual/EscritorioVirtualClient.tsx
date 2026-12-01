@@ -347,6 +347,16 @@ export default function EscritorioVirtualClient({ initialUserName, initialUserRo
               <span>Descargar Excel (.xlsx)</span>
             </button>
 
+            <a
+              href="/ATOMIC_Tabla_Asesores_Categorias_2026.png"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-white transition"
+            >
+              <ImageIcon size={15} />
+              <span>Tabla Asesores (PNG)</span>
+            </a>
+
             <button
               type="button"
               onClick={() => handleDownloadExport('csv')}

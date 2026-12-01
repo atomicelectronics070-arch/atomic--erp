@@ -9,11 +9,10 @@ import {
   resolveMasterLineForCategory,
   cleanProductImages,
   stripHtmlSpecs,
+  hasFullCatalogAndCostAccess,
 } from '@/lib/escritorioVirtualConfig';
 
 export const dynamic = 'force-dynamic';
-
-const ADMIN_ROLES = new Set(['ADMIN', 'COORDINATOR', 'MANAGEMENT', 'SUPER_ADMIN']);
 
 function sanitizeOrderBy(sort: string): Prisma.ProductOrderByWithRelationInput[] {
   switch (sort) {
@@ -36,8 +35,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Sesión requerida' }, { status: 401 });
     }
 
-    const userRole = String((session.user as { role?: string }).role || '').toUpperCase();
-    const canSeeProvidersAndCosts = ADMIN_ROLES.has(userRole);
+    const sessionUser = session.user as { role?: string | null; email?: string | null; name?: string | null };
+    const userRole = String(sessionUser.role || '').toUpperCase();
+    const canSeeProvidersAndCosts = hasFullCatalogAndCostAccess(sessionUser);
 
     const { searchParams } = new URL(req.url);
     const masterLineParam = (searchParams.get('masterLine') || 'ALL').trim();
