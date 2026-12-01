@@ -196,7 +196,7 @@ export default function EscritorioVirtualClient({
       const qs = buildQueryString();
       const res = await fetch(`/api/dashboard/escritorio-virtual?${qs}`, { cache: 'no-store' });
       if (res.status === 401) {
-        window.location.href = '/login?callbackUrl=/dashboard/escritorio-virtual';
+        window.location.href = '/login?callbackUrl=/dashboard/precios-vendedor';
         return;
       }
       if (!res.ok) {

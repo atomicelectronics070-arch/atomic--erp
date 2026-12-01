@@ -6,13 +6,13 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Escritorio Virtual PRO | ATOMIC Ecuador',
-  description: 'Escritorio Virtual unificado con división por carpetas, listas de precios, fichas técnicas y políticas.',
+  description: 'Escritorio Virtual oficial unificado con división por carpetas, listas de precios, fichas técnicas y políticas.',
 };
 
 export default async function PreciosVendedorRedirectPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    redirect('/login?callbackUrl=/dashboard/escritorio-virtual');
+    redirect('/login?callbackUrl=/dashboard/precios-vendedor');
   }
-  redirect('/dashboard/escritorio-virtual');
+  redirect('/dashboard/precios-vendedor');
 }

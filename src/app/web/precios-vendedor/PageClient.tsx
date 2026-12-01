@@ -3792,7 +3792,7 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
                 <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-zinc-400">
                   <span>¿Ya tienes cuenta activa?</span>
                   <Link
-                    href="/login?callbackUrl=%2Fweb%2Fprecios-vendedor"
+                    href="/login?callbackUrl=%2Fdashboard%2Fprecios-vendedor"
                     className="font-medium text-orange-400 hover:text-orange-300 transition-colors"
                   >
                     Iniciar sesión →
