@@ -33,9 +33,12 @@ export default function EmpleoLandingPage() {
                             </span>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Link href="/web/precios-vendedor" className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition-all">
-                            ⚡ Portal Vendedores & PVPs
+                    <div className="flex items-center gap-2.5">
+                        <Link href="/web/empleo-fijo" className="hidden md:inline-flex px-4 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-orange-200 font-bold text-xs transition-all">
+                            🕘 Puesto Fijo L-V (9h–17h)
+                        </Link>
+                        <Link href="/dashboard/precios-vendedor" className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition-all">
+                            ⚡ Escritorio Virtual
                         </Link>
                         <Link href="/register?role=SALESPERSON" className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-md">
                             Postular Ahora

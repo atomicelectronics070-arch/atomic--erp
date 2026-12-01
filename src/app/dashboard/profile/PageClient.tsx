@@ -10,7 +10,7 @@ import {
     Sparkles, Trash2, Edit3, Building2,
     ChevronRight, LogOut, Key, Map, Search, DollarSign, Package,
     Palette, Check, Zap, Eye, RefreshCw, Sun, Moon, Shield,
-    Landmark, Plus, CreditCard, Star
+    Landmark, Plus, CreditCard, Star, Clock, Video, FileText, MessageSquare, CheckCircle2
 } from "lucide-react"
 import PermanentSocialBar from "@/components/PermanentSocialBar"
 
@@ -136,7 +136,19 @@ export default function ProfilePage() {
     const { data: session, update } = useSession()
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
-    const [activeTab, setActiveTab] = useState<"info" | "bank" | "themes" | "security">("info")
+    const [activeTab, setActiveTab] = useState<"info" | "audit" | "bank" | "themes" | "security">("info")
+    const [dailyAudit, setDailyAudit] = useState<any>(null)
+    const [savingAudit, setSavingAudit] = useState(false)
+    const [auditPostsCount, setAuditPostsCount] = useState<number>(10)
+    const [auditWaCount, setAuditWaCount] = useState<number>(5)
+    const [auditWaEvidence, setAuditWaEvidence] = useState<string>("")
+    const [equipmentForm, setEquipmentForm] = useState({
+        hasPhone: true,
+        hasComputer: true,
+        hasSafeVentilatedSpace: true,
+        available9to5MonFri: true,
+        platformLearned: true,
+    })
     const [currentTheme, setCurrentTheme] = useState("ticketmaster-white")
     const [currentSurfaceTheme, setCurrentSurfaceTheme] = useState("cyber-glass")
     const [bankAccounts, setBankAccounts] = useState<any[]>([])
@@ -178,7 +190,7 @@ export default function ProfilePage() {
 
             const urlParams = new URLSearchParams(window.location.search)
             const tab = urlParams.get("tab")
-            if (tab === "themes" || tab === "security" || tab === "info" || tab === "bank") {
+            if (tab === "themes" || tab === "security" || tab === "info" || tab === "bank" || tab === "audit") {
                 setActiveTab(tab as any)
             }
         }
@@ -198,10 +210,27 @@ export default function ProfilePage() {
         }
     }
 
+    const syncAuditStates = (audit: any) => {
+        if (!audit) return
+        setDailyAudit(audit)
+        if (typeof audit.postsCount === "number") setAuditPostsCount(audit.postsCount || 10)
+        if (typeof audit.effectiveContactsCount === "number") setAuditWaCount(Math.max(audit.effectiveContactsCount, 5))
+        if (typeof audit.whatsappEvidence === "string") setAuditWaEvidence(audit.whatsappEvidence)
+        if (audit.equipmentAudit) {
+            setEquipmentForm({
+                hasPhone: Boolean(audit.equipmentAudit.hasPhone),
+                hasComputer: Boolean(audit.equipmentAudit.hasComputer),
+                hasSafeVentilatedSpace: Boolean(audit.equipmentAudit.hasSafeVentilatedSpace),
+                available9to5MonFri: Boolean(audit.equipmentAudit.available9to5MonFri),
+                platformLearned: Boolean(audit.equipmentAudit.platformLearned),
+            })
+        }
+    }
+
     const fetchProfile = async () => {
         setLoading(true)
         try {
-            const res = await fetch("/api/user/profile")
+            const res = await fetch("/api/user/profile", { cache: "no-store" })
             if (res.ok) {
                 const data = await res.json()
                 setFormData(prev => ({
@@ -218,11 +247,33 @@ export default function ProfilePage() {
                     holderName: prev.holderName || `${data.name || ""} ${data.lastName || ""}`.trim(),
                     email: prev.email || data.email || ""
                 }))
+                syncAuditStates(data.dailyAudit)
             }
         } catch (e) {
             console.error("Error fetching profile:", e)
         } finally {
             setLoading(false)
+        }
+    }
+
+    const runAuditAction = async (payload: Record<string, any>) => {
+        setSavingAudit(true)
+        try {
+            const res = await fetch("/api/user/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            })
+            const json = await res.json()
+            if (res.ok && json.dailyAudit) {
+                syncAuditStates(json.dailyAudit)
+            } else {
+                alert(json.error || "Error al actualizar auto-auditoría")
+            }
+        } catch {
+            alert("Error de conexión en auto-auditoría")
+        } finally {
+            setSavingAudit(false)
         }
     }
 
@@ -494,6 +545,27 @@ export default function ProfilePage() {
                     </button>
 
                     <button
+                        onClick={() => setActiveTab("audit")}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                            activeTab === "audit"
+                                ? "bg-orange-500/20 text-orange-300 border border-orange-500/40 shadow-[0_0_15px_rgba(249,115,22,0.2)]"
+                                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                        }`}
+                    >
+                        <Clock size={15} />
+                        <span>Auto-Auditoría 9–5</span>
+                        {dailyAudit && (
+                            <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold ${
+                                dailyAudit.score >= 100
+                                    ? "bg-emerald-500/25 text-emerald-300"
+                                    : "bg-orange-500/25 text-orange-200"
+                            }`}>
+                                {dailyAudit.score}%
+                            </span>
+                        )}
+                    </button>
+
+                    <button
                         onClick={() => setActiveTab("bank")}
                         className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
                             activeTab === "bank"
@@ -534,6 +606,270 @@ export default function ProfilePage() {
                     </button>
                 </div>
             </div>
+
+            {/* TAB AUDIT: Sistema Real de Auto-Auditoría Diaria L-V 9h-17h */}
+            {activeTab === "audit" && (
+                <div className="space-y-6">
+                    {/* Score Header */}
+                    <div className="bg-slate-900/80 border border-orange-500/30 rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+                        <div className="space-y-1">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-orange-300">
+                                Auto-Auditoría Diaria · Lunes a Viernes 09:00 – 17:00
+                            </span>
+                            <h3 className="text-xl font-black text-white">
+                                Cumplimiento del Día ({dailyAudit?.dateStr || "Hoy"} · {dailyAudit?.ecuadorTime || "--:--"} EC)
+                            </h3>
+                            <p className="text-xs text-slate-400">
+                                Este tablero audita automáticamente tus cotizaciones en Neon, hora límite 12:00 PM de tus 10 anuncios, asistencia a Zoom Oficina Virtual (10 AM y 1 PM) y tus 5 WhatsApps de negocios.
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-4 shrink-0">
+                            <div className="text-right">
+                                <div className="text-[11px] uppercase font-mono text-slate-400">Score Hoy</div>
+                                <div className={`text-3xl font-black ${
+                                    (dailyAudit?.score || 0) >= 100
+                                        ? "text-emerald-400"
+                                        : (dailyAudit?.score || 0) >= 60
+                                        ? "text-amber-300"
+                                        : "text-rose-400"
+                                }`}>
+                                    {dailyAudit?.score ?? 0}%
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={fetchProfile}
+                                className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer"
+                                title="Recalcular auto-auditoría"
+                            >
+                                <RefreshCw size={16} />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        {/* 1. 10 Publicaciones hasta Mediodía */}
+                        <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-black uppercase text-amber-300 flex items-center gap-2">
+                                    <Sparkles size={15} /> 1. 10 Publicaciones (Límite 12:00 PM)
+                                </span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    dailyAudit?.checks?.postsOk
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                                        : "bg-amber-500/15 text-amber-200 border border-amber-500/30"
+                                }`}>
+                                    {dailyAudit?.checks?.postsOk ? "CUMPLE ANTES 12 PM ✓" : `${dailyAudit?.postsCount || 0}/10`}
+                                </span>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                                Escoge tus productos del{" "}
+                                <Link href="/dashboard/precios-vendedor" className="text-sky-400 underline">Escritorio Virtual PRO</Link> y{" "}
+                                <Link href="/dashboard/banco-publicaciones" className="text-sky-400 underline">Anuncios de Stefy</Link> y registra aquí antes de las 12:00 PM.
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={30}
+                                    value={auditPostsCount}
+                                    onChange={(e) => setAuditPostsCount(Number(e.target.value))}
+                                    className="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold"
+                                />
+                                <button
+                                    type="button"
+                                    disabled={savingAudit}
+                                    onClick={() => runAuditAction({ action: "record_posts", postsCount: auditPostsCount })}
+                                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase cursor-pointer"
+                                >
+                                    Registrar Publicaciones
+                                </button>
+                            </div>
+                            {dailyAudit?.postsSubmittedAt && (
+                                <div className="text-[11px] font-mono text-slate-400">
+                                    Último registro: {dailyAudit.postsSubmittedAt} EC ·{" "}
+                                    {dailyAudit.postsBeforeNoon ? "Validado <= 12:00 PM ✅" : "Registrado pasado mediodía ⚠️"}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* 2. Zoom Oficina Virtual 10 AM y 1 PM */}
+                        <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-black uppercase text-indigo-300 flex items-center gap-2">
+                                    <Video size={15} /> 2. Zoom Oficina Virtual (10 AM y 1 PM)
+                                </span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    dailyAudit?.checks?.zoom10amOk && dailyAudit?.checks?.zoom1pmOk
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                                        : "bg-indigo-500/15 text-indigo-200 border border-indigo-500/30"
+                                }`}>
+                                    {(dailyAudit?.checks?.zoom10amOk ? 1 : 0) + (dailyAudit?.checks?.zoom1pmOk ? 1 : 0)}/2 Sesiones
+                                </span>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                                Conexión obligatoria en ambos horarios para tu espacio diario de llamadas en vivo con la empresa.
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button
+                                    type="button"
+                                    disabled={savingAudit || Boolean(dailyAudit?.zoom10amAt)}
+                                    onClick={() => runAuditAction({ action: "checkin_zoom_10am" })}
+                                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                        dailyAudit?.zoom10amAt
+                                            ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                                            : "bg-indigo-600/30 hover:bg-indigo-600/50 border-indigo-400/50 text-white"
+                                    }`}
+                                >
+                                    {dailyAudit?.zoom10amAt ? `Zoom 10 AM ✓ (${dailyAudit.zoom10amAt})` : "Registrar Zoom 10:00 AM"}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={savingAudit || Boolean(dailyAudit?.zoom1pmAt)}
+                                    onClick={() => runAuditAction({ action: "checkin_zoom_1pm" })}
+                                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                        dailyAudit?.zoom1pmAt
+                                            ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                                            : "bg-purple-600/30 hover:bg-purple-600/50 border-purple-400/50 text-white"
+                                    }`}
+                                >
+                                    {dailyAudit?.zoom1pmAt ? `Zoom 1 PM ✓ (${dailyAudit.zoom1pmAt})` : "Registrar Zoom 1:00 PM"}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* 3. Exactamente 5 WhatsApps Activos de Negocios + Evidencia */}
+                        <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-black uppercase text-emerald-300 flex items-center gap-2">
+                                    <MessageSquare size={15} /> 3. 5 WhatsApps de Negocios + Evidencia
+                                </span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    dailyAudit?.checks?.whatsapp5Ok
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                                }`}>
+                                    {dailyAudit?.effectiveContactsCount || 0}/5 Contactos
+                                </span>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                                Detectados automáticamente en CRM hoy: <strong className="text-white">{dailyAudit?.clientsTodayCount || 0}</strong> clientes.
+                                Pega aquí los 5 números/negocios contactados o links de evidencia de acercamiento:
+                            </p>
+                            <div className="flex gap-2 items-center">
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={25}
+                                    value={auditWaCount}
+                                    onChange={(e) => setAuditWaCount(Number(e.target.value))}
+                                    className="w-20 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold"
+                                />
+                                <input
+                                    type="text"
+                                    value={auditWaEvidence}
+                                    onChange={(e) => setAuditWaEvidence(e.target.value)}
+                                    placeholder="Ej: 1) Ferretería Sur 099... 2) Clínica Norte... + links/captura"
+                                    className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                                />
+                                <button
+                                    type="button"
+                                    disabled={savingAudit}
+                                    onClick={() =>
+                                        runAuditAction({
+                                            action: "save_whatsapp_evidence",
+                                            whatsappReportedCount: auditWaCount,
+                                            whatsappEvidence: auditWaEvidence,
+                                        })
+                                    }
+                                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                                >
+                                    Guardar
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* 4. Mínimo 1 Cotización Formal al Día (Automático en Neon) */}
+                        <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-black uppercase text-sky-300 flex items-center gap-2">
+                                    <FileText size={15} /> 4. Mínimo 1 Cotización Formal al Día
+                                </span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    dailyAudit?.checks?.quote1Ok
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                                        : "bg-rose-500/15 text-rose-200 border border-rose-500/30"
+                                }`}>
+                                    {dailyAudit?.checks?.quote1Ok ? `${dailyAudit.quotesTodayCount} EMITIDA(S) ✓` : "PENDIENTE HOY (0)"}
+                                </span>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                                Validación 100% automática contra la base de cotizaciones de Neon (`Quote`). Emite al menos una cotización formal diaria desde el Cotizador o Escritorio Virtual.
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <Link
+                                    href="/dashboard/precios-vendedor"
+                                    className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold"
+                                >
+                                    Abrir Escritorio Virtual
+                                </Link>
+                                <Link
+                                    href="/dashboard/quotes"
+                                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold"
+                                >
+                                    Ir a Cotizaciones
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 5. Declaración de Equipo & Espacio Fijo (Guardado en User.profileData) */}
+                    <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h4 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-2">
+                                <CheckCircle2 size={15} className="text-emerald-400" />
+                                Condiciones Permanentes Verificadas en Tu Perfil
+                            </h4>
+                            <button
+                                type="button"
+                                disabled={savingAudit}
+                                onClick={() => runAuditAction({ action: "save_equipment", ...equipmentForm })}
+                                className="px-4 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer"
+                            >
+                                Guardar Condiciones en Perfil
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+                            {[
+                                { k: "hasPhone" as const, label: "Celular propio activo" },
+                                { k: "hasComputer" as const, label: "Computadora propia" },
+                                { k: "hasSafeVentilatedSpace" as const, label: "Espacio seguro y ventilado" },
+                                { k: "available9to5MonFri" as const, label: "Horario 9–5 PM (L–V)" },
+                                { k: "platformLearned" as const, label: "Domina plataforma ERP" },
+                            ].map((item) => (
+                                <label
+                                    key={item.k}
+                                    className={`flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer ${
+                                        equipmentForm[item.k]
+                                            ? "bg-emerald-950/35 border-emerald-500/40 text-emerald-200"
+                                            : "bg-slate-950 border-slate-800 text-slate-400"
+                                    }`}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={equipmentForm[item.k]}
+                                        onChange={(e) =>
+                                            setEquipmentForm((prev) => ({ ...prev, [item.k]: e.target.checked }))
+                                        }
+                                        className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+                                    />
+                                    <span>{item.label}</span>
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* TAB BANK: Cuentas Bancarias para Recepción de Pagos */}
             {activeTab === "bank" && (
