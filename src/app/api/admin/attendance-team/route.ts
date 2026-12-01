@@ -1,19 +1,17 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requireSession, hasAnyRole, MANAGER_ROLES } from "@/lib/auth/guards";
 
 // GET /api/admin/attendance-team?userId=xxx
 export async function GET(req: NextRequest) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const auth = await requireSession();
+        if (!auth.ok) return auth.response;
+        const { session } = auth;
 
-        const userRole = String((session.user as any)?.role || "").toUpperCase();
-        const isAdminOrCoord = userRole.includes("ADMIN") || userRole.includes("COORDINATOR") || userRole.includes("MANAGEMENT");
+        const isAdminOrCoord = hasAnyRole(session, MANAGER_ROLES);
+        const sessionUserId = String((session.user as any)?.id || "");
 
         const { searchParams } = new URL(req.url);
         const targetUserId = searchParams.get("userId");
@@ -46,6 +44,10 @@ export async function GET(req: NextRequest) {
             });
 
             return NextResponse.json({ success: true, advisors });
+        }
+
+        if (!isAdminOrCoord && targetUserId !== sessionUserId) {
+            return NextResponse.json({ error: "Permisos insuficientes para consultar otro usuario" }, { status: 403 });
         }
 
         // Fetch target user details
@@ -174,13 +176,11 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/attendance-team
 export async function POST(req: NextRequest) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const auth = await requireSession();
+        if (!auth.ok) return auth.response;
+        const { session } = auth;
 
-        const userRole = String((session.user as any)?.role || "").toUpperCase();
-        const isAdminOrCoord = userRole.includes("ADMIN") || userRole.includes("COORDINATOR") || userRole.includes("MANAGEMENT");
+        const isAdminOrCoord = hasAnyRole(session, MANAGER_ROLES);
 
         const body = await req.json();
         const { action } = body;

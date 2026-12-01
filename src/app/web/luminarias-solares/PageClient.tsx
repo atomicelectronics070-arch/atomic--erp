@@ -69,7 +69,7 @@ export default function LuminariasSolaresClient() {
       `*💰 TOTAL:* $${total} USD (PVP Oficial)%0A%0A` +
       `_Deseo confirmar el pedido y coordinar el despacho inmediato._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

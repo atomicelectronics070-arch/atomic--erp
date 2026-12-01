@@ -67,7 +67,7 @@ export default function CargadoresLaptopClient() {
       `*💰 TOTAL:* $${total} USD%0A%0A` +
       `_Deseo coordinar la entrega y factura comercial._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

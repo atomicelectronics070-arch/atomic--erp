@@ -48,7 +48,7 @@ export default function ClientSolutionsLandingHub() {
         return matchesSquad && matchesSearch
     })
 
-    const WHATSAPP_CONTACT = "593963421111"
+    const WHATSAPP_CONTACT = "593963226319"
 
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 font-sans">

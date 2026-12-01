@@ -81,11 +81,18 @@ function CompradorLoginForm() {
                     "Su cuenta está pendiente de aprobación.": "Tu cuenta está pendiente de activación.",
                     "Su cuenta ha sido desactivada por administración.": "Tu cuenta ha sido desactivada.",
                     "Credenciales incompletas": "Por favor llena todos los campos.",
+                    "Servicio de base de datos no disponible temporalmente.": "No hay conexión con la base de datos. Intenta nuevamente en unos minutos.",
                 }
                 setError(errMap[result.error] || result.error || "Credenciales incorrectas.")
             } else if (result?.ok) {
                 // Auto-detect role or send to store
-                let targetPath = callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/web"
+                const isSafeRelPath = Boolean(
+                    callbackUrl &&
+                    callbackUrl.startsWith("/") &&
+                    !callbackUrl.startsWith("//") &&
+                    !callbackUrl.startsWith("/\\")
+                )
+                let targetPath = isSafeRelPath ? callbackUrl : "/web"
                 try {
                     const resRole = await fetch(`/api/auth/user-role?email=${encodeURIComponent(email.trim().toLowerCase())}`)
                     const dataRole = await resRole.json()

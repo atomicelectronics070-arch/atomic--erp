@@ -114,7 +114,7 @@ export default async function PseoCategoryIndexPage({ params }: CategoryPageProp
                                     <h3 className="text-base font-bold text-white mb-2">{p.name}</h3>
                                     <p className="text-xl font-black text-cyan-400 mb-4">${p.price.toFixed(2)} USD</p>
                                     <a
-                                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola Atomic, deseo cotizar el producto ${p.name} ($${p.price.toFixed(2)} USD).`)}`}
+                                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola Atomic, deseo cotizar el producto ${p.name} ($${p.price.toFixed(2)} USD).`)}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="w-full py-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-cyan-400/30 transition-all"

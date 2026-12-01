@@ -54,7 +54,7 @@ export default function MantenimientoConsolasClient() {
       (isDiscount ? `*🎉 Descuento 10% Aplicado:* $${finalPrice} USD%0A` : '') +
       `\nDeseo coordinar la recepción de mi consola en taller o servicio a domicilio.`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

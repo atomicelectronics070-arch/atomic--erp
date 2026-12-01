@@ -274,7 +274,7 @@ export default function HornosClient({ products }: { products: Product[] }) {
   const hornosElectricos = products.filter((p) => getHornoType(p.name) === 'electrico');
   const microondas = products.filter((p) => getHornoType(p.name) === 'microondas');
 
-  const waBase = 'https://wa.me/593969043453';
+  const waBase = 'https://wa.me/593963226319';
 
   function buildWhatsApp(p: Product) {
     const type = getHornoType(p.name);

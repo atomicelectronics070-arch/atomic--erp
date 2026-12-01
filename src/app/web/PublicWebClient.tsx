@@ -9,7 +9,7 @@ import {
   ChevronLeft, Hexagon, Star, X, Smartphone, Sparkles, Code, Bot,
   Search, ImageOff, Home, Building, Factory, Cpu, Gamepad2, Utensils, Laptop, Award, User, Settings, ChevronDown, Package, LogIn, Menu,
   Wrench, Clock, ShieldCheck, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, Briefcase, Loader2,
-  Youtube, Play, PhoneCall, MessageSquare, Tag, Flame, Percent, ArrowUpRight, BookOpen, Layers, Check, Copy, GraduationCap, Share2,
+  Play, PhoneCall, MessageSquare, Tag, Flame, Percent, ArrowUpRight, BookOpen, Layers, Check, Copy, GraduationCap, Share2,
   MapPin, Phone, Users, ExternalLink, Globe, ChevronUp, Plus, Minus
 } from "lucide-react"
 import Link from "next/link"
@@ -1211,7 +1211,6 @@ export default function PublicWebClient({
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null)
   const router = useRouter()
   const { data: session } = useSession()
-  const isRegistered = Boolean(session?.user || userRole)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [activeUserModal, setActiveUserModal] = useState<string | null>(null)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
@@ -1650,11 +1649,11 @@ export default function PublicWebClient({
 
             {/* WHATSAPP CON CONTORNO ELEGANTE */}
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
               target="_blank"
               rel="noreferrer"
               className="px-2.5 sm:px-3 py-1.5 rounded-full border border-amber-500/50 hover:border-amber-600 bg-amber-50 hover:bg-amber-100 text-amber-800 hover:text-amber-900 font-bold font-heading uppercase tracking-wider text-[10px] sm:text-[11px] shadow-sm transition-all flex items-center gap-1 shrink-0"
-              title="Asesoría Instantánea WhatsApp"
+              title="Asesoría Automatizada WhatsApp"
             >
               <span className="hidden 2xl:inline">ASESORÍA WHATSAPP</span>
               <span className="2xl:hidden hidden sm:inline">WHATSAPP</span>
@@ -2068,7 +2067,7 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-rose-300">
                       <a
-                        href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
+                        href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
                         target="_blank"
                         rel="noreferrer"
                         onClick={() => setIsMegaMenuOpen(false)}
@@ -2239,9 +2238,19 @@ export default function PublicWebClient({
                     <h3 className="text-2xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight uppercase leading-tight mb-4">
                       {BLACK_FRIDAY_DATA.headline}
                     </h3>
-                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
                       {BLACK_FRIDAY_DATA.subheadline}
                     </p>
+
+                    <div className="mb-6 flex flex-wrap items-center gap-3">
+                      <Link
+                        href="/web/black-friday"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg transition-all"
+                      >
+                        <span>Ver Stock Real de Oficina (26 Productos)</span>
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
 
                     {/* Blog Tips / Guía Rápida */}
                     <div className="grid sm:grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
@@ -2271,7 +2280,7 @@ export default function PublicWebClient({
                       </p>
                     </div>
                     <a
-                      href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20congelar%20precio%20promocional%20de%20Black%20Friday"
+                      href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20congelar%20precio%20promocional%20de%20Black%20Friday"
                       target="_blank"
                       rel="noreferrer"
                       className="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer"
@@ -2337,7 +2346,7 @@ export default function PublicWebClient({
                             Ver Showroom
                           </Link>
                           <a
-                            href={`https://wa.me/593969043453?text=${encodeURIComponent(p.waMessage)}`}
+                            href={`https://wa.me/593963226319?text=${encodeURIComponent(p.waMessage)}`}
                             target="_blank"
                             rel="noreferrer"
                             className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors flex items-center justify-center shadow-sm cursor-pointer"
@@ -2399,7 +2408,7 @@ export default function PublicWebClient({
                       </p>
                     </div>
                     <a
-                      href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quisiera%20cotizar%20un%20lote%20mayorista%20de%20remate%20de%20fin%20de%20año"
+                      href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quisiera%20cotizar%20un%20lote%20mayorista%20de%20remate%20de%20fin%20de%20año"
                       target="_blank"
                       rel="noreferrer"
                       className="px-5 py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer"
@@ -2465,7 +2474,7 @@ export default function PublicWebClient({
                             Ver Showroom
                           </Link>
                           <a
-                            href={`https://wa.me/593969043453?text=${encodeURIComponent(p.waMessage)}`}
+                            href={`https://wa.me/593963226319?text=${encodeURIComponent(p.waMessage)}`}
                             target="_blank"
                             rel="noreferrer"
                             className="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors flex items-center justify-center shadow-sm cursor-pointer"
@@ -2593,7 +2602,7 @@ export default function PublicWebClient({
                         <ArrowRight size={14} />
                       </Link>
                       <button
-                        onClick={() => copyCtaText('hero-laptop', '💻 ¿Qué laptop elegir para desarrollo o ingeniería en 2026-2027? Comparamos potencia gráfica vs durabilidad corporativa. 🚀 Lee el review completo aquí: https://atomiccotizador.shop/web/laptops-blog 📲 Cotiza tu equipo con garantía en WhatsApp: https://wa.me/593969043453 #BLOG #LaptopsEcuador #ATOMIC')}
+                        onClick={() => copyCtaText('hero-laptop', '💻 ¿Qué laptop elegir para desarrollo o ingeniería en 2026-2027? Comparamos potencia gráfica vs durabilidad corporativa. 🚀 Lee el review completo aquí: https://atomiccotizador.shop/web/laptops-blog 📲 Cotiza tu equipo con garantía en WhatsApp: https://wa.me/593963226319 #BLOG #LaptopsEcuador #ATOMIC')}
                         className={`px-3 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 border cursor-pointer ${
                           copiedCtaId === 'hero-laptop'
                             ? 'bg-emerald-600 text-white border-emerald-500'
@@ -2613,7 +2622,7 @@ export default function PublicWebClient({
                         )}
                       </button>
                       <a
-                        href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20leí%20el%20review%20de%20laptops%20en%20el%20Blog%20y%20deseo%20asesoría%20para%20adquirir%20un%20equipo"
+                        href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20leí%20el%20review%20de%20laptops%20en%20el%20Blog%20y%20deseo%20asesoría%20para%20adquirir%20un%20equipo"
                         target="_blank"
                         rel="noreferrer"
                         className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md cursor-pointer"
@@ -2661,31 +2670,16 @@ export default function PublicWebClient({
                     </p>
                   </div>
 
-                  {isRegistered ? (
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-slate-400">Canal YouTube Oficial</span>
-                      <a
-                        href="https://www.youtube.com/@atomicindustrias"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 font-heading"
-                      >
-                        <span>Ver Canal</span>
-                        <ArrowUpRight size={14} />
-                      </a>
-                    </div>
-                  ) : (
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-slate-400">Ingeniería & Seguridad</span>
-                      <Link
-                        href="/web/barreras-antipanico/blog"
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 font-heading"
-                      >
-                        <span>Ver Ficha Técnica</span>
-                        <ArrowUpRight size={14} />
-                      </Link>
-                    </div>
-                  )}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-slate-400">Ingeniería & Seguridad</span>
+                    <Link
+                      href="/web/barreras-antipanico/blog"
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 font-heading"
+                    >
+                      <span>Ver Ficha Técnica</span>
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
                 </div>
 
                 {/* Trending / Lo Más Leído */}
@@ -2771,7 +2765,7 @@ export default function PublicWebClient({
                     title: '💻 Review & Benchmark: Laptops Gamers vs Ultrabooks Dell Latitude',
                     desc: 'Evaluamos autonomía de batería, chasis de magnesio, temperaturas en renderizado 3D y rendimiento de CPUs Intel Core i7 para profesionales y desarrolladores.',
                     href: '/web/laptops-blog',
-                    ctaText: '💻 ¿Qué laptop elegir para desarrollo o ingeniería en 2026? Comparamos potencia gráfica vs durabilidad corporativa. 🚀 Lee el review completo aquí: https://atomiccotizador.shop/web/laptops-blog 📲 Cotiza tu equipo con garantía en WhatsApp: https://wa.me/593969043453 #BLOG #LaptopsEcuador #ATOMIC'
+                    ctaText: '💻 ¿Qué laptop elegir para desarrollo o ingeniería en 2026? Comparamos potencia gráfica vs durabilidad corporativa. 🚀 Lee el review completo aquí: https://atomiccotizador.shop/web/laptops-blog 📲 Cotiza tu equipo con garantía en WhatsApp: https://wa.me/593963226319 #BLOG #LaptopsEcuador #ATOMIC'
                   },
                   {
                     id: 'blog-software-bots',
@@ -2784,7 +2778,7 @@ export default function PublicWebClient({
                     title: '🤖 Cómo un Bot de WhatsApp con Facturación SRI Multiplica Ventas',
                     desc: 'Investigación empírica: Las empresas que responden en menos de 2 minutos y emiten facturas electrónicas en 3 segundos triplican su conversión comercial.',
                     href: '/web/software',
-                    ctaText: '🤖 ¡Automatiza tus ventas y emite facturas SRI en 3 segundos! Descubre cómo los agentes inteligentes atienden WhatsApp 24/7. 🚀 Mira la investigación aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo gratuita en WhatsApp: https://wa.me/593969043453 #BLOG #SoftwareSRI #Automatizacion'
+                    ctaText: '🤖 ¡Automatiza tus ventas y emite facturas SRI en 3 segundos! Descubre cómo los agentes inteligentes atienden WhatsApp 24/7. 🚀 Mira la investigación aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo gratuita en WhatsApp: https://wa.me/593963226319 #BLOG #SoftwareSRI #Automatizacion'
                   },
                   {
                     id: 'blog-doble-lente',
@@ -2797,7 +2791,7 @@ export default function PublicWebClient({
                     title: '📹 Review de Producto: Cámara Exterior Doble Lente (PIP) con Vigilancia 360°',
                     desc: 'Prueba de campo bajo lluvia (IP66): Cómo la tecnología PIP elimina puntos ciegos en parques, residencias y negocios con luces disuasorias y autotracking.',
                     href: '/aurora-pro',
-                    ctaText: '📹 ¡Vigila tu hogar seguramente! Probamos la cámara exterior doble lente PIP con seguimiento 360° y luces disuasorias. 🚀 Conoce todos los detalles aquí: https://atomiccotizador.shop/aurora-pro 📲 Pídela desde $63.77 o con instalación en WhatsApp: https://wa.me/593969043453 #BLOG #SeguridadResidencial #ATOMIC'
+                    ctaText: '📹 ¡Vigila tu hogar seguramente! Probamos la cámara exterior doble lente PIP con seguimiento 360° y luces disuasorias. 🚀 Conoce todos los detalles aquí: https://atomiccotizador.shop/aurora-pro 📲 Pídela desde $63.77 o con instalación en WhatsApp: https://wa.me/593963226319 #BLOG #SeguridadResidencial #ATOMIC'
                   },
                   {
                     id: 'blog-recursos-mit',
@@ -2810,7 +2804,7 @@ export default function PublicWebClient({
                     title: '🎓 Recursos Top Educativos: Cursos con MIT, Harvard & Stanford',
                     desc: 'Rutas maestras de aprendizaje con certificación gratuita en Inteligencia Artificial, Programación, Finanzas y Liderazgo de las universidades #1 del mundo.',
                     href: '/recursos',
-                    ctaText: '🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593969043453 #BLOG #EducacionGratis #ATOMIC'
+                    ctaText: '🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593963226319 #BLOG #EducacionGratis #ATOMIC'
                   },
                   {
                     id: 'blog-prompts-mrbeast',
@@ -2823,7 +2817,7 @@ export default function PublicWebClient({
                     title: '🎨 12 Prompts de IA para Fotografía Hiperrealista & VFX Publicitario',
                     desc: 'Fórmulas maestras para miniaturas virales, retratos ejecutivos con iluminación de estudio y texturas cinematográficas con PDF oficial descargable.',
                     href: '/prompts',
-                    ctaText: '🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593969043453 #BLOG #PromptsIA #ATOMIC'
+                    ctaText: '🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593963226319 #BLOG #PromptsIA #ATOMIC'
                   },
                   {
                     id: 'blog-anker-solix',
@@ -2836,7 +2830,7 @@ export default function PublicWebClient({
                     title: '⚡ Review & Guía: Estaciones de Poder Anker Solix C300 ante Apagones',
                     desc: 'Análisis de celdas LiFePO4 de 300W/600W pico: Cómo alimentar laptops de trabajo, routers de fibra óptica y sistemas de seguridad durante cortes prolongados.',
                     href: '/web/generadores',
-                    ctaText: '⚡ ¿Preparado para los cortes de luz? Probamos la estación de energía Anker Solix C300 con carga ultra rápida y celdas LiFePO4. 🚀 Mira el análisis completo aquí: https://atomiccotizador.shop/web/generadores 📲 Cotiza la tuya con entrega inmediata en WhatsApp: https://wa.me/593969043453 #BLOG #AnkerSolix #EnergiaIninterrumpida'
+                    ctaText: '⚡ ¿Preparado para los cortes de luz? Probamos la estación de energía Anker Solix C300 con carga ultra rápida y celdas LiFePO4. 🚀 Mira el análisis completo aquí: https://atomiccotizador.shop/web/generadores 📲 Cotiza la tuya con entrega inmediata en WhatsApp: https://wa.me/593963226319 #BLOG #AnkerSolix #EnergiaIninterrumpida'
                   },
                   {
                     id: 'blog-cargadores-wallbox',
@@ -2849,7 +2843,7 @@ export default function PublicWebClient({
                     title: '🔋 Guía Técnica de Instalación de Cargadores Wallbox Livoltek 7.3 kW',
                     desc: 'Requerimientos 220V, protecciones diferenciales y balanceo dinámico de carga para residencias y tiempos de recarga para vehículos eléctricos en Ecuador.',
                     href: '/web/cargadores-electricos',
-                    ctaText: '🔋 ¿Compraste un vehículo eléctrico en Ecuador? Te explicamos cómo instalar un cargador Wallbox Livoltek 7.3 kW con total seguridad. 🚀 Lee la guía aquí: https://atomiccotizador.shop/web/cargadores-electricos 📲 Cotiza cargador + instalación certificada: https://wa.me/593969043453 #BLOG #AutosElectricos #Wallbox'
+                    ctaText: '🔋 ¿Compraste un vehículo eléctrico en Ecuador? Te explicamos cómo instalar un cargador Wallbox Livoltek 7.3 kW con total seguridad. 🚀 Lee la guía aquí: https://atomiccotizador.shop/web/cargadores-electricos 📲 Cotiza cargador + instalación certificada: https://wa.me/593963226319 #BLOG #AutosElectricos #Wallbox'
                   },
                   {
                     id: 'blog-cursos-youtube',
@@ -2862,7 +2856,7 @@ export default function PublicWebClient({
                     title: '📺 9 Cursos Gratuitos de YouTube en Ventas, IA & Liderazgo Estratégico',
                     desc: 'Capacitación audiovisual de alto impacto para emprendedores, directores comerciales y desarrolladores sin costo de suscripción.',
                     href: '/post-4',
-                    ctaText: '📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593969043453 #BLOG #CursosGratis #ATOMIC'
+                    ctaText: '📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593963226319 #BLOG #CursosGratis #ATOMIC'
                   },
                 ].filter(post => blogFilter === 'todos' || post.category === blogFilter).map(post => (
                   <div
@@ -2956,12 +2950,12 @@ export default function PublicWebClient({
                   ¿Creas contenido de tecnología o gestionas canales de difusión?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                  Utiliza el botón <strong className="text-slate-200">«Copiar CTA»</strong> en cada artículo para obtener el texto formateado con enlaces directos y trazabilidad para redes sociales (TikTok, LinkedIn, Instagram). Direcciona consultas a nuestro WhatsApp CRM con comisión de canal.
+                  Utiliza el botón <strong className="text-slate-200">«Copiar CTA»</strong> en cada artículo para obtener el texto formateado con enlaces directos para WhatsApp y difusión de clientes. Direcciona consultas a nuestro WhatsApp CRM con comisión de canal.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
                 <a
-                  href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20sumarme%20a%20la%20red%20de%20difusión%20y%20afiliados%20del%20Blog%20tecnológico"
+                  href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20sumarme%20a%20la%20red%20de%20difusión%20y%20afiliados%20del%20Blog%20tecnológico"
                   target="_blank"
                   rel="noreferrer"
                   className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer"
@@ -2990,7 +2984,7 @@ export default function PublicWebClient({
                     </span>
                   </div>
                   <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-slate-950 font-heading">
-                    Edición Semanal & CTAs para Redes Sociales ✉️
+                    Edición Semanal &amp; Boletín Informativo ✉️
                   </h2>
                 </div>
               </div>
@@ -3052,7 +3046,7 @@ export default function PublicWebClient({
                         {/* CTA Box for Social Media */}
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593969043453 #NEWSLETTER #EducacionGratis #ATOMIC
+                            🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593963226319 #NEWSLETTER #EducacionGratis #ATOMIC
                           </p>
                         </div>
 
@@ -3061,7 +3055,7 @@ export default function PublicWebClient({
                             Ver Cursos →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-mit', '🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593969043453 #NEWSLETTER #EducacionGratis #ATOMIC')}
+                            onClick={() => copyCtaText('nl-mit', '🎓 ¿Quieres estudiar en MIT, Harvard o Stanford 100% GRATIS? En ATOMIC preparamos la lista maestra de programas oficiales con acceso abierto en IA, programación y finanzas. 🚀 Mira la guía completa aquí: https://atomiccotizador.shop/recursos 📲 ¿Dudas o necesitas soporte para inscribirte? Escríbenos directo a nuestro WhatsApp: https://wa.me/593963226319 #NEWSLETTER #EducacionGratis #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-mit'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3104,7 +3098,7 @@ export default function PublicWebClient({
                       <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593969043453 #NEWSLETTER #CursosGratis #ATOMIC
+                            📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593963226319 #NEWSLETTER #CursosGratis #ATOMIC
                           </p>
                         </div>
 
@@ -3113,7 +3107,7 @@ export default function PublicWebClient({
                             Ver Rutas →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-yt', '📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593969043453 #NEWSLETTER #CursosGratis #ATOMIC')}
+                            onClick={() => copyCtaText('nl-yt', '📺 Rutas de autoaprendizaje en video: Ventas de Alto Impacto, Liderazgo e Inteligencia Artificial 100% Gratis. 🚀 Mira los cursos aquí: https://atomiccotizador.shop/post-4 📲 Contacto oficial ATOMIC: https://wa.me/593963226319 #NEWSLETTER #CursosGratis #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-yt'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3156,7 +3150,7 @@ export default function PublicWebClient({
                       <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593969043453 #NEWSLETTER #PromptsIA #ATOMIC
+                            🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593963226319 #NEWSLETTER #PromptsIA #ATOMIC
                           </p>
                         </div>
 
@@ -3165,7 +3159,7 @@ export default function PublicWebClient({
                             Ver Prompts →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-prompts', '🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593969043453 #NEWSLETTER #PromptsIA #ATOMIC')}
+                            onClick={() => copyCtaText('nl-prompts', '🎨 Domina la fotografía con Inteligencia Artificial. 12 prompts hiperrealistas 8K con PDF oficial descargable. 🚀 Explora los prompts aquí: https://atomiccotizador.shop/prompts 📲 Soporte técnico vía WhatsApp: https://wa.me/593963226319 #NEWSLETTER #PromptsIA #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-prompts'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3222,7 +3216,7 @@ export default function PublicWebClient({
                       <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            ⚡ ¡Deja de perder clientes por tardar en responder! Nuestro Bot de Inteligencia Artificial para WhatsApp atiende consultas 24/7, cotiza y emite facturas electrónicas SRI en 3 segundos. 🚀 Mira la solución completa aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo personalizada hoy en nuestro WhatsApp CRM: https://wa.me/593969043453 #NEWSLETTER #Automatizacion #SoftwareSRI #ATOMIC
+                            ⚡ ¡Deja de perder clientes por tardar en responder! Nuestro Bot de Inteligencia Artificial para WhatsApp atiende consultas 24/7, cotiza y emite facturas electrónicas SRI en 3 segundos. 🚀 Mira la solución completa aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo personalizada hoy en nuestro WhatsApp CRM: https://wa.me/593963226319 #NEWSLETTER #Automatizacion #SoftwareSRI #ATOMIC
                           </p>
                         </div>
 
@@ -3231,7 +3225,7 @@ export default function PublicWebClient({
                             Ver Software →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-software', '⚡ ¡Deja de perder clientes por tardar en responder! Nuestro Bot de Inteligencia Artificial para WhatsApp atiende consultas 24/7, cotiza y emite facturas electrónicas SRI en 3 segundos. 🚀 Mira la solución completa aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo personalizada hoy en nuestro WhatsApp CRM: https://wa.me/593969043453 #NEWSLETTER #Automatizacion #SoftwareSRI #ATOMIC')}
+                            onClick={() => copyCtaText('nl-software', '⚡ ¡Deja de perder clientes por tardar en responder! Nuestro Bot de Inteligencia Artificial para WhatsApp atiende consultas 24/7, cotiza y emite facturas electrónicas SRI en 3 segundos. 🚀 Mira la solución completa aquí: https://atomiccotizador.shop/web/software 📲 Agenda tu demo personalizada hoy en nuestro WhatsApp CRM: https://wa.me/593963226319 #NEWSLETTER #Automatizacion #SoftwareSRI #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-software'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3274,7 +3268,7 @@ export default function PublicWebClient({
                       <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            📹 ¡Vigila tu hogar seguramente! Cámara exterior Doble Lente PIP con visión nocturna a todo color, sirena disuasoria y resistencia al agua IP66. 🚀 Ver detalles y promoción: https://atomiccotizador.shop/aurora-pro 📲 Cotiza con instalación profesional en WhatsApp: https://wa.me/593969043453 #NEWSLETTER #SeguridadResidencial #ATOMIC
+                            📹 ¡Vigila tu hogar seguramente! Cámara exterior Doble Lente PIP con visión nocturna a todo color, sirena disuasoria y resistencia al agua IP66. 🚀 Ver detalles y promoción: https://atomiccotizador.shop/aurora-pro 📲 Cotiza con instalación profesional en WhatsApp: https://wa.me/593963226319 #NEWSLETTER #SeguridadResidencial #ATOMIC
                           </p>
                         </div>
 
@@ -3283,7 +3277,7 @@ export default function PublicWebClient({
                             Ver Cámara →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-cam', '📹 ¡Vigila tu hogar seguramente! Cámara exterior Doble Lente PIP con visión nocturna a todo color, sirena disuasoria y resistencia al agua IP66. 🚀 Ver detalles y promoción: https://atomiccotizador.shop/aurora-pro 📲 Cotiza con instalación profesional en WhatsApp: https://wa.me/593969043453 #NEWSLETTER #SeguridadResidencial #ATOMIC')}
+                            onClick={() => copyCtaText('nl-cam', '📹 ¡Vigila tu hogar seguramente! Cámara exterior Doble Lente PIP con visión nocturna a todo color, sirena disuasoria y resistencia al agua IP66. 🚀 Ver detalles y promoción: https://atomiccotizador.shop/aurora-pro 📲 Cotiza con instalación profesional en WhatsApp: https://wa.me/593963226319 #NEWSLETTER #SeguridadResidencial #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-cam'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3326,7 +3320,7 @@ export default function PublicWebClient({
                       <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
                           <p className="line-clamp-3">
-                            ⚡ ¿Sin luz en casa o tu oficina? Protege tus equipos con generadores inverter y estaciones portátiles de energía Anker Solix. 🚀 Catálogo de energía disponible: https://atomiccotizador.shop/web/generadores 📲 Cotiza con despacho inmediato en WhatsApp: https://wa.me/593969043453 #NEWSLETTER #EnergiaEcuador #ATOMIC
+                            ⚡ ¿Sin luz en casa o tu oficina? Protege tus equipos con generadores inverter y estaciones portátiles de energía Anker Solix. 🚀 Catálogo de energía disponible: https://atomiccotizador.shop/web/generadores 📲 Cotiza con despacho inmediato en WhatsApp: https://wa.me/593963226319 #NEWSLETTER #EnergiaEcuador #ATOMIC
                           </p>
                         </div>
 
@@ -3335,7 +3329,7 @@ export default function PublicWebClient({
                             Ver Generadores →
                           </Link>
                           <button
-                            onClick={() => copyCtaText('nl-gen', '⚡ ¿Sin luz en casa o tu oficina? Protege tus equipos con generadores inverter y estaciones portátiles de energía Anker Solix. 🚀 Catálogo de energía disponible: https://atomiccotizador.shop/web/generadores 📲 Cotiza con despacho inmediato en WhatsApp: https://wa.me/593969043453 #NEWSLETTER #EnergiaEcuador #ATOMIC')}
+                            onClick={() => copyCtaText('nl-gen', '⚡ ¿Sin luz en casa o tu oficina? Protege tus equipos con generadores inverter y estaciones portátiles de energía Anker Solix. 🚀 Catálogo de energía disponible: https://atomiccotizador.shop/web/generadores 📲 Cotiza con despacho inmediato en WhatsApp: https://wa.me/593963226319 #NEWSLETTER #EnergiaEcuador #ATOMIC')}
                             className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
                               copiedCtaId === 'nl-gen'
                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -3557,7 +3551,7 @@ export default function PublicWebClient({
                           <span>→</span>
                         </Link>
                         <a
-                          href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo asesoría técnica sobre la división de ${currentArea.name}.`)}`}
+                          href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo asesoría técnica sobre la división de ${currentArea.name}.`)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all border border-white/20 flex items-center gap-2 cursor-pointer"
@@ -3639,7 +3633,7 @@ export default function PublicWebClient({
                                 Ver Showroom
                               </Link>
                               <a
-                                href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto del blog: ${post.featuredProduct.name}`)}`}
+                                href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto del blog: ${post.featuredProduct.name}`)}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors shadow-sm cursor-pointer"
@@ -3751,7 +3745,7 @@ export default function PublicWebClient({
                                       Ficha
                                     </Link>
                                     <a
-                                      href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar: ${p.name} ($${price.toFixed(2)})`)}`}
+                                      href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar: ${p.name} ($${price.toFixed(2)})`)}`}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors shadow-sm cursor-pointer"
@@ -3817,7 +3811,7 @@ export default function PublicWebClient({
                   <span>Equipo Directivo</span>
                 </Link>
                 <a
-                  href="https://wa.me/593969043453?text=Hola%20equipo%20de%20ATOMIC,%20deseo%20informaci%C3%B3n%20sobre%20sus%20productos%20y%20alianzas%20comerciales."
+                  href="https://wa.me/593963226319?text=Hola%20equipo%20de%20ATOMIC,%20deseo%20informaci%C3%B3n%20sobre%20sus%20productos%20y%20alianzas%20comerciales."
                   target="_blank"
                   rel="noreferrer"
                   className="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-md cursor-pointer"
@@ -3935,25 +3929,15 @@ export default function PublicWebClient({
                       <span>Ver Perfil de Santiago</span>
                       <ArrowRight size={13} />
                     </Link>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono">
-                      {isRegistered && (
-                        <a
-                          href="https://www.tiktok.com/@santiagoguzman216"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>TikTok @santiagoguzman216</span>
-                        </a>
-                      )}
+                    <div className="grid grid-cols-1 gap-2 text-[10px] font-mono">
                       <a
-                        href="https://wa.me/593980319050?text=Hola%20Santiago,%20vi%20tu%20perfil%20en%20ATOMIC%20y%20deseo%20comunicarme%20contigo."
+                        href="https://wa.me/593981797384?text=Hola%20Santiago,%20vi%20tu%20perfil%20en%20ATOMIC%20y%20requiero%20asesoramiento%20t%C3%A9cnico."
                         target="_blank"
                         rel="noreferrer"
-                        className={`py-2 px-2.5 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-800/50 text-emerald-300 transition-colors flex items-center justify-center gap-1 ${!isRegistered ? 'col-span-full' : ''}`}
+                        className="py-2 px-2.5 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-800/50 text-emerald-300 transition-colors flex items-center justify-center gap-1"
                       >
                         <Phone size={10} />
-                        <span>098 031 9050</span>
+                        <span>Asesoramiento Técnico: 098 179 7384</span>
                       </a>
                     </div>
                   </div>
@@ -4002,7 +3986,7 @@ export default function PublicWebClient({
                         <span>Leer Post en Blog</span>
                       </Link>
                       <a
-                        href="https://wa.me/593969043453?text=Hola%20Ing.%20Juan%20Pablo%20Guzm%C3%A1n,%20vi%20tu%20perfil%20y%20deseo%20asesor%C3%ADa."
+                        href="https://wa.me/593969043453?text=Hola%20Ing.%20Juan%20Pablo%20Guzm%C3%A1n,%20vi%20tu%20perfil%20y%20deseo%20asesoramiento%20humano."
                         target="_blank"
                         rel="noreferrer"
                         className="py-2 px-2.5 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-800/50 text-emerald-300 transition-colors flex items-center justify-center gap-1"
@@ -4048,16 +4032,16 @@ export default function PublicWebClient({
 
                   <div className="pt-5 mt-6 border-t border-slate-100 space-y-2">
                     <a
-                      href="https://wa.me/593969043453?text=Hola%20Karen,%20deseo%20cotizar%20un%20producto%20de%20ATOMIC."
+                      href="https://wa.me/593963226319?text=Hola%20Karen,%20deseo%20cotizar%20un%20producto%20de%20ATOMIC."
                       target="_blank"
                       rel="noreferrer"
                       className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 cursor-pointer"
                     >
                       <MessageSquare size={14} />
-                      <span>Escribir por WhatsApp</span>
+                      <span>Asesoría Automatizada (Principal)</span>
                     </a>
                     <div className="py-2 px-2.5 rounded-lg bg-slate-50 border border-slate-100 text-slate-500 text-[10px] font-mono text-center">
-                      Disponible 24/7 con respaldo de equipo humano
+                      096 322 6319 • Disponible 24/7 con respaldo humano
                     </div>
                   </div>
                 </div>
@@ -4202,13 +4186,13 @@ export default function PublicWebClient({
                   <span>•</span>
                   <span>🕒 Sáb: 09:00 - 15:00</span>
                   <span>•</span>
-                  <span>📞 +593 96 904 3453</span>
+                  <span>📞 096 322 6319 / 096 904 3453</span>
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
                 <a
-                  href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20coordinar%20una%20visita%20al%20showroom%20o%20hacer%20un%20retiro%20en%20Quito."
+                  href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20coordinar%20una%20visita%20al%20showroom%20o%20hacer%20un%20retiro%20en%20Quito."
                   target="_blank"
                   rel="noreferrer"
                   className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 cursor-pointer"
@@ -4227,7 +4211,7 @@ export default function PublicWebClient({
               <button onClick={() => setActiveTab(null)} className="p-2.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all shadow-sm">
                 <ChevronLeft size={18} />
               </button>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-slate-950 font-heading">Contacto & Matriz Comercial</h2>
+              <h2 className="text-3xl font-black uppercase tracking-tight text-slate-950 font-heading">Contacto Directo WhatsApp</h2>
             </div>
 
             {/* Sketch / Informative Card of El Labrador */}
@@ -4248,28 +4232,42 @@ export default function PublicWebClient({
                   <p>Sábados: 09:00 - 15:00</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-                  <p className="font-bold text-slate-900">📞 Canales Oficiales:</p>
-                  <p>WhatsApp: +593 96 904 3453</p>
-                  <p>Instagram: @atomic.ec | Web: atomiccotizador.shop</p>
+                  <p className="font-bold text-slate-900">📞 Canales Principales WhatsApp:</p>
+                  <p>Asesoría Automatizada: +593 96 322 6319</p>
+                  <p>Asesoramiento Humano: +593 96 904 3453</p>
                 </div>
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-5">
-              <a href="https://wa.me/593969043453?text=Hola%20ATOMIC!" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-6 rounded-3xl bg-white border border-emerald-500/40 hover:bg-emerald-50/20 transition-all group shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 font-bold text-base">WA</div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition-colors font-heading">WhatsApp Directo</p>
-                  <p className="text-xs text-slate-600">Asesoría comercial y técnica instantánea</p>
-                </div>
-              </a>
-              <div className="flex items-center gap-4 p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-800 font-bold text-base">EC</div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900 font-heading">Ecuador Nacional</p>
-                  <p className="text-xs text-slate-600">Despachos seguros a las 24 provincias</p>
-                </div>
-              </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                { order: 1, title: "Asesoría Automatizada", phone: "+593 96 322 6319", wa: "593963226319", desc: "Canal principal CRM y cotizaciones 24/7", msg: "Hola ATOMIC! Deseo asesoría automatizada." },
+                { order: 2, title: "Asesoramiento Humano", phone: "+593 96 904 3453", wa: "593969043453", desc: "Atención comercial directa personalizada", msg: "Hola! Deseo asesoramiento humano con ATOMIC." },
+                { order: 3, title: "Asesoramiento Técnico", phone: "+593 98 179 7384", wa: "593981797384", desc: "Soporte técnico, obras e instalaciones", msg: "Hola! Requiero asesoramiento técnico de ATOMIC." },
+                { order: 4, title: "Coordinación", phone: "+593 98 031 9050", wa: "593980319050", desc: "Coordinación operativa y despachos", msg: "Hola Cristina! Deseo coordinar con ATOMIC." },
+                { order: 5, title: "Multimedia", phone: "+593 98 947 6556", wa: "593989476556", desc: "Diseño, material audiovisual y media", msg: "Hola Stefy! Me comunico por multimedia con ATOMIC." },
+              ].map((ch) => (
+                <a
+                  key={ch.order}
+                  href={`https://wa.me/${ch.wa}?text=${encodeURIComponent(ch.msg)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-start gap-3.5 p-5 rounded-3xl bg-white transition-all group shadow-sm ${
+                    ch.order === 1 ? "border-2 border-emerald-500/60 hover:bg-emerald-50/40" : "border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/20"
+                  }`}
+                >
+                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 ${
+                    ch.order === 1 ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700"
+                  }`}>
+                    {ch.order}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition-colors font-heading">{ch.title}</p>
+                    <p className="text-xs font-mono font-bold text-emerald-700">{ch.phone}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{ch.desc}</p>
+                  </div>
+                </a>
+              ))}
             </div>
           </motion.section>
         )}
@@ -4886,7 +4884,7 @@ export default function PublicWebClient({
                         </button>
                       )}
                       <a
-                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo información y cotización sobre la categoría: ${c.title}`)}`}
+                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo información y cotización sobre la categoría: ${c.title}`)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black font-heading transition-all shadow-md hover:scale-105"
@@ -5158,7 +5156,7 @@ export default function PublicWebClient({
                                   {p.name}
                                 </Link>
                                 <a
-                                  href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
+                                  href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="mt-auto w-full py-2.5 bg-slate-100 hover:bg-emerald-600 text-slate-800 hover:text-white font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all text-center flex items-center justify-center gap-1 border border-slate-200 shadow-sm"
@@ -5240,7 +5238,7 @@ export default function PublicWebClient({
                         {p.name}
                       </Link>
                       <a
-                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
+                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="mt-auto w-full py-2.5 bg-slate-100 hover:bg-emerald-600 text-slate-800 hover:text-white font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all text-center flex items-center justify-center gap-1 border border-slate-200 shadow-sm"
@@ -5308,7 +5306,7 @@ export default function PublicWebClient({
                   <ArrowRight size={16} />
                 </Link>
                 <a
-                  href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC! Deseo cotizar el Kit Videoportero LCD 10 con Botonera Antivandálica.")}`}
+                  href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo cotizar el Kit Videoportero LCD 10 con Botonera Antivandálica.")}`}
                   target="_blank"
                   rel="noreferrer"
                   className="px-5 py-3.5 rounded-xl bg-white hover:bg-cyan-50 text-slate-800 font-bold text-xs border border-cyan-200 shadow-sm transition-all"
@@ -5350,42 +5348,33 @@ export default function PublicWebClient({
           </div>
         </div>
 
-        {/* ═══════════ NUEVO APARTADO: NUESTRO BLOG & TRABAJOS EN ACCIÓN (YOUTUBE) ═══════════ */}
+        {/* ═══════════ APARTADO: NUESTRO BLOG & TRABAJOS EN ACCIÓN ═══════════ */}
         <div className="rounded-[36px] bg-white border border-slate-200/90 p-8 sm:p-12 shadow-xl space-y-8" id="blog-seccion">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono font-bold uppercase tracking-wider mb-2">
-                <Youtube size={14} className="text-red-600" />
+                <Play size={14} className="text-red-600" />
                 <span>Casos de Éxito & Trabajos Realizados</span>
               </div>
               <h3 className="text-2xl sm:text-4xl font-black text-slate-950 font-heading uppercase tracking-tight">
                 Nuestro Blog & Ingeniería en Acción
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                No solo comercializamos tecnología; nuestro equipo técnico instala, calibra y entrega obras llave en mano en todo el Ecuador. Explora los registros en video de nuestras instalaciones reales:
+                No solo comercializamos tecnología; nuestro equipo técnico instala, calibra y entrega obras llave en mano en todo el Ecuador. Explora los registros informativos de nuestras instalaciones reales:
               </p>
             </div>
-            {isRegistered ? (
-              <a
-                href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                target="_blank"
-                rel="noreferrer"
-                className="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md w-fit shrink-0 transition-all hover:scale-105"
-              >
-                <Youtube size={15} />
-                <span>Canal @atomicmenquantum</span>
-              </a>
-            ) : (
-              <Link
-                href="/login?callbackUrl=/web"
-                className="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md w-fit shrink-0 transition-all hover:scale-105"
-              >
-                <span>Acceso Comprador / Vendedor</span>
-              </Link>
-            )}
+            <a
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20asesor%C3%ADa%20sobre%20proyectos%20e%20instalaciones."
+              target="_blank"
+              rel="noreferrer"
+              className="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-md w-fit shrink-0 transition-all hover:scale-105"
+            >
+              <MessageSquare size={15} />
+              <span>Asesoría de Proyectos</span>
+            </a>
           </div>
 
-          {/* 3 Featured Video Cards */}
+          {/* 3 Featured Blog Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card 1: Campana Extractora */}
             <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 space-y-4 hover:border-blue-400 hover:shadow-lg transition-all flex flex-col justify-between group">
@@ -5407,24 +5396,12 @@ export default function PublicWebClient({
                 </p>
               </div>
               <div className="pt-2 flex items-center gap-2">
-                {isRegistered ? (
-                  <a
-                    href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Youtube size={13} className="text-red-600" />
-                    <span>Ver Video</span>
-                  </a>
-                ) : (
-                  <Link
-                    href="/web/campanas"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <span>Ficha Técnica</span>
-                  </Link>
-                )}
+                <Link
+                  href="/web/campanas"
+                  className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
+                >
+                  <span>Ficha Técnica</span>
+                </Link>
                 <Link
                   href="/web/campanas"
                   className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-all"
@@ -5454,24 +5431,12 @@ export default function PublicWebClient({
                 </p>
               </div>
               <div className="pt-2 flex items-center gap-2">
-                {isRegistered ? (
-                  <a
-                    href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Youtube size={13} className="text-red-600" />
-                    <span>Ver Video</span>
-                  </a>
-                ) : (
-                  <Link
-                    href="/web/videoporteros"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <span>Ficha Técnica</span>
-                  </Link>
-                )}
+                <Link
+                  href="/web/videoporteros"
+                  className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
+                >
+                  <span>Ficha Técnica</span>
+                </Link>
                 <Link
                   href="/web/videoporteros"
                   className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-all"
@@ -5501,24 +5466,12 @@ export default function PublicWebClient({
                 </p>
               </div>
               <div className="pt-2 flex items-center gap-2">
-                {isRegistered ? (
-                  <a
-                    href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Youtube size={13} className="text-red-600" />
-                    <span>Ver Video</span>
-                  </a>
-                ) : (
-                  <Link
-                    href="/web/barreras-vehiculares"
-                    className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <span>Ficha Técnica</span>
-                  </Link>
-                )}
+                <Link
+                  href="/web/barreras-vehiculares"
+                  className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
+                >
+                  <span>Ficha Técnica</span>
+                </Link>
                 <Link
                   href="/web/barreras-vehiculares"
                   className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-all"
@@ -5529,36 +5482,18 @@ export default function PublicWebClient({
             </div>
           </div>
 
-          {/* Embedded Official Video / Demo */}
-          {isRegistered ? (
-            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 shadow-inner p-2">
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden">
-                <iframe
-                  className="w-full h-full"
-                  src="https://www.youtube.com/embed/_rI46cUolfQ"
-                  title="ATOMIC Industrias Ecuador - Trabajos Realizados"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+          {/* Embedded Official Informative Video */}
+          <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 shadow-inner p-2">
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden">
+              <iframe
+                className="w-full h-full"
+                src="https://www.youtube.com/embed/_rI46cUolfQ"
+                title="ATOMIC Industrias Ecuador - Trabajos Realizados"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
             </div>
-          ) : (
-            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 p-6 text-center text-white space-y-3">
-              <ShieldCheck className="w-10 h-10 text-cyan-400 mx-auto" />
-              <h4 className="font-bold text-lg">Catálogo Multimedia y Demos de Instalación</h4>
-              <p className="text-xs text-slate-400 max-w-lg mx-auto">
-                Registra tu cuenta como comprador mayorista o distribuidor comercial para acceder al archivo de videos de instalación, desarmes técnicos y capacitaciones en vivo.
-              </p>
-              <div className="pt-2 flex justify-center gap-3">
-                <Link href="/login" className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white">
-                  Iniciar Sesión / Registrarse
-                </Link>
-                <a href="https://wa.me/593969043453" target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white">
-                  WhatsApp Técnico
-                </a>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
@@ -5589,13 +5524,13 @@ export default function PublicWebClient({
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/593989476556?text=Deseo%20suscribirme%20al%20bolet%C3%ADn%20semanal%20de%20importaci%C3%B3n%20y%20gu%C3%ADas%20t%C3%A9cnicas%20ATOMIC."
+                  href="https://wa.me/593963226319?text=Deseo%20suscribirme%20al%20bolet%C3%ADn%20semanal%20de%20importaci%C3%B3n%20y%20gu%C3%ADas%20t%C3%A9cnicas%20ATOMIC."
                   target="_blank"
                   rel="noreferrer"
                   className="px-6 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/25 flex items-center gap-2"
                 >
                   <MessageSquare size={14} />
-                  <span>Unirme al Canal VIP de WhatsApp</span>
+                  <span>Unirme por WhatsApp</span>
                 </a>
                 <Link
                   href="/web/precios-vendedor"
@@ -5650,17 +5585,17 @@ export default function PublicWebClient({
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/593989476556?text=Saludos%20Direcci%C3%B3n%20Comercial%20ATOMIC%2C%20tengo%20un%20proyecto%20tecnol%C3%B3gico%20%2F%20requerimiento%20para%20mi%20negocio%20y%20deseo%20asesor%C3%ADa."
+                  href="https://wa.me/593963226319?text=Saludos%20ATOMIC%2C%20tengo%20un%20proyecto%20tecnol%C3%B3gico%20%2F%20requerimiento%20para%20mi%20negocio%20y%20deseo%20asesor%C3%ADa."
                   target="_blank"
                   rel="noreferrer"
                   className="px-7 py-3.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-blue-600/30 flex items-center gap-2"
                 >
                   <MessageSquare size={16} />
-                  <span>Hablar con Dirección General (WhatsApp)</span>
+                  <span>Hablar con Asesoría WhatsApp</span>
                 </a>
 
                 <a
-                  href="tel:+593989476556"
+                  href="tel:+593969043453"
                   className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all flex items-center gap-2"
                 >
                   <PhoneCall size={14} />

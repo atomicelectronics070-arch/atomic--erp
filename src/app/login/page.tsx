@@ -33,7 +33,7 @@ function LoginForm() {
         const urlError = searchParams.get("error")
         if (urlError) {
             if (urlError === "CredentialsSignin") {
-                setError("Credenciales incorrectas. Verifica tus datos o usa la clave universal.")
+                setError("Credenciales incorrectas. Verifica tu correo y contraseña.")
             } else {
                 setError("Error al iniciar sesión. Intenta de nuevo.")
             }
@@ -89,6 +89,7 @@ function LoginForm() {
                     "Su cuenta está pendiente de aprobación.": "Tu cuenta está pendiente de aprobación por el administrador.",
                     "Su cuenta ha sido desactivada por administración.": "Tu cuenta ha sido desactivada.",
                     "Credenciales incompletas": "Por favor llena todos los campos.",
+                    "Servicio de base de datos no disponible temporalmente.": "No hay conexión con la base de datos (Supabase). Verifica el estado del servidor.",
                 }
                 setError(errMap[result.error] || result.error || "Credenciales inválidas.")
             } else if (result?.ok) {
@@ -98,7 +99,13 @@ function LoginForm() {
                     const dataRole = await resRole.json()
                     const uRole = (dataRole?.role || "SALESPERSON").toUpperCase()
                     const cleanEmail = email.trim().toLowerCase()
-                    let targetPath = callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : ""
+                    const isSafeRelPath = Boolean(
+                        callbackUrl &&
+                        callbackUrl.startsWith("/") &&
+                        !callbackUrl.startsWith("//") &&
+                        !callbackUrl.startsWith("/\\")
+                    )
+                    let targetPath = isSafeRelPath && callbackUrl ? callbackUrl : ""
                     if (!targetPath) {
                         if (uRole === "CONSUMIDOR") targetPath = "/web"
                         else if (uRole === "ACADEMIA" || uRole === "CURSOS") targetPath = "/web/academy"

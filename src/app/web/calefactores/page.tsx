@@ -138,7 +138,7 @@ export default async function CalefactorCilindroBLACKPage() {
                 <div className="text-xs text-emerald-400 font-bold mt-1">IVA Incluido · Incluye Margen 15%</div>
               </div>
               <a
-                href={`https://wa.me/593969043453?text=Hola%2C%20quiero%20información%20del%20*${encodeURIComponent(heroProduct.name)}*%20(SKU%3A%20BPA0627)%20a%20%24${heroProduct.price.toFixed(2)}`}
+                href={`https://wa.me/593963226319?text=Hola%2C%20quiero%20información%20del%20*${encodeURIComponent(heroProduct.name)}*%20(SKU%3A%20BPA0627)%20a%20%24${heroProduct.price.toFixed(2)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-8 py-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-400 hover:to-red-400 text-white font-black text-lg rounded-2xl shadow-[0_8px_30px_rgba(234,88,12,0.4)] hover:shadow-[0_12px_40px_rgba(234,88,12,0.6)] transition-all hover:-translate-y-1 flex items-center gap-3"
@@ -244,7 +244,7 @@ export default async function CalefactorCilindroBLACKPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href={`https://wa.me/593969043453?text=Hola%2C%20me%20interesa%20el%20*Calefactor%20Cilindro%20Base%20Black*%20a%20%24${heroProduct.price.toFixed(2)}`}
+                href={`https://wa.me/593963226319?text=Hola%2C%20me%20interesa%20el%20*Calefactor%20Cilindro%20Base%20Black*%20a%20%24${heroProduct.price.toFixed(2)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-10 py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-black text-lg rounded-full shadow-[0_8px_30px_rgba(234,88,12,0.4)] hover:scale-105 transition-all flex items-center justify-center gap-3"

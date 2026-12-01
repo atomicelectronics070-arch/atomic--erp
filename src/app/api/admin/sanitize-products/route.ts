@@ -1,21 +1,14 @@
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { sanitizeProductPrice, sanitizeProductImage } from "@/lib/productSanitizer"
+import { requireAdmin } from "@/lib/auth/guards"
 
 export const dynamic = "force-dynamic"
 
 export async function POST(req: Request) {
     try {
-        const session = await getServerSession(authOptions)
-        const userRole = (session?.user as any)?.role || ""
-        const isAllowed = userRole === "ADMIN" || userRole === "MANAGEMENT" || userRole.includes("ADMIN")
-        
-        // Note: For convenience in development or admin calls, allow authenticated staff
-        if (!session && process.env.NODE_ENV === "production") {
-            return NextResponse.json({ error: "No autorizado" }, { status: 403 })
-        }
+        const auth = await requireAdmin()
+        if (!auth.ok) return auth.response
 
         // Fetch products with prices < $30 or with missing images
         const suspectProducts = await prisma.product.findMany({

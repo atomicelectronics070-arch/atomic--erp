@@ -9,7 +9,7 @@ import {
   Package, X, PhoneCall, Image as ImageIcon
 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "593969043453";
+const WHATSAPP_NUMBER = "593963226319";
 
 export const CATEGORIES = [
   { id: "todos", label: "Todos los Repuestos", icon: LayoutGrid },

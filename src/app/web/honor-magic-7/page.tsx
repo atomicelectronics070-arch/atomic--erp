@@ -138,7 +138,7 @@ export default async function HonorMagic7Page() {
                 <div className="text-xs text-emerald-400 font-bold mt-1">IVA Incluido · Incluye Margen 15%</div>
               </div>
               <a
-                href={`https://wa.me/593969043453?text=Hola%2C%20quiero%20comprar%20el%20*${encodeURIComponent(heroProduct.name)}*%20(SKU%3A%20${heroProduct.sku})%20al%20precio%20de%20%24${heroProduct.price.toFixed(2)}`}
+                href={`https://wa.me/593963226319?text=Hola%2C%20quiero%20comprar%20el%20*${encodeURIComponent(heroProduct.name)}*%20(SKU%3A%20${heroProduct.sku})%20al%20precio%20de%20%24${heroProduct.price.toFixed(2)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-8 py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black text-lg rounded-2xl shadow-[0_8px_30px_rgba(37,99,235,0.4)] hover:shadow-[0_12px_40px_rgba(37,99,235,0.6)] transition-all hover:-translate-y-1 flex items-center gap-3"

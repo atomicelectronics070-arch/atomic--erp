@@ -155,7 +155,7 @@ export default function FuturisticParallaxSection() {
 
                         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                             <a
-                                href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC! Deseo cotizar un proyecto de tecnología y automatización residencial.")}`}
+                                href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo cotizar un proyecto de tecnología y automatización residencial.")}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-blue-600/30 flex items-center gap-2"
@@ -232,7 +232,7 @@ export default function FuturisticParallaxSection() {
 
                             <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
                                 <a
-                                    href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC! Deseo diseñar un software administrativo a medida con agentes de IA por voz y texto para mi empresa.")}`}
+                                    href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo diseñar un software administrativo a medida con agentes de IA por voz y texto para mi empresa.")}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="px-6 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-blue-600/30 inline-flex items-center gap-2"
@@ -427,7 +427,7 @@ export default function FuturisticParallaxSection() {
                             </Link>
 
                             <a
-                                href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC! Requiero asesoría para un proyecto integral de generación, paneles de abastecimiento o líneas de alto voltaje para edificio/conjunto.")}`}
+                                href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Requiero asesoría para un proyecto integral de generación, paneles de abastecimiento o líneas de alto voltaje para edificio/conjunto.")}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all flex items-center gap-2"

@@ -195,7 +195,7 @@ export default async function PseoCityCategoryPage({ params }: PageProps) {
                         {/* Primary Local CTA */}
                         <div className="flex flex-col sm:flex-row gap-4">
                             <a
-                                href={`https://wa.me/593969043453?text=${prefilledWhatsApp}`}
+                                href={`https://wa.me/593963226319?text=${prefilledWhatsApp}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="px-8 py-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-black text-xs uppercase tracking-widest hover:brightness-110 shadow-[0_0_30px_rgba(16,185,129,0.3)] transition-all flex items-center justify-center gap-3"
@@ -276,7 +276,7 @@ export default async function PseoCityCategoryPage({ params }: PageProps) {
                                         </div>
 
                                         <a
-                                            href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola Atomic, me interesa el equipo "${prod.name}" ($${prod.price.toFixed(2)}) para envío a ${city.name}. ¿Me pueden dar más información?`)}`}
+                                            href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola Atomic, me interesa el equipo "${prod.name}" ($${prod.price.toFixed(2)}) para envío a ${city.name}. ¿Me pueden dar más información?`)}`}
                                             target="_blank"
                                             rel="noreferrer"
                                             className="w-full py-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
@@ -323,7 +323,7 @@ export default async function PseoCityCategoryPage({ params }: PageProps) {
                         Coordinamos con nuestro equipo técnico en {city.province} para evaluar tu instalación y darte la proforma formal con respaldo de empresa.
                     </p>
                     <a
-                        href={`https://wa.me/593969043453?text=${prefilledWhatsApp}`}
+                        href={`https://wa.me/593963226319?text=${prefilledWhatsApp}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 font-black text-xs uppercase tracking-widest text-white hover:brightness-110 shadow-[0_0_25px_rgba(6,182,212,0.3)] transition-all"

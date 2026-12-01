@@ -249,7 +249,7 @@ export default function CampanasClient({ initialProducts }: { initialProducts: P
             Nuestros asesores industriales te ayudan a elegir la campana ideal según las dimensiones de tu cocina, altura del cielo raso y flujo de extracción.
           </p>
           <a
-            href="https://wa.me/593969043453?text=Hola%2C%20quisiera%20asesoría%20para%20elegir%20una%20campana%20extractora"
+            href="https://wa.me/593963226319?text=Hola%2C%20quisiera%20asesoría%20para%20elegir%20una%20campana%20extractora"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 px-10 py-4 bg-blue-600 text-white rounded-full font-bold text-sm uppercase tracking-wider hover:bg-blue-500 transition-all hover:scale-105 shadow-xl shadow-blue-500/20"

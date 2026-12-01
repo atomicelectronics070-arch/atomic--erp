@@ -158,7 +158,7 @@ export default function AntenasAntihurtoClient() {
   const [selectedKit, setSelectedKit] = useState<AntenaKit>(ANTENA_KITS[0])
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
-  const whatsappBaseUrl = "https://wa.me/593969043453"
+  const whatsappBaseUrl = "https://wa.me/593963226319"
   const whatsappUrl = `${whatsappBaseUrl}?text=${encodeURIComponent(
     `¡Hola ATOMIC Electronics! 👋 Deseo asesoría sobre las *${selectedKit.name}* ($${selectedKit.price.toFixed(2)} + IVA). Necesito proteger mi local comercial de robos. ¿Me pueden cotizar con tags y envío? 🚨`
   )}`

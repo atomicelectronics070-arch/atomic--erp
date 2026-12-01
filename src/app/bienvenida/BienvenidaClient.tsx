@@ -7,10 +7,6 @@ import {
   MessageCircle,
   Phone,
   Mail,
-  Instagram,
-  Facebook,
-  Youtube,
-  Share2,
   Download,
   ShieldCheck,
   CheckCircle2,
@@ -22,7 +18,6 @@ import {
   Award,
   Send,
   Building,
-  Play,
   FileText,
   BadgeCheck,
   ShoppingBag,
@@ -39,20 +34,11 @@ import {
   SuicideSquadCategoryLanding
 } from "@/lib/data/suicideSquadCategories";
 import { generateCategoryCatalogPDF } from "@/lib/pdf/categoryCatalogPdf";
-
-// TikTok custom SVG icon
-function TikTokIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-3.6.04-7.2.06-10.8z" />
-    </svg>
-  );
-}
+import { ATOMIC_WHATSAPP_CONTACTS, buildWhatsAppUrl } from "@/lib/contacts";
 
 export default function BienvenidaClient() {
   const { data: session } = useSession();
-  const isRegistered = Boolean(session?.user);
-  const [activeTab, setActiveTab] = useState<"formulario" | "remate" | "catalogos" | "nosotros" | "referencias" | "youtube">("formulario");
+  const [activeTab, setActiveTab] = useState<"formulario" | "remate" | "catalogos" | "nosotros" | "referencias">("formulario");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
@@ -92,8 +78,7 @@ export default function BienvenidaClient() {
 
   const officialPhone = "+593963226319";
   const officialPhoneDisplay = "096 322 6319";
-  const secondaryPhone = "+593999047979";
-  const secondaryPhoneDisplay = "099 904 7979";
+  const secondaryPhone = "+593969043453";
   const officialEmail = "ventas@atomiccotizador.shop";
 
   // vCard generator & download
@@ -110,11 +95,6 @@ EMAIL;TYPE=WORK:${officialEmail}
 URL:https://atomiccotizador.shop/bienvenida
 ADR;TYPE=WORK:;;Quito;Pichincha;;Ecuador
 NOTE:Empresa líder en tecnología y equipamiento electrónico. Envíos nacionales Servientrega y Garantía oficial de 1 año.
-X-SOCIALPROFILE;type=tiktok:https://www.tiktok.com/@santiagoguzman216
-X-SOCIALPROFILE;type=instagram:https://www.instagram.com/atomic_industries_26
-X-SOCIALPROFILE;type=youtube:https://youtube.com/@atomicmenquantum
-X-SOCIALPROFILE;type=facebook:https://www.facebook.com/share/14uWsX16BQH/
-X-SOCIALPROFILE;type=tiktok:https://www.tiktok.com/@juanguzman35886
 END:VCARD`;
 
     const blob = new Blob([vCardData], { type: "text/vcard;charset=utf-8;" });
@@ -179,7 +159,7 @@ END:VCARD`;
     const msg = `¡Hola ATOMIC Solutions! 👋 Mi nombre es ${nombre || "Cliente"} desde ${ciudad}.
 Me interesa recibir el catálogo y descuento especial para: *${producto}*.
 ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y precio promocional?"}`;
-    return `https://wa.me/593999047979?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/593963226319?text=${encodeURIComponent(msg)}`;
   };
 
   return (
@@ -319,138 +299,47 @@ ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y
         </div>
 
         {/* ═══════════════════════════════════════════════════ */}
-        {/* 2. CANALES DE CONTACTO OFICIALES (REDES SOCIALES) */}
+        {/* 2. CONTACTO DIRECTO POR WHATSAPP (ORDENADO) */}
         {/* ═══════════════════════════════════════════════════ */}
         <div className="bg-white rounded-3xl p-6 border border-[#E2E8F0] shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <Share2 size={16} className="text-[#026CDF]" />
-              Canales Oficiales & Redes Sociales ATOMIC
+              <MessageCircle size={16} className="text-[#128C7E]" />
+              Contacto Directo WhatsApp ATOMIC
             </h2>
             <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-mono">
-              ● En Línea 24/7
+              ● Solo WhatsApp · En Línea 24/7
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {/* 1. WhatsApp Oficial Cotizaciones (PRIORITARIO) */}
-            <a
-              href="https://wa.me/593963226319?text=Hola%20ATOMIC%20Solutions%2C%20deseo%20asesoria%20comercial%20y%20precios"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/40 text-[#128C7E] transition group shadow-sm hover:shadow"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                <MessageCircle size={20} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-black truncate text-emerald-950">WhatsApp Cotizaciones</p>
-                <p className="text-[10px] text-emerald-700 font-mono truncate font-bold">{officialPhoneDisplay} · Inmediato</p>
-              </div>
-            </a>
+            {ATOMIC_WHATSAPP_CONTACTS.map((item) => (
+              <a
+                key={item.id}
+                href={buildWhatsAppUrl(item.phoneE164, item.defaultMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center gap-3 p-3 rounded-2xl transition group shadow-sm hover:shadow ${
+                  item.isPrimary
+                    ? "bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/50 text-[#128C7E]"
+                    : "bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900"
+                }`}
+              >
+                <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform ${
+                  item.isPrimary ? "bg-[#25D366]" : "bg-emerald-700"
+                }`}>
+                  <MessageCircle size={20} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-black truncate text-emerald-950">{item.order}. {item.title}</p>
+                  <p className="text-[10px] text-emerald-700 font-mono truncate font-bold">
+                    {item.phoneLocal} · {item.isPrimary ? "Principal" : item.tag}
+                  </p>
+                </div>
+              </a>
+            ))}
 
-            {/* Redes Sociales Oficiales: Solo visibles para usuarios registrados (compradores / vendedores) */}
-            {isRegistered ? (
-              <>
-                {/* 2. TikTok Jefe Técnico (ATOMIC ELECTRONICS) */}
-                <a
-                  href="https://www.tiktok.com/@santiagoguzman216?_r=1&_t=ZS-9AU9OLRgZkY"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/5 hover:bg-slate-900/10 border border-slate-300 text-slate-900 transition group shadow-sm hover:shadow"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                    <TikTokIcon className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-black truncate">Jefe Técnico (Pruebas)</p>
-                    <p className="text-[10px] text-slate-500 truncate font-mono">@santiagoguzman216 · Demos</p>
-                  </div>
-                </a>
-
-                {/* 3. Instagram Industrias (LÍNEA DE PRODUCTOS) */}
-                <a
-                  href="https://www.instagram.com/atomic_industries_26?cplk=bDczYW9xN2F6NXFs"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-pink-500/10 to-purple-500/10 hover:from-pink-500/20 hover:to-purple-500/20 border border-pink-300 text-pink-700 transition group shadow-sm hover:shadow"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-yellow-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                    <Instagram size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-black truncate text-purple-950">Atomic Industrias</p>
-                    <p className="text-[10px] text-pink-700 truncate font-mono">@atomic_industries_26</p>
-                  </div>
-                </a>
-
-                {/* 4. YouTube Canal Comercial & Capacitaciones */}
-                <a
-                  href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition group shadow-sm hover:shadow"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#FF0000] text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                    <Youtube size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-black truncate text-red-950">Canal Comercial & Demos</p>
-                    <p className="text-[10px] text-red-600 truncate font-mono">@atomicmenquantum</p>
-                  </div>
-                </a>
-
-                {/* 5. Facebook Línea de Productos */}
-                <a
-                  href="https://www.facebook.com/share/14uWsX16BQH/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 transition group shadow-sm hover:shadow"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#1877F2] text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                    <Facebook size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-black truncate text-blue-950">Atomic Industrias FB</p>
-                    <p className="text-[10px] text-blue-600 truncate">Línea de Productos Oficial</p>
-                  </div>
-                </a>
-
-                {/* 6. TikTok Atomic Home (UNBOXING & REVIEWS) */}
-                <a
-                  href="https://www.tiktok.com/@juanguzman35886?_r=1&_t=ZS-9AU9ov9ihow"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/5 hover:bg-slate-900/10 border border-slate-300 text-slate-900 transition group shadow-sm hover:shadow"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-900 to-slate-800 text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                    <TikTokIcon className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-black truncate">Atomic Home (Unboxing)</p>
-                    <p className="text-[10px] text-slate-500 truncate font-mono">@juanguzman35886</p>
-                  </div>
-                </a>
-              </>
-            ) : null}
-
-            {/* 7. WhatsApp Ventas & Despachos Secundario */}
-            <a
-              href="https://wa.me/593999047979?text=Hola%20ATOMIC%20Solutions%2C%20deseo%20consultar%20mi%20despacho%20Servientrega"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 transition group shadow-sm hover:shadow"
-            >
-              <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition-transform">
-                <Truck size={18} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-black truncate">Despachos & Guías</p>
-                <p className="text-[10px] text-emerald-700 truncate font-mono">{secondaryPhoneDisplay} · Servientrega</p>
-              </div>
-            </a>
-
-            {/* 8. Correo Institucional */}
+            {/* Correo Institucional */}
             <a
               href={`mailto:${officialEmail}?subject=Consulta%20desde%20Portal%20ATOMIC`}
               className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition group shadow-sm hover:shadow"
@@ -467,7 +356,7 @@ ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y
         </div>
 
         {/* ═══════════════════════════════════════════════════ */}
-        {/* 3. TABS DE NAVEGACIÓN (FORMULARIO, CATÁLOGOS PDF, NOSOTROS, REFERENCIAS, YOUTUBE) */}
+        {/* 3. TABS DE NAVEGACIÓN (FORMULARIO, REMATE, CATÁLOGOS PDF, NOSOTROS, REFERENCIAS) */}
         {/* ═══════════════════════════════════════════════════ */}
         <div id="seccion-catalogos-tabs" className="flex items-center justify-between border-b border-[#E2E8F0] gap-1 overflow-x-auto pb-1">
           <button
@@ -529,20 +418,6 @@ ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y
             <Star size={14} />
             <span>Referencias</span>
           </button>
-
-          {isRegistered && (
-            <button
-              onClick={() => setActiveTab("youtube")}
-              className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
-                activeTab === "youtube"
-                  ? "bg-[#026CDF] text-white shadow-md shadow-blue-500/20"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              <Youtube size={14} />
-              <span>YouTube & Demos</span>
-            </button>
-          )}
         </div>
 
         {/* ═══════════════════════════════════════════════════ */}
@@ -1173,140 +1048,6 @@ ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y
         )}
 
         {/* ═══════════════════════════════════════════════════ */}
-        {/* PESTAÑA: YOUTUBE & DEMOSTRACIONES MULTIMEDIA (SOLO REGISTRADOS) */}
-        {/* ═══════════════════════════════════════════════════ */}
-        {activeTab === "youtube" && isRegistered && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E2E8F0] shadow-md space-y-6 animate-in fade-in duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-full border border-red-200">
-                  ▶️ Canal Oficial & Demos en Video
-                </span>
-                <h3 className="text-xl font-black text-[#0F172A] mt-2">
-                  Capacitaciones, Unboxing & Pruebas en Vivo
-                </h3>
-              </div>
-
-              <a
-                href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:flex items-center gap-2 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow"
-              >
-                <Youtube size={16} />
-                <span>@atomicmenquantum</span>
-              </a>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600">
-              Conoce el funcionamiento real de cada equipo antes de comprar: calidad de imagen nocturna en cámaras, aperturas biométricas en cerraduras inteligentes y unboxings detallados.
-            </p>
-
-            {/* Video Cards Grid */}
-            <div className="space-y-4">
-              {/* Video 1: YouTube Oficial Capacitaciones */}
-              <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900 group relative">
-                <div className="aspect-video w-full bg-slate-800 flex flex-col items-center justify-center text-white relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5">
-                    <span className="text-[10px] font-mono uppercase bg-red-600 text-white font-bold px-2 py-0.5 rounded w-fit mb-1">
-                      YOUTUBE COMERCIAL & CAPACITACIONES
-                    </span>
-                    <h4 className="text-sm sm:text-base font-bold text-white">
-                      ATOMIC: Presentación de Línea de Productos & Capacitaciones Técnicas
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Canal oficial @atomicmenquantum · Demostraciones completas y asesoría técnica.
-                    </p>
-                  </div>
-                  <a
-                    href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-14 h-14 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition cursor-pointer"
-                  >
-                    <Play size={24} className="ml-1" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Video 2: TikTok Jefe Técnico */}
-              <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900 group relative">
-                <div className="aspect-video w-full bg-slate-800 flex flex-col items-center justify-center text-white relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5">
-                    <span className="text-[10px] font-mono uppercase bg-black text-white font-bold px-2 py-0.5 rounded w-fit mb-1 border border-slate-600 flex items-center gap-1">
-                      <TikTokIcon className="w-3 h-3" />
-                      TIKTOK JEFE TÉCNICO
-                    </span>
-                    <h4 className="text-sm sm:text-base font-bold text-white">
-                      Pruebas de Campo, Instalación y Configuración por el Jefe Técnico
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Santiago Guzmán (@santiagoguzman216) · Respuestas técnicas directas y testeos.
-                    </p>
-                  </div>
-                  <a
-                    href="https://www.tiktok.com/@santiagoguzman216?_r=1&_t=ZS-9AU9OLRgZkY"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-14 h-14 rounded-full bg-black/90 text-white border-2 border-white/20 flex items-center justify-center shadow-xl group-hover:scale-110 transition cursor-pointer"
-                  >
-                    <Play size={24} className="ml-1" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Video 3: TikTok Atomic Home Unboxing */}
-              <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900 group relative">
-                <div className="aspect-video w-full bg-slate-800 flex flex-col items-center justify-center text-white relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5">
-                    <span className="text-[10px] font-mono uppercase bg-blue-600 text-white font-bold px-2 py-0.5 rounded w-fit mb-1 flex items-center gap-1">
-                      <TikTokIcon className="w-3 h-3" />
-                      ATOMIC HOME UNBOXING
-                    </span>
-                    <h4 className="text-sm sm:text-base font-bold text-white">
-                      Unboxing de Cerraduras Inteligentes, Domótica y Gadgets Residenciales
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Juan Guzmán (@juanguzman35886) · Desempaque real y primeros pasos de usuario.
-                    </p>
-                  </div>
-                  <a
-                    href="https://www.tiktok.com/@juanguzman35886?_r=1&_t=ZS-9AU9ov9ihow"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-14 h-14 rounded-full bg-blue-600/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition cursor-pointer"
-                  >
-                    <Play size={24} className="ml-1" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <a
-                href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow text-center"
-              >
-                <Youtube size={16} />
-                <span>Suscribirse a YouTube (@atomicmenquantum)</span>
-              </a>
-
-              <a
-                href="https://www.tiktok.com/@santiagoguzman216?_r=1&_t=ZS-9AU9OLRgZkY"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition shadow text-center"
-              >
-                <TikTokIcon className="w-4 h-4" />
-                <span>Seguir a Jefe Técnico en TikTok</span>
-              </a>
-            </div>
-          </div>
-        )}
-
-        {/* ═══════════════════════════════════════════════════ */}
         {/* 4. FOOTER INSTITUCIONAL */}
         {/* ═══════════════════════════════════════════════════ */}
         <div className="text-center space-y-2 pt-6 border-t border-slate-200 text-xs text-slate-500">
@@ -1325,8 +1066,8 @@ ${mensaje ? `Comentarios: ${mensaje}` : "¿Me pueden ayudar con disponibilidad y
               Portal Asesores
             </Link>
             <span>·</span>
-            <a href="https://wa.me/593999047979" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              Soporte WhatsApp
+            <a href="https://wa.me/593963226319" target="_blank" rel="noopener noreferrer" className="hover:underline">
+              Asesoría WhatsApp
             </a>
           </div>
         </div>

@@ -22,7 +22,7 @@ export type CategoryType = (typeof CATEGORIES)[number];
 
 export const BRANDS = ["TODAS", "DELL", "HP", "ASUS", "LENOVO", "APPLE", "ACER", "MSI", "GIGABYTE", "DYNABOOK"] as const;
 
-const WA_NUMBER = "593969043453";
+const WA_NUMBER = "593963226319";
 
 interface LaptopProduct {
   id: string;

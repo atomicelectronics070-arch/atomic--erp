@@ -349,7 +349,7 @@ export default function CamarasHogarClient() {
       msg += ` Deseo incluir memoria MicroSD de ${selectedSdSize} ($${sdPrice.toFixed(2)}). Total: $${totalPrice} + IVA.`
     }
     msg += ` Por favor indíquenme tiempos de entrega y formas de pago.`
-    return `https://wa.me/593969043453?text=${encodeURIComponent(msg)}`
+    return `https://wa.me/593963226319?text=${encodeURIComponent(msg)}`
   }, [selectedCam, includeMicroSd, selectedSdSize, sdPrice, totalPrice])
 
   return (

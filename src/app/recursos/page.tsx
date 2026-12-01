@@ -12,9 +12,7 @@ import {
   BookOpen, 
   Award, 
   Zap, 
-  UserCheck, 
-  Instagram, 
-  Linkedin,
+  UserCheck,
   Globe
 } from "lucide-react";
 import Link from "next/link";
@@ -135,24 +133,14 @@ export default function RecursosLandingPage() {
         </div>
 
         <div className="flex items-center gap-4">
-          {isRegistered ? (
-            <a 
-              href="https://instagram.com" 
-              target="_blank" 
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-white/20 text-xs font-mono font-bold text-neutral-300 hover:text-white transition-all"
-            >
-              <Instagram size={14} className="text-pink-400" />
-              <span className="hidden sm:inline">Sígueme en Instagram</span>
-            </a>
-          ) : (
-            <Link
-              href="/login"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-white/20 text-xs font-mono font-bold text-neutral-300 hover:text-white transition-all"
-            >
-              <span>Acceso</span>
-            </Link>
-          )}
+          <a
+            href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Vi%20los%20recursos%20educativos%20en%20el%20blog%20y%20deseo%20contacto."
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 hover:border-emerald-400 text-xs font-mono font-bold text-emerald-300 hover:text-white transition-all"
+          >
+            <span>Contacto WhatsApp</span>
+          </a>
         </div>
       </nav>
 
@@ -163,7 +151,7 @@ export default function RecursosLandingPage() {
         <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-400/30 text-blue-300 mb-8 backdrop-blur-md shadow-[0_0_30px_rgba(59,130,246,0.25)]">
           <Sparkles size={15} className="text-blue-400 animate-pulse" />
           <span className="text-xs font-mono font-bold tracking-wider uppercase">
-            Recursos Mencionados en Instagram
+            Recursos Educativos Seleccionados
           </span>
         </div>
 

@@ -131,7 +131,7 @@ export default function TorniquetesClient({ initialProducts }: { initialProducts
             </Link>
 
             <a 
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20necesito%20cotizar%20un%20sistema%20de%20torniquetes%20peatonales"
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20necesito%20cotizar%20un%20sistema%20de%20torniquetes%20peatonales"
               target="_blank"
               rel="noreferrer"
               className="px-5 py-2.5 bg-[#E8341A] text-white font-black text-xs uppercase tracking-wider rounded-xl hover:bg-[#ff4025] transition-all flex items-center gap-2 shadow-[0_4px_20px_rgba(232,52,26,0.3)]"
@@ -253,7 +253,7 @@ export default function TorniquetesClient({ initialProducts }: { initialProducts
                     </button>
 
                     <a 
-                      href={`https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20cotizar%20el%20equipo:%20${encodeURIComponent(p.name)}%20(SKU:%20${p.sku || 'N/A'})%20con%20precio%20$${p.price.toFixed(2)}`}
+                      href={`https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20cotizar%20el%20equipo:%20${encodeURIComponent(p.name)}%20(SKU:%20${p.sku || 'N/A'})%20con%20precio%20$${p.price.toFixed(2)}`}
                       target="_blank"
                       rel="noreferrer"
                       className="w-full py-2.5 px-3 bg-[#E8341A] hover:bg-[#ff4025] text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-[0_4px_15px_rgba(232,52,26,0.3)]"
@@ -276,7 +276,7 @@ export default function TorniquetesClient({ initialProducts }: { initialProducts
             © 2026 ATOMIC Electronics — Todos los derechos reservados.
           </p>
           <p className="text-[10px] text-slate-500">
-            Av. Amazonas & Guayaquil, Ecuador | Contacto Directo WhatsApp: 0969043453
+            Av. Amazonas & Guayaquil, Ecuador | Contacto Directo WhatsApp: 0963226319
           </p>
         </div>
       </footer>

@@ -2,9 +2,13 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireManager } from "@/lib/auth/guards"
 
 export async function GET(req: Request) {
     try {
+        const auth = await requireManager()
+        if (!auth.ok) return auth.response
+
         const { searchParams } = new URL(req.url)
         const type = searchParams.get("type") || "all"
 

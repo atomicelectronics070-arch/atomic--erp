@@ -409,7 +409,7 @@ export default function ContratacionesClient() {
   const [copiedTemplate, setCopiedTemplate] = useState(false)
   const [modalidadTab, setModalidadTab] = useState<"todos" | "fijo" | "freelance">("todos")
 
-  const whatsappNumber = "593969043453"
+  const whatsappNumber = "593963226319"
 
   // Enlaces de WhatsApp segmentados por intención
   const whatsappPreMsgFijo = encodeURIComponent(
@@ -1708,7 +1708,7 @@ https://atomiccotizador.shop/register/vendedor
               Acceso Sistema
             </Link>
             <a
-              href="https://wa.me/593969043453"
+              href="https://wa.me/593963226319"
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-600 font-bold hover:underline"

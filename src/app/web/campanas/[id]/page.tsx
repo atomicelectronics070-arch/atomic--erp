@@ -164,7 +164,7 @@ export default async function CampanaDetailPage({ params }: { params: Promise<{ 
 
             {/* CTA WhatsApp */}
             <a
-              href={`https://wa.me/593969043453?text=Hola%2C%20quisiera%20información%20sobre%20la%20*${encodeURIComponent(product.name)}*%20(SKU%3A%20${product.sku || 'N/A'})%20a%20%24${product.price.toFixed(2)}`}
+              href={`https://wa.me/593963226319?text=Hola%2C%20quisiera%20información%20sobre%20la%20*${encodeURIComponent(product.name)}*%20(SKU%3A%20${product.sku || 'N/A'})%20a%20%24${product.price.toFixed(2)}`}
               target="_blank"
               rel="noreferrer"
               className="w-full py-5 bg-slate-900 hover:bg-black text-white text-lg font-bold rounded-2xl shadow-xl transition-all hover:-translate-y-1 flex items-center justify-center gap-3 group"

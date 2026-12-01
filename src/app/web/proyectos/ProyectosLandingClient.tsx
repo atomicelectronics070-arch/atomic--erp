@@ -31,7 +31,7 @@ export default function ProyectosLandingClient() {
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  const officialWhatsapp = "593980319050"
+  const officialWhatsapp = "593963226319"
   const formattedWhatsapp = "098 031 9050"
 
   const scrollToForm = (prefillType?: string) => {

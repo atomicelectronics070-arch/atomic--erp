@@ -197,7 +197,7 @@ export default function CPUsClient() {
   }, [brandFilter, typeFilter, search, sortBy]);
 
   const waLink = (p: Product) =>
-    `https://wa.me/593992823615?text=${encodeURIComponent(
+    `https://wa.me/593963226319?text=${encodeURIComponent(
       `Hola ATOMIC, quisiera cotizar: ${p.name} — Precio referencial: $${(p.basePrice * MARGIN).toFixed(2)}`
     )}`;
 

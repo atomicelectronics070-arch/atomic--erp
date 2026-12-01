@@ -81,7 +81,7 @@ export default function GeneradoresClient() {
       `*💰 TOTAL DEL COMBO:* $${totalPrice} USD (IVA Incluido)%0A%0A` +
       `_Deseo confirmar disponibilidad y tiempo de entrega._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

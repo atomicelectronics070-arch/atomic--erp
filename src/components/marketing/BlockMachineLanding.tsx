@@ -141,7 +141,7 @@ function ProductCardCarousel({ product: p }: { product: any }) {
 }
 
 export default function BlockMachineLanding({ products }: { products: any[] }) {
-  const whatsappNumber = "593969043453";
+  const whatsappNumber = "593963226319";
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hola Atomic, deseo asesoría técnica especializada y cotización completa sobre las Plantas Industriales de Bloques y Adoquines.')}`;
 
   // State for ROI Calculator
@@ -560,7 +560,7 @@ export default function BlockMachineLanding({ products }: { products: any[] }) {
                 </div>
 
                 <a
-                  href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola Atomic, estuve viendo el video de demostración de la bloquera ${machineVideos[selectedVideoModel].model} y requiero asesoría técnica y cotización.`)}`}
+                  href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola Atomic, estuve viendo el video de demostración de la bloquera ${machineVideos[selectedVideoModel].model} y requiero asesoría técnica y cotización.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black font-black text-xs uppercase tracking-widest rounded-2xl transition-all duration-300 flex items-center justify-center space-x-2 shadow-[0_0_20px_rgba(245,158,11,0.3)]"

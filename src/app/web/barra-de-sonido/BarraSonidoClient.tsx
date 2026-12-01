@@ -140,7 +140,7 @@ export default function BarraSonidoClient() {
 
   const whatsappUrl = useMemo(() => {
     const text = `Hola Atomic, vengo de la página oficial de la *Barra de Sonido 1 HORA BOC241N*. Me interesa aprovechar el precio de lanzamiento de *$${productPrice.toFixed(2)} + IVA* (con 8 modos RGB, 10W y 3 años de garantía). ¿En qué tiempo me la entregan y cuáles son los métodos de pago?`
-    return `https://wa.me/593969043453?text=${encodeURIComponent(text)}`
+    return `https://wa.me/593963226319?text=${encodeURIComponent(text)}`
   }, [productPrice])
 
   return (

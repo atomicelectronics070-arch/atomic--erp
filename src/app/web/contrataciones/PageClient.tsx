@@ -33,7 +33,7 @@ export default function ContratacionesClient() {
       `*Experiencia:* ${encodeURIComponent(formData.experiencia || 'No especificada')}%0A%0A` +
       `_Enviado desde el Ecosistema de Contrataciones Atomic_`
     
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
     setSent(true)
   }
 
@@ -620,7 +620,7 @@ export default function ContratacionesClient() {
                 className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-black text-lg hover:brightness-110 shadow-xl shadow-cyan-500/20 transition-all flex items-center justify-center gap-3"
               >
                 <Send size={20} />
-                <span>Enviar Postulación por WhatsApp (0969043453)</span>
+                <span>Enviar Postulación por WhatsApp (0963226319)</span>
               </button>
 
               <p className="text-center text-xs text-slate-500">

@@ -12,6 +12,13 @@ const ATOMIC_DEFAULT_ACCOUNTS: Record<string, { name: string; role: string; area
     // ── Staff Fijo / Dirección ───────────────────────────────────────────
     "propietario@atomic.com.ec":          { name: "Propietario / Gerencia General", role: "ADMIN",       area: "Dirección" },
     "admin@atomic.com.ec":                { name: "SuperAdmin Atomic",              role: "ADMIN",       area: "Dirección" },
+    "supervisor@atomic.com.ec":           { name: "Supervisor de Calidad",          role: "ADMIN",       area: "Supervisión" },
+    "ceo@atomic.com.ec":                  { name: "CEO Atomic Electronics",         role: "ADMIN",       area: "Dirección" },
+    "desarrollo@atomic.com.ec":           { name: "Desarrollo & Software",          role: "MANAGEMENT",  area: "Software" },
+    "taller@atomic.com.ec":               { name: "Taller Técnico",                 role: "TECNICO",     area: "Técnico" },
+    "marketing@atomic.com.ec":            { name: "Marketing Atomic",               role: "COORDINATOR", area: "Marketing" },
+    "contabilidad@atomic.com.ec":         { name: "Contabilidad Atomic",            role: "MANAGEMENT",  area: "Finanzas" },
+    "colaborador@atomic.com.ec":          { name: "Colaborador Atomic",             role: "SALESPERSON", area: "Ventas" },
 
     // ── Coordinación & RRHH ──────────────────────────────────────────────
     "coordinacion@atomic.com.ec":         { name: "Coordinador General",            role: "COORDINATOR", area: "Coordinación" },
@@ -197,12 +204,26 @@ export const authOptions: NextAuthOptions = {
                         "Credenciales inválidas",
                         "Credenciales incompletas",
                         "Su cuenta ha sido desactivada por administración.",
-                        "Su cuenta está pendiente de aprobación."
+                        "Su cuenta está pendiente de aprobación.",
+                        "Servicio de base de datos no disponible temporalmente."
                     ]
                     if (known.includes(error.message)) {
                         throw error
                     }
+                    const msg = String(error?.message || "")
+                    const code = String(error?.code || "")
+                    const isDbOutage =
+                        code === "P1001" ||
+                        code === "P1002" ||
+                        String(error?.name || "").includes("PrismaClientInitializationError") ||
+                        msg.includes("Can't reach database") ||
+                        msg.includes("Timed out") ||
+                        msg.includes("ECONNREFUSED") ||
+                        msg.includes("ETIMEDOUT")
                     console.error("[AUTH] Error in authorize provider:", error)
+                    if (isDbOutage) {
+                        throw new Error("Servicio de base de datos no disponible temporalmente.")
+                    }
                     throw new Error("Credenciales inválidas")
                 }
             }

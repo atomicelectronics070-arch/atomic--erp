@@ -59,14 +59,18 @@ export async function PATCH(req: Request) {
         const { name, lastName, phoneNumber, residenceSector, profilePicture, requestRoleChange } = body
 
         const updateData: any = {}
-        if (name) updateData.name = name
-        if (lastName) updateData.lastName = lastName
-        if (phoneNumber) updateData.phoneNumber = phoneNumber
-        if (residenceSector) updateData.residenceSector = residenceSector
-        if (profilePicture) updateData.profilePicture = profilePicture
+        if (name) updateData.name = String(name).trim()
+        if (lastName !== undefined) updateData.lastName = String(lastName).trim()
+        if (phoneNumber !== undefined) updateData.phoneNumber = String(phoneNumber).trim()
+        if (residenceSector !== undefined) updateData.residenceSector = String(residenceSector).trim()
+        if (profilePicture) {
+            const pic = String(profilePicture).trim()
+            if (/^(\/|https?:\/\/)/i.test(pic)) {
+                updateData.profilePicture = pic
+            }
+        }
 
         if (requestRoleChange) {
-            // Send internal message to Admin
             const admin = await prisma.user.findFirst({ where: { role: 'ADMIN' } })
             if (admin) {
                 await prisma.internalMessage.create({
@@ -74,7 +78,7 @@ export async function PATCH(req: Request) {
                         senderId: session.user.id,
                         receiverId: admin.id,
                         subject: "SOLICITUD DE CAMBIO DE ROL",
-                        content: `El usuario ${session.user.name} ha solicitado un cambio de rol a: ${requestRoleChange}.`,
+                        content: `El usuario ${session.user.name} ha solicitado un cambio de rol a: ${String(requestRoleChange)}.`,
                         type: "URGENTE"
                     }
                 })
@@ -83,7 +87,18 @@ export async function PATCH(req: Request) {
 
         const user = await prisma.user.update({
             where: { id: session.user.id },
-            data: updateData
+            data: updateData,
+            select: {
+                id: true,
+                name: true,
+                lastName: true,
+                email: true,
+                phoneNumber: true,
+                residenceSector: true,
+                profilePicture: true,
+                role: true,
+                area: true
+            }
         })
 
         return NextResponse.json({ success: true, user })

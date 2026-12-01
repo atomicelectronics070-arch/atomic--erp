@@ -39,9 +39,12 @@ export async function GET(req: NextRequest) {
     if (!session?.user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
     const { searchParams } = new URL(req.url)
-    const email = searchParams.get("email") || session.user?.email || ""
+    const requestedEmail = (searchParams.get("email") || "").trim().toLowerCase()
+    const ownEmail = String(session.user.email || "").trim().toLowerCase()
+    const userRole = String((session.user as any)?.role || "").toUpperCase().split(",").map(r => r.trim())
+    const isDirector = userRole.includes("ADMIN") || userRole.includes("SUPER_ADMIN") || userRole.includes("MANAGEMENT")
+    const email = (requestedEmail && isDirector) ? requestedEmail : ownEmail
 
-    // Try to get from database
     let dbUser = null
     try {
         dbUser = await prisma.user.findUnique({
@@ -66,7 +69,7 @@ export async function GET(req: NextRequest) {
         avatar: cached.avatar || { gender: "hombre", hair: "corto", skin: "medium", clothes: "casual", emoji: "👾" }
     }
 
-    return NextResponse.json({ success: true, profile, allProfiles: profilesCache })
+    return NextResponse.json({ success: true, profile })
 }
 
 export async function POST(req: NextRequest) {
@@ -77,6 +80,10 @@ export async function POST(req: NextRequest) {
         const body = await req.json()
         const userEmail = session.user?.email || ""
 
+        const rawResume = typeof body.resumeUrl === "string" && /^(\/|https?:\/\/)/i.test(body.resumeUrl.trim())
+            ? body.resumeUrl.trim()
+            : null
+
         const updatedProfile = {
             fullName: body.fullName || (session.user as any)?.name || "",
             email: userEmail,
@@ -84,15 +91,14 @@ export async function POST(req: NextRequest) {
             hasComputer: body.hasComputer ?? true,
             city: body.city || "",
             schedule: body.schedule || "08:00 - 17:00",
-            resumeUrl: body.resumeUrl || null,
-            hasResume: body.hasResume ?? false,
+            resumeUrl: rawResume,
+            hasResume: Boolean(rawResume || body.hasResume),
             avatar: body.avatar || { gender: "hombre", hair: "corto", skin: "medium", clothes: "casual", emoji: "👾" },
             updatedAt: new Date().toISOString()
         }
 
         profilesCache[userEmail] = updatedProfile
 
-        // Update database if possible
         try {
             await prisma.user.update({
                 where: { email: userEmail },
@@ -106,7 +112,7 @@ export async function POST(req: NextRequest) {
             })
         } catch (_) {}
 
-        return NextResponse.json({ success: true, profile: updatedProfile, allProfiles: profilesCache })
+        return NextResponse.json({ success: true, profile: updatedProfile })
     } catch (e: any) {
         return NextResponse.json({ error: e.message }, { status: 500 })
     }

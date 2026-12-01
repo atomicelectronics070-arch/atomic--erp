@@ -289,7 +289,7 @@ export default function CamarasExteriorClient() {
   const [selectedProduct, setSelectedProduct] = useState<CameraProduct>(CAMERAS_EXTERIOR[0])
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
-  const whatsappBaseUrl = "https://wa.me/593969043453"
+  const whatsappBaseUrl = "https://wa.me/593963226319"
 
   const buildWhatsAppLink = (productName: string, price: number) => {
     const text = encodeURIComponent(

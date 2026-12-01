@@ -56,7 +56,7 @@ export default function PanelesRanuradosClient({ initialProducts }: { initialPro
   const calculatedTotal = (unitsNeeded * unitPrice).toFixed(2)
 
   // Official contact from user banners
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   const ALL_PRODUCTS: ProductItem[] = [

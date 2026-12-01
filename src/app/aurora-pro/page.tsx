@@ -121,7 +121,7 @@ export default function AuroraProPage() {
           </span>
         </div>
         <a
-          href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quiero%20comprar%20la%20Camara%20Doble%20Lente%20PIP%20Full-Color%20Exterior%20($63.77%20en%20combo%20o%20con%20instalacion)"
+          href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quiero%20comprar%20la%20Camara%20Doble%20Lente%20PIP%20Full-Color%20Exterior%20($63.77%20en%20combo%20o%20con%20instalacion)"
           target="_blank"
           rel="noreferrer"
           className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all hover:scale-105 shadow-md shadow-emerald-500/20"
@@ -232,7 +232,7 @@ export default function AuroraProPage() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20adquirir%20la%20Camara%20Doble%20Lente%20PIP%20($63.77%20en%20combo%20de%203%20o%20con%20instalacion%20de%20$20.99).%20Por%20favor%20asesorarme."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20adquirir%20la%20Camara%20Doble%20Lente%20PIP%20($63.77%20en%20combo%20de%203%20o%20con%20instalacion%20de%20$20.99).%20Por%20favor%20asesorarme."
               target="_blank"
               rel="noreferrer"
               className="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-black uppercase tracking-wider text-sm transition-all hover:scale-102 shadow-lg shadow-emerald-500/30 cursor-pointer"
@@ -318,7 +318,7 @@ export default function AuroraProPage() {
               </ul>
             </div>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quiero%20comprar%201%20Camara%20Doble%20Lente%20PIP%20a%20$69.90%20USD."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quiero%20comprar%201%20Camara%20Doble%20Lente%20PIP%20a%20$69.90%20USD."
               target="_blank"
               rel="noreferrer"
               className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider text-center transition-colors block"
@@ -351,7 +351,7 @@ export default function AuroraProPage() {
               </ul>
             </div>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20comprar%20el%20Pack%20de%203%20Camaras%20Doble%20Lente%20PIP%20a%20$63.77%20USD%20cada%20una."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20comprar%20el%20Pack%20de%203%20Camaras%20Doble%20Lente%20PIP%20a%20$63.77%20USD%20cada%20una."
               target="_blank"
               rel="noreferrer"
               className="w-full py-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs uppercase tracking-wider text-center transition-all shadow-lg block"
@@ -381,7 +381,7 @@ export default function AuroraProPage() {
               </ul>
             </div>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20cotizar%20la%20Camara%20Doble%20Lente%20con%20servicio%20de%20instalacion%20incluida%20(+$20.99)."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20cotizar%20la%20Camara%20Doble%20Lente%20con%20servicio%20de%20instalacion%20incluida%20(+$20.99)."
               target="_blank"
               rel="noreferrer"
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider text-center transition-colors block"
@@ -424,7 +424,7 @@ export default function AuroraProPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quiero%20solicitar%20la%20Camara%20Doble%20Lente%20PIP%20Full%20Color%20Exterior%20($63.77%20en%20combo%20o%20con%20instalacion)."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quiero%20solicitar%20la%20Camara%20Doble%20Lente%20PIP%20Full%20Color%20Exterior%20($63.77%20en%20combo%20o%20con%20instalacion)."
               target="_blank"
               rel="noreferrer"
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-black uppercase tracking-wider text-sm transition-all hover:scale-105 shadow-xl shadow-emerald-500/30"

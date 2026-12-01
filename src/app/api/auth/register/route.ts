@@ -7,18 +7,18 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp/service"
 export async function POST(req: Request) {
     try {
         const body: any = await req.json()
-        const { name, email: rawEmail, password, role } = body
+        const { name, lastName, cedula: rawCedula, phone, email: rawEmail, password, role } = body
         const email = rawEmail?.trim().toLowerCase()
 
-        // Validaciones básicas — solo Nombre, Email, Contraseña
+        // Validaciones básicas
         if (!name?.trim()) {
             return NextResponse.json({ error: "El nombre es obligatorio" }, { status: 400 })
         }
         if (!email || !email.includes("@")) {
             return NextResponse.json({ error: "Ingresa un correo electrónico válido" }, { status: 400 })
         }
-        if (!password || password.length < 6) {
-            return NextResponse.json({ error: "La contraseña debe tener al menos 6 caracteres" }, { status: 400 })
+        if (!password || String(password).length < 8) {
+            return NextResponse.json({ error: "La contraseña debe tener al menos 8 caracteres" }, { status: 400 })
         }
 
         // Verificar si ya existe el email
@@ -29,50 +29,48 @@ export async function POST(req: Request) {
 
         const passwordHash = await bcrypt.hash(password, 10)
 
-        // Todos los nuevos registros son SALESPERSON y APPROVED automáticamente
-        const assignedRole = "SALESPERSON"
-        const initialStatus = "APPROVED"
+        const ALLOWED_SIGNUP_ROLES = new Set(["CONSUMIDOR", "USER", "SALESPERSON", "TECNICO", "ACADEMIA"])
+        const rawRole = String(role || "CONSUMIDOR").trim().toUpperCase()
+        const assignedRole = ALLOWED_SIGNUP_ROLES.has(rawRole) ? rawRole : "CONSUMIDOR"
+        const isPublicConsumer = assignedRole === "CONSUMIDOR" || assignedRole === "USER" || assignedRole === "ACADEMIA"
+        const initialStatus = isPublicConsumer ? "APPROVED" : "PENDING"
 
-        // Generar cédula única interna — sin pedirla al usuario
-        const cedula = `AUTO-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
+        const cedula = rawCedula?.trim() || `REG-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
 
         const user = await prisma.user.create({
             data: {
                 name: name.trim(),
-                lastName: "",
+                lastName: (lastName || "").trim(),
                 cedula,
+                phoneNumber: phone ? String(phone).trim() : null,
                 email,
                 passwordHash,
                 status: initialStatus,
                 role: assignedRole,
-                isActive: true,
-                profileData: `Registro automático | Rol: Asesor de Ventas`,
+                isActive: isPublicConsumer,
+                profileData: `Registro web | Rol solicitado: ${assignedRole}`,
             },
         })
 
-        // ── Notificación al Admin por WhatsApp con links de acción ──────────────
-        const baseUrl = process.env.NEXTAUTH_URL || "https://atomic-erp.vercel.app"
-        const approveUrl = `${baseUrl}/api/auth/manage-user?action=approve&userId=${user.id}&token=${process.env.ADMIN_ACTION_TOKEN || "atomic-admin-2026"}`
-        const rejectUrl = `${baseUrl}/api/auth/manage-user?action=reject&userId=${user.id}&token=${process.env.ADMIN_ACTION_TOKEN || "atomic-admin-2026"}`
+        // ── Notificación al Admin por WhatsApp solo con ADMIN_ACTION_TOKEN configurado ──
+        const adminPhone = process.env.ADMIN_PHONE || "593969043453"
+        const actionToken = process.env.ADMIN_ACTION_TOKEN
+        const baseUrl = process.env.NEXTAUTH_URL || "https://atomiccotizador.shop"
+        const linksText = actionToken
+            ? `\n\n🟢 *APROBAR:* ${baseUrl}/api/auth/manage-user?action=approve&userId=${user.id}&token=${encodeURIComponent(actionToken)}\n🔴 *RECHAZAR:* ${baseUrl}/api/auth/manage-user?action=reject&userId=${user.id}&token=${encodeURIComponent(actionToken)}`
+            : ""
 
-        const adminPhone = process.env.ADMIN_PHONE || "593984252528"
         const adminMsg =
             `🔔 *NUEVO REGISTRO ATOMIC ERP*\n\n` +
             `👤 *Nombre:* ${user.name}\n` +
             `📧 *Email:* ${user.email}\n` +
-            `🎭 *Rol:* Asesor de Ventas\n` +
-            `✅ *Estado:* Aprobado automáticamente\n\n` +
-            `━━━━━━━━━━━━━━━\n` +
-            `🟢 *MANTENER CUENTA:*\n${approveUrl}\n\n` +
-            `🔴 *RECHAZAR Y ELIMINAR:*\n${rejectUrl}\n` +
-            `━━━━━━━━━━━━━━━\n` +
-            `_El usuario ya puede acceder al sistema._`
+            `🎭 *Rol:* ${assignedRole}\n` +
+            `📌 *Estado:* ${initialStatus}${linksText}`
 
         try {
             await sendWhatsAppMessage(adminPhone, adminMsg)
         } catch (e) {
             console.error("WhatsApp Admin Notify Error:", e)
-            // No fallar el registro si WhatsApp falla
         }
 
         return NextResponse.json({

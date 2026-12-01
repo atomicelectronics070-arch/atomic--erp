@@ -160,9 +160,14 @@ export function resolveSupplierDetails(
     };
 }
 
+import { requireDirector } from "@/lib/auth/guards";
+
 // GET /api/admin/confidential-supplier-products
 export async function GET(req: NextRequest) {
     try {
+        const auth = await requireDirector();
+        if (!auth.ok) return auth.response;
+
         const { searchParams } = new URL(req.url);
         const search = (searchParams.get("search") || "").trim();
         const providerFilter = (searchParams.get("provider") || "").trim();

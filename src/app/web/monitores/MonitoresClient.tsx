@@ -199,7 +199,7 @@ export default function MonitoresClient({ products }: MonitoresClientProps) {
   const [activeItemSku, setActiveItemSku] = useState<string>("MONASUVY279HGR")
   const [addedSku, setAddedSku] = useState<string | null>(null)
 
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   const activeMonitor = MONITORS_DATA.find(m => m.sku === activeItemSku) || MONITORS_DATA[0]

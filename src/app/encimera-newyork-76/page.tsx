@@ -73,7 +73,7 @@ export default function EncimeraNewYork76Page() {
       `💰 *Total Final:* $${finalPrice} USD\n\n` +
       `📍 Por favor coordinar disponibilidad y despacho en mi ciudad.`
     );
-    return `https://wa.me/593969043453?text=${text}`;
+    return `https://wa.me/593963226319?text=${text}`;
   };
 
   const FAQS = [
@@ -575,7 +575,7 @@ export default function EncimeraNewYork76Page() {
             Distribuidor Oficial de Tecnología y Electrodomésticos. Garantía directa y envíos asegurados a todo el país.
           </p>
           <div className="flex flex-wrap justify-center gap-6 font-mono text-[11px] text-slate-400 pt-2">
-            <a href="https://wa.me/593969043453" target="_blank" rel="noreferrer" className="hover:text-amber-400">
+            <a href="https://wa.me/593963226319" target="_blank" rel="noreferrer" className="hover:text-amber-400">
               📞 WhatsApp: +593 96 904 3453
             </a>
             <Link href="/web" className="hover:text-amber-400">

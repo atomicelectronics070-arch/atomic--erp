@@ -170,7 +170,7 @@ const CATALOG: AppleProduct[] = [
   }
 ];
 
-const WA_NUMBER = "593969043453";
+const WA_NUMBER = "593963226319";
 
 export default function IphoneClient() {
   const [search, setSearch] = useState("");

@@ -35,7 +35,7 @@ export default function AnkerSolixClient({ dbProduct }: { dbProduct: DbProduct |
   const offerPrice = 380.00
   const savings = regularPrice - offerPrice // $40 OFF
 
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   const IMAGES = [

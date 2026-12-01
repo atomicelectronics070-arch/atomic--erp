@@ -209,7 +209,7 @@ export default function CarrosIndustrialesClient({ initialProducts }: { initialP
     setTimeout(() => setAddedItem(null), 2500)
   }
 
-  const salesPhone = "593969043453"
+  const salesPhone = "593963226319"
 
   return (
     <div className="min-h-screen bg-[#070b14] text-slate-100 font-sans selection:bg-yellow-400 selection:text-black relative overflow-x-hidden">

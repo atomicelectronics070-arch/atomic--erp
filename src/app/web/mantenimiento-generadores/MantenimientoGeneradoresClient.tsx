@@ -154,7 +154,7 @@ const FAQS = [
 export default function MantenimientoGeneradoresClient() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
-  const whatsappBaseUrl = "https://wa.me/593969043453"
+  const whatsappBaseUrl = "https://wa.me/593963226319"
   const whatsappUrl = `${whatsappBaseUrl}?text=${encodeURIComponent(
     "¡Hola ATOMIC Soluciones Energéticas! ⚡ Deseo agendar el *Mantenimiento Preventivo de mi Generador Eléctrico* ($50 servicio básico). Por favor indíquenme disponibilidad para coordinar la revisión. 🛠️"
   )}`

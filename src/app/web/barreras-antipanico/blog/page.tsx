@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, ShieldAlert, Wrench, Share2, Instagram, Facebook, Youtube } from 'lucide-react';
+import { ArrowLeft, CheckCircle, ShieldAlert, Wrench } from 'lucide-react';
 
 export const metadata = {
     title: 'Guía Definitiva de Barreras Antipánico | Modelos y Servicios de Instalación',

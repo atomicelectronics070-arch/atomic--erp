@@ -11,8 +11,8 @@ import {
 import PermanentSocialBar from "@/components/PermanentSocialBar"
 
 export default function SantiagoGuzmanClient() {
-  const officialPhone = "593980319050"
-  const formattedPhone = "098 031 9050"
+  const officialPhone = "593981797384"
+  const formattedPhone = "098 179 7384"
 
   const PILARES = [
     {

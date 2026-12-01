@@ -61,10 +61,11 @@ export default function CartPage() {
   useEffect(() => {
     const fetchSuggested = async () => {
       try {
-        const res = await fetch("/api/products?limit=8");
+        const res = await fetch("/api/web/products?pageSize=8");
         if (res.ok) {
           const data = await res.json();
-          setSuggestedProducts(data.filter((p: any) => !items.some((it) => it.id === p.id)).slice(0, 4));
+          const list = Array.isArray(data?.products) ? data.products : Array.isArray(data) ? data : [];
+          setSuggestedProducts(list.filter((p: any) => !items.some((it) => it.id === p.id)).slice(0, 4));
         }
       } catch (e) {
         console.error("Error fetching suggestions:", e);
@@ -268,7 +269,7 @@ export default function CartPage() {
       message += `_Deseo confirmar el pago y coordinar el despacho inmediato._`;
 
       const encodedMessage = encodeURIComponent(message);
-      window.open(`https://wa.me/593969043453?text=${encodedMessage}`, "_blank");
+      window.open(`https://wa.me/593963226319?text=${encodedMessage}`, "_blank");
     } catch (err: any) {
       alert(err.message || "Error al procesar el pedido.");
     } finally {

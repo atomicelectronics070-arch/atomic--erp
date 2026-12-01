@@ -16,7 +16,7 @@ export default function TiendaOnlineClient() {
       `*Ubicación de Reunión:* Oficina El Labrador, Quito o Videollamada Online%0A%0A` +
       `_Deseo recibir una propuesta personalizada para digitalizar mi negocio._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

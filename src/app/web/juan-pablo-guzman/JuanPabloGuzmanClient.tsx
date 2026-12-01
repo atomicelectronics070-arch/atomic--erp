@@ -86,7 +86,7 @@ const LAWS_OF_POWER = [
 
 export default function JuanPabloGuzmanClient() {
   const [selectedLaw, setSelectedLaw] = useState<number>(1)
-  const officialPhone = "593980319050"
+  const officialPhone = "593969043453"
 
   const activeLawData = LAWS_OF_POWER.find(l => l.number === selectedLaw) || LAWS_OF_POWER[0]
 

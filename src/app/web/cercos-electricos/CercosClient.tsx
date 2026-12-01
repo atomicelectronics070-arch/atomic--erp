@@ -156,7 +156,7 @@ const CERCO_KITS: CercoKit[] = [
   }
 ];
 
-const WA_NUMBER = "593969043453";
+const WA_NUMBER = "593963226319";
 
 export default function CercosClient() {
   const [selectedKit, setSelectedKit] = useState<CercoKit | null>(null);

@@ -1,9 +1,13 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireAdmin } from "@/lib/auth/guards"
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireAdmin();
+        if (!auth.ok) return auth.response;
+
         const { confirm } = await req.json();
         
         if (confirm !== "BORRAR_TODO_EL_CATALOGO") {

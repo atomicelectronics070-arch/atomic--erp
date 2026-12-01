@@ -70,7 +70,7 @@ function ProductCard({ p, onSelect }: { p: Product; onSelect: (p: Product) => vo
 
   const badge = platformBadges[platform] || platformBadges.Otro;
 
-  const waBase = 'https://wa.me/593969043453';
+  const waBase = 'https://wa.me/593963226319';
   const msg = `Hola ATOMIC GAMING! Estoy interesado/a en:\n\n🎮 *${p.name}*\n💰 Precio: $${p.price.toFixed(2)}\n\n¿Tienen disponibilidad para entrega inmediata?`;
   const waUrl = `${waBase}?text=${encodeURIComponent(msg)}`;
 
@@ -185,7 +185,7 @@ export default function MandosClient({ products }: { products: Product[] }) {
     });
   }, [products, platformFilter, search]);
 
-  const waBase = 'https://wa.me/593969043453';
+  const waBase = 'https://wa.me/593963226319';
 
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-blue-500/30">
@@ -218,7 +218,7 @@ export default function MandosClient({ products }: { products: Product[] }) {
               ✅ Garantía de Fábrica Directa
             </div>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC%20GAMING!%20Quisiera%20asesor%C3%ADa%20para%20comprar%20un%20mando"
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC%20GAMING!%20Quisiera%20asesor%C3%ADa%20para%20comprar%20un%20mando"
               target="_blank"
               rel="noreferrer"
               className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-full font-bold uppercase tracking-wider transition-all shadow-lg shadow-blue-500/20"
@@ -297,7 +297,7 @@ export default function MandosClient({ products }: { products: Product[] }) {
               Contamos con stock en bodega constante y pedidos especiales directos. Escríbenos por WhatsApp y te enviamos fotos reales y cotización inmediata.
             </p>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quisiera%20consultar%20por%20un%20mando%20o%20accesorio%20gaming%20espec%C3%ADfico"
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quisiera%20consultar%20por%20un%20mando%20o%20accesorio%20gaming%20espec%C3%ADfico"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-3 px-10 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-full transition-all shadow-xl shadow-blue-500/30 hover:scale-105"

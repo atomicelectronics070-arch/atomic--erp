@@ -85,7 +85,7 @@ export default function VideoporterosClient() {
       `*Garantía:* 1 Año Oficial Atomic Security\n\n` +
       `_Deseo consultar sobre instalación en mi domicilio u oficina en Ecuador._`
 
-    window.open(`https://wa.me/593969043453?text=${encodeURIComponent(msg)}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${encodeURIComponent(msg)}`, '_blank')
   }
 
   return (
@@ -256,7 +256,7 @@ export default function VideoporterosClient() {
       {/* Footer */}
       <footer className="mt-20 border-t border-white/10 py-12 text-center text-slate-500 text-xs">
         <p>© 2026 ATOMIC Electronics Ecuador. Videoporteros, Intercomunicadores y Control de Acceso.</p>
-        <p className="mt-2 text-slate-600">Av. Amazonas, Quito, Ecuador • WhatsApp Oficial: 0969043453</p>
+        <p className="mt-2 text-slate-600">Av. Amazonas, Quito, Ecuador • WhatsApp Oficial: 0963226319</p>
       </footer>
     </div>
   )

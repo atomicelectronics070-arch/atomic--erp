@@ -68,7 +68,7 @@ export default function MonitoresClient() {
       `*Garantía:* 1 Año Oficial Dahua / Atomic%0A%0A` +
       `_Deseo confirmar el pedido con entrega inmediata._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

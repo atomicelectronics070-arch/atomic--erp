@@ -78,7 +78,7 @@ export default function BajoPedidoPage() {
       `${notes.trim() ? `📝 *Detalles Técnicos:* ${notes.trim()}\n` : ""}\n` +
       `_Deseo cotización formal con aranceles, seguro y entrega directa en Ecuador._`
     );
-    window.open(`https://wa.me/593969043453?text=${msg}`, "_blank");
+    window.open(`https://wa.me/593963226319?text=${msg}`, "_blank");
   };
 
   return (

@@ -94,7 +94,7 @@ export default function AppleClient() {
       `🛡️ *Garantía:* 1 Año Oficial Apple & ATOMIC Ecuador\n\n` +
       `¿Tienen disponibilidad para entrega o envío a mi ciudad?`
     )
-    return `https://wa.me/593969043453?text=${text}`
+    return `https://wa.me/593963226319?text=${text}`
   }
 
   // Toggle compare item
@@ -175,7 +175,7 @@ export default function AppleClient() {
             )}
 
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20asesoria%20especializada%20en%20equipos%20Apple%20(MacBook,%20iPhone,%20iPad,%20Watch)."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20asesoria%20especializada%20en%20equipos%20Apple%20(MacBook,%20iPhone,%20iPad,%20Watch)."
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-extrabold text-xs uppercase tracking-wider font-heading shadow-md flex items-center gap-2 transition-all cursor-pointer"

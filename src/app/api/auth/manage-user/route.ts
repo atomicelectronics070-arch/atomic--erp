@@ -1,30 +1,32 @@
 export const dynamic = 'force-dynamic'
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { escapeHtml } from "@/lib/auth/guards"
+import crypto from "crypto"
 
-/**
- * GET /api/auth/manage-user?action=approve|reject&userId=xxx&token=yyy
- * 
- * Endpoint de acción directa — se envía por WhatsApp como link al admin.
- * No requiere sesión, usa token secreto de admin en la URL.
- */
 export async function GET(req: Request) {
     try {
         const { searchParams } = new URL(req.url)
-        const action = searchParams.get("action")     // "approve" | "reject"
+        const action = searchParams.get("action")
         const userId = searchParams.get("userId")
-        const token  = searchParams.get("token")
+        const token  = searchParams.get("token") || ""
 
-        // Validar token de seguridad
-        const validToken = process.env.ADMIN_ACTION_TOKEN || "atomic-admin-2026"
-        if (token !== validToken) {
+        const validToken = process.env.ADMIN_ACTION_TOKEN
+        const tokenValid = Boolean(
+            validToken &&
+            validToken.length >= 16 &&
+            token.length === validToken.length &&
+            crypto.timingSafeEqual(Buffer.from(token), Buffer.from(validToken))
+        )
+
+        if (!tokenValid) {
             return new Response(`
                 <!DOCTYPE html>
                 <html lang="es">
                 <head><meta charset="UTF-8"><title>ATOMIC — Acceso Denegado</title>
                 <style>body{background:#0a0a0a;color:#f87171;font-family:monospace;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}h1{font-size:2rem}p{color:#94a3b8;margin-top:1rem}</style>
                 </head>
-                <body><div><h1>🔒 Token Inválido</h1><p>El enlace de acción no es válido o ha expirado.</p></div></body>
+                <body><div><h1>🔒 Token Inválido</h1><p>El enlace de acción no es válido o no está configurado.</p></div></body>
                 </html>
             `, { headers: { "Content-Type": "text/html" }, status: 403 })
         }
@@ -54,6 +56,9 @@ export async function GET(req: Request) {
             `, { headers: { "Content-Type": "text/html" }, status: 404 })
         }
 
+        const safeName = escapeHtml(user.name || "Usuario")
+        const safeEmail = escapeHtml(user.email)
+
         if (action === "approve") {
             await prisma.user.update({
                 where: { id: userId },
@@ -77,10 +82,10 @@ export async function GET(req: Request) {
                     <div class="card">
                         <div style="font-size:3rem">✅</div>
                         <h1>Cuenta Aprobada</h1>
-                        <p class="name">${user.name || "Usuario"}</p>
-                        <p class="email">${user.email}</p>
-                        <div class="badge">SALESPERSON · ACTIVO</div>
-                        <p style="color:#64748b;font-size:0.8rem;margin-top:1.5rem">La cuenta ya está activa y el usuario puede iniciar sesión en ATOMIC ERP.</p>
+                        <p class="name">${safeName}</p>
+                        <p class="email">${safeEmail}</p>
+                        <div class="badge">${escapeHtml(user.role)} · ACTIVO</div>
+                        <p style="color:#64748b;font-size:0.8rem;margin-top:1.5rem">La cuenta ya está activa en ATOMIC ERP.</p>
                     </div>
                 </body>
                 </html>
@@ -88,7 +93,10 @@ export async function GET(req: Request) {
         }
 
         if (action === "reject") {
-            await prisma.user.delete({ where: { id: userId } })
+            await prisma.user.update({
+                where: { id: userId },
+                data: { status: "REJECTED", isActive: false }
+            })
 
             return new Response(`
                 <!DOCTYPE html>
@@ -103,11 +111,10 @@ export async function GET(req: Request) {
                 </head>
                 <body>
                     <div class="card">
-                        <div style="font-size:3rem">🗑️</div>
-                        <h1>Cuenta Eliminada</h1>
-                        <p style="color:#94a3b8">El usuario <strong>${user.name || "desconocido"}</strong> (${user.email}) ha sido eliminado del sistema.</p>
-                        <div class="badge">RECHAZADO · ELIMINADO</div>
-                        <p style="color:#64748b;font-size:0.8rem;margin-top:1.5rem">La cuenta fue removida permanentemente de ATOMIC ERP.</p>
+                        <div style="font-size:3rem">🚫</div>
+                        <h1>Cuenta Desactivada</h1>
+                        <p style="color:#94a3b8">La cuenta <strong>${safeName}</strong> (${safeEmail}) ha sido rechazada y desactivada.</p>
+                        <div class="badge">RECHAZADO · INACTIVO</div>
                     </div>
                 </body>
                 </html>

@@ -78,7 +78,7 @@ export default function AutomatizacionClient() {
       (modTitle ? `*Interés Principal:* ${encodeURIComponent(modTitle)}%0A` : '') +
       `\nDeseo agendar una demo en vivo y activar el bot para mi negocio.`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

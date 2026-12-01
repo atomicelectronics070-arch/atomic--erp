@@ -303,36 +303,36 @@ export async function generateCategoryCatalogPDF(category: SuicideSquadCategoryL
 
         currentY += 22
 
-        // ── 6. ENLACES OFICIALES Y REDES SOCIALES (DATOS EXACTOS) ──
+        // ── 6. CANALES OFICIALES DE CONTACTO WHATSAPP (SOLO WHATSAPP) ──
         if (currentY > pageHeight - 35) {
             doc.addPage()
             currentY = 20
         }
 
         doc.setFillColor(15, 23, 42)
-        doc.roundedRect(marginLeft, currentY, contentWidth, 24, 2, 2, "F")
+        doc.roundedRect(marginLeft, currentY, contentWidth, 26, 2, 2, "F")
 
         doc.setTextColor(255, 255, 255)
         doc.setFont("helvetica", "bold")
         doc.setFontSize(8)
-        doc.text("CANALES DE CONTACTO DIRECTO & DEMOSTRACIONES EN VIVO", marginLeft + 4, currentY + 5)
+        doc.text("CONTACTO DIRECTO POR WHATSAPP ATOMIC", marginLeft + 4, currentY + 5)
 
         doc.setFont("helvetica", "normal")
         doc.setFontSize(6.5)
         doc.setTextColor(226, 232, 240)
 
-        // Column 1: WhatsApp y Tienda
-        doc.text("• WhatsApp Cotizaciones: +593 96 322 6319 / +593 99 904 7979", marginLeft + 4, currentY + 10)
-        doc.text("• Tienda & Catálogo Web: atomiccotizador.shop/bienvenida", marginLeft + 4, currentY + 14)
-        doc.text("• YouTube Capacitaciones: youtube.com/@atomicmenquantum", marginLeft + 4, currentY + 18)
+        // Column 1: Principales y Técnico
+        doc.text("• 1. Asesoría Automatizada (Principal): +593 96 322 6319", marginLeft + 4, currentY + 10)
+        doc.text("• 2. Asesoramiento Humano: +593 96 904 3453", marginLeft + 4, currentY + 14)
+        doc.text("• 3. Asesoramiento Técnico: +593 98 179 7384", marginLeft + 4, currentY + 18)
 
-        // Column 2: TikTok e Instagram
+        // Column 2: Coordinación, Multimedia y Web
         const midX = marginLeft + (contentWidth / 2) + 4
-        doc.text("• TikTok Jefe Técnico: tiktok.com/@santiagoguzman216", midX, currentY + 10)
-        doc.text("• Instagram Industrias: instagram.com/atomic_industries_26", midX, currentY + 14)
-        doc.text("• TikTok Atomic Home Unboxing: tiktok.com/@juanguzman35886", midX, currentY + 18)
+        doc.text("• 4. Coordinación: +593 98 031 9050", midX, currentY + 10)
+        doc.text("• 5. Multimedia: +593 98 947 6556", midX, currentY + 14)
+        doc.text("• Catálogo Web: atomiccotizador.shop/bienvenida", midX, currentY + 18)
 
-        currentY += 27
+        currentY += 29
 
         // ── 7. PIE DE PÁGINA FINAL ──
         doc.setTextColor(148, 163, 184)

@@ -712,7 +712,7 @@ export default function BarrerasVehicularesClient() {
       `💵 *Precio Oferta (+15% IVA):* $${product.priceWithVat.toFixed(2)} USD (Base: $${product.priceBaseWithoutVat.toFixed(2)} + IVA)\n\n` +
       `¿Me pueden brindar asesoría técnica y tiempo de entrega en Ecuador?`
     )
-    return `https://wa.me/593969043453?text=${text}`
+    return `https://wa.me/593963226319?text=${text}`
   }
 
   return (
@@ -767,7 +767,7 @@ export default function BarrerasVehicularesClient() {
               )}
             </Link>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20asesoria%20tecnica%20para%20instalacion%20de%20barreras%20vehiculares."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20asesoria%20tecnica%20para%20instalacion%20de%20barreras%20vehiculares."
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-black font-extrabold text-xs uppercase tracking-wider font-heading hover:brightness-110 shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition-all"
@@ -850,7 +850,7 @@ export default function BarrerasVehicularesClient() {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20una%20cotizacion%20tecnica%20de%20barreras%20vehiculares%20para%20mi%20proyecto."
+                href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20una%20cotizacion%20tecnica%20de%20barreras%20vehiculares%20para%20mi%20proyecto."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] text-white border border-white/20 font-bold text-sm uppercase tracking-widest font-heading transition-all flex items-center justify-center gap-2"
@@ -947,7 +947,7 @@ export default function BarrerasVehicularesClient() {
               </div>
               <div className="mt-6 sm:mt-0 shrink-0">
                 <a
-                  href="https://wa.me/593969043453?text=Hola%20ATOMIC,%20deseo%20informacion%20sobre%20accesorios%20y%20automatizacion%20de%20barreras%20(TAGs%20UHF,%20LPR,%20Radares)."
+                  href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20informacion%20sobre%20accesorios%20y%20automatizacion%20de%20barreras%20(TAGs%20UHF,%20LPR,%20Radares)."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 rounded-2xl bg-amber-500 text-black font-black text-xs uppercase tracking-widest font-heading hover:brightness-110 shadow-lg shadow-amber-500/20 inline-flex items-center gap-2"
@@ -1315,7 +1315,7 @@ export default function BarrerasVehicularesClient() {
             <span>•</span>
             <Link href="/web/camaras-hogar" className="hover:text-white transition-colors">Cámaras 4K</Link>
             <span>•</span>
-            <a href="https://wa.me/593969043453" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
+            <a href="https://wa.me/593963226319" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
               WhatsApp: +593 96 904 3453
             </a>
           </div>

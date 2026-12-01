@@ -14,7 +14,7 @@ import {
 // Landing page explicativa + catálogo de productos
 // ─────────────────────────────────────────────────────────────────────────────
 
-const WA = "593969043453";
+const WA = "593963226319";
 const waLink = (msg: string) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 
 const FEATURES = [

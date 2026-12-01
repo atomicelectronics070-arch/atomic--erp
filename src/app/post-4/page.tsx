@@ -11,9 +11,8 @@ import {
   Mail, 
   Send, 
   ArrowRight, 
-  Award, 
-  PlayCircle, 
-  Instagram
+  Award,
+  PlayCircle
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -181,24 +180,14 @@ export default function Post4LandingPage() {
         </div>
 
         <div className="flex items-center gap-4">
-          {isRegistered ? (
-            <a 
-              href="https://instagram.com" 
-              target="_blank" 
-              rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-white/20 text-xs font-mono font-bold text-neutral-300 hover:text-white transition-all"
-            >
-              <Instagram size={14} className="text-pink-400" />
-              <span className="hidden sm:inline">Sígueme en Instagram</span>
-            </a>
-          ) : (
-            <Link
-              href="/login"
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-white/20 text-xs font-mono font-bold text-neutral-300 hover:text-white transition-all"
-            >
-              <span>Acceso</span>
-            </Link>
-          )}
+          <a
+            href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Vi%20la%20gu%C3%ADa%20de%20cursos%20en%20el%20blog%20y%20deseo%20contacto."
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 hover:border-emerald-400 text-xs font-mono font-bold text-emerald-300 hover:text-white transition-all"
+          >
+            <span>Contacto WhatsApp</span>
+          </a>
         </div>
       </nav>
 

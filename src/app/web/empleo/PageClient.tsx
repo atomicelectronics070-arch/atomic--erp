@@ -107,7 +107,7 @@ export default function EmpleoLandingPage() {
 
                             <div className="shrink-0 w-full lg:w-auto flex flex-col sm:flex-row lg:flex-col gap-3">
                                 <a
-                                    href="https://wa.me/593989476556?text=Saludos%2C%20deseo%20postular%20directamente%20al%20Puesto%20Fijo%20Senior%20de%20%24450%20USD.%20Cuento%20con%20experiencia%20comercial%20demostrable%20y%20cartera%20de%20clientes."
+                                    href="https://wa.me/593963226319?text=Saludos%2C%20deseo%20postular%20directamente%20al%20Puesto%20Fijo%20Senior%20de%20%24450%20USD.%20Cuento%20con%20experiencia%20comercial%20demostrable%20y%20cartera%20de%20clientes."
                                     target="_blank"
                                     rel="noreferrer"
                                     className="px-6 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xl shadow-rose-950/60 hover:scale-102"
@@ -356,7 +356,7 @@ export default function EmpleoLandingPage() {
                                     </p>
                                 </div>
                                 <a 
-                                    href="https://wa.me/593989476556?text=Saludos%2C%20deseo%20activar%20mi%20participaci%C3%B3n%20en%20el%20Tablero%20de%20Puntos%20ATOMIC." 
+                                    href="https://wa.me/593963226319?text=Saludos%2C%20deseo%20activar%20mi%20participaci%C3%B3n%20en%20el%20Tablero%20de%20Puntos%20ATOMIC." 
                                     target="_blank" 
                                     rel="noreferrer"
                                     className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-xs uppercase tracking-wider shrink-0 transition-transform hover:scale-105 shadow-md shadow-cyan-950/60"

@@ -17,7 +17,7 @@ export default function PizarrasClient() {
       `*Precio Especial:* $1,890 USD (Incluye soporte de pared y lápices stylus)%0A%0A` +
       `_Deseo coordinar una demostración en vivo e información para facturación._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

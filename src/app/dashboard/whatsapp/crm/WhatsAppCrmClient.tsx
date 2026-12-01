@@ -1190,7 +1190,11 @@ export default function WhatsAppCrmClient() {
         fetchCredentials();
         fetchAdvisors();
         fetchCatalogSettings();
-        const interval = setInterval(fetchConversations, 3500);
+        const interval = setInterval(() => {
+            if (typeof document === 'undefined' || !document.hidden) {
+                fetchConversations();
+            }
+        }, 15000);
         return () => clearInterval(interval);
     }, [fetchConversations]);
 

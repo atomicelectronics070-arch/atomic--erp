@@ -76,7 +76,7 @@ export default function ScootersClient() {
       `*Garantía:* 1 Año Oficial Atomic%0A%0A` +
       `_Deseo confirmar la compra y solicitar entrega a domicilio con envío gratis._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

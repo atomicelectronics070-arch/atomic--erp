@@ -58,7 +58,7 @@ export default function EzvizH6cLanding() {
             <span>Ver Catálogo</span>
           </Link>
           <a
-            href="https://wa.me/593969043453?text=Hola!%20Deseo%20cotizar%20la%20C%C3%A1mara%20EZVIZ%20H6c%202K%204MP."
+            href="https://wa.me/593963226319?text=Hola!%20Deseo%20cotizar%20la%20C%C3%A1mara%20EZVIZ%20H6c%202K%204MP."
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all"
@@ -114,7 +114,7 @@ export default function EzvizH6cLanding() {
           {/* Action CTAs */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full">
             <a
-              href="https://wa.me/593969043453?text=Hola!%20Deseo%20adquirir%20la%20C%C3%A1mara%20EZVIZ%20H6c%202K%204MP%20con%20instalaci%C3%B3n."
+              href="https://wa.me/593963226319?text=Hola!%20Deseo%20adquirir%20la%20C%C3%A1mara%20EZVIZ%20H6c%202K%204MP%20con%20instalaci%C3%B3n."
               target="_blank"
               rel="noreferrer"
               className="group px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-black tracking-wider uppercase text-sm shadow-xl shadow-blue-500/25 transition-all duration-300 flex items-center justify-center gap-3"

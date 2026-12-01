@@ -1,80 +1,15 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-
-const VAULT_SETTING_KEY = "atomic_system_credentials_vault";
-
-// Pre-seeded passwords for official team members
-const KNOWN_NAMED_PASSWORDS: Record<string, string> = {
-    "kevinbarrera@atomicventas.com":      "Kevinventas2026",
-    "kevinestibenbarrera@gmail.com":      "Kevinventas2026",
-    "juanguzman@atomicsupervision.com":   "JuanSuper2026",
-    "atomic@industrias.ec":               "JuanSuper2026",
-    "juanguzman7100@gmail.com":           "JuanSuper2026",
-    "nicolascarrera@atomiclabs.com":      "NicolasCarrera2026",
-    "crisrivera@atomiccoordinacion.com":  "CrisRivera2026",
-    "luisasabando@atomicventas.com":      "LuisaVentas2026",
-    "luisasabando247@gmail.com":          "LuisaVentas2026",
-    "nuryvelasco@atomicventas.com":       "NuryVentas2026",
-    "nuryvelasco2005@gmail.com":          "NuryVentas2026",
-    "nuryv156@gmail.com":                 "NuryVentas2026",
-    "stefy@atomicedicion.com":            "StefyEdicion2026",
-    "stefy14nathy@gmail.com":             "StefyEdicion2026",
-    "propietario@atomic.com.ec":          "atomic2026",
-    "admin@atomic.com.ec":                "atomic2026",
-    "coordinacion@atomic.com.ec":         "atomic2026",
-    "software@atomic.com.ec":             "atomic2026",
-    "tecnico@atomic.com.ec":              "atomic2026",
-    "ventas@atomic.com.ec":               "atomic2026",
-};
-
-// Check if requester is Juan Pablo or authorized director
-function isAuthorizedMaster(session: any): boolean {
-    if (!session?.user) return false;
-    const email = String(session.user.email || "").toLowerCase();
-    const name = String(session.user.name || "").toLowerCase();
-    const role = String((session.user as any)?.role || "").toUpperCase();
-
-    const isJuanPablo = 
-        email.includes("juanguzman") || 
-        email.includes("atomic@industrias") || 
-        name.includes("juan pablo") || 
-        name.includes("juan guzman");
-
-    const isAdminOrManagement = 
-        role.includes("ADMIN") || 
-        role.includes("MANAGEMENT") || 
-        role.includes("COORDINATOR");
-
-    return isJuanPablo || isAdminOrManagement;
-}
+import { requireAdmin } from "@/lib/auth/guards";
 
 // GET /api/admin/system-credentials
 export async function GET() {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session || !isAuthorizedMaster(session)) {
-            return NextResponse.json({ error: "Acceso no autorizado. Exclusivo para Juan Pablo Guzmán / Dirección." }, { status: 403 });
-        }
+        const { response } = await requireAdmin();
+        if (response) return response;
 
-        // 1. Fetch vault stored plaintext passwords
-        const vaultSetting = await prisma.systemSetting.findUnique({
-            where: { key: VAULT_SETTING_KEY }
-        });
-
-        let vault: Record<string, string> = {};
-        if (vaultSetting?.value) {
-            try {
-                vault = JSON.parse(vaultSetting.value);
-            } catch (e) {
-                vault = {};
-            }
-        }
-
-        // 2. Fetch all users from database
         const users = await prisma.user.findMany({
             select: {
                 id: true,
@@ -87,7 +22,7 @@ export async function GET() {
                 cedula: true,
                 phoneNumber: true,
                 createdAt: true,
-                tempResetCode: true,
+                passwordHash: true,
             },
             orderBy: [
                 { role: "asc" },
@@ -95,29 +30,20 @@ export async function GET() {
             ]
         });
 
-        // 3. Merge with passwords
-        const result = users.map(u => {
-            const emailLower = (u.email || "").toLowerCase().trim();
-            const password = vault[emailLower] || 
-                             vault[u.id] || 
-                             KNOWN_NAMED_PASSWORDS[emailLower] || 
-                             "atomic2026";
-
-            return {
-                id: u.id,
-                name: u.name || "Sin Nombre",
-                lastName: u.lastName || "",
-                fullName: [u.name, u.lastName].filter(Boolean).join(" ") || "Sin Nombre",
-                email: u.email,
-                password,
-                role: u.role || "SALESPERSON",
-                status: u.status || "APPROVED",
-                isActive: u.isActive ?? true,
-                cedula: u.cedula || "",
-                phoneNumber: u.phoneNumber || "",
-                createdAt: u.createdAt
-            };
-        });
+        const result = users.map(u => ({
+            id: u.id,
+            name: u.name || "Sin Nombre",
+            lastName: u.lastName || "",
+            fullName: [u.name, u.lastName].filter(Boolean).join(" ") || "Sin Nombre",
+            email: u.email,
+            password: u.passwordHash ? "•••••••• (Configurada)" : "Sin contraseña",
+            role: u.role || "SALESPERSON",
+            status: u.status || "APPROVED",
+            isActive: u.isActive ?? true,
+            cedula: u.cedula || "",
+            phoneNumber: u.phoneNumber || "",
+            createdAt: u.createdAt
+        }));
 
         return NextResponse.json({
             success: true,
@@ -131,38 +57,22 @@ export async function GET() {
     }
 }
 
-// POST or PUT /api/admin/system-credentials (Inline edit or create)
+// POST /api/admin/system-credentials (Inline edit or create — ADMIN only)
 export async function POST(req: NextRequest) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session || !isAuthorizedMaster(session)) {
-            return NextResponse.json({ error: "Acceso no autorizado. Exclusivo para Juan Pablo Guzmán / Dirección." }, { status: 403 });
-        }
+        const { response } = await requireAdmin();
+        if (response) return response;
 
         const body = await req.json();
         const { action = "update", id, name, lastName, email, password, role, isActive, cedula, phoneNumber } = body;
 
-        // 1. Fetch current vault
-        const vaultSetting = await prisma.systemSetting.findUnique({
-            where: { key: VAULT_SETTING_KEY }
-        });
-
-        let vault: Record<string, string> = {};
-        if (vaultSetting?.value) {
-            try {
-                vault = JSON.parse(vaultSetting.value);
-            } catch (e) {
-                vault = {};
-            }
-        }
-
         if (action === "create") {
-            if (!email || !password) {
-                return NextResponse.json({ error: "Email y contraseña son obligatorios." }, { status: 400 });
+            if (!email || !password || String(password).trim().length < 8) {
+                return NextResponse.json({ error: "Email y contraseña (mínimo 8 caracteres) son obligatorios." }, { status: 400 });
             }
 
             const cleanEmail = email.trim().toLowerCase();
-            const cleanPassword = password.trim();
+            const cleanPassword = String(password).trim();
             const passwordHash = await bcrypt.hash(cleanPassword, 10);
 
             const newUser = await prisma.user.create({
@@ -179,16 +89,6 @@ export async function POST(req: NextRequest) {
                 }
             });
 
-            // Update vault with plaintext
-            vault[cleanEmail] = cleanPassword;
-            vault[newUser.id] = cleanPassword;
-
-            await prisma.systemSetting.upsert({
-                where: { key: VAULT_SETTING_KEY },
-                update: { value: JSON.stringify(vault), updatedAt: new Date() },
-                create: { key: VAULT_SETTING_KEY, value: JSON.stringify(vault) }
-            });
-
             return NextResponse.json({
                 success: true,
                 message: `Usuario ${cleanEmail} creado exitosamente con contraseña activa.`,
@@ -198,7 +98,7 @@ export async function POST(req: NextRequest) {
                     lastName: newUser.lastName,
                     fullName: [newUser.name, newUser.lastName].filter(Boolean).join(" "),
                     email: newUser.email,
-                    password: cleanPassword,
+                    password: "•••••••• (Configurada)",
                     role: newUser.role,
                     status: newUser.status,
                     isActive: newUser.isActive,
@@ -208,7 +108,6 @@ export async function POST(req: NextRequest) {
             });
         }
 
-        // Action === "update" (Inline edit)
         if (!id) {
             return NextResponse.json({ error: "Falta el ID del usuario a modificar." }, { status: 400 });
         }
@@ -221,8 +120,11 @@ export async function POST(req: NextRequest) {
         if (cedula !== undefined) updateData.cedula = cedula;
         if (phoneNumber !== undefined) updateData.phoneNumber = phoneNumber;
 
-        let cleanPassword = password ? String(password).trim() : null;
+        const cleanPassword = password ? String(password).trim() : null;
         if (cleanPassword) {
+            if (cleanPassword.length < 8) {
+                return NextResponse.json({ error: "La contraseña debe tener al menos 8 caracteres." }, { status: 400 });
+            }
             updateData.passwordHash = await bcrypt.hash(cleanPassword, 10);
         }
 
@@ -235,19 +137,6 @@ export async function POST(req: NextRequest) {
             data: updateData
         });
 
-        // If password was edited, persist plaintext into vault
-        if (cleanPassword) {
-            const userEmail = updatedUser.email.toLowerCase();
-            vault[userEmail] = cleanPassword;
-            vault[updatedUser.id] = cleanPassword;
-
-            await prisma.systemSetting.upsert({
-                where: { key: VAULT_SETTING_KEY },
-                update: { value: JSON.stringify(vault), updatedAt: new Date() },
-                create: { key: VAULT_SETTING_KEY, value: JSON.stringify(vault) }
-            });
-        }
-
         return NextResponse.json({
             success: true,
             message: `Credenciales de ${updatedUser.name || updatedUser.email} actualizadas correctamente.`,
@@ -257,7 +146,7 @@ export async function POST(req: NextRequest) {
                 lastName: updatedUser.lastName,
                 fullName: [updatedUser.name, updatedUser.lastName].filter(Boolean).join(" "),
                 email: updatedUser.email,
-                password: cleanPassword || vault[updatedUser.email.toLowerCase()] || vault[updatedUser.id] || "atomic2026",
+                password: "•••••••• (Actualizada)",
                 role: updatedUser.role,
                 status: updatedUser.status,
                 isActive: updatedUser.isActive,

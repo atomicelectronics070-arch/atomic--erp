@@ -30,6 +30,23 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // Bloquear rutas API privadas si no hay JWT válido (las rutas individuales también validan rol y propiedad)
+  const isProtectedApi =
+    path.startsWith("/api/admin") ||
+    path.startsWith("/api/marketing") ||
+    path.startsWith("/api/debug") ||
+    path.startsWith("/api/users") ||
+    path.startsWith("/api/crm") ||
+    path.startsWith("/api/karen") ||
+    path.startsWith("/api/products") ||
+    (path.startsWith("/api/whatsapp") &&
+      path !== "/api/whatsapp/webhook" &&
+      path !== "/api/whatsapp/catalog")
+
+  if (isProtectedApi && !token) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+
   if (path.startsWith("/admin") && token?.role !== "ADMIN") {
     return NextResponse.redirect(new URL("/login?error=Unauthorized", req.url))
   }
@@ -57,6 +74,10 @@ export const config = {
     "/dashboard/:path*",
     "/admin/:path*",
     "/academy/:path*",
+    "/api/admin/:path*",
+    "/api/marketing/:path*",
+    "/api/debug/:path*",
+    "/api/karen/:path*",
     "/api/products/:path*",
     "/api/users/:path*",
     "/api/whatsapp/:path*",

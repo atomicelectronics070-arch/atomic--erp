@@ -275,7 +275,7 @@ export default function CocinasClient({ products }: { products: Product[] }) {
   const encimeras = products.filter((p) => getType(p.name) === 'encimera');
   const hornos = products.filter((p) => getType(p.name) === 'horno');
 
-  const waBase = 'https://wa.me/593969043453';
+  const waBase = 'https://wa.me/593963226319';
 
   function buildWhatsApp(p: Product) {
     const dims = extractDimensions(p.description);

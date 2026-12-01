@@ -233,7 +233,7 @@ export default function TrabajosPage() {
               {/* Action Button */}
               <div className="pt-4 border-t border-slate-800/60">
                 <a
-                  href={`https://wa.me/593969043453?text=${encodeURIComponent(p.ctaMessage)}`}
+                  href={`https://wa.me/593963226319?text=${encodeURIComponent(p.ctaMessage)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-blue-600 text-white hover:text-slate-950 font-black text-xs uppercase font-mono tracking-wider transition-all flex items-center justify-center gap-2 border border-slate-700 hover:border-transparent group-hover:shadow-[0_0_20px_rgba(6,182,212,0.3)]"
@@ -262,7 +262,7 @@ export default function TrabajosPage() {
           </p>
           <div className="pt-2">
             <a
-              href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC! Deseo agendar una visita técnica o reunión de asesoría para un proyecto.")}`}
+              href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo agendar una visita técnica o reunión de asesoría para un proyecto.")}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-black text-xs uppercase font-mono tracking-wider shadow-[0_0_25px_rgba(6,182,212,0.3)] hover:scale-105 transition-all"

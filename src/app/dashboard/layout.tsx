@@ -680,33 +680,23 @@ export default function DashboardLayout({
                             </a>
 
                             <a
-                                href="https://wa.me/593983331234"
+                                href="https://wa.me/593963226319"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 flex items-center justify-between transition-all group"
                             >
-                                <span className="text-white group-hover:text-emerald-300">WhatsApp Oficial</span>
+                                <span className="text-white group-hover:text-emerald-300">WhatsApp Principal (096 322 6319)</span>
                                 <ExternalLink size={13} className="text-slate-500 group-hover:text-emerald-400" />
                             </a>
 
                             <a
-                                href="https://tiktok.com/@atomic_ecuador_oficial"
+                                href="https://wa.me/593969043453"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-pink-500/50 flex items-center justify-between transition-all group"
+                                className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between transition-all group"
                             >
-                                <span className="text-white group-hover:text-pink-300">TikTok Oficial</span>
-                                <ExternalLink size={13} className="text-slate-500 group-hover:text-pink-400" />
-                            </a>
-
-                            <a
-                                href="https://facebook.com/atomicelectronicsecuador"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 flex items-center justify-between transition-all group"
-                            >
-                                <span className="text-white group-hover:text-indigo-300">Facebook Oficial</span>
-                                <ExternalLink size={13} className="text-slate-500 group-hover:text-indigo-400" />
+                                <span className="text-white group-hover:text-cyan-300">Asesoramiento Humano (096 904 3453)</span>
+                                <ExternalLink size={13} className="text-slate-500 group-hover:text-cyan-400" />
                             </a>
 
                             <a

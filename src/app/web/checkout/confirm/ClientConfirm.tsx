@@ -83,7 +83,7 @@ function ConfirmContent() {
                             Volver al Carrito
                         </Link>
                         <a 
-                            href="https://wa.me/593969043453?text=Hola%20Atomic,%20tuve%20un%20inconveniente%20con%20mi%20pago%20en%20línea" 
+                            href="https://wa.me/593963226319?text=Hola%20Atomic,%20tuve%20un%20inconveniente%20con%20mi%20pago%20en%20línea" 
                             target="_blank" 
                             rel="noreferrer" 
                             className="w-full py-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 font-bold text-xs uppercase tracking-widest text-emerald-400 hover:bg-emerald-600/30 transition-all flex items-center justify-center gap-2"
@@ -163,7 +163,7 @@ function ConfirmContent() {
                 {/* Action Buttons */}
                 <div className="flex flex-col gap-3">
                     <a 
-                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola Atomic, acabé de pagar la orden #${orderData?.orderNumber} por $${Number(orderData?.totalAmount).toFixed(2)} USD. Deseo coordinar el envío y recepción.`)}`}
+                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola Atomic, acabé de pagar la orden #${orderData?.orderNumber} por $${Number(orderData?.totalAmount).toFixed(2)} USD. Deseo coordinar el envío y recepción.`)}`}
                         target="_blank" 
                         rel="noreferrer" 
                         className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-black text-xs uppercase tracking-wider text-black hover:brightness-110 shadow-[0_0_25px_rgba(16,185,129,0.3)] transition-all flex items-center justify-center gap-2"

@@ -127,7 +127,7 @@ export default function AdataHd710Client({ products }: AdataHd710ClientProps) {
   const [addedItem, setAddedItem] = useState<boolean>(false)
   const [activeTab, setActiveTab] = useState<"resistencia" | "specs" | "compatibilidad">("resistencia")
 
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   const currentVariant = VARIANTS[selectedVariantIndex]

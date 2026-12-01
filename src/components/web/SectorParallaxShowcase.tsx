@@ -108,7 +108,7 @@ export default function SectorParallaxShowcase() {
                     <ArrowRight size={14} />
                   </Link>
                   <a
-                    href={`https://wa.me/593989476556?text=${encodeURIComponent("Hola ATOMIC! Deseo asesoría para comprar paquetes de distribución desde 6 unidades para mi negocio/emprendimiento.")}`}
+                    href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo asesoría para comprar paquetes de distribución desde 6 unidades para mi negocio/emprendimiento.")}`}
                     target="_blank"
                     rel="noreferrer"
                     className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/20 transition-all"
@@ -518,7 +518,7 @@ export default function SectorParallaxShowcase() {
                     <ArrowRight size={14} />
                   </Link>
                   <a
-                    href={`https://wa.me/593969043453?text=${encodeURIComponent("Hola ATOMIC Studio! Quiero asesoría sobre sus planes mensuales de contenido (video/audio), remodelación de logotipo y catálogo.")}`}
+                    href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC Studio! Quiero asesoría sobre sus planes mensuales de contenido (video/audio), remodelación de logotipo y catálogo.")}`}
                     target="_blank"
                     rel="noreferrer"
                     className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/20 transition-all"

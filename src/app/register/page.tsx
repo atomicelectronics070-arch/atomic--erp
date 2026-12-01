@@ -155,13 +155,13 @@ function RegisterForm() {
                         </Link>
                         
                         <a
-                            href={`https://wa.me/593989476556?text=Saludos%20Stefy%2C%20acabo%20de%20registrarme%20en%20ATOMIC.%20Mi%20cuenta%20fue%20activada%20autom%C3%A1ticamente.%20Mi%20nombre%20es%20${encodeURIComponent(formData.name + ' ' + formData.lastName)}%20y%20mi%20correo%20es%20${encodeURIComponent(formData.email)}.%20Solicito%20acceso%20a%20los%20grupos%20de%20trabajo.`}
+                            href={`https://wa.me/593963226319?text=Saludos%20ATOMIC%2C%20acabo%20de%20registrarme%20en%20ATOMIC.%20Mi%20cuenta%20fue%20activada%20autom%C3%A1ticamente.%20Mi%20nombre%20es%20${encodeURIComponent(formData.name + ' ' + formData.lastName)}%20y%20mi%20correo%20es%20${encodeURIComponent(formData.email)}.%20Solicito%20acceso%20a%20los%20grupos%20de%20trabajo.`}
                             target="_blank"
                             rel="noreferrer"
                             className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-2xl transition-all shadow-md"
                         >
                             <MessageSquare size={16} />
-                            Contactar a Coordinación (Stefy) en WhatsApp
+                            Contactar a Asesoría ATOMIC en WhatsApp
                         </a>
 
                         <Link 

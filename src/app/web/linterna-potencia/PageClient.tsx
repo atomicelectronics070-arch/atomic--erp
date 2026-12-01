@@ -17,7 +17,7 @@ export default function LinternaClient() {
       `*🎁 Obsequio Incluido:* Paquete de Baterías de Larga Duración Gratis%0A%0A` +
       `_Deseo solicitar envío inmediato a domicilio._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

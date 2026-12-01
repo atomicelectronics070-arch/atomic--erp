@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireStaff, hasAnyRole, DIRECTOR_ROLES } from '@/lib/auth/guards'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
+    const auth = await requireStaff()
+    if (!auth.ok) return auth.response
+    const { session } = auth
+    const isDirector = hasAnyRole(session, DIRECTOR_ROLES)
+
     const { searchParams } = new URL(req.url)
     const view = searchParams.get('view') || 'products' // 'products' | 'providers'
     const search = searchParams.get('q') || ''

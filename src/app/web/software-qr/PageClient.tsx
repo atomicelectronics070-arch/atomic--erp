@@ -15,7 +15,7 @@ export default function SoftwareQrClient() {
       `*Módulos Requeridos:* Registro de Visitantes + Generación de QRs Dinámicos + Integración Torniquetes/Barreras%0A%0A` +
       `_Deseo agendar una demostración en vivo y cotización según mi número de accesos._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

@@ -27,7 +27,7 @@ export default function NFCLandingPage() {
   const handlePersonalizeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const message = `Quiero personalizar un NFC para mi empresa. Mis datos son los siguientes:\n- Empresa: ${personalizeForm.companyName}\n- Dirección: ${personalizeForm.address}\n- Redes Sociales a integrar: ${personalizeForm.socials}\n- Unidades: ${personalizeForm.quantity}`;
-    const waUrl = `https://wa.me/593969043453?text=${encodeURIComponent(message)}`;
+    const waUrl = `https://wa.me/593963226319?text=${encodeURIComponent(message)}`;
     window.open(waUrl, '_blank');
     setIsPersonalizeOpen(false);
     setPersonalizeForm({ companyName: '', address: '', socials: '', quantity: '1-5 unidades' });

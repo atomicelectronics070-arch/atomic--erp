@@ -71,7 +71,7 @@ export default function CamarasEspiaClient() {
       `*Precio Promocional:* $${p.price} USD%0A%0A` +
       `_Deseo coordinar el envío con entrega 100% confidencial y empaque discreto._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

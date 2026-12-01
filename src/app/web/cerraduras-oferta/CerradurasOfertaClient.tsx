@@ -53,7 +53,7 @@ export default function CerradurasOfertaClient({ products }: CerradurasOfertaCli
   const [addedSku, setAddedSku] = useState<string | null>(null)
   const [isFloatingMinimized, setIsFloatingMinimized] = useState<boolean>(false)
 
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   const selectedCity = ECUADOR_CITIES[selectedCityIndex]

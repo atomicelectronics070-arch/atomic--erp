@@ -9,7 +9,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
-const WHATSAPP_NUMBER = "0969043453"
+const WHATSAPP_NUMBER = "593963226319"
 
 function SafeImage({ src, alt, className }: { src: string, alt: string, className?: string }) {
     const [error, setError] = useState(false)
@@ -66,7 +66,7 @@ export default function ConsolasClient({ dbProducts }: { dbProducts: any[] }) {
                 <div className="flex items-center gap-4 text-xs font-bold font-mono">
                     <Link href="/links" className="text-slate-400 hover:text-white transition-colors">Categorías</Link>
                     <a 
-                        href={`https://wa.me/593969043453?text=Hola%20ATOMIC%2C%20quisiera%20cotizar%20consolas%20de%20videojuegos`}
+                        href={`https://wa.me/593963226319?text=Hola%20ATOMIC%2C%20quisiera%20cotizar%20consolas%20de%20videojuegos`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-xl flex items-center gap-2 transition-all font-black"

@@ -62,7 +62,7 @@ export default function CamarasWifiClient() {
       `*Configuración & Puesta en Marcha:* ${includeConfig ? 'INCLUIDA (Te dejamos la App lista y configurada)' : 'Solo Equipo'}%0A%0A` +
       `_Deseo confirmar el pedido y coordinar entrega inmediata._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

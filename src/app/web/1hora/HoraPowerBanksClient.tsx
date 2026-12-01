@@ -46,7 +46,7 @@ export default function HoraPowerBanksClient({ initialProducts }: { initialProdu
   const [selectedDevice, setSelectedDevice] = useState<number>(0)
   const [selectedCategoryTab, setSelectedCategoryTab] = useState<'all' | '20000' | 'magsafe' | 'combo'>('all')
 
-  const officialPhone = "593980319050"
+  const officialPhone = "593963226319"
   const formattedPhone = "098 031 9050"
 
   // Device specs for interactive simulator

@@ -74,7 +74,7 @@ export default function NfcPricing() {
                   </li>
                 ))}
               </ul>
-              <a href="https://wa.me/593969043453?text=Hola,%20me%20interesa%20el%20plan%20de%20NFC" target="_blank" rel="noreferrer" className={`w-full block text-center py-4 rounded-xl font-bold transition-all hover:scale-105 shadow-lg ${plan.btnColor}`}>
+              <a href="https://wa.me/593963226319?text=Hola,%20me%20interesa%20el%20plan%20de%20NFC" target="_blank" rel="noreferrer" className={`w-full block text-center py-4 rounded-xl font-bold transition-all hover:scale-105 shadow-lg ${plan.btnColor}`}>
                 Cotizar Ahora
               </a>
             </motion.div>

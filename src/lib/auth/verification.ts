@@ -1,4 +1,6 @@
+import crypto from "crypto"
 import { prisma } from "@/lib/prisma"
+import { escapeHtml } from "@/lib/auth/guards"
 
 export interface RegistrationDraft {
     name: string
@@ -8,24 +10,22 @@ export interface RegistrationDraft {
     cityResidence: string
     email: string
     phone: string
-    role: string // SALESPERSON | TECNICO | USER | ACADEMIA
+    role: string // CONSUMIDOR | SALESPERSON | TECNICO | USER | ACADEMIA
 }
 
 /**
- * Genera un código de 6 dígitos numérico
+ * Genera un código criptográfico numérico de 6 dígitos
  */
 export function generateVerificationCode(): string {
-    return Math.floor(100000 + Math.random() * 900000).toString()
+    return crypto.randomInt(100000, 1000000).toString()
 }
 
 /**
  * Envía el correo electrónico con el código de confirmación.
- * Utiliza HTTP request al servicio de correo configurado o log corporativo detallado.
  */
 export async function sendVerificationEmail(email: string, code: string, name: string): Promise<boolean> {
-    console.log(`[EMAIL_VERIFICATION] Enviando código ${code} a ${email} para ${name}`)
-    
-    // Plantilla HTML corporativa de ATOMIC
+    const safeName = escapeHtml(name)
+
     const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -47,20 +47,20 @@ export async function sendVerificationEmail(email: string, code: string, name: s
                 <div class="logo">ATOMIC SOLUTIONS</div>
                 <p style="font-size: 13px; color: #94a3b8; margin: 4px 0 0 0;">Ecosistema Mayorista de Seguridad & Tecnología</p>
             </div>
-            <p style="font-size: 15px; margin-top: 20px;">¡Hola, <strong>${name}</strong>!</p>
+            <p style="font-size: 15px; margin-top: 20px;">¡Hola, <strong>${safeName}</strong>!</p>
             <p style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">
                 Has solicitado registrarte en la plataforma ATOMIC. Para verificar tu dirección de correo electrónico, utiliza el siguiente código de confirmación:
             </p>
             <div class="code-box">
                 <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Tu Código de Verificación</div>
-                <div class="code">${code}</div>
+                <div class="code">${escapeHtml(code)}</div>
                 <div style="font-size: 11px; color: #38bdf8; margin-top: 6px;">Válido durante 24 horas</div>
             </div>
             <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
-                Ingresa este código en el chat del asistente o en la página de registro. Una vez confirmado, tu perfil pasará a revisión de Administración para su activación inmediata.
+                Ingresa este código en el chat del asistente o en la página de registro para confirmar tu correo.
             </p>
             <div class="footer">
-                © 2026 ATOMIC Electronics Ecuador • Todos los derechos reservados.<br>
+                © 2026 ATOMIC Ecuador • Todos los derechos reservados.<br>
                 Si no solicitaste este registro, puedes ignorar este mensaje.
             </div>
         </div>
@@ -68,7 +68,6 @@ export async function sendVerificationEmail(email: string, code: string, name: s
     </html>
     `
 
-    // Intentar enviar mediante Webhook / Mailer si está configurado en variables de entorno
     try {
         if (process.env.RESEND_API_KEY) {
             const res = await fetch("https://api.resend.com/emails", {
@@ -84,75 +83,66 @@ export async function sendVerificationEmail(email: string, code: string, name: s
                     html: htmlContent
                 })
             })
-            if (res.ok) return true
+            return res.ok
         }
     } catch (err) {
-        console.error("[EMAIL_DISPATCH_WARN] Falló el envío externo, código persistido en DB:", err)
+        console.error("[EMAIL_DISPATCH_WARN] Falló el envío externo:", err)
+        return false
     }
 
-    return true
+    return false
 }
 
+const ALLOWED_DRAFT_ROLES = new Set(["CONSUMIDOR", "USER", "SALESPERSON", "TECNICO", "ACADEMIA"])
+
 /**
- * Guarda o actualiza una solicitud de registro en borrador pendiente de código
+ * Crea una solicitud de registro en borrador pendiente de código (no sobreescribe cuentas existentes).
  */
 export async function createOrUpdateRegistrationDraft(data: RegistrationDraft, code: string) {
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 horas
-    
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    const cleanRole = ALLOWED_DRAFT_ROLES.has(String(data.role).toUpperCase())
+        ? String(data.role).toUpperCase()
+        : "CONSUMIDOR"
+
     const profileMetadata = {
         cityOrigin: data.cityOrigin,
         cityResidence: data.cityResidence,
         phone: data.phone,
-        requestedRole: data.role,
+        requestedRole: cleanRole,
         verificationCode: code,
         codeExpiresAt: expiresAt.toISOString(),
         isCodeVerified: false,
         registeredVia: "BOT_CONVERSATIONAL"
     }
 
-    // Buscar si ya existe el usuario
     const existing = await prisma.user.findFirst({
         where: { email: data.email.toLowerCase().trim() }
     })
 
     if (existing) {
-        return await prisma.user.update({
-            where: { id: existing.id },
-            data: {
-                name: data.name,
-                lastName: data.lastName,
-                cedula: data.cedula,
-                phoneNumber: data.phone,
-                residenceSector: data.cityResidence,
-                aspirations: data.cityOrigin,
-                role: data.role,
-                status: "PENDING_VERIFICATION",
-                tempResetCode: code,
-                profileData: JSON.stringify(profileMetadata)
-            }
-        })
-    } else {
-        return await prisma.user.create({
-            data: {
-                email: data.email.toLowerCase().trim(),
-                name: data.name,
-                lastName: data.lastName,
-                cedula: data.cedula,
-                phoneNumber: data.phone,
-                residenceSector: data.cityResidence,
-                aspirations: data.cityOrigin,
-                role: data.role,
-                status: "PENDING_VERIFICATION",
-                tempResetCode: code,
-                passwordHash: "PENDING_ACTIVATION_PASSWORD",
-                profileData: JSON.stringify(profileMetadata)
-            }
-        })
+        throw new Error("Ya existe un registro con este correo electrónico.")
     }
+
+    return await prisma.user.create({
+        data: {
+            email: data.email.toLowerCase().trim(),
+            name: data.name,
+            lastName: data.lastName,
+            cedula: data.cedula,
+            phoneNumber: data.phone,
+            residenceSector: data.cityResidence,
+            aspirations: data.cityOrigin,
+            role: cleanRole,
+            status: "PENDING_VERIFICATION",
+            tempResetCode: code,
+            passwordHash: "PENDING_ACTIVATION_PASSWORD",
+            profileData: JSON.stringify(profileMetadata)
+        }
+    })
 }
 
 /**
- * Valida el código de confirmación del usuario
+ * Valida el código de confirmación del usuario verificando expiración y límite de usos.
  */
 export async function verifyUserCode(email: string, inputCode: string): Promise<{ success: boolean; message: string; user?: any }> {
     const cleanEmail = email.toLowerCase().trim()
@@ -171,23 +161,35 @@ export async function verifyUserCode(email: string, inputCode: string): Promise<
         if (user.profileData) parsedMeta = JSON.parse(user.profileData)
     } catch (_) {}
 
-    const expectedCode = user.tempResetCode || parsedMeta.verificationCode
-
-    if (!expectedCode || expectedCode !== cleanCode) {
-        return { success: false, message: "El código ingresado es incorrecto. Por favor verifica los 6 dígitos que te enviamos al correo." }
+    if (parsedMeta.codeExpiresAt && new Date(parsedMeta.codeExpiresAt).getTime() < Date.now()) {
+        return { success: false, message: "El código de verificación ha expirado. Solicita uno nuevo." }
     }
 
-    // Código correcto: Activamos automáticamente al usuario
+    const attempts = Number(parsedMeta.verifyAttempts || 0)
+    if (attempts >= 5) {
+        return { success: false, message: "Demasiados intentos fallidos. Solicita un nuevo código." }
+    }
+
+    const expectedCode = user.tempResetCode || parsedMeta.verificationCode
+    if (!expectedCode || expectedCode !== cleanCode) {
+        parsedMeta.verifyAttempts = attempts + 1
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { profileData: JSON.stringify(parsedMeta) }
+        }).catch(() => {})
+        return { success: false, message: "El código ingresado es incorrecto." }
+    }
+
+    const isBuyer = user.role === "CONSUMIDOR" || user.role === "USER"
     parsedMeta.isCodeVerified = true
     parsedMeta.verifiedAt = new Date().toISOString()
-    parsedMeta.autoApproved = true
 
     const updatedUser = await prisma.user.update({
         where: { id: user.id },
         data: {
-            status: "APPROVED", // Activación inmediata automática
-            isActive: true,
-            tempResetCode: null, // Limpia el código usado
+            status: isBuyer ? "APPROVED" : "PENDING",
+            isActive: isBuyer,
+            tempResetCode: null,
             profileData: JSON.stringify(parsedMeta)
         }
     })

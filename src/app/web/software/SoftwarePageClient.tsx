@@ -166,7 +166,7 @@ export default function SoftwarePageClient() {
   const [activePreview, setActivePreview] = useState<PortfolioItem | null>(null)
   const [iframeLoaded, setIframeLoaded] = useState(false)
 
-  const officialWhatsapp = "593980319050"
+  const officialWhatsapp = "593963226319"
   const formattedWhatsapp = "098 031 9050"
   const waPreFillMessage = encodeURIComponent("¡Hola ATOMIC! Vi su sección de Software y Desarrollo 2027 en la página web. Deseo cotizar un sistema ERP / página web / automatización con Inteligencia Artificial para mi negocio. Mi requerimiento es:")
 

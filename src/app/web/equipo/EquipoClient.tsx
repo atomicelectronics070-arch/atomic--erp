@@ -2,17 +2,15 @@
 
 import React from "react"
 import Link from "next/link"
-import { useSession } from "next-auth/react"
 import {
   ShieldCheck, ArrowUpRight, Phone,
   Sparkles, Globe, Building2, Zap, CheckCircle2,
-  MessageSquare, Users, ArrowRight, Video,
+  MessageSquare, Users, ArrowRight,
   Play, ExternalLink, BadgeCheck
 } from "lucide-react"
+import PermanentSocialBar from "@/components/PermanentSocialBar"
 
 export default function EquipoClient() {
-  const { data: session } = useSession()
-  const isRegistered = Boolean(session?.user)
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white pb-28">
@@ -127,7 +125,7 @@ export default function EquipoClient() {
               </div>
             </div>
 
-            {/* Quick Actions & Social Links */}
+            {/* Direct WhatsApp Contact */}
             <div className="pt-6 mt-6 border-t border-white/[0.08] space-y-3 relative z-10">
               <Link
                 href="/web/santiago-guzman"
@@ -137,26 +135,15 @@ export default function EquipoClient() {
                 <ArrowRight size={14} />
               </Link>
 
-              <div className={isRegistered ? "grid grid-cols-2 gap-2 text-xs font-mono" : "flex flex-col gap-2 text-xs font-mono"}>
-                {isRegistered && (
-                  <a
-                    href="https://www.tiktok.com/@santiagoguzman216"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <Video size={13} className="text-cyan-400" />
-                    <span>TikTok @santiagoguzman216</span>
-                  </a>
-                )}
+              <div className="flex flex-col gap-2 text-xs font-mono">
                 <a
-                  href="https://wa.me/593980319050?text=Hola%20Santiago%2C%20le%C3%AD%20tu%20perfil%20en%20el%20equipo%20ATOMIC%20y%20deseo%20comunicarme%20contigo."
+                  href="https://wa.me/593981797384?text=Hola%20Santiago%2C%20le%C3%AD%20tu%20perfil%20en%20el%20equipo%20ATOMIC%20y%20requiero%20asesoramiento%20t%C3%A9cnico."
                   target="_blank"
                   rel="noreferrer"
                   className="py-2.5 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 transition-colors flex items-center justify-center gap-1.5 font-bold"
                 >
                   <Phone size={13} />
-                  <span>WhatsApp 098 031 9050</span>
+                  <span>Asesoramiento Técnico: 098 179 7384</span>
                 </a>
               </div>
             </div>
@@ -210,13 +197,13 @@ export default function EquipoClient() {
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[10px] uppercase text-zinc-400">Canal Comercial CRM</span>
-                  <span className="text-emerald-300 font-bold">+593 98 947 6556</span>
+                  <span className="text-[10px] uppercase text-zinc-400">Asesoramiento Humano</span>
+                  <span className="text-emerald-300 font-bold">+593 96 904 3453</span>
                 </div>
               </div>
             </div>
 
-            {/* Quick Actions & Social Links */}
+            {/* Direct WhatsApp Contact */}
             <div className="pt-6 mt-6 border-t border-white/[0.08] space-y-3 relative z-10">
               <Link
                 href="/web/juan-pablo-guzman"
@@ -226,26 +213,15 @@ export default function EquipoClient() {
                 <ArrowRight size={14} />
               </Link>
 
-              <div className={isRegistered ? "grid grid-cols-2 gap-2 text-xs font-mono" : "flex flex-col gap-2 text-xs font-mono"}>
-                {isRegistered && (
-                  <a
-                    href="https://www.tiktok.com/@juanguzman35886"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <Video size={13} className="text-amber-400" />
-                    <span>TikTok @juanguzman35886</span>
-                  </a>
-                )}
+              <div className="flex flex-col gap-2 text-xs font-mono">
                 <a
-                  href="https://wa.me/593989476556?text=Hola%20Director%20Juan%20Pablo%20Guzm%C3%A1n%2C%20deseo%20asesor%C3%ADa%20comercial%20o%20de%20laboratorio%20I%2BD."
+                  href="https://wa.me/593969043453?text=Hola%20Director%20Juan%20Pablo%20Guzm%C3%A1n%2C%20deseo%20asesoramiento%20humano%20comercial."
                   target="_blank"
                   rel="noreferrer"
                   className="py-2.5 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 transition-colors flex items-center justify-center gap-1.5 font-bold"
                 >
                   <Phone size={13} />
-                  <span>WhatsApp 098 947 6556</span>
+                  <span>Asesoramiento Humano: 096 904 3453</span>
                 </a>
               </div>
             </div>
@@ -423,6 +399,9 @@ export default function EquipoClient() {
             </Link>
           </div>
         </div>
+
+        {/* ── CONTACTO DIRECTO POR WHATSAPP ORDENADO ── */}
+        <PermanentSocialBar variant="profileCard" />
 
       </main>
     </div>

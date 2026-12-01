@@ -1,33 +1,32 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { requireStaff, hasAnyRole, MANAGER_ROLES, DIRECTOR_ROLES } from "@/lib/auth/guards"
 
 // GET /api/admin/users
-// Returns all approved users (or all users if admin/coordinator)
+// Returns approved users directory for staff (or all statuses + admin fields for managers/directors)
 export async function GET(req: Request) {
     try {
-        const session = await getServerSession(authOptions)
-        if (!session) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-        }
+        const auth = await requireStaff()
+        if (!auth.ok) return auth.response
+        const { session } = auth
 
         const { searchParams } = new URL(req.url)
         const statusFilter = searchParams.get("status") // optional: "APPROVED" | "ALL"
         const roleFilter = searchParams.get("role")
 
-        const userRole = (session.user as any)?.role || ""
-        const isAdminOrCoord = userRole === 'ADMIN' || userRole === 'MANAGEMENT' || userRole.includes('ADMIN') || userRole.includes('COORDINAT')
+        const isManager = hasAnyRole(session, MANAGER_ROLES)
+        const isDirector = hasAnyRole(session, DIRECTOR_ROLES)
 
         // Build where clause
         const where: any = {}
-        if (statusFilter === "ALL" && isAdminOrCoord) {
-            // Can see all statuses
-        } else if (statusFilter) {
+        if (statusFilter === "ALL" && isManager) {
+            // Managers & directors can see all statuses
+        } else if (statusFilter && statusFilter !== "ALL" && isManager) {
             where.status = statusFilter
         } else {
-            where.status = "APPROVED"
+            where.status = { in: ["APPROVED", "ACTIVE"] }
+            where.isActive = true
         }
 
         if (roleFilter) {
@@ -44,14 +43,14 @@ export async function GET(req: Request) {
                 role: true,
                 status: true,
                 isActive: true,
-                resetRequested: true,
-                tempResetCode: true,
-                aspirations: true,
+                resetRequested: isManager,
+                tempResetCode: isDirector,
+                aspirations: isManager,
                 residenceSector: true,
-                profileData: true,
+                profileData: isManager,
                 profilePicture: true,
                 phoneNumber: true,
-                cedula: true,
+                cedula: isDirector,
                 createdAt: true,
             },
             orderBy: [

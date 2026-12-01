@@ -47,7 +47,7 @@ export default function IluminacionClient() {
       `*Categoría:* ${encodeURIComponent(item.category)}%0A%0A` +
       `_Deseo consultar stock disponible y opciones de envío a domicilio._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

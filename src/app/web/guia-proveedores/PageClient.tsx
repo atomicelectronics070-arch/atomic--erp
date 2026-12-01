@@ -1,20 +1,14 @@
 "use client"
 
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useSession } from "next-auth/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
     Download, CheckCircle2, BookOpen, 
-    Users, Award, Sparkles, Instagram, Facebook, Youtube, Phone, Headset, BookKey, Search, FileText,
+    Users, Award, Sparkles, Phone, Headset, BookKey, Search, FileText,
     Globe2, Building2, Target, ShieldAlert, Cpu, ArrowRight, ShieldCheck, Landmark, Scale, Zap, Compass, RefreshCw, X, Send
 } from "lucide-react"
-
-interface SocialLinks {
-    instagram: string
-    facebook: string
-    youtube: string
-}
 
 export default function GuiaProveedoresPage() {
     const { data: session } = useSession()
@@ -30,18 +24,10 @@ export default function GuiaProveedoresPage() {
     const [errorMsg, setErrorMsg] = useState("")
     const [pdfLoading, setPdfLoading] = useState(false)
     const [showModal, setShowModal] = useState(false)
-    const [socialLinks, setSocialLinks] = useState<SocialLinks>({ instagram: "", facebook: "", youtube: "" })
 
     // Active Tab state for interactive manual viewer
     const [activeTab, setActiveTab] = useState<"extranjeros" | "locales">("extranjeros")
     const [activeStepIndex, setActiveStepIndex] = useState(0)
-
-    useEffect(() => {
-        fetch("/api/web/landing-social")
-            .then(r => r.json())
-            .then(data => setSocialLinks(data))
-            .catch(() => {})
-    }, [])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -879,13 +865,6 @@ export default function GuiaProveedoresPage() {
             {/* FOOTER */}
             <footer className="relative z-10 border-t border-slate-900 bg-slate-950 py-8 px-6 text-center text-xs font-mono text-slate-500 space-y-4">
                 <p>© 2026 ATOMIC B2B SOLUTIONS · DIRECCIÓN DE NEGOCIACIÓN ESTRATÉGICA</p>
-                {session?.user && (
-                    <div className="flex justify-center gap-6">
-                        {socialLinks.instagram && <a href={socialLinks.instagram} target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors"><Instagram size={18} /></a>}
-                        {socialLinks.facebook && <a href={socialLinks.facebook} target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors"><Facebook size={18} /></a>}
-                        {socialLinks.youtube && <a href={socialLinks.youtube} target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors"><Youtube size={18} /></a>}
-                    </div>
-                )}
             </footer>
         </div>
     )

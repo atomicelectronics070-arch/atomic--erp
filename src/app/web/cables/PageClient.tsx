@@ -391,7 +391,7 @@ export default function CablesPage() {
                                     </div>
 
                                     <a
-                                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar la Bobina/Cable: ${p.name} ($${price.toFixed(2)})`)}`}
+                                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar la Bobina/Cable: ${p.name} ($${price.toFixed(2)})`)}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="w-full py-2 bg-gradient-to-r from-[#0066ff] to-[#1d4ed8] hover:from-[#0052cc] hover:to-[#1e40af] text-white font-bold text-[11px] uppercase rounded-xl transition-all shadow-md text-center flex items-center justify-center gap-1.5"

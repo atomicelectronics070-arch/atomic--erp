@@ -158,7 +158,7 @@ export default function BarrerasDitecClient() {
     setTimeout(() => setAdded(false), 2500)
   }
 
-  const whatsappBaseUrl = "https://wa.me/593969043453"
+  const whatsappBaseUrl = "https://wa.me/593963226319"
   const whatsappUrl = `${whatsappBaseUrl}?text=${encodeURIComponent(
     "¡Hola ATOMIC Electronics! 👋 Deseo asesoría técnica y cotización formal de la *Barrera Vehicular Automática Dítec Serie 2027* ($1,928.90). ¿Me pueden agendar una visita técnica o enviar ficha técnica? 🚧"
   )}`

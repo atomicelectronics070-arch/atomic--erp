@@ -151,6 +151,10 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
+    const { requireStaff: requireStaffGuard } = await import("@/lib/auth/guards")
+    const auth = await requireStaffGuard()
+    if (!auth.ok) return auth.response
+
     const leads: any[] = []
 
     // 1. Obtener los leads registrados en SystemSetting
@@ -231,6 +235,10 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
+    const { requireStaff: requireStaffGuard } = await import("@/lib/auth/guards")
+    const auth = await requireStaffGuard()
+    if (!auth.ok) return auth.response
+
     const body = await req.json()
     const { id, status } = body
 

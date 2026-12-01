@@ -75,7 +75,7 @@ const ALL_MESSAGES: Record<string, string[]> = {
     "El anticipo en compras mayores o gama hogar es una seña de compromiso para movilizar el artículo de bodega aliada y asegurar que no haya viajes en vano. Tu dinero está 100% respaldado con proforma y comprobante oficial.",
     "Te paso nuestro comprobante bancario oficial a nombre de los directivos de la empresa para que verifiques que las cuentas son corporativas y auditables ante el SRI.",
     "Si tienes a algún familiar o conocido en Quito, puede acercarse a retirar el producto o coordinar una videollamada para que veas el paquete empacado antes de despacharlo.",
-    "Revisa nuestras redes oficiales y testimonios en TikTok (@santiagoguzman216 / @juanguzman35886) y Facebook (Atomic Electronics Ecuador). Cientos de envíos semanales a todo el país.",
+    "Contamos con atención directa a través de nuestros canales oficiales de WhatsApp ATOMIC y cientos de envíos semanales verificados por Servientrega a todo el país.",
     "El anticipo no se pierde jamás: si hubiera algún problema de stock que no podamos resolver, se realiza la devolución inmediata de tu valor en menos de 2 horas.",
     "Para tu total confianza, te emito la proforma membretada con código de seguimiento único antes de que hagas cualquier depósito.",
     "Llevamos años equipando hogares y negocios en Ecuador. El anticipo es únicamente el protocolo estándar de despacho asegurado que nos permite mantener precios de importación."

@@ -29,8 +29,13 @@ export async function POST(req: Request) {
             }
 
             const cleanEmail = email.toLowerCase().trim();
+            const allowedPublicRoles = new Set(["CONSUMIDOR", "USER", "SALESPERSON", "TECNICO", "ACADEMIA"]);
+            const requestedRole = String(role || "CONSUMIDOR").trim().toUpperCase();
+            if (!allowedPublicRoles.has(requestedRole)) {
+                return NextResponse.json({ error: "Rol no permitido para registro público." }, { status: 403 });
+            }
 
-            // Verificar si el usuario ya está aprobado
+            // Verificar si el usuario ya existe (aprobado o registrado previamente)
             const existing = await prisma.user.findFirst({
                 where: {
                     OR: [
@@ -40,9 +45,17 @@ export async function POST(req: Request) {
                 }
             });
 
-            if (existing && existing.status === "APPROVED") {
-                return NextResponse.json({ 
-                    error: "Ya existe un usuario activo con esta cédula o correo electrónico. Por favor inicia sesión." 
+            if (existing) {
+                return NextResponse.json({
+                    error: existing.status === "APPROVED" || existing.status === "ACTIVE"
+                        ? "Ya existe un usuario activo con esta cédula o correo electrónico. Por favor inicia sesión."
+                        : "Ya existe una solicitud pendiente con este correo o cédula. Revisa tu código o contacta a soporte."
+                }, { status: 400 });
+            }
+
+            if (password && String(password).length < 8) {
+                return NextResponse.json({
+                    error: "La contraseña debe tener al menos 8 caracteres."
                 }, { status: 400 });
             }
 
@@ -56,25 +69,25 @@ export async function POST(req: Request) {
                 cityResidence: cityResidence.trim(),
                 email: cleanEmail,
                 phone: (phone || "").trim(),
-                role: role || "SALESPERSON"
+                role: requestedRole
             };
 
-            // Guardar o actualizar registro en base de datos
+            // Guardar registro en base de datos
             const userDraft = await createOrUpdateRegistrationDraft(draftData, code);
 
-            // Activación automática inmediata: si se envió contraseña (registro web), activar como APPROVED
-            if (password && password.length >= 6) {
+            // Solo CONSUMIDOR / USER se activa automáticamente en web; roles staff/vendedor quedan pendientes de verificación/aprobación
+            if (password && String(password).length >= 8) {
                 const passwordHash = await bcrypt.hash(password, 10);
+                const isBuyer = requestedRole === "CONSUMIDOR" || requestedRole === "USER";
                 await prisma.user.update({
                     where: { id: userDraft.id },
-                    data: { 
+                    data: {
                         passwordHash,
-                        status: "APPROVED",
-                        isActive: true
+                        status: isBuyer ? "APPROVED" : "PENDING",
+                        isActive: isBuyer
                     }
                 });
 
-                // Notificación interna de nuevo vendedor activo
                 try {
                     const adminUser = await prisma.user.findFirst({
                         where: { OR: [{ role: "ADMIN" }, { role: "SUPER_ADMIN" }] }
@@ -83,8 +96,8 @@ export async function POST(req: Request) {
                         await prisma.notification.create({
                             data: {
                                 userId: adminUser.id,
-                                title: `⚡ Asesor Activado: ${draftData.name} ${draftData.lastName}`,
-                                message: `Registro comercial completado y auto-aprobado. Ciudad: ${draftData.cityResidence}. WhatsApp: ${draftData.phone || 'No indicado'}.`,
+                                title: `⚡ Nuevo Registro (${requestedRole}): ${draftData.name} ${draftData.lastName}`,
+                                message: `Registro web completado (${isBuyer ? "Activo" : "Pendiente aprobación"}). Ciudad: ${draftData.cityResidence}. WhatsApp: ${draftData.phone || 'No indicado'}.`,
                                 type: "SALES_OPPORTUNITY"
                             }
                         });
@@ -93,10 +106,12 @@ export async function POST(req: Request) {
 
                 return NextResponse.json({
                     success: true,
-                    autoActivated: true,
-                    message: `¡Cuenta activada automáticamente con éxito! Ya puedes iniciar sesión en el cotizador y catálogo comercial.`,
+                    autoActivated: isBuyer,
+                    message: isBuyer
+                        ? "¡Cuenta activada automáticamente con éxito! Ya puedes iniciar sesión."
+                        : "Registro recibido. Tu solicitud de perfil colaborador quedó pendiente de aprobación por Administración.",
                     email: cleanEmail,
-                    step: "ACTIVATED",
+                    step: isBuyer ? "ACTIVATED" : "PENDING_APPROVAL",
                     user: {
                         id: userDraft.id,
                         name: userDraft.name,

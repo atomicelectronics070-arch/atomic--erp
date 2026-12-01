@@ -18,7 +18,7 @@ export default function NfcContactModal({ isOpen, onClose }: Props) {
 
   const handleWaDirect = () => {
     const text = encodeURIComponent("¡Hola Atomic! Vengo de la página web, me interesa conocer más sobre las soluciones NFC y agendar una asesoría gratuita.");
-    window.open(`https://wa.me/593969043453?text=${text}`, '_blank');
+    window.open(`https://wa.me/593963226319?text=${text}`, '_blank');
     onClose();
   };
 
@@ -26,7 +26,7 @@ export default function NfcContactModal({ isOpen, onClose }: Props) {
     e.preventDefault();
     const { nombres, apellidos, correo, whatsapp } = formData;
     const msg = `¡Hola! Soy ${nombres} ${apellidos}. Me interesa agendar una asesoría sobre soluciones NFC.\nCorreo: ${correo}\nMi WhatsApp es: ${whatsapp}`;
-    window.open(`https://wa.me/593969043453?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/593963226319?text=${encodeURIComponent(msg)}`, '_blank');
     onClose();
   };
 

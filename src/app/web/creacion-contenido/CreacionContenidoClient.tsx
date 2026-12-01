@@ -63,7 +63,7 @@ interface MegaPackItem {
 export default function CreacionContenidoClient({ dbProducts }: { dbProducts: DbProduct[] }) {
   const { addToCart } = useCart()
   const [addedItem, setAddedItem] = useState<string | null>(null)
-  const salesPhone = "593969043453"
+  const salesPhone = "593963226319"
 
   // Find DB product IDs or fallback
   const getDbId = (sku: string, fallbackId: string) => {

@@ -124,13 +124,13 @@ export default function Presence01() {
           </Link>
 
           <a
-            href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
+            href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos."
             target="_blank"
             rel="noreferrer"
             className="px-6 py-4 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold tracking-wider uppercase text-xs backdrop-blur-md transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
           >
             <MessageCircle size={16} />
-            <span>Asesoría de WhatsApp</span>
+            <span>Asesoría por WhatsApp</span>
           </a>
         </div>
 
@@ -151,7 +151,7 @@ export default function Presence01() {
           ))}
         </ul>
 
-        {/* ═══════════ REDES SOCIALES OFICIALES ATOMIC (SOLO REGISTRADOS) ═══════════ */}
+        {/* ═══════════ CONTACTO DIRECTO WHATSAPP ATOMIC ═══════════ */}
         <PermanentSocialBar variant="inline" className="w-full mt-14" />
 
       </section>
@@ -167,9 +167,9 @@ export default function Presence01() {
             <Briefcase size={16} />
             <span>Empleo</span>
           </Link>
-          <a href="https://wa.me/593969043453" target="_blank" rel="noreferrer" className="flex-1 flex flex-col items-center gap-1 text-emerald-400">
+          <a href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos." target="_blank" rel="noreferrer" className="flex-1 flex flex-col items-center gap-1 text-emerald-400">
             <MessageCircle size={16} />
-            <span>WhatsApp</span>
+            <span>Contacto</span>
           </a>
           <Link href="/login" className="flex-1 flex flex-col items-center gap-1 text-slate-300">
             <LogIn size={16} />

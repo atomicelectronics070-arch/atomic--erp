@@ -131,7 +131,7 @@ export default function PorteroMultifuncionClient() {
     setTimeout(() => setAdded(false), 2500)
   }
 
-  const whatsappBaseUrl = "https://wa.me/593969043453"
+  const whatsappBaseUrl = "https://wa.me/593963226319"
   const whatsappUrl = `${whatsappBaseUrl}?text=${encodeURIComponent(
     "¡Hola ATOMIC Electronics! 👋 Deseo cotizar el *Portero Eléctrico Multifunción ZKTeco con App ZKBio Zlink* ($198.99). ¿Tienen stock disponible y cobertura de envío/instalación? 🚪"
   )}`

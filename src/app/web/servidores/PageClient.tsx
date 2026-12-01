@@ -69,7 +69,7 @@ export default function ServidoresClient() {
       `*Instalación & Configuración:* ${includeInstallation ? 'INCLUIDA (Puesta en marcha, RAID y SO)' : 'Solo Hardware'}%0A%0A` +
       `_Deseo agendar levantamiento técnico y cotización formal corporativa._`
 
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

@@ -228,7 +228,7 @@ export default function SoftwarePortfolioPage() {
               Desarrollamos software a medida para empresas. Desde MVPs hasta sistemas empresariales completos.
             </p>
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC%2C%20quiero%20desarrollar%20un%20software%20a%20medida"
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC%2C%20quiero%20desarrollar%20un%20software%20a%20medida"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black uppercase tracking-widest text-sm rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.4)] hover:shadow-[0_0_50px_rgba(99,102,241,0.6)] hover:scale-105 transition-all"

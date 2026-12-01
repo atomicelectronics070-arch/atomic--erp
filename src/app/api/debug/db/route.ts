@@ -1,9 +1,13 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireAdmin } from "@/lib/auth/guards"
 
 export async function GET() {
     try {
+        const auth = await requireAdmin()
+        if (!auth.ok) return auth.response
+
         const totalProducts = await prisma.product.count()
         const deletedProducts = await prisma.product.count({ where: { isDeleted: true } })
         const activeProducts = await prisma.product.count({ where: { isActive: true, isDeleted: false } })
@@ -34,7 +38,8 @@ export async function GET() {
 
         return NextResponse.json(stats)
     } catch (error: any) {
-        return NextResponse.json({ error: error.message, stack: error.stack }, { status: 500 })
+        console.error("[debug/db] error:", error)
+        return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
     }
 }
 

@@ -9,8 +9,8 @@ import {
     ChevronRight, Check, Copy
 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "593969043453";
-const WHATSAPP_LINK = "https://wa.me/593969043453?text=Hola%20ATOMIC%2C%20quiero%20cotizar%20los%20Cargadores%20para%20Veh%C3%ADculos%20El%C3%A9ctricos%20EV.";
+const WHATSAPP_NUMBER = "593963226319";
+const WHATSAPP_LINK = "https://wa.me/593963226319?text=Hola%20ATOMIC%2C%20quiero%20cotizar%20los%20Cargadores%20para%20Veh%C3%ADculos%20El%C3%A9ctricos%20EV.";
 
 interface ProductItem {
     id: string;

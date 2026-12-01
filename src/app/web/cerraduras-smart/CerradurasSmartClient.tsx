@@ -1522,7 +1522,7 @@ export default function CerradurasSmartClient() {
       `💰 TOTAL OFERTA KIT: $${total} USD\n\n` +
       `Por favor indíquenme disponibilidad y agendamiento de técnico certificado en mi zona. ¡Gracias!`
     )
-    return `https://wa.me/593969043453?text=${text}`
+    return `https://wa.me/593963226319?text=${text}`
   }
 
   return (
@@ -1597,7 +1597,7 @@ export default function CerradurasSmartClient() {
 
             {/* ASESORÍA WHATSAPP (GOLD THIN CONTOUR) */}
             <a
-              href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20y%20asesor%C3%ADa%20sobre%20Cerraduras%20Smart%20con%20Instalaci%C3%B3n."
+              href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20y%20asesor%C3%ADa%20sobre%20Cerraduras%20Smart%20con%20Instalaci%C3%B3n."
               target="_blank"
               rel="noreferrer"
               className="px-3.5 py-1.5 rounded-full border border-amber-400/50 hover:border-amber-400 bg-amber-500/[0.08] hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 font-bold font-heading uppercase tracking-wider text-[11px] shadow-[0_0_12px_rgba(245,158,11,0.18)] transition-all flex items-center gap-1.5 shrink-0"
@@ -1831,7 +1831,7 @@ export default function CerradurasSmartClient() {
 
               <div className="pt-2">
                 <a
-                  href="https://wa.me/593969043453?text=Hola%20ATOMIC!%20Quiero%20conocer%20m%C3%A1s%20sobre%20la%20red%20de%20t%C3%A9cnicos%20para%20mi%20ciudad."
+                  href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Quiero%20conocer%20m%C3%A1s%20sobre%20la%20red%20de%20t%C3%A9cnicos%20para%20mi%20ciudad."
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold text-center flex items-center justify-center gap-2 transition-all"
@@ -2389,7 +2389,7 @@ export default function CerradurasSmartClient() {
             <span>•</span>
             <Link href="/web/conjuntos-smart" className="hover:text-white transition-colors">Senseface 2A</Link>
             <span>•</span>
-            <a href="https://wa.me/593969043453" target="_blank" rel="noreferrer" className="text-emerald-400 hover:text-emerald-300 font-bold">WhatsApp Soporte</a>
+            <a href="https://wa.me/593963226319" target="_blank" rel="noreferrer" className="text-emerald-400 hover:text-emerald-300 font-bold">WhatsApp Soporte</a>
           </div>
         </div>
 

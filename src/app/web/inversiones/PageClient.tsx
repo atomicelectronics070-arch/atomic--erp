@@ -21,7 +21,7 @@ export default function InversionesClient() {
       `*Plazo:* ${months} Meses%0A` +
       `*Proyección Estimada:* $${estimatedReturn} USD%0A%0A` +
       `Deseo recibir el brochure oficial de accionistas y detalles de contrato.`
-    window.open(`https://wa.me/593969043453?text=${msg}`, '_blank')
+    window.open(`https://wa.me/593963226319?text=${msg}`, '_blank')
   }
 
   return (

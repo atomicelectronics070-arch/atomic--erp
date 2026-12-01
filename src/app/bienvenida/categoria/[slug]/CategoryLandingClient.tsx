@@ -32,9 +32,6 @@ import {
   FileText,
   Download,
   RefreshCw,
-  Instagram,
-  Facebook,
-  Youtube,
   Flame
 } from "lucide-react";
 import {
@@ -43,15 +40,7 @@ import {
   CategoryProduct
 } from "@/lib/data/suicideSquadCategories";
 import { generateCategoryCatalogPDF } from "@/lib/pdf/categoryCatalogPdf";
-
-// TikTok custom SVG icon
-function TikTokIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-3.6.04-7.2.06-10.8z" />
-    </svg>
-  );
-}
+import { ATOMIC_WHATSAPP_CONTACTS, buildWhatsAppUrl } from "@/lib/contacts";
 
 export default function CategoryLandingClient({
   category
@@ -59,7 +48,6 @@ export default function CategoryLandingClient({
   category: SuicideSquadCategoryLanding;
 }) {
   const { data: session } = useSession();
-  const isRegistered = Boolean(session?.user);
   const [copiedLink, setCopiedLink] = useState(false);
   const [addedItem, setAddedItem] = useState<string | null>(null);
   const [calcQty, setCalcQty] = useState(2);
@@ -73,9 +61,9 @@ export default function CategoryLandingClient({
   const [formSent, setFormSent] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
 
-  const officialPhone = "+593999047979";
-  const officialPhoneDisplay = "099 904 7979";
-  const officialWhatsApp = "593963226319"; // Número oficial de WhatsApp Business
+  const officialPhone = "+593963226319";
+  const officialPhoneDisplay = "096 322 6319 / 096 904 3453";
+  const officialWhatsApp = "593963226319"; // Número oficial CRM Bot Karen (principal)
 
   const handleShare = () => {
     const url = window.location.href;
@@ -894,65 +882,27 @@ export default function CategoryLandingClient({
           ))}
         </div>
 
-        {/* ── REDES SOCIALES OFICIALES ATOMIC (SOLO REGISTRADOS) ── */}
+        {/* ── CONTACTO DIRECTO WHATSAPP ORDENADO ── */}
         <div className="mt-10 pt-6 border-t border-slate-200">
           <p className="text-center text-xs font-black uppercase tracking-wider text-slate-700 mb-3">
-            {isRegistered ? "Canales Oficiales & Demostraciones en Vivo" : "Canal Oficial de Contacto Directo"}
+            Contacto Directo por WhatsApp ATOMIC
           </p>
-          <div className={isRegistered ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5" : "max-w-md mx-auto flex items-center justify-center gap-3"}>
-            <a
-              href="https://wa.me/593963226319?text=Hola%20ATOMIC%2C%20deseo%20asesoria"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition text-center"
-            >
-              <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="truncate">WhatsApp Asesoría Inmediata</span>
-            </a>
-
-            {isRegistered && (
-              <>
-                <a
-                  href="https://www.tiktok.com/@santiagoguzman216?_r=1&_t=ZS-9AU9OLRgZkY"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition text-center"
-                >
-                  <TikTokIcon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">Jefe Técnico TT</span>
-                </a>
-
-                <a
-                  href="https://www.instagram.com/atomic_industries_26?cplk=bDczYW9xN2F6NXFs"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-bold transition text-center"
-                >
-                  <Instagram className="w-4 h-4 text-pink-600 shrink-0" />
-                  <span className="truncate">Industrias IG</span>
-                </a>
-
-                <a
-                  href="https://youtube.com/@atomicmenquantum?si=jScgTmF2FBGTrObU"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 text-xs font-bold transition text-center"
-                >
-                  <Youtube className="w-4 h-4 text-red-600 shrink-0" />
-                  <span className="truncate">Capacitaciones YT</span>
-                </a>
-
-                <a
-                  href="https://www.facebook.com/share/14uWsX16BQH/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition text-center"
-                >
-                  <Facebook className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span className="truncate">Industrias FB</span>
-                </a>
-              </>
-            )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {ATOMIC_WHATSAPP_CONTACTS.map((c) => (
+              <a
+                key={c.id}
+                href={buildWhatsAppUrl(c.phoneE164, c.defaultMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition text-center"
+              >
+                <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="min-w-0 text-left">
+                  <span className="block truncate font-black">{c.order}. {c.title}</span>
+                  <span className="block truncate text-[10px] font-mono text-emerald-700">{c.phoneLocal}</span>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
 
