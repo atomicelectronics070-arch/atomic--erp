@@ -1141,7 +1141,7 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
   }
 
   const [activeTab, setActiveTab] = useState<TabType>("escritorio-pro")
-  const [textScale, setTextScale] = useState<"normal" | "large" | "xl">("large")
+  const [textScale, setTextScale] = useState<"normal" | "large" | "xl">("normal")
 
   useEffect(() => {
     try {

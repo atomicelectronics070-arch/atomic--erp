@@ -68,9 +68,36 @@ export async function GET(req: NextRequest) {
       orderBy: { name: 'asc' },
     });
 
-    const uncategorizedCount = await prisma.product.count({
-      where: { isDeleted: false, categoryId: null },
-    });
+    const [uncategorizedCount, previewRows] = await Promise.all([
+      prisma.product.count({
+        where: { isDeleted: false, categoryId: null },
+      }),
+      !exportFormat
+        ? prisma.product.findMany({
+            where: {
+              isDeleted: false,
+              categoryId: { not: null },
+              images: { not: null },
+              NOT: [{ images: '' }, { images: '[]' }],
+            },
+            orderBy: [{ stock: 'desc' }, { price: 'desc' }],
+            take: 1800,
+            select: { categoryId: true, images: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const catPreviewMap = new Map<string, string[]>();
+    for (const row of previewRows) {
+      if (!row.categoryId) continue;
+      const list = catPreviewMap.get(row.categoryId) || [];
+      if (list.length >= 4) continue;
+      const imgs = cleanProductImages(row.images);
+      if (imgs.length > 0 && !list.includes(imgs[0])) {
+        list.push(imgs[0]);
+        catPreviewMap.set(row.categoryId, list);
+      }
+    }
 
     const activeCategories = rawCategories
       .filter((c) => c._count.products > 0)
@@ -85,20 +112,26 @@ export async function GET(req: NextRequest) {
           masterLineTitle: line.shortTitle,
           advisor: line.advisor,
           contact: line.contact,
+          previewImages: catPreviewMap.get(c.id) || [],
         };
       })
       .sort((a, b) => b.count - a.count);
 
     // Master lines summary across whole active catalog
-    const lineCountMap = new Map<string, { productCount: number; categoryCount: number }>();
+    const lineCountMap = new Map<string, { productCount: number; categoryCount: number; previews: string[] }>();
     for (const line of MASTER_BUSINESS_LINES) {
-      lineCountMap.set(line.code, { productCount: 0, categoryCount: 0 });
+      lineCountMap.set(line.code, { productCount: 0, categoryCount: 0, previews: [] });
     }
     for (const cat of activeCategories) {
       const entry = lineCountMap.get(cat.masterLineCode);
       if (entry) {
         entry.productCount += cat.count;
         entry.categoryCount += 1;
+        for (const img of cat.previewImages) {
+          if (entry.previews.length < 4 && !entry.previews.includes(img)) {
+            entry.previews.push(img);
+          }
+        }
       }
     }
     if (uncategorizedCount > 0) {
@@ -109,11 +142,12 @@ export async function GET(req: NextRequest) {
     }
 
     const masterLinesSummary = MASTER_BUSINESS_LINES.map((line) => {
-      const counts = lineCountMap.get(line.code) || { productCount: 0, categoryCount: 0 };
+      const counts = lineCountMap.get(line.code) || { productCount: 0, categoryCount: 0, previews: [] };
       return {
         ...line,
         productCount: counts.productCount,
         categoryCount: counts.categoryCount,
+        previewImages: counts.previews,
       };
     });
 

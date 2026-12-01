@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
@@ -10,6 +12,7 @@ import {
   EyeOff,
   FileSpreadsheet,
   FileText,
+  Folder,
   FolderOpen,
   Image as ImageIcon,
   Layers,
@@ -37,6 +40,7 @@ interface MasterLineItem {
   dbCategories: string[];
   productCount: number;
   categoryCount: number;
+  previewImages?: string[];
 }
 
 interface CategoryItem {
@@ -48,6 +52,7 @@ interface CategoryItem {
   masterLineTitle: string;
   advisor: string;
   contact: string;
+  previewImages?: string[];
 }
 
 interface ProviderItem {
@@ -125,6 +130,33 @@ function money(n: number | null | undefined): string {
   return `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function DrivePreviewStrip({ images, emptyLabel }: { images?: string[]; emptyLabel?: string }) {
+  const slots = [0, 1, 2, 3];
+  const validImgs = (images || []).filter(Boolean).slice(0, 4);
+
+  return (
+    <div className="grid grid-cols-4 gap-1.5 h-12 rounded-lg bg-slate-950/90 border border-white/10 p-1">
+      {slots.map((slot) => {
+        const src = validImgs[slot];
+        return (
+          <div
+            key={slot}
+            className="h-full rounded-md bg-white/95 flex items-center justify-center overflow-hidden p-0.5"
+          >
+            {src ? (
+              <img src={src} alt="Vista previa" className="max-w-full max-h-full object-contain" loading="lazy" />
+            ) : (
+              <div className="w-full h-full bg-slate-900/90 flex items-center justify-center text-[9px] text-slate-600 rounded">
+                {slot === 0 && emptyLabel ? emptyLabel : '•'}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function EscritorioVirtualClient({
   initialUserName,
   initialUserRole,
@@ -135,9 +167,10 @@ export default function EscritorioVirtualClient({
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Top Command Bar Filters
+  // Drive + Filter Hierarchy State (Level 1 Categorías -> Level 2 Subcategorías -> Level 3 Listado Scroleable)
   const [masterLine, setMasterLine] = useState<string>('ALL');
   const [categoryId, setCategoryId] = useState<string>('ALL');
+  const [driveViewMode, setDriveViewMode] = useState<'auto' | 'category_list'>('auto');
   const [searchInput, setSearchInput] = useState<string>('');
   const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [stockOnly, setStockOnly] = useState<boolean>(false);
@@ -154,12 +187,11 @@ export default function EscritorioVirtualClient({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Debounce search box
   useEffect(() => {
     const t = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
-    }, 320);
+    }, 300);
     return () => clearTimeout(t);
   }, [searchInput]);
 
@@ -167,7 +199,7 @@ export default function EscritorioVirtualClient({
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 2800);
+    }, 2600);
   }, []);
 
   const buildQueryString = useCallback(
@@ -233,14 +265,27 @@ export default function EscritorioVirtualClient({
     return data?.categories.find((c) => c.id === categoryId) || null;
   }, [data?.categories, categoryId]);
 
+  // Determine exact Drive drill-down level
+  const currentDriveLevel: 1 | 2 | 3 = useMemo(() => {
+    if (categoryId !== 'ALL' || driveViewMode === 'category_list' || Boolean(debouncedSearch)) {
+      return 3;
+    }
+    if (masterLine !== 'ALL') {
+      return 2;
+    }
+    return 1;
+  }, [masterLine, categoryId, driveViewMode, debouncedSearch]);
+
   const handleSelectMasterLine = (code: string) => {
     setMasterLine(code);
     setCategoryId('ALL');
+    setDriveViewMode('auto');
     setPage(1);
   };
 
   const handleSelectDbCategory = (catId: string) => {
     setCategoryId(catId);
+    setDriveViewMode('auto');
     if (catId !== 'ALL') {
       const cat = data?.categories.find((c) => c.id === catId);
       if (cat) setMasterLine(cat.masterLineCode);
@@ -248,11 +293,27 @@ export default function EscritorioVirtualClient({
     setPage(1);
   };
 
-  const handleOpenFolder = (lineCode: string, targetTab: DesktopTab) => {
-    setMasterLine(lineCode);
+  const handleBackToAllCategories = () => {
+    setMasterLine('ALL');
     setCategoryId('ALL');
+    setDriveViewMode('auto');
+    setSearchInput('');
+    setDebouncedSearch('');
     setPage(1);
-    setActiveTab(targetTab);
+  };
+
+  const handleBackToSubcategories = () => {
+    setCategoryId('ALL');
+    setDriveViewMode('auto');
+    setSearchInput('');
+    setDebouncedSearch('');
+    setPage(1);
+  };
+
+  const handleViewFullCategoryList = () => {
+    setCategoryId('ALL');
+    setDriveViewMode('category_list');
+    setPage(1);
   };
 
   const handleDownloadExport = (format: 'xlsx' | 'csv', lineOverride?: string, catOverride?: string) => {
@@ -293,239 +354,233 @@ export default function EscritorioVirtualClient({
   const productsWithImages = useMemo(() => products.filter((p) => p.images.length > 0), [products]);
 
   const currentScopeLabel = activeDbCategoryObj
-    ? `${activeDbCategoryObj.name} (${activeDbCategoryObj.count.toLocaleString()} productos)`
+    ? `${activeDbCategoryObj.name} (${activeDbCategoryObj.count.toLocaleString()})`
     : activeMasterLineObj
-    ? `${activeMasterLineObj.title} (${activeMasterLineObj.productCount.toLocaleString()} productos)`
-    : `Todas las Categorías · Catálogo Completo (${(summary?.globalTotalProducts || 0).toLocaleString()} productos)`;
+    ? `${activeMasterLineObj.shortTitle} (${activeMasterLineObj.productCount.toLocaleString()})`
+    : `Todas las Categorías (${(summary?.globalTotalProducts || 0).toLocaleString()})`;
 
   return (
-    <div className={embeddedMode ? 'text-slate-100 space-y-5' : 'min-h-screen text-slate-100 pb-16 space-y-5'}>
+    <div className={embeddedMode ? 'text-slate-100 space-y-3.5' : 'min-h-screen text-slate-100 pb-12 space-y-3.5'}>
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl border border-emerald-400/40 text-sm font-medium flex items-center gap-2">
-          <Check size={16} />
+        <div className="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-3.5 py-2 rounded-xl shadow-2xl border border-emerald-400/40 text-xs font-medium flex items-center gap-2">
+          <Check size={14} />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* Security & Identity Header / Embedded PRO Bar */}
-      <div className="rounded-2xl border border-sky-500/20 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/80 p-4 sm:p-5 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <Lock size={12} /> Sesión Obligatoria Activa
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                <ShieldCheck size={12} /> Rol: {data?.user?.role || initialUserRole}
-              </span>
-              <span className="text-xs text-slate-400">
-                Usuario: <strong className="text-slate-200">{data?.user?.name || initialUserName}</strong>
-              </span>
-            </div>
+      {/* COMPACT ACTION BAR (Escritorio Virtual Palette preserved) */}
+      <div className="rounded-xl border border-sky-500/25 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/80 px-4 py-3 shadow-lg">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <Lock size={11} /> Sesión Activa
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <ShieldCheck size={11} /> {data?.user?.role || initialUserRole}
+            </span>
             {!embeddedMode ? (
-              <>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-                  <FolderOpen className="text-sky-400 shrink-0" size={24} />
-                  <span>Escritorio Virtual · Versión PRO por Carpetas</span>
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-400">
-                  División por carpetas, Excels descargables por categoría, fichas técnicas, copies de cierre y banco de imágenes en un solo escritorio protegido.
-                </p>
-              </>
+              <span className="text-sm font-bold text-white flex items-center gap-1.5">
+                <FolderOpen className="text-sky-400" size={16} />
+                Escritorio Virtual PRO · {data?.user?.name || initialUserName}
+              </span>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <FolderOpen className="text-sky-400 shrink-0" size={18} />
-                <span className="text-sm sm:text-base font-bold text-white">
-                  Módulo Drive PRO · División por Carpetas, Excels y Banco de Imágenes
-                </span>
-              </div>
+              <span className="text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                <FolderOpen className="text-sky-400" size={15} />
+                Drive PRO · Carpetas, Subcarpetas y Listado Rápido
+              </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {canSeePrivate && (
               <button
                 type="button"
                 onClick={() => setShowDirectorContrast((v) => !v)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                   showDirectorContrast
-                    ? 'bg-rose-600/25 border-rose-500/60 text-rose-200 shadow-lg shadow-rose-950/40'
-                    : 'bg-slate-800/80 border-white/15 text-slate-300 hover:bg-slate-800'
+                    ? 'bg-rose-600/30 border-rose-500/60 text-rose-200'
+                    : 'bg-slate-800/85 border-white/15 text-slate-300 hover:bg-slate-800'
                 }`}
               >
-                {showDirectorContrast ? <Eye size={15} /> : <EyeOff size={15} />}
-                <span>{showDirectorContrast ? 'Modo Dirección ON (Costos/Prov)' : 'Ver Costos y Proveedores'}</span>
+                {showDirectorContrast ? <Eye size={13} /> : <EyeOff size={13} />}
+                <span>{showDirectorContrast ? 'Costos & Prov ON' : 'Ver Costos y Proveedores'}</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => handleDownloadExport('xlsx')}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
             >
-              <FileSpreadsheet size={15} />
-              <span>Descargar Excel (.xlsx)</span>
+              <FileSpreadsheet size={13} />
+              <span>Excel (.xlsx)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownloadExport('csv')}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 transition cursor-pointer"
+            >
+              <Download size={12} />
+              <span>CSV</span>
             </button>
 
             <a
               href="/ATOMIC_Tabla_Asesores_Categorias_2026.png"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-white transition"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-white transition"
             >
-              <ImageIcon size={15} />
-              <span>Tabla Asesores (PNG)</span>
+              <ImageIcon size={12} />
+              <span>Tabla PNG</span>
             </a>
 
             <button
               type="button"
-              onClick={() => handleDownloadExport('csv')}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 transition cursor-pointer"
-            >
-              <Download size={14} />
-              <span>CSV</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => fetchDesktopData()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 transition cursor-pointer"
-              title="Actualizar datos desde Neon"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 transition cursor-pointer"
+              title="Actualizar desde Neon"
             >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* STICKY / TOP MASTER CATEGORY FILTER BAR ("A LA CABEZA DE TODO") */}
-      <section className="rounded-2xl border border-sky-500/30 bg-slate-900/95 p-4 shadow-2xl space-y-3.5">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Layers size={18} className="text-sky-400" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-sky-300">
-              Las Categorías · Filtro Maestro Superior
-            </h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 border border-white/10 text-slate-300">
-              Vista actual: <strong className="text-white">{currentScopeLabel}</strong>
+      {/* TOP COMPACT SUMMARY CARDS ("CARTAS DE RESÚMENES ARRIBA") */}
+      <section className={`grid grid-cols-2 ${canSeePrivate ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-2.5`}>
+        <div className="rounded-xl border border-white/10 bg-slate-900/90 px-3.5 py-2.5 shadow">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Productos en Vista</span>
+            <Package size={14} className="text-sky-400" />
+          </div>
+          <div className="mt-1 text-lg sm:text-xl font-extrabold text-white">
+            {summary ? summary.filteredTotalProducts.toLocaleString() : '—'}
+          </div>
+          <div className="text-[11px] text-slate-400">
+            Total catálogo: <strong className="text-sky-300">{summary ? summary.globalTotalProducts.toLocaleString() : '—'}</strong>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-slate-900/90 px-3.5 py-2.5 shadow">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Categorías &amp; Carpetas</span>
+            <FolderOpen size={14} className="text-indigo-400" />
+          </div>
+          <div className="mt-1 text-lg sm:text-xl font-extrabold text-white">
+            {summary ? `${summary.activeCategoriesCount} DB` : '—'}
+          </div>
+          <div className="text-[11px] text-slate-400">
+            En <strong className="text-indigo-300">{summary?.masterLinesCount ?? 12} carpetas</strong> Drive
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-slate-900/90 px-3.5 py-2.5 shadow">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Stock Disponible</span>
+            <Sparkles size={14} className="text-emerald-400" />
+          </div>
+          <div className="mt-1 text-lg sm:text-xl font-extrabold text-emerald-300">
+            {summary ? summary.withStockCount.toLocaleString() : '—'}
+          </div>
+          <div className="text-[11px] text-slate-400">
+            Físico: <strong className="text-white">{summary ? summary.totalStockUnits.toLocaleString() : '—'} u.</strong>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-slate-900/90 px-3.5 py-2.5 shadow">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Valor PVP &amp; Fotos</span>
+            <TrendingUp size={14} className="text-amber-400" />
+          </div>
+          <div className="mt-1 text-lg sm:text-xl font-extrabold text-amber-300">
+            {summary ? money(summary.totalPvpInventoryValue) : '—'}
+          </div>
+          <div className="text-[11px] text-slate-400">
+            Con foto: <strong className="text-white">{summary ? summary.withImagesCount.toLocaleString() : '—'}</strong>
+          </div>
+        </div>
+
+        {canSeePrivate && (
+          <div className="col-span-2 lg:col-span-1 rounded-xl border border-rose-500/35 bg-gradient-to-br from-rose-950/50 to-slate-900 px-3.5 py-2.5 shadow">
+            <div className="flex items-center justify-between text-[11px] text-rose-300 font-semibold">
+              <span>Dirección · Margen</span>
+              <ShieldCheck size={14} className="text-rose-400" />
+            </div>
+            <div className="mt-1 text-lg sm:text-xl font-extrabold text-white">
+              {summary?.avgMarginPct !== undefined ? `${summary.avgMarginPct}%` : '—'}
+            </div>
+            <div className="text-[11px] text-rose-200/85">
+              Prov: <strong>{summary?.providersCount ?? '—'}</strong> · Costo: <strong>{money(summary?.totalCostInventoryValue)}</strong>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* TOP TRANSFORMING CATEGORY BAR ("A LA CABEZA DE TODO" - Transforms Categorías <-> Subcategorías) */}
+      <section className="rounded-xl border border-sky-500/30 bg-slate-900/95 p-3 shadow-xl space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <Layers size={15} className="text-sky-400 shrink-0" />
+            <span className="font-bold uppercase tracking-wider text-sky-300">
+              {masterLine === 'ALL' ? 'Las Categorías' : 'Subcategorías Drive'}
             </span>
-          </div>
-          {(masterLine !== 'ALL' || categoryId !== 'ALL' || debouncedSearch || stockOnly || hasImageOnly || providerFilter !== 'ALL') && (
-            <button
-              type="button"
-              onClick={() => {
-                setMasterLine('ALL');
-                setCategoryId('ALL');
-                setSearchInput('');
-                setDebouncedSearch('');
-                setStockOnly(false);
-                setHasImageOnly(false);
-                setProviderFilter('ALL');
-                setPage(1);
-              }}
-              className="self-start md:self-auto text-xs text-amber-300 hover:text-amber-200 underline cursor-pointer"
-            >
-              Limpiar filtros y ver los {(summary?.globalTotalProducts || 0).toLocaleString()} productos
-            </button>
-          )}
-        </div>
+            <ChevronRight size={13} className="text-slate-500" />
+            <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-white/10 text-slate-200 font-medium">
+              {currentScopeLabel}
+            </span>
 
-        {/* Quick Horizontal Category Pills: ALL + 12 Master Lines */}
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => handleSelectMasterLine('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-              masterLine === 'ALL' && categoryId === 'ALL'
-                ? 'bg-sky-600 border-sky-400 text-white shadow-md shadow-sky-900/50'
-                : 'bg-slate-800/80 border-white/10 text-slate-300 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            🌐 Todas las Categorías ({(summary?.globalTotalProducts || 0).toLocaleString()})
-          </button>
-
-          {(data?.masterLines || []).map((line) => {
-            const active = masterLine === line.code;
-            return (
+            {masterLine !== 'ALL' && (
               <button
-                key={line.code}
                 type="button"
-                onClick={() => handleSelectMasterLine(line.code)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                  active
-                    ? 'bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-950/50'
-                    : 'bg-slate-800/65 border-white/10 text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
+                onClick={handleBackToAllCategories}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition cursor-pointer"
               >
-                {line.shortTitle}{' '}
-                <span className={active ? 'text-indigo-100 font-bold' : 'text-slate-400'}>
-                  ({line.productCount.toLocaleString()})
-                </span>
+                <ArrowLeft size={12} />
+                <span>Volver a Categorías</span>
               </button>
-            );
-          })}
-        </div>
+            )}
 
-        {/* Granular DB Category Select + Search + Operational Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-1">
-          <div className="lg:col-span-4">
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-              Subcategoría Exacta ({visibleDbCategories.length} disponibles)
-            </label>
-            <select
-              value={categoryId}
-              onChange={(e) => handleSelectDbCategory(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
-            >
-              <option value="ALL">
-                — Todas dentro de la selección ({(masterLine === 'ALL' ? summary?.globalTotalProducts : activeMasterLineObj?.productCount) || 0}) —
-              </option>
-              {visibleDbCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.count.toLocaleString()} prod.)
-                </option>
-              ))}
-            </select>
+            {categoryId !== 'ALL' && masterLine !== 'ALL' && (
+              <button
+                type="button"
+                onClick={handleBackToSubcategories}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold transition cursor-pointer"
+              >
+                <ArrowLeft size={12} />
+                <span>Subcarpetas</span>
+              </button>
+            )}
           </div>
 
-          <div className="lg:col-span-4">
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-              Buscar Producto, SKU o Palabra Clave
-            </label>
-            <div className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-56 sm:w-64">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Ej: S10 FE, ZKTeco, barrera, PS5, Anker..."
-                className="w-full rounded-xl bg-slate-950 border border-white/15 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                placeholder="Buscar SKU, modelo..."
+                className="w-full rounded-lg bg-slate-950 border border-white/15 pl-8 pr-2.5 py-1 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
               />
             </div>
-          </div>
 
-          <div className="lg:col-span-2">
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-              Ordenar Por
-            </label>
             <select
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"
+              className="rounded-lg bg-slate-950 border border-white/15 px-2.5 py-1 text-xs text-white focus:outline-none"
             >
-              <option value="stock_desc">Mayor Stock primero</option>
-              <option value="price_asc">Menor Precio PVP</option>
-              <option value="price_desc">Mayor Precio PVP</option>
-              <option value="name_asc">Nombre A–Z</option>
+              <option value="stock_desc">Mayor Stock</option>
+              <option value="price_asc">Menor Precio</option>
+              <option value="price_desc">Mayor Precio</option>
+              <option value="name_asc">A–Z</option>
             </select>
-          </div>
 
-          <div className="lg:col-span-2 flex flex-col justify-end gap-1.5">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={stockOnly}
@@ -535,9 +590,9 @@ export default function EscritorioVirtualClient({
                 }}
                 className="rounded border-white/20 bg-slate-950 text-sky-500"
               />
-              <span>Solo con Stock &gt; 0</span>
+              <span>Stock&gt;0</span>
             </label>
-            <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={hasImageOnly}
@@ -547,24 +602,77 @@ export default function EscritorioVirtualClient({
                 }}
                 className="rounded border-white/20 bg-slate-950 text-sky-500"
               />
-              <span>Solo con Fotos</span>
+              <span>Con Foto</span>
             </label>
           </div>
         </div>
 
-        {/* Optional Admin-Only Provider Filter */}
+        {/* TRANSFORMING HORIZONTAL MENU: Categorías (Level 1) OR Subcategorías of active Category (Level 2/3) */}
+        {masterLine === 'ALL' ? (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={handleBackToAllCategories}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-sky-600 border-sky-400 text-white cursor-pointer"
+            >
+              🌐 Todas ({(summary?.globalTotalProducts || 0).toLocaleString()})
+            </button>
+            {(data?.masterLines || []).map((line) => (
+              <button
+                key={line.code}
+                type="button"
+                onClick={() => handleSelectMasterLine(line.code)}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-medium border bg-slate-800/75 border-white/10 text-slate-200 hover:bg-indigo-600/40 hover:border-indigo-400/50 transition cursor-pointer"
+              >
+                {line.shortTitle}{' '}
+                <span className="text-slate-400 font-semibold">({line.productCount.toLocaleString()})</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={handleViewFullCategoryList}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                categoryId === 'ALL' && driveViewMode === 'category_list'
+                  ? 'bg-sky-600 border-sky-400 text-white'
+                  : 'bg-slate-800 border-sky-500/35 text-sky-200 hover:bg-sky-600/30'
+              }`}
+            >
+              📋 Todo {activeMasterLineObj?.shortTitle} ({activeMasterLineObj?.productCount.toLocaleString()})
+            </button>
+            {visibleDbCategories.map((sc) => {
+              const isAct = categoryId === sc.id;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => handleSelectDbCategory(sc.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                    isAct
+                      ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+                      : 'bg-slate-800/75 border-white/10 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  {sc.name} <span className={isAct ? 'text-indigo-100' : 'text-slate-400'}>({sc.count})</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Admin-Only Provider Select */}
         {canSeePrivate && showDirectorContrast && data?.providers && (
-          <div className="pt-2 border-t border-rose-500/25 flex flex-wrap items-center gap-3">
-            <span className="text-xs font-semibold text-rose-300 uppercase tracking-wide">
-              Filtro Privado Proveedor:
-            </span>
+          <div className="pt-1.5 border-t border-rose-500/25 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold text-rose-300 uppercase">Proveedor:</span>
             <select
               value={providerFilter}
               onChange={(e) => {
                 setProviderFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl bg-rose-950/40 border border-rose-500/40 px-3 py-1.5 text-xs text-white focus:outline-none"
+              className="rounded-lg bg-rose-950/40 border border-rose-500/40 px-2.5 py-1 text-xs text-white focus:outline-none"
             >
               <option value="ALL">Todos los Proveedores ({data.providers.length})</option>
               {data.providers.map((pr) => (
@@ -577,115 +685,11 @@ export default function EscritorioVirtualClient({
         )}
       </section>
 
-      {/* TOP SUMMARY CARDS ("CARTAS DE RESÚMENES ARRIBA") */}
-      <section className={`grid grid-cols-1 sm:grid-cols-2 ${canSeePrivate ? 'xl:grid-cols-5' : 'xl:grid-cols-4'} gap-3.5`}>
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Productos en Vista</span>
-            <Package size={16} className="text-sky-400" />
-          </div>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-white">
-            {summary ? summary.filteredTotalProducts.toLocaleString() : '—'}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Catálogo total activo:{' '}
-            <strong className="text-sky-300">{summary ? summary.globalTotalProducts.toLocaleString() : '—'}</strong>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Categorías &amp; Carpetas</span>
-            <FolderOpen size={16} className="text-indigo-400" />
-          </div>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-white">
-            {summary ? `${summary.activeCategoriesCount} DB` : '—'}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Agrupadas en <strong className="text-indigo-300">{summary?.masterLinesCount ?? 12} carpetas</strong> de asesores
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Stock Disponible</span>
-            <Sparkles size={16} className="text-emerald-400" />
-          </div>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-300">
-            {summary ? summary.withStockCount.toLocaleString() : '—'}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Unidades físicas:{' '}
-            <strong className="text-white">{summary ? summary.totalStockUnits.toLocaleString() : '—'} u.</strong>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-lg">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Valor Inventario PVP &amp; Fotos</span>
-            <TrendingUp size={16} className="text-amber-400" />
-          </div>
-          <div className="mt-2 text-2xl font-extrabold text-amber-300">
-            {summary ? money(summary.totalPvpInventoryValue) : '—'}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Con fotografía limpia:{' '}
-            <strong className="text-white">{summary ? summary.withImagesCount.toLocaleString() : '—'}</strong> productos
-          </div>
-        </div>
-
-        {canSeePrivate && (
-          <div className="rounded-2xl border border-rose-500/35 bg-gradient-to-br from-rose-950/50 to-slate-900 p-4 shadow-lg">
-            <div className="flex items-center justify-between text-xs text-rose-300 font-semibold">
-              <span>Dirección · Margen &amp; Prov.</span>
-              <ShieldCheck size={16} className="text-rose-400" />
-            </div>
-            <div className="mt-2 text-2xl font-extrabold text-white">
-              {summary?.avgMarginPct !== undefined ? `${summary.avgMarginPct}%` : '—'}
-            </div>
-            <div className="mt-1 text-xs text-rose-200/80">
-              Proveedores: <strong>{summary?.providersCount ?? '—'}</strong> · Costo inv:{' '}
-              <strong>{money(summary?.totalCostInventoryValue)}</strong>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Active Category Policy & Advisor Strip (when filtered to a line or category) */}
-      {(activeMasterLineObj || activeDbCategoryObj) && (
-        <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/35 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-300">
-              <UserCheck size={14} />
-              <span>
-                Especialista Asignado:{' '}
-                <strong className="text-white">
-                  {activeDbCategoryObj?.advisor || activeMasterLineObj?.advisor}
-                </strong>{' '}
-                ({activeDbCategoryObj?.contact || activeMasterLineObj?.contact})
-              </span>
-            </div>
-            <p className="text-xs text-slate-300">
-              {activeMasterLineObj?.conditions ||
-                'Consulta condiciones de entrega e instalación con Coordinación antes de cerrar.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleDownloadExport('xlsx')}
-            className="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer"
-          >
-            <FileSpreadsheet size={14} />
-            <span>Excel de esta Categoría</span>
-          </button>
-        </div>
-      )}
-
-      {/* DESKTOP WORKSPACE NAVIGATION TABS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-        <div className="flex flex-wrap gap-2">
+      {/* SUB-MODE TABS */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+        <div className="flex flex-wrap gap-1.5">
           {[
-            { id: 'drive' as DesktopTab, label: 'Carpetas por Categoría (Drive)', icon: FolderOpen },
+            { id: 'drive' as DesktopTab, label: 'Explorador Drive (Carpetas)', icon: FolderOpen },
             { id: 'precios' as DesktopTab, label: 'Lista de Precios & Excel', icon: FileSpreadsheet },
             { id: 'fichas' as DesktopTab, label: 'Fichas Técnicas & Copys', icon: FileText },
             { id: 'imagenes' as DesktopTab, label: 'Banco de Imágenes', icon: ImageIcon },
@@ -697,25 +701,24 @@ export default function EscritorioVirtualClient({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                   isAct
-                    ? 'bg-sky-600 border-sky-400 text-white shadow-lg shadow-sky-950/50'
+                    ? 'bg-sky-600 border-sky-400 text-white'
                     : 'bg-slate-900 border-white/10 text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={14} />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {activeTab !== 'drive' && data?.pagination && (
+        {(activeTab !== 'drive' || currentDriveLevel === 3) && data?.pagination && (
           <div className="flex items-center gap-2 text-xs text-slate-300">
             <span>
-              Mostrando <strong>{products.length}</strong> de{' '}
-              <strong>{data.pagination.totalFiltered.toLocaleString()}</strong> (Pág. {data.pagination.page}/
-              {data.pagination.totalPages})
+              <strong>{products.length}</strong> de <strong>{data.pagination.totalFiltered.toLocaleString()}</strong> (Pág.{' '}
+              {data.pagination.page}/{data.pagination.totalPages})
             </span>
             <select
               value={limit}
@@ -725,182 +728,417 @@ export default function EscritorioVirtualClient({
               }}
               className="rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-xs text-white"
             >
-              <option value={30}>30 / pág</option>
-              <option value={60}>60 / pág</option>
-              <option value={120}>120 / pág</option>
-              <option value={250}>250 / pág</option>
+              <option value={30}>30</option>
+              <option value={60}>60</option>
+              <option value={120}>120</option>
+              <option value={250}>250</option>
             </select>
           </div>
         )}
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-3 text-xs text-rose-200">
           Error cargando escritorio: {errorMsg}
         </div>
       )}
 
-      {/* TAB 1: DRIVE FOLDERS VIEW */}
+      {/* TAB 1: GOOGLE DRIVE EXPLORER (3 LEVELS: Categorías -> Subcategorías -> Listado Scroleable con Retroceso) */}
       {activeTab === 'drive' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {(data?.masterLines || []).map((line) => {
-              const subCats = (data?.categories || []).filter((c) => c.masterLineCode === line.code);
-              const isSelected = masterLine === line.code;
-              return (
+        <div className="space-y-3">
+          {/* LEVEL 1: 12 MASTER FOLDERS WITH VISUAL PREVIEW STRIPS */}
+          {currentDriveLevel === 1 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              {(data?.masterLines || []).map((line) => (
                 <div
                   key={line.code}
-                  className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${
-                    isSelected
-                      ? 'border-sky-400 bg-slate-900 shadow-xl shadow-sky-950/40'
-                      : 'border-white/10 bg-slate-900/80 hover:border-white/25'
-                  }`}
+                  onClick={() => handleSelectMasterLine(line.code)}
+                  className="group rounded-xl border border-white/10 hover:border-sky-400/60 bg-slate-900/85 hover:bg-slate-900 p-3.5 flex flex-col justify-between gap-2.5 transition cursor-pointer shadow-md"
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
-                          <FolderOpen size={20} />
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0 group-hover:bg-sky-500/25">
+                          <Folder size={17} />
                         </div>
-                        <div>
-                          <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{line.title}</h3>
-                          <p className="text-xs text-sky-300">
-                            👤 {line.advisor} · {line.contact}
-                          </p>
+                        <div className="min-w-0">
+                          <h3 className="text-xs sm:text-[13px] font-bold text-white leading-tight truncate">
+                            {line.shortTitle}
+                          </h3>
+                          <p className="text-[11px] text-sky-300/90 truncate">👤 {line.advisor.split('(')[0].trim()}</p>
                         </div>
                       </div>
-                      <span className="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 text-xs font-bold text-emerald-300">
-                        {line.productCount.toLocaleString()} prod.
+                      <span className="shrink-0 px-2 py-0.5 rounded-md bg-slate-800 border border-white/10 text-[11px] font-bold text-emerald-300">
+                        {line.productCount.toLocaleString()}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-400 leading-relaxed">{line.conditions}</p>
-
-                    {subCats.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {subCats.slice(0, 6).map((sc) => (
-                          <button
-                            key={sc.id}
-                            type="button"
-                            onClick={() => {
-                              handleSelectDbCategory(sc.id);
-                              setActiveTab('precios');
-                            }}
-                            className="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-sky-700/60 border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
-                          >
-                            {sc.name} ({sc.count})
-                          </button>
-                        ))}
-                        {subCats.length > 6 && (
-                          <span className="text-[11px] text-slate-500 px-1">+{subCats.length - 6} más</span>
-                        )}
-                      </div>
-                    )}
+                    {/* Google Drive Thumbnail Preview Strip */}
+                    <DrivePreviewStrip images={line.previewImages} />
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenFolder(line.code, 'precios')}
-                      className="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-semibold text-white transition cursor-pointer text-center"
-                    >
-                      Precios
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenFolder(line.code, 'fichas')}
-                      className="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-white transition cursor-pointer text-center"
-                    >
-                      Fichas
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenFolder(line.code, 'imagenes')}
-                      className="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-amber-600 text-xs font-semibold text-white transition cursor-pointer text-center"
-                    >
-                      Imágenes
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadExport('xlsx', line.code, 'ALL')}
-                      className="px-2.5 py-2 rounded-lg bg-emerald-700/80 hover:bg-emerald-600 text-xs font-semibold text-white transition cursor-pointer text-center"
-                    >
-                      Excel .xlsx
-                    </button>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
+                    <span className="text-slate-400">{line.categoryCount} subcarpetas</span>
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadExport('xlsx', line.code, 'ALL')}
+                        className="px-2 py-0.5 rounded bg-emerald-700/75 hover:bg-emerald-600 text-white font-semibold cursor-pointer"
+                      >
+                        Excel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectMasterLine(line.code)}
+                        className="px-2 py-0.5 rounded bg-sky-600/80 hover:bg-sky-500 text-white font-semibold cursor-pointer"
+                      >
+                        Abrir →
+                      </button>
+                    </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+
+          {/* LEVEL 2: SUBCATEGORIES FOLDERS INSIDE SELECTED CATEGORY */}
+          {currentDriveLevel === 2 && activeMasterLineObj && (
+            <div className="space-y-3">
+              <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleBackToAllCategories}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/15 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <ArrowLeft size={13} />
+                    <span>Categorías</span>
+                  </button>
+                  <div className="text-xs">
+                    <span className="font-bold text-white">{activeMasterLineObj.title}</span>
+                    <span className="text-indigo-300 ml-2">
+                      · 👤 {activeMasterLineObj.advisor} ({activeMasterLineObj.contact})
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleViewFullCategoryList}
+                    className="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Ver Listado Completo ({activeMasterLineObj.productCount.toLocaleString()})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadExport('xlsx')}
+                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Excel Categoría
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {visibleDbCategories.map((sc) => (
+                  <div
+                    key={sc.id}
+                    onClick={() => handleSelectDbCategory(sc.id)}
+                    className="group rounded-xl border border-white/10 hover:border-indigo-400/60 bg-slate-900/85 hover:bg-slate-900 p-3.5 flex flex-col justify-between gap-2.5 transition cursor-pointer shadow-md"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center text-indigo-300 shrink-0">
+                            <FolderOpen size={16} />
+                          </div>
+                          <h4 className="text-xs sm:text-[13px] font-bold text-white leading-tight line-clamp-2">
+                            {sc.name}
+                          </h4>
+                        </div>
+                        <span className="shrink-0 px-2 py-0.5 rounded-md bg-slate-800 border border-white/10 text-[11px] font-bold text-emerald-300">
+                          {sc.count.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <DrivePreviewStrip images={sc.previewImages} emptyLabel="DB" />
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
+                      <span className="text-slate-400">Subcarpeta DB</span>
+                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadExport('xlsx', sc.masterLineCode, sc.id)}
+                          className="px-2 py-0.5 rounded bg-emerald-700/75 hover:bg-emerald-600 text-white font-semibold cursor-pointer"
+                        >
+                          Excel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectDbCategory(sc.id)}
+                          className="px-2 py-0.5 rounded bg-indigo-600/85 hover:bg-indigo-500 text-white font-semibold cursor-pointer"
+                        >
+                          Ver Listado →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* LEVEL 3: SCROLLABLE PRODUCT LIST INSIDE DRIVE (WITH RETROCESO TO SUBCATEGORÍAS / CATEGORÍAS) */}
+          {currentDriveLevel === 3 && (
+            <div className="space-y-2.5">
+              <div className="rounded-xl border border-sky-500/30 bg-slate-900/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={handleBackToAllCategories}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-semibold cursor-pointer"
+                  >
+                    <ArrowLeft size={13} />
+                    <span>Categorías</span>
+                  </button>
+                  {masterLine !== 'ALL' && (
+                    <button
+                      type="button"
+                      onClick={handleBackToSubcategories}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-100 font-semibold cursor-pointer"
+                    >
+                      <ArrowLeft size={13} />
+                      <span>Subcarpetas ({activeMasterLineObj?.shortTitle})</span>
+                    </button>
+                  )}
+                  <span className="text-slate-300 font-medium">
+                    Mostrando: <strong className="text-white">{currentScopeLabel}</strong>
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {categoryId !== 'ALL' && masterLine !== 'ALL' && (
+                    <button
+                      type="button"
+                      onClick={handleViewFullCategoryList}
+                      className="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/45 border border-sky-400/40 text-sky-200 text-xs font-semibold cursor-pointer"
+                    >
+                      Ver toda la categoría ({activeMasterLineObj?.productCount.toLocaleString()})
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadExport('xlsx')}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Excel (.xlsx)
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable List Table */}
+              <div className="rounded-xl border border-white/10 bg-slate-900/90 overflow-hidden shadow-xl">
+                <div className="max-h-[60vh] overflow-y-auto overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="sticky top-0 z-10 bg-slate-950 border-b border-white/15 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <tr>
+                        <th className="py-2.5 px-3">Foto</th>
+                        <th className="py-2.5 px-3">SKU</th>
+                        <th className="py-2.5 px-3">Producto</th>
+                        <th className="py-2.5 px-3">Subcategoría</th>
+                        <th className="py-2.5 px-3 text-right">PVP ($)</th>
+                        <th className="py-2.5 px-3 text-center">Stock</th>
+                        {canSeePrivate && showDirectorContrast && (
+                          <>
+                            <th className="py-2.5 px-3 text-rose-300">Proveedor</th>
+                            <th className="py-2.5 px-3 text-right text-rose-300">Costo</th>
+                            <th className="py-2.5 px-3 text-right text-rose-300">Margen</th>
+                          </>
+                        )}
+                        <th className="py-2.5 px-3 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
+                      {loading && products.length === 0 ? (
+                        <tr>
+                          <td colSpan={10} className="py-10 text-center text-slate-400">
+                            Cargando listado...
+                          </td>
+                        </tr>
+                      ) : products.length === 0 ? (
+                        <tr>
+                          <td colSpan={10} className="py-10 text-center text-slate-400">
+                            Sin resultados para este filtro.
+                          </td>
+                        </tr>
+                      ) : (
+                        products.map((p) => (
+                          <tr key={p.id} className="hover:bg-white/[0.03] transition">
+                            <td className="py-2 px-3 w-12">
+                              <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center p-0.5 overflow-hidden">
+                                {p.primaryImage ? (
+                                  <img
+                                    src={p.primaryImage}
+                                    alt={p.name}
+                                    className="max-w-full max-h-full object-contain"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <span className="text-[9px] text-slate-400">N/A</span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-sky-300 whitespace-nowrap">
+                              {p.sku || '—'}
+                            </td>
+                            <td className="py-2 px-3 max-w-md">
+                              <div className="font-semibold text-white text-xs sm:text-[13px] leading-snug">{p.name}</div>
+                              {p.specsClean && (
+                                <div className="text-[11px] text-slate-400 line-clamp-1">{p.specsClean}</div>
+                              )}
+                            </td>
+                            <td className="py-2 px-3">
+                              <span className="inline-block px-2 py-0.5 rounded bg-slate-800 border border-white/10 text-[11px] text-slate-300">
+                                {p.categoryName}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 text-right font-bold text-emerald-300 whitespace-nowrap">
+                              {money(p.price)}
+                            </td>
+                            <td className="py-2 px-3 text-center">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                  p.stock > 0
+                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                    : 'bg-slate-800 text-slate-500'
+                                }`}
+                              >
+                                {p.stock}
+                              </span>
+                            </td>
+                            {canSeePrivate && showDirectorContrast && (
+                              <>
+                                <td className="py-2 px-3 text-[11px] text-rose-200">{p.provider || '—'}</td>
+                                <td className="py-2 px-3 text-right text-[11px] text-rose-200 whitespace-nowrap">
+                                  {p.costPrice ? money(p.costPrice) : '—'}
+                                </td>
+                                <td className="py-2 px-3 text-right text-[11px] whitespace-nowrap">
+                                  {p.marginUsd !== null && p.marginUsd !== undefined ? (
+                                    <span className={p.marginUsd >= 0 ? 'text-emerald-300 font-semibold' : 'text-rose-400'}>
+                                      {money(p.marginUsd)} ({p.marginPct}%)
+                                    </span>
+                                  ) : (
+                                    '—'
+                                  )}
+                                </td>
+                              </>
+                            )}
+                            <td className="py-2 px-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1">
+                                {onAddToQuote && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onAddToQuote(p)}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-[11px] font-semibold text-orange-200 cursor-pointer"
+                                  >
+                                    <ShoppingCart size={11} />
+                                    <span>Cotizar</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedProduct(p)}
+                                  className="px-2 py-1 rounded-md bg-slate-800 hover:bg-sky-600 text-[11px] font-medium text-white cursor-pointer"
+                                >
+                                  Ficha
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => copyText(buildWhatsappCopy(p), p.id, 'Copy WhatsApp')}
+                                  className="p-1 rounded-md bg-emerald-700/75 hover:bg-emerald-600 text-white cursor-pointer"
+                                  title="Copiar WhatsApp"
+                                >
+                                  {copiedId === p.id ? <Check size={12} /> : <Share2 size={12} />}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 2: PRICE TABLE */}
+      {/* TAB 2: DIRECT PRICE TABLE */}
       {activeTab === 'precios' && (
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 overflow-hidden shadow-xl">
-          <div className="overflow-x-auto">
+        <div className="rounded-xl border border-white/10 bg-slate-900/90 overflow-hidden shadow-xl">
+          <div className="max-h-[62vh] overflow-y-auto overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-950/90 border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 px-3">Foto</th>
-                  <th className="py-3 px-3">SKU</th>
-                  <th className="py-3 px-3">Producto &amp; Resumen Técnico</th>
-                  <th className="py-3 px-3">Categoría DB</th>
-                  <th className="py-3 px-3 text-right">PVP ($)</th>
-                  <th className="py-3 px-3 text-center">Stock</th>
+              <thead className="sticky top-0 z-10 bg-slate-950 border-b border-white/15 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="py-2.5 px-3">Foto</th>
+                  <th className="py-2.5 px-3">SKU</th>
+                  <th className="py-2.5 px-3">Producto &amp; Resumen Técnico</th>
+                  <th className="py-2.5 px-3">Categoría DB</th>
+                  <th className="py-2.5 px-3 text-right">PVP ($)</th>
+                  <th className="py-2.5 px-3 text-center">Stock</th>
                   {canSeePrivate && showDirectorContrast && (
                     <>
-                      <th className="py-3 px-3 text-rose-300">Proveedor</th>
-                      <th className="py-3 px-3 text-right text-rose-300">Costo</th>
-                      <th className="py-3 px-3 text-right text-rose-300">Margen</th>
+                      <th className="py-2.5 px-3 text-rose-300">Proveedor</th>
+                      <th className="py-2.5 px-3 text-right text-rose-300">Costo</th>
+                      <th className="py-2.5 px-3 text-right text-rose-300">Margen</th>
                     </>
                   )}
-                  <th className="py-3 px-3 text-right">Acciones</th>
+                  <th className="py-2.5 px-3 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-sm">
+              <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
                 {loading && products.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-slate-400">
+                    <td colSpan={10} className="py-10 text-center text-slate-400">
                       Cargando productos desde Neon...
                     </td>
                   </tr>
                 ) : products.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-slate-400">
+                    <td colSpan={10} className="py-10 text-center text-slate-400">
                       No hay productos que coincidan con estos filtros.
                     </td>
                   </tr>
                 ) : (
                   products.map((p) => (
                     <tr key={p.id} className="hover:bg-white/[0.03] transition">
-                      <td className="py-2.5 px-3 w-14">
-                        <div className="w-12 h-12 rounded-lg bg-white flex items-center justify-center p-1 overflow-hidden">
+                      <td className="py-2 px-3 w-12">
+                        <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center p-0.5 overflow-hidden">
                           {p.primaryImage ? (
                             <img src={p.primaryImage} alt={p.name} className="max-w-full max-h-full object-contain" loading="lazy" />
                           ) : (
-                            <span className="text-[10px] text-slate-400">N/A</span>
+                            <span className="text-[9px] text-slate-400">N/A</span>
                           )}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-xs text-sky-300 whitespace-nowrap">{p.sku || '—'}</td>
-                      <td className="py-2.5 px-3 max-w-md">
-                        <div className="font-semibold text-white leading-snug">{p.name}</div>
-                        {p.specsClean && (
-                          <div className="text-xs text-slate-400 line-clamp-2 mt-0.5">{p.specsClean}</div>
-                        )}
+                      <td className="py-2 px-3 font-mono text-[11px] text-sky-300 whitespace-nowrap">{p.sku || '—'}</td>
+                      <td className="py-2 px-3 max-w-md">
+                        <div className="font-semibold text-white text-xs sm:text-[13px] leading-snug">{p.name}</div>
+                        {p.specsClean && <div className="text-[11px] text-slate-400 line-clamp-1">{p.specsClean}</div>}
                       </td>
-                      <td className="py-2.5 px-3">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-white/10 text-xs text-slate-200">
+                      <td className="py-2 px-3">
+                        <span className="inline-block px-2 py-0.5 rounded bg-slate-800 border border-white/10 text-[11px] text-slate-200">
                           {p.categoryName}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-300 whitespace-nowrap">
+                      <td className="py-2 px-3 text-right font-bold text-emerald-300 whitespace-nowrap">
                         {money(p.price)}
                       </td>
-                      <td className="py-2.5 px-3 text-center">
+                      <td className="py-2 px-3 text-center">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
+                          className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
                             p.stock > 0
                               ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                               : 'bg-slate-800 text-slate-500'
@@ -911,13 +1149,13 @@ export default function EscritorioVirtualClient({
                       </td>
                       {canSeePrivate && showDirectorContrast && (
                         <>
-                          <td className="py-2.5 px-3 text-xs text-rose-200">{p.provider || '—'}</td>
-                          <td className="py-2.5 px-3 text-right text-xs text-rose-200 whitespace-nowrap">
+                          <td className="py-2 px-3 text-[11px] text-rose-200">{p.provider || '—'}</td>
+                          <td className="py-2 px-3 text-right text-[11px] text-rose-200 whitespace-nowrap">
                             {p.costPrice ? money(p.costPrice) : '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-right text-xs whitespace-nowrap">
+                          <td className="py-2 px-3 text-right text-[11px] whitespace-nowrap">
                             {p.marginUsd !== null && p.marginUsd !== undefined ? (
-                              <span className={p.marginUsd >= 0 ? 'text-emerald-300 font-semibold' : 'text-rose-400 font-semibold'}>
+                              <span className={p.marginUsd >= 0 ? 'text-emerald-300 font-semibold' : 'text-rose-400'}>
                                 {money(p.marginUsd)} ({p.marginPct}%)
                               </span>
                             ) : (
@@ -926,33 +1164,32 @@ export default function EscritorioVirtualClient({
                           </td>
                         </>
                       )}
-                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="py-2 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
                           {onAddToQuote && (
                             <button
                               type="button"
                               onClick={() => onAddToQuote(p)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-xs font-semibold text-orange-200 cursor-pointer"
-                              title="Añadir al Cotizador Pro"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-[11px] font-semibold text-orange-200 cursor-pointer"
                             >
-                              <ShoppingCart size={12} />
+                              <ShoppingCart size={11} />
                               <span>Cotizar</span>
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => setSelectedProduct(p)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600 text-xs font-medium text-white cursor-pointer"
+                            className="px-2 py-1 rounded-md bg-slate-800 hover:bg-sky-600 text-[11px] font-medium text-white cursor-pointer"
                           >
                             Ficha
                           </button>
                           <button
                             type="button"
                             onClick={() => copyText(buildWhatsappCopy(p), p.id, 'Copy WhatsApp')}
-                            className="p-1.5 rounded-lg bg-emerald-700/70 hover:bg-emerald-600 text-white cursor-pointer"
+                            className="p-1 rounded-md bg-emerald-700/75 hover:bg-emerald-600 text-white cursor-pointer"
                             title="Copiar mensaje comercial WhatsApp"
                           >
-                            {copiedId === p.id ? <Check size={14} /> : <Share2 size={14} />}
+                            {copiedId === p.id ? <Check size={12} /> : <Share2 size={12} />}
                           </button>
                         </div>
                       </td>
@@ -967,71 +1204,71 @@ export default function EscritorioVirtualClient({
 
       {/* TAB 3: FICHAS TÉCNICAS & COPYS */}
       {activeTab === 'fichas' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {products.map((p) => (
             <article
               key={p.id}
-              className="rounded-2xl border border-white/10 bg-slate-900/90 overflow-hidden flex flex-col shadow-lg"
+              className="rounded-xl border border-white/10 bg-slate-900/90 overflow-hidden flex flex-col shadow"
             >
-              <div className="h-44 bg-white flex items-center justify-center p-3 relative">
+              <div className="h-36 bg-white flex items-center justify-center p-2.5 relative">
                 {p.primaryImage ? (
                   <img src={p.primaryImage} alt={p.name} className="max-h-full max-w-full object-contain" loading="lazy" />
                 ) : (
-                  <span className="text-xs text-slate-400">Sin imagen disponible</span>
+                  <span className="text-xs text-slate-400">Sin imagen</span>
                 )}
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-900/85 text-white text-[11px] font-semibold">
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold max-w-[65%] truncate">
                   {p.categoryName}
                 </span>
                 <span
-                  className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     p.stock > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'
                   }`}
                 >
-                  Stock: {p.stock}
+                  {p.stock} u.
                 </span>
               </div>
-              <div className="p-4 flex flex-col flex-1 gap-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-                  <span className="font-mono text-sky-300">SKU: {p.sku || 'N/A'}</span>
-                  <span>👤 {p.advisor.split('(')[0].trim()}</span>
+              <div className="p-3 flex flex-col flex-1 gap-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span className="font-mono text-sky-300 truncate">{p.sku || 'N/A'}</span>
+                  <span className="truncate">👤 {p.advisor.split('(')[0].trim()}</span>
                 </div>
-                <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{p.name}</h3>
-                <div className="text-xl font-extrabold text-emerald-300">{money(p.price)}</div>
-                <p className="text-xs text-slate-300 leading-relaxed flex-1">
-                  {p.specsClean || 'Solicitar ficha extendida o compatibilidad con Coordinación.'}
+                <h3 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2">{p.name}</h3>
+                <div className="text-lg font-extrabold text-emerald-300">{money(p.price)}</div>
+                <p className="text-[11px] text-slate-300 leading-relaxed line-clamp-3 flex-1">
+                  {p.specsClean || 'Solicitar ficha extendida con Coordinación.'}
                 </p>
                 {canSeePrivate && showDirectorContrast && (
-                  <div className="rounded-lg bg-rose-950/50 border border-rose-500/30 px-2.5 py-1.5 text-[11px] text-rose-200 flex justify-between">
-                    <span>Prov: {p.provider || '—'}</span>
+                  <div className="rounded bg-rose-950/50 border border-rose-500/30 px-2 py-1 text-[10px] text-rose-200 flex justify-between">
+                    <span className="truncate">{p.provider || '—'}</span>
                     <span>
-                      Costo: {p.costPrice ? money(p.costPrice) : '—'} | Margen: {p.marginPct ?? '—'}%
+                      {p.costPrice ? money(p.costPrice) : '—'} | {p.marginPct ?? '—'}%
                     </span>
                   </div>
                 )}
-                <div className={`grid ${onAddToQuote ? 'grid-cols-3' : 'grid-cols-2'} gap-2 pt-2 border-t border-white/10`}>
+                <div className={`grid ${onAddToQuote ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 pt-2 border-t border-white/10`}>
                   <button
                     type="button"
                     onClick={() => copyText(buildWhatsappCopy(p), `wa-${p.id}`, 'Propuesta WhatsApp')}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-white cursor-pointer"
                   >
-                    {copiedId === `wa-${p.id}` ? <Check size={14} /> : <Copy size={14} />}
-                    <span>WhatsApp</span>
+                    {copiedId === `wa-${p.id}` ? <Check size={12} /> : <Copy size={12} />}
+                    <span>WA</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(p)}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-sky-600 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-sky-600 text-[11px] font-semibold text-white cursor-pointer"
                   >
-                    <FileText size={14} />
+                    <FileText size={12} />
                     <span>Ficha</span>
                   </button>
                   {onAddToQuote && (
                     <button
                       type="button"
                       onClick={() => onAddToQuote(p)}
-                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-xs font-semibold text-orange-200 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-[11px] font-semibold text-orange-200 cursor-pointer"
                     >
-                      <ShoppingCart size={14} />
+                      <ShoppingCart size={12} />
                       <span>Cotizar</span>
                     </button>
                   )}
@@ -1044,13 +1281,13 @@ export default function EscritorioVirtualClient({
 
       {/* TAB 4: IMAGE BANK */}
       {activeTab === 'imagenes' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {productsWithImages.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-10 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-white/10 bg-slate-900/80 p-8 text-center text-xs text-slate-400">
               No hay productos con imagen limpia en esta página. Prueba quitar filtros o cambiar de página.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">
               {productsWithImages.map((p) => (
                 <div
                   key={p.id}
@@ -1059,7 +1296,7 @@ export default function EscritorioVirtualClient({
                   <button
                     type="button"
                     onClick={() => setSelectedProduct(p)}
-                    className="h-40 bg-white flex items-center justify-center p-2 cursor-pointer"
+                    className="h-32 bg-white flex items-center justify-center p-2 cursor-pointer"
                   >
                     <img
                       src={p.primaryImage || ''}
@@ -1068,16 +1305,16 @@ export default function EscritorioVirtualClient({
                       loading="lazy"
                     />
                   </button>
-                  <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                  <div className="p-2 flex-1 flex flex-col justify-between gap-1.5">
                     <div>
-                      <div className="text-xs font-semibold text-white line-clamp-2">{p.name}</div>
+                      <div className="text-[11px] font-semibold text-white line-clamp-2">{p.name}</div>
                       <div className="text-[11px] text-emerald-300 font-bold mt-0.5">{money(p.price)}</div>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => copyText(p.primaryImage || '', `img-${p.id}`, 'URL de imagen')}
-                        className="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-sky-600 text-[11px] font-medium text-slate-200 hover:text-white cursor-pointer"
+                        className="flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-sky-600 text-[10px] font-medium text-slate-200 hover:text-white cursor-pointer"
                       >
                         {copiedId === `img-${p.id}` ? 'Copiado ✓' : 'Copiar URL'}
                       </button>
@@ -1086,10 +1323,10 @@ export default function EscritorioVirtualClient({
                           href={p.primaryImage}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
                           title="Abrir foto original"
                         >
-                          <ExternalLink size={13} />
+                          <ExternalLink size={12} />
                         </a>
                       )}
                     </div>
@@ -1101,26 +1338,26 @@ export default function EscritorioVirtualClient({
         </div>
       )}
 
-      {/* Pagination Bar */}
-      {activeTab !== 'drive' && data?.pagination && data.pagination.totalPages > 1 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+      {/* Pagination Bar (visible when viewing product lists) */}
+      {(activeTab !== 'drive' || currentDriveLevel === 3) && data?.pagination && data.pagination.totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-4 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
           >
             ← Anterior
           </button>
-          <span className="text-xs text-slate-300 px-3">
-            Página <strong>{page}</strong> de <strong>{data.pagination.totalPages}</strong> (
+          <span className="text-xs text-slate-300 px-2">
+            Pág. <strong>{page}</strong> / <strong>{data.pagination.totalPages}</strong> (
             {data.pagination.totalFiltered.toLocaleString()} resultados)
           </span>
           <button
             type="button"
             disabled={page >= data.pagination.totalPages}
             onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
-            className="px-4 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
           >
             Siguiente →
           </button>
@@ -1156,7 +1393,7 @@ export default function EscritorioVirtualClient({
                       href={imgUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-40 h-40 shrink-0 rounded-xl bg-white p-2 flex items-center justify-center border border-white/15"
+                      className="w-36 h-36 shrink-0 rounded-xl bg-white p-2 flex items-center justify-center border border-white/15"
                     >
                       <img src={imgUrl} alt={selectedProduct.name} className="max-w-full max-h-full object-contain" />
                     </a>
@@ -1179,7 +1416,9 @@ export default function EscritorioVirtualClient({
                 </div>
                 <div className="rounded-xl bg-slate-950 p-3 border border-white/10">
                   <div className="text-slate-400">Especialista</div>
-                  <div className="font-semibold text-indigo-300 mt-0.5">{selectedProduct.advisor.split('(')[0].trim()}</div>
+                  <div className="font-semibold text-indigo-300 mt-0.5">
+                    {selectedProduct.advisor.split('(')[0].trim()}
+                  </div>
                 </div>
               </div>
 
@@ -1187,10 +1426,18 @@ export default function EscritorioVirtualClient({
                 <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-3.5 text-xs space-y-1">
                   <div className="font-bold text-rose-300 uppercase">Datos Privados de Dirección</div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-rose-100">
-                    <div>Proveedor: <strong>{selectedProduct.provider || '—'}</strong></div>
-                    <div>Costo Ref: <strong>{selectedProduct.costPrice ? money(selectedProduct.costPrice) : '—'}</strong></div>
-                    <div>Margen $: <strong>{selectedProduct.marginUsd !== null && selectedProduct.marginUsd !== undefined ? money(selectedProduct.marginUsd) : '—'}</strong></div>
-                    <div>Margen %: <strong>{selectedProduct.marginPct ?? '—'}%</strong></div>
+                    <div>
+                      Proveedor: <strong>{selectedProduct.provider || '—'}</strong>
+                    </div>
+                    <div>
+                      Costo Ref: <strong>{selectedProduct.costPrice ? money(selectedProduct.costPrice) : '—'}</strong>
+                    </div>
+                    <div>
+                      Margen $: <strong>{selectedProduct.marginUsd !== null ? money(selectedProduct.marginUsd) : '—'}</strong>
+                    </div>
+                    <div>
+                      Margen %: <strong>{selectedProduct.marginPct ?? '—'}%</strong>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1202,8 +1449,11 @@ export default function EscritorioVirtualClient({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-indigo-950/35 border border-indigo-500/25 p-3 text-xs text-indigo-200">
-                <strong>Condición de la Línea:</strong> {selectedProduct.conditions}
+              <div className="rounded-xl bg-indigo-950/35 border border-indigo-500/25 p-3 text-xs text-indigo-200 flex items-center gap-2">
+                <UserCheck size={14} className="shrink-0" />
+                <span>
+                  <strong>Condición de la Línea:</strong> {selectedProduct.conditions}
+                </span>
               </div>
             </div>
 
@@ -1217,13 +1467,26 @@ export default function EscritorioVirtualClient({
                 <span>Imprimir Ficha</span>
               </button>
               <div className="flex gap-2">
+                {onAddToQuote && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAddToQuote(selectedProduct);
+                      setSelectedProduct(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <ShoppingCart size={14} />
+                    <span>Añadir a Cotización</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => copyText(buildWhatsappCopy(selectedProduct), 'modal-wa', 'Copy WhatsApp')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
                 >
                   <Copy size={14} />
-                  <span>Copiar Propuesta WhatsApp</span>
+                  <span>Copiar WhatsApp</span>
                 </button>
               </div>
             </div>
