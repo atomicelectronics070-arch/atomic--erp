@@ -114,9 +114,26 @@ export default function MobileBlogPage() {
                     return !isTab
                 })
             } else if (selectedCategoryFilter === "SAMSUNG") {
-                p = p.filter(x => x.name.toLowerCase().includes("samsung"))
+                p = p.filter(x => x.name.toLowerCase().includes("samsung") || x.name.toLowerCase().includes("galaxy"))
             } else if (selectedCategoryFilter === "HONOR") {
                 p = p.filter(x => x.name.toLowerCase().includes("honor"))
+            } else if (selectedCategoryFilter === "HUAWEI") {
+                p = p.filter(x => x.name.toLowerCase().includes("huawei"))
+            } else if (selectedCategoryFilter === "XIAOMI") {
+                p = p.filter(x => {
+                    const n = x.name.toLowerCase()
+                    return n.includes("xiaomi") || n.includes("redmi") || n.includes("poco")
+                })
+            } else if (selectedCategoryFilter === "INFINIX") {
+                p = p.filter(x => {
+                    const n = x.name.toLowerCase()
+                    return n.includes("infinix") || n.includes("tecno") || n.includes("vivo")
+                })
+            } else if (selectedCategoryFilter === "IPHONE") {
+                p = p.filter(x => {
+                    const n = x.name.toLowerCase()
+                    return n.includes("iphone") || n.includes("ipad")
+                })
             } else {
                 const catQ = selectedCategoryFilter.toLowerCase()
                 p = p.filter(x => x.name.toLowerCase().includes(catQ) || x.category?.name?.toLowerCase().includes(catQ))
@@ -159,7 +176,7 @@ export default function MobileBlogPage() {
                             type="text"
                             value={search}
                             onChange={e => setSearch(e.target.value)}
-                            placeholder="Buscar smartphone, tablet, iPhone, Samsung..."
+                            placeholder="Buscar smartphone, tablet, iPhone, Samsung, Honor, Huawei..."
                             className="w-full bg-[#0a0f1d] border border-blue-400/40 text-white placeholder-slate-400 pl-9 pr-4 py-1.5 text-xs rounded-full outline-none focus:ring-2 focus:ring-blue-400 transition-all shadow-inner"
                         />
                     </div>
@@ -193,12 +210,12 @@ export default function MobileBlogPage() {
                     </div>
 
                     <p className="text-xs md:text-sm text-slate-300 max-w-3xl leading-relaxed font-medium">
-                        Explora nuestra colección de smartphones y tablets. Desde la precisión del ecosistema Apple iPhone e iPad hasta la potencia de Samsung Galaxy, Honor Magic, Xiaomi y Tablets Infantiles Antigolpes con garantía oficial en Ecuador.
+                        Explora nuestra colección de smartphones y tablets. Desde la precisión del ecosistema Apple iPhone e iPad hasta la potencia de Samsung Galaxy, Honor Magic, Huawei, Xiaomi y Tablets Infantiles Antigolpes con garantía oficial en Ecuador.
                     </p>
 
                     {/* CATEGORY SELECTOR BADGES */}
                     <div className="flex flex-wrap gap-2 pt-2">
-                        {["TODOS", "CELULARES", "TABLETS", "SAMSUNG", "HONOR", "KIDS"].map((cat) => (
+                        {["TODOS", "CELULARES", "SAMSUNG", "HONOR", "HUAWEI", "XIAOMI", "INFINIX", "IPHONE", "TABLETS", "KIDS"].map((cat) => (
                             <button
                                 key={cat}
                                 onClick={() => setSelectedCategoryFilter(cat)}

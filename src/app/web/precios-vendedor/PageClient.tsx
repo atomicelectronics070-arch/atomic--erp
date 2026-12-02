@@ -140,19 +140,19 @@ const ALL_MESSAGES: Record<string, string[]> = {
   ]
 }
 
-// ─── SUB-CATEGORÍAS DE CATÁLOGO ───
+// ─── SUB-CATEGORÍAS DE CATÁLOGO (resueltas dinámicamente por grupo lógico en servidor) ───
 const SUB_CATEGORIES = [
-  { id: "camaras", label: "Cámaras de Seguridad", categoryId: "cmr1ljg860003enspbm1m5tic", search: "camara", count: "360+ Cámaras", icon: Shield },
-  { id: "celulares", label: "Celulares & Tablets", categoryId: "cmr2n905o0001137wi0ufnmdm", search: "celular", count: "530+ Equipos", icon: Smartphone },
-  { id: "laptops", label: "Laptops & Computación", categoryId: "cmrfunoy400031d1g55magimc", search: "laptop", count: "120+ Laptops", icon: Laptop },
-  { id: "cocina", label: "Cocinas & Encimeras", categoryId: "cmqvwkr8i0009ejkxbduhupxu", search: "cocina", count: "130+ Equipos", icon: Home },
-  { id: "cerraduras", label: "Cerraduras Smart", categoryId: "cmoe77b3r000bwwr9nado4n9q", search: "cerradura", count: "115+ Cerraduras", icon: ShieldCheck },
-  { id: "energia", label: "Generadores & Plantas", categoryId: "cmr2n9xoj0003znjlj8jongdt", search: "generador", count: "40+ Plantas", icon: Zap },
-  { id: "enchufes-generador", label: "Enchufes de Generador", categoryId: "cmr2n9xoj0003znjlj8jongdt", search: "enchufe nema", count: "NEMA L5/L6", icon: Zap },
-  { id: "repuestos", label: "Repuestos Laptop", categoryId: "cmoe778p40005wwr94hp2y92j", search: "bateria", count: "560+ Repuestos", icon: Wrench },
-  { id: "audio", label: "Audio & Parlantes", categoryId: "cmrf5upb700018v6pi7eop1lb", search: "parlante", count: "240+ Equipos", icon: Sparkles },
-  { id: "domotica", label: "Domótica & IoT", categoryId: "cmqvwkvfb000gejkx2kpt69zq", search: "wifi", count: "110+ Dispositivos", icon: Layers },
-  { id: "alarmas", label: "Alarmas & Sensores", categoryId: "cmoe7767m0000wwr9qj6erbvo", search: "alarma", count: "70+ Sensores", icon: AlertTriangle }
+  { id: "camaras", label: "Cámaras de Seguridad", categoryGroup: "camaras", search: "camara", count: "440+ Cámaras", icon: Shield },
+  { id: "celulares", label: "Celulares & Tablets", categoryGroup: "celulares", search: "celular", count: "220+ Equipos", icon: Smartphone },
+  { id: "laptops", label: "Laptops & Computación", categoryGroup: "laptops", search: "laptop", count: "120+ Laptops", icon: Laptop },
+  { id: "cocina", label: "Cocinas & Encimeras", categoryGroup: "cocina", search: "cocina", count: "120+ Equipos", icon: Home },
+  { id: "cerraduras", label: "Cerraduras Smart", categoryGroup: "cerraduras", search: "cerradura", count: "105+ Cerraduras", icon: ShieldCheck },
+  { id: "energia", label: "Generadores & Plantas", categoryGroup: "energia", search: "generador", count: "280+ Equipos", icon: Zap },
+  { id: "enchufes-generador", label: "Enchufes de Generador", categoryGroup: "enchufes-generador", search: "enchufe nema", count: "NEMA L5/L6", icon: Zap },
+  { id: "repuestos", label: "Repuestos Laptop", categoryGroup: "repuestos", search: "bateria", count: "400+ Repuestos", icon: Wrench },
+  { id: "audio", label: "Audio & Parlantes", categoryGroup: "audio", search: "parlante", count: "270+ Equipos", icon: Sparkles },
+  { id: "domotica", label: "Domótica & IoT", categoryGroup: "domotica", search: "wifi", count: "110+ Dispositivos", icon: Layers },
+  { id: "alarmas", label: "Alarmas & Sensores", categoryGroup: "alarmas", search: "alarma", count: "130+ Sensores", icon: AlertTriangle }
 ]
 
 // ─── LANDINGS WEB OFICIALES ───
@@ -251,6 +251,18 @@ function getCameraSpecs(p: any) {
 
   return { resolution, tech, hasAudio, hasAlarm }
 }
+
+// ─── FILTROS DIFERENCIADORES DE CELULARES POR MARCA & GAMA ───
+const PHONE_BRAND_FILTERS = [
+  { id: "all", label: "Todos los Celulares", badge: "Catálogo Completo" },
+  { id: "samsung", label: "Samsung Galaxy", badge: "S25 / A57 / A56 / Tab", color: "cyan" },
+  { id: "honor", label: "Honor Magic / X", badge: "Magic 7/8 · 400 · X8d", color: "blue" },
+  { id: "huawei", label: "Huawei Series", badge: "P40 / P30 / Nova", color: "rose" },
+  { id: "xiaomi", label: "Xiaomi / Redmi / Poco", badge: "Redmi Note / Poco", color: "amber" },
+  { id: "infinix", label: "Infinix / Tecno / Vivo", badge: "Hot 60 / Spark", color: "emerald" },
+  { id: "iphone", label: "Apple iPhone", badge: "13 al 17 Pro Max", color: "fuchsia" },
+  { id: "tablets", label: "Tablets & iPads", badge: "Galaxy Tab / Fire / iPad", color: "purple" },
+]
 
 // ─── FILTROS DIFERENCIADORES DE IPHONE Y GAMA APPLE ───
 const IPHONE_FILTERS = [
@@ -1140,7 +1152,7 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
     setIsUnlockModalOpen(true)
   }
 
-  const [activeTab, setActiveTab] = useState<TabType>("escritorio-pro")
+  const [activeTab, setActiveTab] = useState<TabType>(initialUserName ? "escritorio-pro" : "pvp-todos")
   const [textScale, setTextScale] = useState<"normal" | "large" | "xl">("normal")
 
   useEffect(() => {
@@ -1348,7 +1360,9 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
   const [cameraFilter, setCameraFilter] = useState("all")
   const [tab1CameraFilter, setTab1CameraFilter] = useState("all")
   const [iphoneFilter, setIphoneFilter] = useState("all")
+  const [phoneBrandFilter, setPhoneBrandFilter] = useState("all")
   const [tab1IphoneFilter, setTab1IphoneFilter] = useState("all")
+  const [tab1PhoneBrandFilter, setTab1PhoneBrandFilter] = useState("all")
   const [laptopFilter, setLaptopFilter] = useState("all")
   const [tab1LaptopFilter, setTab1LaptopFilter] = useState("all")
   const [cerraduraFilter, setCerraduraFilter] = useState("all")
@@ -1365,9 +1379,9 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
   const [loadingProducts, setLoadingProducts] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
 
-  const quickFilters = ["Camara", "iPhone", "Laptop", "Cerradura", "Generador", "Enchufes Generador", "Cocina", "Horno", "Bateria"]
+  const quickFilters = ["Celular", "Samsung", "Honor", "Huawei", "Xiaomi", "iPhone", "Camara", "Laptop", "Cerradura", "Generador", "Cocina"]
 
-  // Lista de productos filtrados en Tab 2 según resolución de cámara, generación de iPhone o gama de laptop
+  // Lista de productos filtrados en Tab 2 según resolución de cámara, marca celular / generación iPhone o gama de laptop
   const filteredCatProducts = useMemo(() => {
     if (activeSubCat === "camaras" && cameraFilter !== "all") {
       return catProducts.filter(p => {
@@ -1384,16 +1398,33 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
         return true
       })
     }
-    if (activeSubCat === "celulares" && iphoneFilter !== "all") {
-      return catProducts.filter(p => {
-        const s = getIphoneSpecs(p)
-        if (iphoneFilter === "iphone-17") return s?.gen?.tier === "iphone-17"
-        if (iphoneFilter === "iphone-16") return s?.gen?.tier === "iphone-16"
-        if (iphoneFilter === "iphone-15") return s?.gen?.tier === "iphone-15"
-        if (iphoneFilter === "iphone-14") return s?.gen?.tier === "iphone-14"
-        if (iphoneFilter === "iphone-13") return s?.gen?.tier === "iphone-13"
-        return true
-      })
+    if (activeSubCat === "celulares") {
+      let list = catProducts
+      if (phoneBrandFilter !== "all") {
+        list = list.filter(p => {
+          const n = `${p?.name || ""} ${p?.category || ""}`.toLowerCase()
+          if (phoneBrandFilter === "samsung") return n.includes("samsung") || n.includes("galaxy")
+          if (phoneBrandFilter === "honor") return n.includes("honor")
+          if (phoneBrandFilter === "huawei") return n.includes("huawei")
+          if (phoneBrandFilter === "xiaomi") return n.includes("xiaomi") || n.includes("redmi") || n.includes("poco")
+          if (phoneBrandFilter === "infinix") return n.includes("infinix") || n.includes("tecno") || n.includes("vivo")
+          if (phoneBrandFilter === "iphone") return n.includes("iphone")
+          if (phoneBrandFilter === "tablets") return n.includes("tablet") || n.includes("ipad") || n.includes("tab ") || n.includes("fire ")
+          return true
+        })
+      }
+      if (iphoneFilter !== "all") {
+        list = list.filter(p => {
+          const s = getIphoneSpecs(p)
+          if (iphoneFilter === "iphone-17") return s?.gen?.tier === "iphone-17"
+          if (iphoneFilter === "iphone-16") return s?.gen?.tier === "iphone-16"
+          if (iphoneFilter === "iphone-15") return s?.gen?.tier === "iphone-15"
+          if (iphoneFilter === "iphone-14") return s?.gen?.tier === "iphone-14"
+          if (iphoneFilter === "iphone-13") return s?.gen?.tier === "iphone-13"
+          return true
+        })
+      }
+      return list
     }
     if (activeSubCat === "laptops" && laptopFilter !== "all") {
       return catProducts.filter(p => {
@@ -1436,7 +1467,7 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
       })
     }
     return catProducts
-  }, [catProducts, activeSubCat, cameraFilter, iphoneFilter, laptopFilter, cerraduraFilter, generadorFilter, bateriaFilter])
+  }, [catProducts, activeSubCat, cameraFilter, iphoneFilter, phoneBrandFilter, laptopFilter, cerraduraFilter, generadorFilter, bateriaFilter])
 
   // Lista de productos filtrados en Tab 1 según resolución (cámaras), generación (iPhone), gama (laptops) o cerraduras
   const filteredTab1Products = useMemo(() => {
@@ -1583,9 +1614,10 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
       setLoadingCatProducts(true)
       try {
         const subCat = SUB_CATEGORIES.find(s => s.id === activeSubCat)
-        const url = (subCat as any)?.categoryId
-          ? `/api/public/matriz-precios?categoryId=${(subCat as any).categoryId}&limit=120`
-          : `/api/public/matriz-precios?search=${encodeURIComponent(subCat?.search || 'camara')}&limit=120`
+        const maxLimit = activeSubCat === "celulares" ? 400 : 200
+        const url = (subCat as any)?.categoryGroup
+          ? `/api/public/matriz-precios?categoryGroup=${encodeURIComponent((subCat as any).categoryGroup)}&limit=${maxLimit}`
+          : `/api/public/matriz-precios?search=${encodeURIComponent(subCat?.search || 'camara')}&limit=${maxLimit}`
         const res = await fetch(url)
         if (res.ok) {
           const data = await res.json()
@@ -1792,7 +1824,13 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id as TabType)}
+                    onClick={() => {
+                      if (tab.id === "escritorio-pro" && !isAuthenticated) {
+                        handleRequestUnlock("descuentos")
+                        return
+                      }
+                      setActiveTab(tab.id as TabType)
+                    }}
                     className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-medium transition-all duration-150 flex items-center gap-2 border ${
                       isActive
                         ? "bg-orange-500/20 text-orange-200 border-orange-400/50 shadow-sm font-semibold"
@@ -2358,39 +2396,71 @@ export default function PreciosVendedorClient({ initialUserName, initialUserRole
                 </div>
               )}
 
-              {/* Diferenciador Especial para Celulares (Apple iPhone & Gama) */}
+              {/* Diferenciador Especial para Celulares por Marca & Apple iPhone */}
               {activeSubCat === "celulares" && (
-                <div className="pt-3 border-t border-white/[0.08] space-y-2">
+                <div className="pt-3 border-t border-white/[0.08] space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono flex items-center gap-1.5 font-bold uppercase tracking-wider text-amber-400">
-                      <Smartphone size={12} className="text-amber-400" />
-                      Diferenciador por Generación Apple & Gama:
+                    <span className="text-[11px] font-mono flex items-center gap-1.5 font-bold uppercase tracking-wider text-cyan-400">
+                      <Smartphone size={12} className="text-cyan-400" />
+                      Filtrar por Marca (Samsung, Honor, Huawei, Xiaomi, iPhone & Tablets):
                     </span>
                     <span className="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2.5 py-0.5 rounded-full border border-white/5">
                       Mostrando {filteredCatProducts.length} de {catProducts.length} equipos
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-1">
-                    {IPHONE_FILTERS.map(f => {
-                      const isActive = iphoneFilter === f.id
+                    {PHONE_BRAND_FILTERS.map(f => {
+                      const isActive = phoneBrandFilter === f.id
                       return (
                         <button
                           key={f.id}
-                          onClick={() => setIphoneFilter(f.id)}
+                          onClick={() => {
+                            setPhoneBrandFilter(f.id)
+                            if (f.id !== "iphone" && f.id !== "all") setIphoneFilter("all")
+                          }}
                           className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-all flex items-center gap-1.5 border ${
                             isActive
-                              ? "bg-amber-950 text-amber-200 border-amber-400/50 shadow-md shadow-amber-950/40"
+                              ? "bg-cyan-950 text-cyan-200 border-cyan-400/50 shadow-md shadow-cyan-950/40"
                               : "bg-zinc-950/70 text-zinc-400 border-white/[0.06] hover:text-zinc-200 hover:bg-zinc-900"
                           }`}
                         >
                           <span>{f.label}</span>
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded ${isActive ? "bg-amber-900/60 text-amber-300 font-bold" : "bg-zinc-900 text-zinc-500"}`}>
+                          <span className={`text-[10px] px-1.5 py-0.2 rounded ${isActive ? "bg-cyan-900/60 text-cyan-300 font-bold" : "bg-zinc-900 text-zinc-500"}`}>
                             {f.badge}
                           </span>
                         </button>
                       )
                     })}
                   </div>
+                  {(phoneBrandFilter === "all" || phoneBrandFilter === "iphone") && (
+                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5">
+                      <span className="text-[10px] font-mono text-amber-400 shrink-0 font-bold uppercase tracking-wider mr-1">
+                        Apple:
+                      </span>
+                      {IPHONE_FILTERS.map(f => {
+                        const isActive = iphoneFilter === f.id
+                        return (
+                          <button
+                            key={f.id}
+                            onClick={() => {
+                              setIphoneFilter(f.id)
+                              if (f.id !== "all") setPhoneBrandFilter("iphone")
+                            }}
+                            className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium transition-all flex items-center gap-1.5 border ${
+                              isActive
+                                ? "bg-amber-950 text-amber-200 border-amber-400/50 shadow-md shadow-amber-950/40"
+                                : "bg-zinc-950/70 text-zinc-400 border-white/[0.06] hover:text-zinc-200 hover:bg-zinc-900"
+                            }`}
+                          >
+                            <span>{f.label}</span>
+                            <span className={`text-[10px] px-1.5 py-0.2 rounded ${isActive ? "bg-amber-900/60 text-amber-300 font-bold" : "bg-zinc-900 text-zinc-500"}`}>
+                              {f.badge}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 

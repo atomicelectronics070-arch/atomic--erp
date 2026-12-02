@@ -17,9 +17,25 @@ export async function GET(req: NextRequest) {
     const providerParam = searchParams.get('provider')?.trim() || '';
     const provider = canSeeProvidersAndCosts ? providerParam : '';
     const categoryId = searchParams.get('categoryId')?.trim() || '';
+    const categoryGroupParam = searchParams.get('categoryGroup')?.trim().toLowerCase() || '';
     const showDeleted = canSeeProvidersAndCosts && searchParams.get('showDeleted') === 'true';
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '150', 10);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(400, Math.max(1, parseInt(searchParams.get('limit') || '150', 10) || 150));
+
+    // Compatibilidad automática entre slugs lógicos actuales y IDs históricos de Supabase
+    const LEGACY_CAT_TO_GROUP: Record<string, string> = {
+      'cmr1ljg860003enspbm1m5tic': 'camaras',
+      'cmr2n905o0001137wi0ufnmdm': 'celulares',
+      'cmrfunoy400031d1g55magimc': 'laptops',
+      'cmqvwkr8i0009ejkxbduhupxu': 'cocina',
+      'cmoe77b3r000bwwr9nado4n9q': 'cerraduras',
+      'cmr2n9xoj0003znjlj8jongdt': 'energia',
+      'cmoe778p40005wwr94hp2y92j': 'repuestos',
+      'cmrf5upb700018v6pi7eop1lb': 'audio',
+      'cmqvwkvfb000gejkx2kpt69zq': 'domotica',
+      'cmoe7767m0000wwr9qj6erbvo': 'alarmas',
+    };
+    const effectiveGroup = categoryGroupParam || LEGACY_CAT_TO_GROUP[categoryId] || '';
 
     const where: any = {
       isDeleted: showDeleted ? true : false,
@@ -36,9 +52,9 @@ export async function GET(req: NextRequest) {
       ],
     };
 
-    const isCameraCategoryOrSearch = 
-      categoryId === 'cmr1ljg860003enspbm1m5tic' || 
-      search.toLowerCase().includes('camara') || 
+    const isCameraCategoryOrSearch =
+      effectiveGroup === 'camaras' ||
+      search.toLowerCase().includes('camara') ||
       search.toLowerCase().includes('cámara');
 
     if (isCameraCategoryOrSearch) {
@@ -56,47 +72,92 @@ export async function GET(req: NextRequest) {
     }
 
     const searchLower = (search || '').toLowerCase();
-    const isIphoneSearch = searchLower.includes('iphone') || searchLower.includes('i phone');
-    const wantsAccessories = 
-      searchLower.includes('cable') || 
-      searchLower.includes('cargador') || 
-      searchLower.includes('funda') || 
-      searchLower.includes('case') || 
-      searchLower.includes('soporte') || 
-      searchLower.includes('powerbank') || 
-      searchLower.includes('banco') || 
-      searchLower.includes('microfono') || 
-      searchLower.includes('micrófono');
+    const isPhoneBrandOrCategory =
+      effectiveGroup === 'celulares' ||
+      searchLower.includes('celular') ||
+      searchLower.includes('smartphone') ||
+      searchLower.includes('samsung') ||
+      searchLower.includes('huawei') ||
+      searchLower.includes('honor') ||
+      searchLower.includes('xiaomi') ||
+      searchLower.includes('redmi') ||
+      searchLower.includes('infinix') ||
+      searchLower.includes('iphone') ||
+      searchLower.includes('i phone');
 
-    if (isIphoneSearch && !wantsAccessories) {
+    const wantsAccessories =
+      searchLower.includes('cable') ||
+      searchLower.includes('cargador') ||
+      searchLower.includes('funda') ||
+      searchLower.includes('case') ||
+      searchLower.includes('soporte') ||
+      searchLower.includes('powerbank') ||
+      searchLower.includes('banco') ||
+      searchLower.includes('microfono') ||
+      searchLower.includes('micrófono') ||
+      searchLower.includes('tv') ||
+      searchLower.includes('televisor') ||
+      searchLower.includes('monitor') ||
+      searchLower.includes('bateria') ||
+      searchLower.includes('batería') ||
+      searchLower.includes('ventilador') ||
+      searchLower.includes('teclado') ||
+      searchLower.includes('audifono') ||
+      searchLower.includes('audífono');
+
+    if (isPhoneBrandOrCategory && !wantsAccessories) {
       where.NOT.push(
-        { name: { contains: 'CABLE', mode: 'insensitive' } },
-        { name: { contains: 'CARGADOR', mode: 'insensitive' } },
+        { name: { contains: 'VENTILADOR', mode: 'insensitive' } },
+        { name: { contains: 'TECLADO PARA', mode: 'insensitive' } },
+        { name: { contains: 'VC-TECLADO', mode: 'insensitive' } },
+        { name: { contains: 'BATERIA PARA', mode: 'insensitive' } },
+        { name: { contains: 'BATERÍA PARA', mode: 'insensitive' } },
+        { name: { contains: 'VC-BATERIA', mode: 'insensitive' } },
+        { name: { contains: 'AU-CARGADOR', mode: 'insensitive' } },
+        { name: { contains: 'OR-CARGADOR', mode: 'insensitive' } },
+        { name: { contains: 'CARGADOR DE PARED', mode: 'insensitive' } },
         { name: { contains: 'BANCO DE CARGA', mode: 'insensitive' } },
         { name: { contains: 'SOPORTE', mode: 'insensitive' } },
+        { name: { contains: 'CONECTOR RJ45', mode: 'insensitive' } },
+        { name: { contains: 'MEMORIA RAM', mode: 'insensitive' } },
+        { name: { contains: 'SO-DIM', mode: 'insensitive' } },
+        { name: { contains: 'MONITOR SAMSUNG', mode: 'insensitive' } },
+        { name: { contains: 'TV SAMSUNG', mode: 'insensitive' } },
+        { name: { contains: 'CASE PROTECTOR', mode: 'insensitive' } },
+        { name: { contains: 'CASE PARA CELULAR', mode: 'insensitive' } },
+        { name: { contains: 'FUNDA ', mode: 'insensitive' } },
+        { name: { contains: 'MICA ', mode: 'insensitive' } },
+        { name: { contains: 'VIDRIO TEMPLADO', mode: 'insensitive' } },
+        { name: { contains: 'AUDIFONO', mode: 'insensitive' } },
+        { name: { contains: 'AUDÍFONO', mode: 'insensitive' } },
+        { name: { contains: 'EARBUDS', mode: 'insensitive' } },
+        { name: { contains: 'AIRPODS', mode: 'insensitive' } },
+        { name: { contains: 'SMARTWATCH', mode: 'insensitive' } },
+        { name: { contains: 'CABLE ', mode: 'insensitive' } },
         { name: { contains: 'MICROFONO', mode: 'insensitive' } },
         { name: { contains: 'MICRÓFONO', mode: 'insensitive' } },
         { name: { contains: 'VIDEÓFONO', mode: 'insensitive' } },
         { name: { contains: 'VIDEOPORTERO', mode: 'insensitive' } },
-        { name: { contains: 'TIMBRE', mode: 'insensitive' } }
+        { name: { contains: 'TIMBRE', mode: 'insensitive' } },
+        { name: { contains: 'PULSERA INTELIGENTE', mode: 'insensitive' } }
       );
     }
 
-    const isLaptopCategoryOrSearch = 
-      categoryId === 'cmrfunoy400031d1g55magimc' || 
-      searchLower.includes('laptop') || 
-      searchLower.includes('notebook') || 
-      searchLower.includes('portatil') || 
+    const isLaptopCategoryOrSearch =
+      effectiveGroup === 'laptops' ||
+      searchLower.includes('laptop') ||
+      searchLower.includes('notebook') ||
+      searchLower.includes('portatil') ||
       searchLower.includes('portátil');
 
-    const wantsLaptopParts = 
-      searchLower.includes('bateria') || 
-      searchLower.includes('batería') || 
-      searchLower.includes('cargador') || 
-      searchLower.includes('teclado') || 
-      searchLower.includes('repuesto') || 
-      searchLower.includes('ventilador') || 
-      searchLower.includes('pantalla') || 
+    const wantsLaptopParts =
+      searchLower.includes('bateria') ||
+      searchLower.includes('batería') ||
+      searchLower.includes('cargador') ||
+      searchLower.includes('teclado') ||
+      searchLower.includes('repuesto') ||
+      searchLower.includes('ventilador') ||
+      searchLower.includes('pantalla') ||
       searchLower.includes('flex');
 
     if (isLaptopCategoryOrSearch && !wantsLaptopParts) {
@@ -137,7 +198,7 @@ export async function GET(req: NextRequest) {
     }
 
     const isCerraduraCategoryOrSearch = 
-      categoryId === 'cmoe77b3r000bwwr9nado4n9q' || 
+      effectiveGroup === 'cerraduras' || 
       searchLower.includes('cerradura') || 
       searchLower.includes('cerrojo') || 
       searchLower.includes('smart lock') ||
@@ -391,7 +452,70 @@ export async function GET(req: NextRequest) {
       where.provider = { equals: provider, mode: 'insensitive' };
     }
 
-    if (categoryId && categoryId !== 'ALL') {
+    if (effectiveGroup) {
+      const allCats = await prisma.category.findMany({
+        select: { id: true, name: true, slug: true },
+      });
+      const matchIds = (preds: string[]) =>
+        allCats
+          .filter((c) => {
+            const hay = `${c.name} ${c.slug}`.toLowerCase();
+            return preds.some((k) => hay.includes(k));
+          })
+          .map((c) => c.id);
+
+      const groupConditions: any[] = [];
+      if (effectiveGroup === 'celulares') {
+        const ids = allCats
+          .filter((c) => ['celulares', 'tablets', 'telefonia-lc', 'apple-ecuador'].includes(c.slug.toLowerCase()))
+          .map((c) => c.id);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+        for (const kw of ['samsung', 'galaxy', 'huawei', 'honor', 'xiaomi', 'redmi', 'poco', 'infinix', 'tecno', 'vivo', 'iphone', 'ipad', 'tablet', 'celular', 'smartphone', 'wiko', 'blackview']) {
+          groupConditions.push({ name: { contains: kw, mode: 'insensitive' } });
+        }
+      } else if (effectiveGroup === 'camaras') {
+        const ids = matchIds(['camara', 'cámara', 'seguridad']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+        groupConditions.push({ name: { contains: 'camara', mode: 'insensitive' } }, { name: { contains: 'cámara', mode: 'insensitive' } });
+      } else if (effectiveGroup === 'laptops') {
+        const ids = matchIds(['laptop', 'computador']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+        for (const kw of ['not. ', 'laptop ', 'macbook', 'vivobook', 'ideapad', 'thinkpad', 'probook']) {
+          groupConditions.push({ name: { contains: kw, mode: 'insensitive' } });
+        }
+      } else if (effectiveGroup === 'cocina') {
+        const ids = matchIds(['cocina', 'linea blanca', 'línea blanca', 'campana', 'calefactor']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'cerraduras') {
+        const ids = matchIds(['cerradura']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'energia') {
+        const ids = matchIds(['ups', 'energia', 'energía', 'generador', 'panel']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'enchufes-generador') {
+        groupConditions.push({ name: { contains: 'nema', mode: 'insensitive' } }, { name: { contains: 'enchufe', mode: 'insensitive' } });
+      } else if (effectiveGroup === 'repuestos') {
+        const ids = matchIds(['repuesto']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'audio') {
+        const ids = matchIds(['audio', 'audifono', 'audífono', 'parlante']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'domotica') {
+        const ids = matchIds(['domot', 'domót', 'automatiz']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      } else if (effectiveGroup === 'alarmas') {
+        const ids = matchIds(['alarm', 'sensor']);
+        if (ids.length > 0) groupConditions.push({ categoryId: { in: ids } });
+      }
+
+      if (groupConditions.length > 0) {
+        if (where.AND) {
+          where.AND.push({ OR: groupConditions });
+        } else {
+          where.AND = [{ OR: groupConditions }];
+        }
+      }
+    } else if (categoryId && categoryId !== 'ALL') {
       where.categoryId = categoryId;
     }
 

@@ -232,7 +232,11 @@ export default function EscritorioVirtualClient({
       const qs = buildQueryString();
       const res = await fetch(`/api/dashboard/escritorio-virtual?${qs}`, { cache: 'no-store' });
       if (res.status === 401) {
-        window.location.href = '/login?callbackUrl=/dashboard/precios-vendedor';
+        if (!embeddedMode) {
+          window.location.href = '/login?callbackUrl=/dashboard/precios-vendedor';
+          return;
+        }
+        setErrorMsg('Inicia sesión para desbloquear las Carpetas Drive (PRO). Mientras tanto puedes navegar libremente en Buscador PVP y Líneas de Negocio.');
         return;
       }
       if (!res.ok) {

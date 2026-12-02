@@ -48,11 +48,15 @@ function getModelDedupeKey(rawName: string): string {
     if (xiaomiMatch) return 'xiaomi_' + xiaomiMatch[1].trim().replace(/\s+/g, '_')
 
     // Honor
-    const honorMatch = n.match(/honor\s+([a-z0-9\s]+?)(?:\s+\d+gb|\s+ram|\s+alm|$)/)
+    const honorMatch = n.match(/honor\s+(magic\s+\d+\s+lite|magic\s+\d+\s+pro|magic\s+\d+|400\s+pro|400\s+lite|400|90\s+lite|x\d+[a-z]*\s+plus|x\d+[a-z]*|[a-z0-9]+)/)
     if (honorMatch) return 'honor_' + honorMatch[1].trim().replace(/\s+/g, '_')
 
+    // Huawei
+    const huaweiMatch = n.match(/huawei\s+(p\d+\s+pro\s+plus|p\d+\s+pro|p\d+\s+lite|p\d+|nova\s+\d+[a-z]*|mate\s+[a-z0-9]+|[a-z0-9]+)/)
+    if (huaweiMatch) return 'huawei_' + huaweiMatch[1].trim().replace(/\s+/g, '_')
+
     // Infinix
-    const infMatch = n.match(/infinix\s+([a-z0-9\s]+?)(?:\s+\d+gb|\s+ram|\s+alm|$)/)
+    const infMatch = n.match(/infinix\s+([a-z0-9]+\s+\d+[a-z]*(?:\s+pro\s+plus|\s+pro)?|[a-z0-9\s]+?)(?:\s+\d+gb|\s+ram|\s+alm|$)/)
     if (infMatch) return 'infinix_' + infMatch[1].trim().replace(/\s+/g, '_')
 
     return n.split(' ').slice(0, 4).join('_')
@@ -61,7 +65,7 @@ function getModelDedupeKey(rawName: string): string {
 export async function GET(req: Request) {
     try {
         const allProducts = await prisma.product.findMany({
-            where: { isDeleted: false, isActive: true },
+            where: { isDeleted: false, isActive: true, price: { gt: 0 } },
             select: {
                 id: true,
                 name: true,
