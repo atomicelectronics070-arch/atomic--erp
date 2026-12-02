@@ -17,8 +17,8 @@ export async function POST(req: Request) {
         if (!email || !email.includes("@")) {
             return NextResponse.json({ error: "Ingresa un correo electrónico válido" }, { status: 400 })
         }
-        if (!password || String(password).length < 8) {
-            return NextResponse.json({ error: "La contraseña debe tener al menos 8 caracteres" }, { status: 400 })
+        if (!password || String(password).length < 6) {
+            return NextResponse.json({ error: "La contraseña debe tener al menos 6 caracteres" }, { status: 400 })
         }
 
         // Verificar si ya existe el email
@@ -32,8 +32,7 @@ export async function POST(req: Request) {
         const ALLOWED_SIGNUP_ROLES = new Set(["CONSUMIDOR", "USER", "SALESPERSON", "TECNICO", "ACADEMIA"])
         const rawRole = String(role || "CONSUMIDOR").trim().toUpperCase()
         const assignedRole = ALLOWED_SIGNUP_ROLES.has(rawRole) ? rawRole : "CONSUMIDOR"
-        const isPublicConsumer = assignedRole === "CONSUMIDOR" || assignedRole === "USER" || assignedRole === "ACADEMIA"
-        const initialStatus = isPublicConsumer ? "APPROVED" : "PENDING"
+        const initialStatus = "APPROVED"
 
         const cedula = rawCedula?.trim() || `REG-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
 
@@ -47,7 +46,7 @@ export async function POST(req: Request) {
                 passwordHash,
                 status: initialStatus,
                 role: assignedRole,
-                isActive: isPublicConsumer,
+                isActive: true,
                 profileData: `Registro web | Rol solicitado: ${assignedRole}`,
             },
         })

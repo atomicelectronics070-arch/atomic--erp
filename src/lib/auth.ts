@@ -183,12 +183,12 @@ export const authOptions: NextAuthOptions = {
                         throw new Error("Credenciales inválidas")
                     }
 
-                    if ((user as any).isActive === false) {
-                        throw new Error("Su cuenta ha sido desactivada por administración.")
-                    }
-
                     if (user.status !== "APPROVED" && user.status !== "ACTIVE") {
                         throw new Error("Su cuenta está pendiente de aprobación.")
+                    }
+
+                    if ((user as any).isActive === false) {
+                        throw new Error("Su cuenta ha sido desactivada por administración.")
                     }
 
                     console.error("[AUTH] Login SUCCESS for standard account:", user.email, "Role:", user.role)

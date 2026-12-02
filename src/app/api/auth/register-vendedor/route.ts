@@ -57,7 +57,12 @@ export async function POST(req: Request) {
             }
 
             const code = generateVerificationCode();
-            const selectedModality = modality === "COMISIONISTA_AFILIADO" ? "COMISIONISTA_AFILIADO" : "PLAN_LABORAL_30D";
+            const selectedModality =
+                modality === "COMISIONISTA_AFILIADO"
+                    ? "COMISIONISTA_AFILIADO"
+                    : modality === "MEDIO_TIEMPO_225"
+                    ? "MEDIO_TIEMPO_225"
+                    : "PLAN_LABORAL_30D";
 
             const draftData: RegistrationDraft = {
                 name: name.trim(),
@@ -88,12 +93,32 @@ export async function POST(req: Request) {
                 }
             });
 
-            // Enviar correo con el código de 6 dígitos
-            await sendVerificationEmail(cleanEmail, code, name.trim());
+            // Enviar correo con el código de 6 dígitos y fallback automático a WhatsApp si no hay SMTP/Resend
+            const emailSent = await sendVerificationEmail(cleanEmail, code, name.trim());
+            let waSent = false;
+            if (!emailSent && cleanPhone) {
+                try {
+                    const otpMsg =
+                        `🔐 *ATOMIC — Código de Verificación*\n\n` +
+                        `Hola *${name.trim()}*, tu código de confirmación de 6 dígitos es:\n\n` +
+                        `👉 *${code}*\n\n` +
+                        `_Ingrésalo en la pantalla de registro para activar tu cuenta de vendedor._`;
+                    const waRes: any = await sendWhatsAppMessage(cleanPhone, otpMsg);
+                    waSent = Boolean(waRes && waRes.success !== false && !waRes.error);
+                } catch {}
+            }
+
+            if (!emailSent && !waSent) {
+                return NextResponse.json({
+                    error: "No pudimos enviar el código por correo ni WhatsApp en este momento. Intenta desde /login o escribe al WhatsApp de soporte (+593 96 322 6319)."
+                }, { status: 503 });
+            }
 
             return NextResponse.json({
                 success: true,
-                message: `Código de confirmación de 6 dígitos enviado exitosamente a ${cleanEmail}.`,
+                message: emailSent
+                    ? `Código de confirmación de 6 dígitos enviado exitosamente a ${cleanEmail}.`
+                    : `Código de confirmación de 6 dígitos enviado por WhatsApp al número ${cleanPhone}.`,
                 email: cleanEmail,
                 phone: cleanPhone,
                 modality: selectedModality
@@ -207,7 +232,7 @@ Yo seré tu copiloto aquí en WhatsApp. Si necesitas precios, fichas técnicas o
 
 ⏰ *Requisito Clave para Liquidación:*
 Para que el sistema compute tus días trabajados y tus beneficios se liquiden puntualmente, recuerda registrar tu asistencia cada día en:
-👉 https://atomiccotizador.shop/dashboard/attendance
+👉 https://atomiccotizador.shop/dashboard/asistencia
 
 📲 *Tus Pasos de Inicio Hoy:*
 1. Únete al grupo oficial de bienvenida con tu coordinadora:

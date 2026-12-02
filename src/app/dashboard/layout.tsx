@@ -74,22 +74,14 @@ export default function DashboardLayout({
         }
     }, [status, router, isDashboard])
 
-    if (isStandalonePage) {
-        return (
-            <main className="min-h-screen bg-black text-slate-100 font-mono overflow-hidden">
-                {children}
-            </main>
-        )
-    }
-
     useEffect(() => {
-        if (session?.user?.id && isDashboard) {
+        if (session?.user?.id && isDashboard && !isStandalonePage) {
             fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "dashboard" }) }).catch(() => {})
         }
-    }, [session?.user?.id, isDashboard])
+    }, [session?.user?.id, isDashboard, isStandalonePage])
 
     useEffect(() => {
-        if (session?.user?.id && isDashboard) {
+        if (session?.user?.id && isDashboard && !isStandalonePage) {
             const fetchUnread = async () => {
                 try {
                     const res = await fetch("/api/messages?type=unread")
@@ -105,7 +97,7 @@ export default function DashboardLayout({
             const interval = setInterval(fetchUnread, 60000)
             return () => clearInterval(interval)
         }
-    }, [session, isDashboard])
+    }, [session, isDashboard, isStandalonePage])
 
     // Dynamic Theme Listener (Por defecto Dark Cyber Neon)
     const [themeState, setThemeState] = useState('cyber-neon')
@@ -130,6 +122,14 @@ export default function DashboardLayout({
         window.addEventListener('theme-changed', handleThemeChange)
         return () => window.removeEventListener('theme-changed', handleThemeChange)
     }, [])
+
+    if (isStandalonePage) {
+        return (
+            <main className="min-h-screen bg-black text-slate-100 font-mono overflow-hidden">
+                {children}
+            </main>
+        )
+    }
 
     if (!isDashboard) {
 

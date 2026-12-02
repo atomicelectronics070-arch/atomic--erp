@@ -75,16 +75,16 @@ export async function POST(req: Request) {
             // Guardar registro en base de datos
             const userDraft = await createOrUpdateRegistrationDraft(draftData, code);
 
-            // Solo CONSUMIDOR / USER se activa automáticamente en web; roles staff/vendedor quedan pendientes de verificación/aprobación
+            // Solo roles permitidos en allowedPublicRoles; ADMIN/MANAGEMENT/COORDINATOR permanecen bloqueados
             if (password && String(password).length >= 8) {
                 const passwordHash = await bcrypt.hash(password, 10);
-                const isBuyer = requestedRole === "CONSUMIDOR" || requestedRole === "USER";
+                const autoActivate = requestedRole === "CONSUMIDOR" || requestedRole === "USER" || requestedRole === "ACADEMIA" || requestedRole === "SALESPERSON";
                 await prisma.user.update({
                     where: { id: userDraft.id },
                     data: {
                         passwordHash,
-                        status: isBuyer ? "APPROVED" : "PENDING",
-                        isActive: isBuyer
+                        status: autoActivate ? "APPROVED" : "PENDING",
+                        isActive: autoActivate
                     }
                 });
 
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
                             data: {
                                 userId: adminUser.id,
                                 title: `⚡ Nuevo Registro (${requestedRole}): ${draftData.name} ${draftData.lastName}`,
-                                message: `Registro web completado (${isBuyer ? "Activo" : "Pendiente aprobación"}). Ciudad: ${draftData.cityResidence}. WhatsApp: ${draftData.phone || 'No indicado'}.`,
+                                message: `Registro web completado (${autoActivate ? "Activo" : "Pendiente aprobación"}). Ciudad: ${draftData.cityResidence}. WhatsApp: ${draftData.phone || 'No indicado'}.`,
                                 type: "SALES_OPPORTUNITY"
                             }
                         });
@@ -106,12 +106,12 @@ export async function POST(req: Request) {
 
                 return NextResponse.json({
                     success: true,
-                    autoActivated: isBuyer,
-                    message: isBuyer
+                    autoActivated: autoActivate,
+                    message: autoActivate
                         ? "¡Cuenta activada automáticamente con éxito! Ya puedes iniciar sesión."
                         : "Registro recibido. Tu solicitud de perfil colaborador quedó pendiente de aprobación por Administración.",
                     email: cleanEmail,
-                    step: isBuyer ? "ACTIVATED" : "PENDING_APPROVAL",
+                    step: autoActivate ? "ACTIVATED" : "PENDING_APPROVAL",
                     user: {
                         id: userDraft.id,
                         name: userDraft.name,

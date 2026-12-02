@@ -89,11 +89,12 @@ function LoginForm() {
                     "Su cuenta está pendiente de aprobación.": "Tu cuenta está pendiente de aprobación por el administrador.",
                     "Su cuenta ha sido desactivada por administración.": "Tu cuenta ha sido desactivada.",
                     "Credenciales incompletas": "Por favor llena todos los campos.",
-                    "Servicio de base de datos no disponible temporalmente.": "No hay conexión con la base de datos (Supabase). Verifica el estado del servidor.",
+                    "Servicio de base de datos no disponible temporalmente.": "No hay conexión temporal con la base de datos. Intenta nuevamente en unos segundos.",
                 }
                 setError(errMap[result.error] || result.error || "Credenciales inválidas.")
             } else if (result?.ok) {
-                // Redirigir según rol
+                // Redirigir según rol con navegación completa para sincronizar cookie y SessionProvider
+                let targetPath = "/dashboard/asistencia"
                 try {
                     const resRole = await fetch(`/api/auth/user-role?email=${encodeURIComponent(email.trim().toLowerCase())}`)
                     const dataRole = await resRole.json()
@@ -105,7 +106,7 @@ function LoginForm() {
                         !callbackUrl.startsWith("//") &&
                         !callbackUrl.startsWith("/\\")
                     )
-                    let targetPath = isSafeRelPath && callbackUrl ? callbackUrl : ""
+                    targetPath = isSafeRelPath && callbackUrl ? callbackUrl : ""
                     if (!targetPath) {
                         if (uRole === "CONSUMIDOR") targetPath = "/web"
                         else if (uRole === "ACADEMIA" || uRole === "CURSOS") targetPath = "/web/academy"
@@ -113,12 +114,9 @@ function LoginForm() {
                         else if (uRole === "TECNICO") targetPath = "/dashboard"
                         else targetPath = "/dashboard/asistencia"
                     }
-                    router.push(targetPath)
-                    router.refresh()
-                } catch {
-                    router.push("/dashboard/asistencia")
-                    router.refresh()
-                }
+                } catch {}
+                window.location.assign(targetPath)
+                return
             } else {
                 setError("Ocurrió un error inesperado.")
             }
@@ -161,20 +159,22 @@ function LoginForm() {
                 setError(data.error || "Error al crear la cuenta")
             } else {
                 setSuccess("¡Cuenta creada! Iniciando sesión automáticamente...")
-                setTimeout(async () => {
-                    const loginRes = await signIn("credentials", {
-                        redirect: false,
-                        email: email.trim().toLowerCase(),
-                        password,
-                    })
-                    if (loginRes?.ok) {
-                        router.push("/dashboard/asistencia")
-                        router.refresh()
+                const loginRes = await signIn("credentials", {
+                    redirect: false,
+                    email: email.trim().toLowerCase(),
+                    password,
+                })
+                if (loginRes?.ok) {
+                    window.location.assign("/dashboard/asistencia")
+                    return
+                } else {
+                    setMode("login")
+                    if (loginRes?.error) {
+                        setError(loginRes.error)
                     } else {
-                        setMode("login")
                         setSuccess("¡Cuenta creada! Ahora inicia sesión.")
                     }
-                }, 1200)
+                }
             }
         } catch {
             setError("Error de conexión al registrar usuario")

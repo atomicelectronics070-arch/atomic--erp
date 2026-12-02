@@ -104,8 +104,8 @@ function CompradorLoginForm() {
                     else targetPath = "/dashboard"
                 } catch {}
                 
-                router.push(targetPath)
-                router.refresh()
+                window.location.assign(targetPath)
+                return
             } else {
                 setError("Ocurrió un error inesperado al iniciar sesión.")
             }
@@ -147,19 +147,19 @@ function CompradorLoginForm() {
                 setError(data.error || "Error al crear la cuenta de comprador")
             } else {
                 setSuccess("¡Cuenta de comprador creada con éxito! Ingresando a la tienda...")
-                setTimeout(async () => {
-                    const loginRes = await signIn("credentials", {
-                        redirect: false,
-                        email: email.trim().toLowerCase(),
-                        password,
-                    })
-                    if (loginRes?.ok) {
-                        router.push(callbackUrl || "/web")
-                        router.refresh()
-                    } else {
-                        setMode("login")
-                    }
-                }, 1200)
+                const loginRes = await signIn("credentials", {
+                    redirect: false,
+                    email: email.trim().toLowerCase(),
+                    password,
+                })
+                if (loginRes?.ok) {
+                    const safeUrl = callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/web"
+                    window.location.assign(safeUrl)
+                    return
+                } else {
+                    setMode("login")
+                    if (loginRes?.error) setError(loginRes.error)
+                }
             }
         } catch {
             setError("Error de conexión al registrar usuario")
