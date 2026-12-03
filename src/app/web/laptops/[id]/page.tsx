@@ -55,7 +55,14 @@ export default async function LaptopDetailPage({ params }: { params: Promise<{ i
       if (Array.isArray(rawPhotos)) {
         photos = rawPhotos
           .filter((u): u is string => typeof u === 'string' && !u.includes('s.w.org/images/core/emoji'))
-          .map((u) => (u.startsWith('http://') || u.startsWith('https://') ? `/api/img-proxy?url=${encodeURIComponent(u)}` : u));
+          .map((u) => {
+            if (u.toLowerCase().includes('coretms.tecnomegastore.ec')) {
+              return `https://wsrv.nl/?url=${encodeURIComponent(u)}&output=webp`;
+            }
+            return u.startsWith('http://') || u.startsWith('https://')
+              ? `/api/img-proxy?url=${encodeURIComponent(u)}`
+              : u;
+          });
       }
     } catch (e) {
       // Ignore

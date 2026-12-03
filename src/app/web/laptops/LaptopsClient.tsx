@@ -294,23 +294,36 @@ const safeParseArray = (str: any, fallback: any = []): string[] => {
   return fallback;
 };
 
-function resolveLaptopImageSrc(rawSrc?: string): string {
+function resolveLaptopImageSrc(rawSrc?: string, stage: number = 0): string {
   if (!rawSrc) return "";
   const trimmed = rawSrc.trim();
   if (!trimmed) return "";
-  // Ignore scraped WordPress emoji placeholders
   if (trimmed.includes("s.w.org/images/core/emoji") || trimmed.includes("1f916.svg")) return "";
-  // Local static assets or already proxied URLs load directly
-  if (trimmed.startsWith("/")) return trimmed;
-  if (trimmed.startsWith("data:image")) return trimmed;
-  // Route external supplier/CDN image URLs through /api/img-proxy for proper Content-Type (CoreTMS WebP) & hotlink headers
+  if (trimmed.startsWith("/") || trimmed.startsWith("data:image")) return trimmed;
+
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return `/api/img-proxy?url=${encodeURIComponent(trimmed)}`;
+    const isCoretms = trimmed.toLowerCase().includes("coretms.tecnomegastore.ec");
+    // Stage 0: Cloudflare wsrv CDN for CoreTMS (avoids Vercel IP latency/504), /api/img-proxy for others
+    if (stage === 0) {
+      return isCoretms
+        ? `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&output=webp`
+        : `/api/img-proxy?url=${encodeURIComponent(trimmed)}`;
+    }
+    // Stage 1: swap between wsrv CDN and /api/img-proxy
+    if (stage === 1) {
+      return isCoretms
+        ? `/api/img-proxy?url=${encodeURIComponent(trimmed)}`
+        : `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&output=webp`;
+    }
+    // Stage 2: direct origin URL (browser-side)
+    if (stage === 2) {
+      return trimmed;
+    }
   }
-  return trimmed;
+  return "";
 }
 
-// Resilient Product Image Component (never aborts lazy images mid-scroll)
+// Resilient Product Image Component with multi-CDN fallback
 function SafeProductImage({
   src,
   alt,
@@ -322,20 +335,33 @@ function SafeProductImage({
   brand?: string;
   category?: CategoryType;
 }) {
+  const [stage, setStage] = useState(0);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const resolvedSrc = useMemo(() => resolveLaptopImageSrc(src), [src]);
+  const isLocal = Boolean(src && (src.startsWith("/") || src.startsWith("data:image")));
+  const resolvedSrc = useMemo(() => resolveLaptopImageSrc(src, stage), [src, stage]);
 
   useEffect(() => {
-    if (!resolvedSrc) {
+    setStage(0);
+    if (!src || src.includes("s.w.org/images/core/emoji") || src.includes("1f916.svg")) {
       setLoading(false);
       setError(true);
       return;
     }
     setLoading(true);
     setError(false);
-  }, [resolvedSrc]);
+  }, [src]);
+
+  const handleImgFail = () => {
+    if (!isLocal && stage < 2) {
+      setStage((s) => s + 1);
+      setLoading(true);
+      return;
+    }
+    setError(true);
+    setLoading(false);
+  };
 
   const renderFallback = () => {
     const isMac = category === "MACS & APPLE" || brand === "APPLE";
@@ -399,16 +425,15 @@ function SafeProductImage({
         alt={alt}
         loading="lazy"
         decoding="async"
+        referrerPolicy="no-referrer"
         onLoad={(e) => {
           if ((e.currentTarget as HTMLImageElement).naturalWidth <= 1) {
-            setError(true);
+            handleImgFail();
+            return;
           }
           setLoading(false);
         }}
-        onError={() => {
-          setError(true);
-          setLoading(false);
-        }}
+        onError={handleImgFail}
         className={`w-full h-full object-contain p-2 group-hover:scale-105 transition-all duration-300 ${
           loading ? "opacity-0" : "opacity-100"
         }`}

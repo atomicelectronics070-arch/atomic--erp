@@ -95,8 +95,8 @@ export async function GET(req: NextRequest) {
                 Referer: referer,
                 Origin: referer,
             },
-            // 8 second timeout
-            signal: AbortSignal.timeout(8000),
+            // 12 second timeout
+            signal: AbortSignal.timeout(12000),
         })
 
         if (!response.ok) {
