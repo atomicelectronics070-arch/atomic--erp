@@ -77,11 +77,31 @@ export async function GET(req: Request) {
         const search = searchParams.get("search") || ""
         const categoryId = searchParams.get("categoryId") || ""
         const collectionId = searchParams.get("collectionId") || ""
+        const group = searchParams.get("group") || ""
         const skip = (page - 1) * pageSize
 
         const where: any = { isDeleted: false }
 
-        if (search) {
+        if (group === "computers") {
+            const compTerms = [
+                "laptop", "notebook", "not.", "macbook", "thinkpad", "ideapad",
+                "latitude", "inspiron", "probook", "elitebook", "vivobook", "zenbook",
+                "rog", "legion", "predator", "nitro", "victus", "omen", "zbook",
+                "precision", "optiplex", "prodesk", "elitedesk", "thinkcentre", "imac",
+                "mini pc", "minipc", "mac mini", "cubi", "nuc", "dynabook", "proart",
+                "thinkbook", "aspire", "omnibook", "dell pro", "all-in-one", "all in one",
+                "aio", "computador", "desktop", "workstation", "aero x16", "cop. hp", "proone",
+                "omnistudio", "lenovo loq"
+            ]
+            where.AND = [
+                { price: { gte: 80 } },
+                {
+                    OR: compTerms.map(t => ({
+                        name: { contains: t, mode: "insensitive" }
+                    }))
+                }
+            ]
+        } else if (search) {
             const rawWords = search.trim().split(/\s+/).filter(Boolean)
             const allVariants = new Set<string>()
             rawWords.forEach(w => expandSearchTerm(w).forEach(v => allVariants.add(v)))

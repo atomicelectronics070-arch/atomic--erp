@@ -51,13 +51,18 @@ export default async function LaptopDetailPage({ params }: { params: Promise<{ i
   let photos: string[] = [];
   if (product.images) {
     try {
-      photos = JSON.parse(product.images);
+      const rawPhotos = JSON.parse(product.images);
+      if (Array.isArray(rawPhotos)) {
+        photos = rawPhotos
+          .filter((u): u is string => typeof u === 'string' && !u.includes('s.w.org/images/core/emoji'))
+          .map((u) => (u.startsWith('http://') || u.startsWith('https://') ? `/api/img-proxy?url=${encodeURIComponent(u)}` : u));
+      }
     } catch (e) {
       // Ignore
     }
   }
 
-  const primaryImage = photos.length > 0 ? photos[0] : '/img/placeholder.png';
+  const primaryImage = photos.length > 0 ? photos[0] : '/images/laptops/dell-latitude.png';
   const descriptionHtml = product.description || '<p>No hay descripción detallada disponible para este modelo.</p>';
 
   // Parse specifications

@@ -26,16 +26,34 @@ const ALLOWED_IMAGE_TYPES = new Set([
     "image/tiff",
 ])
 
-const TRANSPARENT_PIXEL = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-    "base64"
-)
+function sniffImageContentType(buf: Uint8Array): string | null {
+    if (buf.length < 12) return null
+    // WEBP: RIFF....WEBP
+    if (
+        buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+        buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+    ) {
+        return "image/webp"
+    }
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+        return "image/png"
+    }
+    // JPEG: FF D8 FF
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+        return "image/jpeg"
+    }
+    // GIF: GIF87a / GIF89a
+    if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) {
+        return "image/gif"
+    }
+    return null
+}
 
-function transparentPixelResponse() {
-    return new NextResponse(TRANSPARENT_PIXEL, {
-        status: 200,
+function imageErrorResponse(status = 502) {
+    return new NextResponse("Image unavailable", {
+        status,
         headers: {
-            "Content-Type": "image/png",
             "Cache-Control": "public, max-age=60",
         },
     })
@@ -82,34 +100,38 @@ export async function GET(req: NextRequest) {
         })
 
         if (!response.ok) {
-            return transparentPixelResponse()
+            return imageErrorResponse(response.status === 404 ? 404 : 502)
         }
 
-        const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase()
-
-        // Block non-image types (especially SVG which can contain scripts)
-        if (!contentType || !ALLOWED_IMAGE_TYPES.has(contentType)) {
-            console.warn("[img-proxy] Blocked non-image content-type:", contentType, "for:", url)
-            return transparentPixelResponse()
-        }
-
+        const headerType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase()
         const buffer = await response.arrayBuffer()
 
         // Cap size at 10 MB
-        if (buffer.byteLength > 10 * 1024 * 1024) {
-            return transparentPixelResponse()
+        if (buffer.byteLength > 10 * 1024 * 1024 || buffer.byteLength < 64) {
+            return imageErrorResponse(502)
+        }
+
+        // Reject explicit SVG/HTML responses; sniff magic bytes if upstream omits Content-Type (e.g. coretms)
+        let resolvedType = ALLOWED_IMAGE_TYPES.has(headerType) ? headerType : null
+        if (!resolvedType && (!headerType || headerType === "application/octet-stream" || headerType === "binary/octet-stream")) {
+            resolvedType = sniffImageContentType(new Uint8Array(buffer, 0, Math.min(16, buffer.byteLength)))
+        }
+
+        if (!resolvedType) {
+            console.warn("[img-proxy] Blocked non-image content-type:", headerType, "for:", url)
+            return imageErrorResponse(415)
         }
 
         return new NextResponse(buffer, {
             status: 200,
             headers: {
-                "Content-Type": contentType,
+                "Content-Type": resolvedType,
                 // Cache proxied images for 24 hours to reduce external requests
                 "Cache-Control": "public, max-age=86400, stale-while-revalidate=3600",
             },
         })
     } catch (err) {
         console.error("[img-proxy] Failed to fetch image:", url, err)
-        return transparentPixelResponse()
+        return imageErrorResponse(504)
     }
 }

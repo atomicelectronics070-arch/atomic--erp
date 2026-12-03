@@ -106,16 +106,23 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
  * Returns a high-resolution, professional product image if original is null or empty.
  */
 export function sanitizeProductImage(name: string, imagesRaw?: string | null, categoryName?: string): string {
+    const isValidImg = (u: unknown): u is string =>
+        typeof u === "string" &&
+        (u.startsWith("http") || u.startsWith("/")) &&
+        !u.includes("s.w.org/images/core/emoji") &&
+        !u.includes("1f916.svg")
+
     if (imagesRaw) {
         try {
             const parsed = JSON.parse(imagesRaw)
-            if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "string" && parsed[0].startsWith("http")) {
-                return parsed[0]
-            } else if (typeof parsed === "string" && parsed.startsWith("http")) {
+            if (Array.isArray(parsed)) {
+                const found = parsed.find(isValidImg)
+                if (found) return found
+            } else if (isValidImg(parsed)) {
                 return parsed
             }
         } catch (e) {
-            if (typeof imagesRaw === "string" && imagesRaw.startsWith("http")) {
+            if (isValidImg(imagesRaw)) {
                 return imagesRaw
             }
         }

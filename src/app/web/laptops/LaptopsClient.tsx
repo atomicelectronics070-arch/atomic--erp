@@ -47,7 +47,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "DELL",
     specs: "Intel Core i7 Gen 8 · 16GB RAM · 512GB SSD NVMe · 13.3\" Full HD · Windows 11 Pro",
     price: 850,
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/dell-latitude.png",
     badge: "REFURBISHED PREMIUM",
     badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
     category: "LAPTOPS",
@@ -62,7 +62,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "HP",
     specs: "Intel Core i5-1335U · 8GB RAM · 512GB SSD · 15.6\" FHD · Windows 11 Home",
     price: 699,
-    image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/hp-elitebook.png",
     badge: "MÁS VENDIDO",
     badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
     category: "LAPTOPS",
@@ -77,7 +77,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "ASUS",
     specs: "Intel Core i5-12th Gen · 12GB RAM · 512GB SSD · 15.6\" FHD IPS 90Hz · Win11 Home",
     price: 680,
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/asus-vivobook.png",
     badge: "ESTUDIANTE PRO",
     badgeColor: "bg-teal-50 text-teal-700 border-teal-200",
     category: "LAPTOPS",
@@ -92,7 +92,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "LENOVO",
     specs: "Intel Core i5-12th · 8GB RAM · 512GB SSD · 15.6\" FHD IPS · Win11 Home",
     price: 590,
-    image: "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/lenovo-ideapad.png",
     badge: "ALTA DURABILIDAD",
     badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
     category: "LAPTOPS",
@@ -107,7 +107,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "ASUS",
     specs: "Intel Core i9-14900HX · 32GB DDR5 · 1TB SSD NVMe · 16\" WQHD 240Hz · RTX 4070 8GB",
     price: 2890,
-    image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/asus-rog-strix.png",
     badge: "GAMING EXTREMO",
     badgeColor: "bg-red-50 text-red-700 border-red-200",
     category: "GAMING & WORKSTATION",
@@ -122,7 +122,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "DELL",
     specs: "Intel Core i7-13650HX · 16GB DDR5 · 512GB SSD · 15.6\" FHD 165Hz · RTX 4060 8GB",
     price: 1650,
-    image: "https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/dell-gaming.png",
     badge: "GAMER PRO",
     badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
     category: "GAMING & WORKSTATION",
@@ -137,7 +137,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "DELL",
     specs: "Intel Core Ultra 9-285H · 64GB DDR5 · 2TB M.2 · 16\" FHD+ · RTX Pro 1000 8GB · W11 Pro",
     price: 5061,
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/dell-workstation.png",
     badge: "WORKSTATION",
     badgeColor: "bg-purple-50 text-purple-700 border-purple-200",
     category: "GAMING & WORKSTATION",
@@ -152,7 +152,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "HP",
     specs: "Intel Core Ultra 9 · 32GB RAM · 1TB SSD · 16\" · RTX Pro 1000 8GB · Win11 Pro",
     price: 3831,
-    image: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/hp-zbook.png",
     badge: "ARQUITECTURA & 3D",
     badgeColor: "bg-violet-50 text-violet-700 border-violet-200",
     category: "GAMING & WORKSTATION",
@@ -167,7 +167,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "DELL",
     specs: "Intel Core i7-13700 · 16GB DDR5 · 512GB SSD NVMe · Windows 11 Pro · Puertos HDMI/DP",
     price: 940,
-    image: "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=600&auto=format&fit=crop&q=80",
+    image: "/images/laptops/dell-optiplex.jpg",
     badge: "CPU CORPORATIVO",
     badgeColor: "bg-slate-100 text-slate-800 border-slate-300",
     category: "CPUS & DESKTOP",
@@ -182,7 +182,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "APPLE",
     specs: "Apple Silicon M4 · 16GB RAM Unificada · 256GB SSD · Pantalla Retina 4.5K 24\" · macOS Sequoia",
     price: 1480,
-    image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&auto=format&fit=crop&q=80",
+    image: "https://www.idcmayoristas.com/wp-content/uploads/2025/02/aio-apple-imac-m3-8-core-cpu-8-core-gpu-009804-laptops-quito-3-768x768.png",
     badge: "APPLE OFICIAL",
     badgeColor: "bg-zinc-100 text-zinc-900 border-zinc-300",
     category: "MACS & APPLE",
@@ -197,7 +197,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "MSI",
     specs: "Intel Core i5-12th · 16GB RAM · 512GB SSD M.2 · Wi-Fi 6E + BT · Doble salida HDMI/DP · Win11",
     price: 640,
-    image: "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600&auto=format&fit=crop&q=80",
+    image: "https://storage-asset.msi.com/global/picture/image/feature/mini-pcs/Cubi-NUC-1M/photo-4.png",
     badge: "ULTRA COMPACTO",
     badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
     category: "MINI PCS",
@@ -212,7 +212,7 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
     brand: "APPLE",
     specs: "Apple Silicon M3 · 16GB RAM · 512GB SSD · Liquid Retina 13.6\" · Hasta 18h Batería · macOS",
     price: 1290,
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80",
+    image: "/images/iphone/macbook-air-m2.png",
     badge: "APPLE SILICON",
     badgeColor: "bg-sky-50 text-sky-800 border-sky-200",
     category: "MACS & APPLE",
@@ -226,40 +226,45 @@ const FEATURED_COMPUTERS: LaptopProduct[] = [
 // Disqualifiers: Exclude parts, cables, and unrelated electronics
 const DISQUALIFY_KEYWORDS = [
   // Parts & Repuestos
-  "bateria para", "batería para", "pantalla laptop", "teclado para", "ventilador laptop",
-  "cargador para", "bisagra", "flex de video", "ventilador hp", "ventilador toshiba",
-  "ventilador dell", "repuesto", "repuestos", "display para", "pantalla all in one",
-  "bateria lenovo", "batería l12m", "fuente de poder", "motherboard", "mbo ", "tarjeta madre",
-  "placa madre", "tarjeta de video", "memoria ram", "disco duro", "ssd kingston",
-  "disco solido", "pasta termica", "lector memoria", "dvd writer", "case ", "chasis ",
-  "cooler ", "solid state drive",
+  "bateria para", "batería para", "bateria laptop", "batería laptop", "pantalla laptop",
+  "teclado para", "ventilador laptop", "cargador para", "bisagra", "flex de video",
+  "ventilador hp", "ventilador toshiba", "ventilador dell", "repuesto", "repuestos",
+  "display para", "pantalla all in one", "bateria lenovo", "batería l12m",
+  "fuente de poder", "motherboard", "mbo ", "tarjeta madre", "placa madre",
+  "tarjeta de video", "memoria ram", "so-dimm", "sodimm", "disco duro",
+  "disco solido", "disco sólido", "ssd kingston", "solid state drive", "nvme ssd",
+  "pasta termica", "lector memoria", "dvd writer", "case ", "chasis ", "cooler ",
+  "gabinete rack",
   // Peripherals & Accessories
   "soporte de laptop", "soporte para laptop", "soporte giratorio", "funda para", "estuche para",
   "candado para", "mochila para", "cooler pad", "base refrigerante", "parlantes", "parlante",
-  "tarjeta buscador", "mouse pad", "destornillador", "soldadora", "motorreductor", "modulo",
-  "fotorresistencia", "cable tipo c", "cargador de celular", "banco de carga", "cargador portatil",
-  "cargador portátil", "power bank", "wallbox", "tacometro", "tacómetro", "generador",
-  "headphones", "auricular", "sennheiser", "inversor solar", "pos system",
-  // Non-computer electronics
+  "tarjeta buscador", "mouse pad", "mouse optico", "mouse óptico", "mouse dynabook", "destornillador",
+  "soldadora", "motorreductor", "modulo", "fotorresistencia", "cable tipo c",
+  "cargador de celular", "banco de carga", "cargador portatil", "cargador portátil",
+  "power bank", "wallbox", "tacometro", "tacómetro", "generador", "headphones",
+  "auricular", "sennheiser", "inversor solar", "pos system",
+  // Locks / Construction / Non-computer electronics
+  "bloqueo", "bloqueador", "maquina de bloques", "máquina de bloques", "adoquines",
+  "blackelite torre", "silverelite torre", "blackluxe torre",
   "monitor", "pantalla/3nstar", "camara", "cámara", "videoportero", "reloj", "smartwatch",
-  "audifono", "audífono", "calefactor", "impresora", "proyector", "balanza", "sifón", "flexómetro",
-  "caja fuerte", "pin de carga", "heatsink", "tarjeta rise"
+  "audifono", "audífono", "calefactor", "impresora", "toner", "tóner", "proyector",
+  "balanza", "sifón", "flexómetro", "caja fuerte", "pin de carga", "heatsink", "tarjeta rise"
 ];
 
 // Strict Computer Allowlist
 const ALLOWED_COMPUTER_KEYWORDS = [
   "laptop", "notebook", "not.", "not. ", "macbook", "thinkpad", "ideapad", "latitude", "inspiron",
-  "probook", "elitebook", "vivobook", "zenbook", "rog strix", "legion", "predator",
+  "probook", "elitebook", "vivobook", "zenbook", "omnibook", "rog strix", "legion", "predator",
   "nitro 5", "nitro v", "victus", "omen", "zbook", "precision 7", "precision 5", "precision 3", "precision",
   "asus rog strix g", "asus tuf gaming f", "asus tuf gaming a",
   "computador de escritorio", "computadora de escritorio", "computador desktop",
   "cpu desktop", "cpu de escritorio", "desktop computer", "all-in-one", "all in one",
   "aio ", "aio-", "optiplex", "prodesk", "elitedesk", "thinkcentre", "imac",
-  "blackelite torre", "silverelite torre", "blackluxe torre", "torre gamer", "pc gamer",
-  "xtratech xt", "infinytek amd", "mini pc", "minipc", "mac mini", "msi cubi", "cubi 5",
-  "mac studio", "mac pro", "hp elite 805", "msi thin", "dynabook", "proart", "thinkbook",
-  "aspire", "loq", "dell pro", "dell dc", "gigabyte gaming", "aero x16", "quasad",
-  "speedmind", "omnistudio", "proone", "cop. hp", "nuc 15"
+  "torre gamer", "pc gamer", "xtratech xt", "infinytek amd", "mini pc", "minipc",
+  "mac mini", "msi cubi", "cubi 5", "cubi nuc", "mac studio", "mac pro", "hp elite 805",
+  "msi thin", "dynabook", "proart", "thinkbook", "aspire", "lenovo loq", "dell pro",
+  "dell dc", "gigabyte gaming", "aero x16", "quasad", "speedmind", "omnistudio",
+  "proone", "cop. hp", "nuc 14", "nuc 15", "nuc14", "nuc15"
 ];
 
 // Safe Array Parser for Damaged/JSON Stringified Image Fields
@@ -289,7 +294,23 @@ const safeParseArray = (str: any, fallback: any = []): string[] => {
   return fallback;
 };
 
-// Resilient Product Image Component with Timeout & Zero Infinite Spin
+function resolveLaptopImageSrc(rawSrc?: string): string {
+  if (!rawSrc) return "";
+  const trimmed = rawSrc.trim();
+  if (!trimmed) return "";
+  // Ignore scraped WordPress emoji placeholders
+  if (trimmed.includes("s.w.org/images/core/emoji") || trimmed.includes("1f916.svg")) return "";
+  // Local static assets or already proxied URLs load directly
+  if (trimmed.startsWith("/")) return trimmed;
+  if (trimmed.startsWith("data:image")) return trimmed;
+  // Route external supplier/CDN image URLs through /api/img-proxy for proper Content-Type (CoreTMS WebP) & hotlink headers
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return `/api/img-proxy?url=${encodeURIComponent(trimmed)}`;
+  }
+  return trimmed;
+}
+
+// Resilient Product Image Component (never aborts lazy images mid-scroll)
 function SafeProductImage({
   src,
   alt,
@@ -304,33 +325,17 @@ function SafeProductImage({
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Blacklist dead or hanging hosts
-  const isBlacklisted = useMemo(() => {
-    if (!src) return true;
-    const lower = src.toLowerCase();
-    if (lower.includes("multitecnologiavyv.com")) return true;
-    if (lower.includes("coretms.tecnomegastore.ec/assets/images/main/24/com")) return true;
-    return false;
-  }, [src]);
+  const resolvedSrc = useMemo(() => resolveLaptopImageSrc(src), [src]);
 
   useEffect(() => {
-    if (isBlacklisted || !src) {
+    if (!resolvedSrc) {
       setLoading(false);
       setError(true);
       return;
     }
-
     setLoading(true);
     setError(false);
-
-    // Hard timeout: 1.8s max. If server hangs, immediately switch to clean fallback
-    const timer = setTimeout(() => {
-      setLoading(false);
-      setError(true);
-    }, 1800);
-
-    return () => clearTimeout(timer);
-  }, [src, isBlacklisted]);
+  }, [resolvedSrc]);
 
   const renderFallback = () => {
     const isMac = category === "MACS & APPLE" || brand === "APPLE";
@@ -378,7 +383,7 @@ function SafeProductImage({
     );
   };
 
-  if (isBlacklisted || error || !src) {
+  if (error || !resolvedSrc) {
     return renderFallback();
   }
 
@@ -390,12 +395,12 @@ function SafeProductImage({
         </div>
       )}
       <img
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         loading="lazy"
         decoding="async"
         onLoad={(e) => {
-          if ((e.currentTarget as HTMLImageElement).naturalWidth === 0) {
+          if ((e.currentTarget as HTMLImageElement).naturalWidth <= 1) {
             setError(true);
           }
           setLoading(false);
@@ -428,7 +433,7 @@ export default function LaptopsClient() {
     const fetchComputers = async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/web/products?pageSize=2000").then(r => r.json());
+        const res = await fetch("/api/web/products?group=computers&pageSize=1000").then(r => r.json());
         const raw = res.products || [];
 
         // Apply strict filter: ONLY Computers, CPUs, Mini PCs and Macs (ZERO parts)
