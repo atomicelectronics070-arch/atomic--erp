@@ -57,8 +57,14 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         combined.includes("micro sd") || combined.includes("microsd") || combined.includes("tarjeta") ||
         combined.includes("simulada") || combined.includes("dummy") || combined.includes("cubre lente") ||
         combined.includes("estuche") || combined.includes("microfono") || combined.includes("spliter") ||
-        combined.includes("adaptador") || combined.includes("panel solar")
-    const isCCTV = (combined.includes("camara") || combined.includes("cctv") || combined.includes("dvr") || combined.includes("nvr") || combined.includes("colorvu")) && !isCctvAccessoryOrSensor
+    const isCctvStowaway =
+        combined.includes("tubo led") || combined.includes("tubo de abasto") ||
+        combined.includes("llave de tubo") || combined.includes("tijera de tubo") ||
+        combined.includes("pistola para") || combined.includes("silicona") ||
+        combined.includes("dobladora") || combined.includes("regaton") ||
+        combined.includes("case ") || combined.includes("impresora") ||
+        combined.includes("grabadora digital de voz") || combined.includes("cinta led")
+    const isCCTV = (combined.includes("camara") || combined.includes("cctv") || combined.includes("dvr") || combined.includes("nvr") || combined.includes("colorvu")) && !isCctvAccessoryOrSensor && !isCctvStowaway
     if (isCCTV && price > 0 && price <= 5) {
         let newPrice = 29.90
         if (combined.includes("kit") || combined.includes("8 ch") || combined.includes("16 ch") || combined.includes("4 ch")) {

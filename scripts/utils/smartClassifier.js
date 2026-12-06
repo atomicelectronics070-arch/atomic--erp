@@ -39,6 +39,16 @@ const ALARM_EXCLUSION_PATTERNS = [
     /\bnvr\b/i, /\bdvr\b/i, /\bvideoportero\b/i, /\bcerradura\b/i
 ];
 
+const CAMERAS_EXCLUSION_PATTERNS = [
+    /\btubo led\b/i, /\btubo de abasto\b/i, /\bllave de tubo\b/i, /\btijera de tubo\b/i,
+    /\bpistola para\b/i, /\bsilicona\b/i, /\bdobladora\b/i, /\bregaton\b/i,
+    /\btermoencogible\b/i, /\btubo expandible\b/i, /\btubo amarre\b/i,
+    /\bcase\b/i, /\bimpresora\b/i, /\bimp\. sat\b/i, /\bgrabadora digital de voz\b/i,
+    /\bcinta led\b/i, /\becho show\b/i, /\bcelular\b/i, /\bsmart watch\b/i, /\btelevisor\b/i,
+    /\bcerradura\b/i, /\bdrone\b/i, /\besp32\b/i, /\bpila\b/i, /\bcr2354\b/i, /\bcr2450\b/i,
+    /\bdispensador.*mascotas\b/i
+];
+
 function matchesKeyword(nameLower, keyword) {
     const kw = keyword.toLowerCase();
     if (kw.length <= 3 || /^[a-z0-9]{2,4}$/.test(kw)) {
@@ -61,6 +71,9 @@ function classifyProduct(productName, dbCategories) {
     // 1. Try to match by keywords
     for (const [catName, keywords] of Object.entries(categoryKeywords)) {
         if (catName === 'Alarmas' && ALARM_EXCLUSION_PATTERNS.some(rx => rx.test(nameLower))) {
+            continue;
+        }
+        if (catName === 'Cámaras de Seguridad' && CAMERAS_EXCLUSION_PATTERNS.some(rx => rx.test(nameLower))) {
             continue;
         }
         if (keywords.some(keyword => matchesKeyword(nameLower, keyword))) {

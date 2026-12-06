@@ -238,7 +238,13 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
             excludeKeywords: WIFI_EXCLUDE_ACCESSORIES,
             description: "Cámaras inalámbricas hogar y exterior (incluye los modelos oficiales de Landing Hogar & Exterior sin alterar landings)"
         },
-        { id: "tubo-bala", name: "Cámaras Tubo / Bala Exterior", keywords: ["bala", "tubo", "bullet", "exterior", "ip67", "ip66"], description: "Para fachadas, postes y exteriores resistentes a lluvia" },
+        {
+            id: "tubo-bala",
+            name: "Cámaras Tubo / Bala Exterior",
+            keywords: ["bala", "tubo", "bullet", "exterior", "ip67", "ip66"],
+            excludeKeywords: ["tubo led", "tubo de abasto", "llave de tubo", "tijera de tubo", "pistola para", "silicona", "dobladora", "regaton", "termoencogible"],
+            description: "Para fachadas, postes y exteriores resistentes a lluvia"
+        },
         { id: "domo", name: "Cámaras Domo Interior / Techo", keywords: ["domo", "dome", "turret", "interior"], description: "Diseño discreto para cielo raso en oficinas, locales y salas" },
         { id: "nvr-dvr", name: "Grabadores NVR, DVR & Kits CCTV", keywords: ["nvr", "dvr", "xvr", "grabador", "combo", "kit cctv", "kit de"], description: "Sistemas de grabación continua 24/7, kits multicanal y servidores de video" },
         { id: "especiales", name: "PTZ, Speed Dome, Térmicas, ANPR, Espía & Webcams", keywords: ["ptz", "speed dome", "tandemvu", "termica", "térmica", "ojo de pez", "fisheye", "antivand", "antiband", "anpr", "lpr", "espia", "espía", "bodycam", "dash", "webcam", "conference", "rally", "meetup", "brio", "c920", "c922", "c925", "c930", "c270", "streamcam", "facecam", "gopro", "insta360"], description: "Domos motorizados, térmicas, lectura de placas, ocultas, bodycams y videoconferencia" }
