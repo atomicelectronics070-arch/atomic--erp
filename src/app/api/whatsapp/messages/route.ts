@@ -1,14 +1,16 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth/guards';
 import { sendWhatsAppMessage, sendWhatsAppMedia, sanitizeToE164 } from '@/lib/whatsapp/service';
 import { formatRetryMetadata } from '@/lib/whatsapp/auto-retry';
 
 export async function POST(req: Request) {
     try {
-        const session = await getServerSession(authOptions);
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+        const session = auth.session;
+
         const body = await req.json();
         const { conversationId, text = '', type = 'text', mediaUrl, filename } = body;
 
@@ -65,7 +67,7 @@ export async function POST(req: Request) {
                 type: type || 'text',
                 body: text || (type === 'image' ? '📷 Imagen' : type === 'audio' ? '🎵 Audio' : type === 'video' ? '🎬 Video' : '📄 Documento'),
                 mediaUrl: mediaUrl || null,
-                senderId: session?.user?.id || null,
+                senderId: (session?.user as any)?.id || null,
                 status: messageStatus,
                 errorMessage: messageError
             }
@@ -93,6 +95,75 @@ export async function POST(req: Request) {
         return NextResponse.json({
             ...message,
             metaResponse: metaResponsePayload
+        });
+    } catch (error: any) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+}
+
+export async function DELETE(req: Request) {
+    try {
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+
+        const { searchParams } = new URL(req.url);
+        const messageId = searchParams.get('id');
+        const conversationId = searchParams.get('conversationId');
+        const clearAll = searchParams.get('clearAll') === 'true';
+
+        if (clearAll && conversationId) {
+            const conv = await prisma.wAConversation.findUnique({
+                where: { id: conversationId },
+                select: { id: true }
+            });
+            if (!conv) {
+                return NextResponse.json({ error: 'Conversación no encontrada' }, { status: 404 });
+            }
+            const res = await prisma.wAMessage.deleteMany({
+                where: { conversationId }
+            });
+            return NextResponse.json({
+                success: true,
+                clearedCount: res.count,
+                message: 'Mensajes del chat eliminados'
+            });
+        }
+
+        if (!messageId) {
+            return NextResponse.json({ error: 'id de mensaje es requerido' }, { status: 400 });
+        }
+
+        const existing = await prisma.wAMessage.findUnique({
+            where: { id: messageId },
+            select: { id: true, conversationId: true }
+        });
+
+        if (!existing) {
+            return NextResponse.json({ error: 'Mensaje no encontrado' }, { status: 404 });
+        }
+
+        await prisma.wAMessage.delete({
+            where: { id: messageId }
+        });
+
+        const latestRemaining = await prisma.wAMessage.findFirst({
+            where: { conversationId: existing.conversationId },
+            orderBy: { createdAt: 'desc' },
+            select: { createdAt: true }
+        });
+
+        await prisma.wAConversation.update({
+            where: { id: existing.conversationId },
+            data: {
+                ...(latestRemaining ? { lastMessageAt: latestRemaining.createdAt } : {}),
+                updatedAt: new Date()
+            }
+        });
+
+        return NextResponse.json({
+            success: true,
+            deletedId: messageId,
+            message: 'Mensaje eliminado'
         });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });

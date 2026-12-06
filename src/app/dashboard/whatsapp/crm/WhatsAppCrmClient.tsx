@@ -558,6 +558,8 @@ export default function WhatsAppCrmClient() {
     const [isRetrying, setIsRetrying] = useState(false)
     const [retrySuccessMsg, setRetrySuccessMsg] = useState<string | null>(null)
     const [copiedPhone, setCopiedPhone] = useState(false)
+    const [deletingMsgId, setDeletingMsgId] = useState<string | null>(null)
+    const [isClearingMessages, setIsClearingMessages] = useState(false)
     const [autoRetryCountdown, setAutoRetryCountdown] = useState<number>(15)
     const isRetryingRef = useRef(false)
     isRetryingRef.current = isRetrying
@@ -643,6 +645,71 @@ export default function WhatsAppCrmClient() {
             }
         } catch (e: any) {
             alert(`Error: ${e.message}`);
+        }
+    };
+
+    const handleDeleteMessage = async (messageId: string) => {
+        if (!messageId || deletingMsgId) return;
+        if (!confirm('¿Eliminar este mensaje del CRM? Esta acción no se puede deshacer.')) return;
+        setDeletingMsgId(messageId);
+        try {
+            const res = await fetch(`/api/whatsapp/messages?id=${encodeURIComponent(messageId)}`, {
+                method: 'DELETE'
+            });
+            if (res.ok) {
+                setChats(prev => prev.map(c => {
+                    if (c.id !== activeChat?.id) return c;
+                    const remaining = c.messages.filter(m => m.id !== messageId);
+                    const last = remaining[remaining.length - 1];
+                    const failed = remaining.find(m => m.status === 'FAILED');
+                    return {
+                        ...c,
+                        messages: remaining,
+                        lastMessage: last ? (last.text || 'Mensaje') : 'Sin mensajes',
+                        time: last ? last.time : c.time,
+                        hasFailedMessage: Boolean(failed),
+                        failedMessage: failed ? { id: failed.id, body: failed.text, errorMessage: failed.errorMessage } : null
+                    };
+                }));
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(`Error: ${err.error || 'No se pudo eliminar el mensaje'}`);
+            }
+        } catch (e: any) {
+            alert(`Error: ${e.message}`);
+        } finally {
+            setDeletingMsgId(null);
+        }
+    };
+
+    const handleClearChatMessages = async (convId?: string) => {
+        const id = convId || activeChat?.id;
+        if (!id || isClearingMessages) return;
+        if (!confirm('⚠️ ¿Vaciar TODOS los mensajes de este chat? El contacto permanecerá guardado en tu CRM.')) return;
+        setIsClearingMessages(true);
+        try {
+            const res = await fetch(`/api/whatsapp/messages?conversationId=${encodeURIComponent(id)}&clearAll=true`, {
+                method: 'DELETE'
+            });
+            if (res.ok) {
+                setChats(prev => prev.map(c => {
+                    if (c.id !== id) return c;
+                    return {
+                        ...c,
+                        messages: [],
+                        lastMessage: 'Sin mensajes',
+                        hasFailedMessage: false,
+                        failedMessage: null
+                    };
+                }));
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(`Error: ${err.error || 'No se pudieron eliminar los mensajes'}`);
+            }
+        } catch (e: any) {
+            alert(`Error: ${e.message}`);
+        } finally {
+            setIsClearingMessages(false);
         }
     };
 
@@ -2695,7 +2762,7 @@ export default function WhatsAppCrmClient() {
                                             <span className="hidden xl:inline">WA Web</span>
                                         </a>
 
-                                        {/* Papelera / Restaurar */}
+                                        {/* Papelera / Vaciar mensajes / Restaurar */}
                                         {activeChat.status === 'TRASH' ? (
                                             <>
                                                 <button
@@ -2715,17 +2782,35 @@ export default function WhatsAppCrmClient() {
                                                 </button>
                                             </>
                                         ) : (
-                                            <button
-                                                onClick={() => handleTrashChat()}
-                                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                                                    isLightTheme
-                                                        ? 'text-[#54656f] hover:bg-rose-50 hover:text-rose-600'
-                                                        : 'text-[#8696a0] hover:bg-[#2a3942] hover:text-rose-400'
-                                                }`}
-                                                title="Mover este chat a la papelera"
-                                            >
-                                                <Trash2 size={15} />
-                                            </button>
+                                            <>
+                                                {activeChat.messages.length > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleClearChatMessages()}
+                                                        disabled={isClearingMessages}
+                                                        className={`h-8 px-2.5 rounded-full flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 ${
+                                                            isLightTheme
+                                                                ? 'text-rose-600 hover:bg-rose-50 border border-rose-200/80'
+                                                                : 'text-rose-300 hover:bg-rose-500/15 border border-rose-500/30'
+                                                        }`}
+                                                        title="Eliminar todos los mensajes de este chat (mantiene el contacto)"
+                                                    >
+                                                        <Trash2 size={13} />
+                                                        <span className="hidden md:inline">Vaciar mensajes</span>
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => handleTrashChat()}
+                                                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                                                        isLightTheme
+                                                            ? 'text-[#54656f] hover:bg-rose-50 hover:text-rose-600'
+                                                            : 'text-[#8696a0] hover:bg-[#2a3942] hover:text-rose-400'
+                                                    }`}
+                                                    title="Mover este chat a la papelera"
+                                                >
+                                                    <Trash2 size={15} />
+                                                </button>
+                                            </>
                                         )}
                                     </div>
                                 </div>
@@ -2944,7 +3029,7 @@ export default function WhatsAppCrmClient() {
                                         return (
                                             <div
                                                 key={msg.id}
-                                                className={`flex ${isMe ? 'justify-end' : 'justify-start'} ${showTail ? 'mt-2' : 'mt-0.5'}`}
+                                                className={`group/msg flex ${isMe ? 'justify-end' : 'justify-start'} ${showTail ? 'mt-2' : 'mt-0.5'}`}
                                             >
                                                 <div className={`relative max-w-[86%] sm:max-w-[74%] lg:max-w-[66%] rounded-lg px-2.5 pt-1.5 pb-1.5 text-[13.5px] leading-[19px] space-y-1.5 ${
                                                     isMe
@@ -3199,6 +3284,16 @@ export default function WhatsAppCrmClient() {
                                                         ) : isMe ? (
                                                             <CheckCheck size={14} className="text-[#53bdeb]" />
                                                         ) : null}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteMessage(msg.id)}
+                                                            disabled={deletingMsgId === msg.id}
+                                                            title="Eliminar este mensaje"
+                                                            aria-label="Eliminar mensaje"
+                                                            className="ml-1 opacity-55 sm:opacity-0 sm:group-hover/msg:opacity-100 focus:opacity-100 hover:text-rose-400 transition-opacity cursor-pointer disabled:opacity-30"
+                                                        >
+                                                            <Trash2 size={11} />
+                                                        </button>
                                                     </div>
 
                                                 </div>
