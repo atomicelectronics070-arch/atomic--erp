@@ -110,12 +110,27 @@ export default function AcademyPage() {
                         <h1 className="text-7xl md:text-9xl font-black text-white tracking-tighter uppercase italic leading-none mb-8">
                             ACADE<span className="text-[#E8341A]">MIA</span>
                         </h1>
-                        <p className="text-lg text-white/60 max-w-xl font-medium leading-relaxed">
-                            Apartado de capacitación independiente. Accede a todas las capacitaciones de la semana con tu suscripción mensual de $100 USD/mes.
+                        <p className="text-lg text-white/60 max-w-2xl font-medium leading-relaxed">
+                            Apartado de capacitación independiente con dos modalidades claras: <strong className="text-white">Academia Premium ($100 USD/mes — Capacitaciones de la Semana)</strong> y <strong className="text-emerald-400">Sesiones Gratis abiertas</strong>.
                         </p>
 
+                        <div className="mt-8 flex flex-wrap gap-3">
+                            <Link
+                                href="/web/academy/premium"
+                                className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest flex items-center gap-2 transition-all"
+                            >
+                                Academia Premium ($100/mes) →
+                            </Link>
+                            <Link
+                                href="/web/academy/sesiones-gratis"
+                                className="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase tracking-widest flex items-center gap-2 transition-all"
+                            >
+                                Ir a Sesiones Gratis →
+                            </Link>
+                        </div>
+
                         {isAdmin && (
-                            <div className="mt-10 flex gap-4">
+                            <div className="mt-8 flex gap-4">
                                 <Link href="/dashboard/academy" className="px-8 py-4 bg-primary text-white text-[10px] font-black uppercase tracking-widest italic flex items-center gap-3 shadow-[0_0_30px_rgba(99,102,241,0.3)]">
                                     <Settings size={16} /> PANEL DE GESTIÓN
                                 </Link>
@@ -137,7 +152,7 @@ export default function AcademyPage() {
                             { label: "Categorías", value: categories.length, icon: Layers },
                             { label: "Cursos Disponibles", value: totalCourses, icon: BookOpen },
                             { label: "Lecciones de Video", value: totalLessons, icon: PlayCircle },
-                            { label: "Acceso Libre", value: "100%", icon: Star },
+                            { label: "Modalidades", value: "Premium & Gratis", icon: Star },
                         ].map((s, i) => (
                             <div key={i} className="flex items-center gap-4">
                                 <div className="w-10 h-10 bg-[#E8341A]/10 border border-[#E8341A]/20 flex items-center justify-center">

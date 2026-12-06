@@ -28,12 +28,15 @@ export default function AcademyLayout({ children }: { children: React.ReactNode 
                         </div>
                     </Link>
 
-                    <nav className="hidden md:flex items-center gap-8">
-                        <Link href="/academy" className="text-[10px] font-black uppercase tracking-widest text-white/50 hover:text-white transition-colors italic">
-                            Cursos
+                    <nav className="hidden md:flex items-center gap-6">
+                        <Link href="/web/academy/premium" className="text-[10px] font-black uppercase tracking-widest text-indigo-300 hover:text-white transition-colors italic">
+                            Academia Premium ($100/mes)
                         </Link>
-                        <Link href="/web" className="text-[10px] font-black uppercase tracking-widest text-white/50 hover:text-white transition-colors italic">
-                            Sitio Web
+                        <Link href="/web/academy/sesiones-gratis" className="text-[10px] font-black uppercase tracking-widest text-emerald-400 hover:text-white transition-colors italic">
+                            Sesiones Gratis
+                        </Link>
+                        <Link href="/contrataciones" className="text-[10px] font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors italic">
+                            Ecosistema ATOMIC
                         </Link>
                         <Link
                             href="/login"

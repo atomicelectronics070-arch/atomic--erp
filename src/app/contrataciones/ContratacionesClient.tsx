@@ -116,8 +116,10 @@ https://atomiccotizador.shop/web/empleo-fijo
 4) Técnicos Asociados (Red +100 especialistas en el país):
 https://atomiccotizador.shop/web/tecnicos-asociados
 
-5) Academia ATOMIC ($100 USD/mes — Capacitaciones de la semana):
-https://atomiccotizador.shop/web/academy
+5) Academia ATOMIC — Dos Apartados Independientes:
+   • Academia Premium ($100 USD/mes — Capacitaciones de la semana): https://atomiccotizador.shop/web/academy/premium
+   • Sesiones Gratis Abiertas: https://atomiccotizador.shop/web/academy/sesiones-gratis
+   • Vista General: https://atomiccotizador.shop/web/academy
 
 Reglas generales de todo el ecosistema:
 • Quienes no pertenezcan al menos 30 días en todas las áreas no pueden pugnar por metas, bonos ni comisiones.
@@ -499,17 +501,20 @@ Reglas generales de todo el ecosistema:
                     5. Academia ATOMIC
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    <strong>Suscripción $100 USD/mes</strong>
+                    <strong>Premium $100 USD/mes</strong> + <strong>Sesiones Gratis</strong>
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Acceso semanal a las capacitaciones de la semana y catálogo de cursos especializados (separado de Empleo)
+                    Dos apartados independientes (separados de Empleo): Academia Premium semanal y Sesiones Gratis abiertas introductorias
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Suscripción mensual independiente
+                    Acceso Premium mensual o entrada libre en Sesiones Gratis
                   </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <Link href="/web/academy" className="text-blue-600 font-bold hover:underline">
-                      Academia →
+                  <td className="py-3.5 px-4 text-center whitespace-nowrap space-x-2">
+                    <Link href="/web/academy/premium" className="text-indigo-600 font-bold hover:underline">
+                      Premium →
+                    </Link>
+                    <Link href="/web/academy/sesiones-gratis" className="text-emerald-700 font-bold hover:underline">
+                      Gratis →
                     </Link>
                   </td>
                 </tr>
