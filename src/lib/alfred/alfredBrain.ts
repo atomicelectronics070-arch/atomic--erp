@@ -209,7 +209,28 @@ export const ALFRED_SUPERVISOR_CONTEXT: AlfredContext = {
             name: "Lesly IDC MAYORISTA",
             contact: "+593 98 010 1091",
             deals: [
-                "Abastecimiento de hardware, tablets Samsung, iPhone 16 Pro Max ($934.13) y monitores para proyectos de Atomic."
+                "Abastecimiento de hardware, tablets Samsung, iPhone 16 Pro Max ($934.13), switches PoE, cámaras Hikvision/Tapo/VIGI y monitores para proyectos de Atomic."
+            ]
+        },
+        {
+            name: "Sisegusa (Sistemas de Seguridad S.A.)",
+            contact: "+593 4 371 2850 / info@sisegusa.com",
+            deals: [
+                "Distribuidor mayorista principal de CCTV Hikvision (ColorVu, AcuSense, TandemVu, TurboHD), EZVIZ (Wi-Fi hogar y exterior), TP-Link Tapo/VIGI/Omada, termómetros/térmicas, videoporteros y control de acceso."
+            ]
+        },
+        {
+            name: "MultiTecnología V&V",
+            contact: "+593 98 407 2123",
+            deals: [
+                "Distribuidor mayorista Tiandy (IP Color Maker, LPR, Polar Day, Wi-Fi), NVRs PoE y switches PoE industriales (precios web base más 15% IVA)."
+            ]
+        },
+        {
+            name: "Impormel",
+            contact: "+593 99 989 1272",
+            deals: [
+                "Distribuidor Ecuador de Dahua CVI/XVR/Cooper, cámaras Wi-Fi, cuerpo/espía, testers CCTV 4K, fuentes centralizadas y accesorios de videovigilancia."
             ]
         }
     ],

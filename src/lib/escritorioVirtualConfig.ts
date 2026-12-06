@@ -50,7 +50,7 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
     contact: '093 942 2033',
     conditions:
       'IMOU, EZVIZ, kits NVR IP66 y alarmas. Confirmar disco duro incluido o adicional antes de facturar.',
-    dbCategories: ['Cámaras de Seguridad', 'Alarmas'],
+    dbCategories: ['Cámaras de Seguridad', 'Accesorios CCTV y Soportes', 'Alarmas'],
   },
   {
     code: '04_Celulares_y_Tablets',
@@ -211,7 +211,7 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
     contact: 'Coordinación Cristina 098 031 9050',
     conditions:
       'Artículos complementarios para venta cruzada (upsell) con 20% comisión base sobre utilidad neta según política vigente.',
-    dbCategories: ['Accesorios y Varios', 'Sin Categoría'],
+    dbCategories: ['Accesorios y Varios', 'Cables', 'Sin Categoría'],
   },
 ];
 

@@ -204,6 +204,204 @@ const DEFAULT_SUPPLIERS: SupplierItem[] = [
         isPreferred: true,
         supplierType: "SERVICIO",
         updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-sisegusa-ec",
+        name: "Sisegusa (Sistemas de Seguridad S.A.)",
+        contactName: "Departamento Comercial Sisegusa",
+        phone: "+593 4 371 2850",
+        email: "info@sisegusa.com",
+        city: "Quito / Guayaquil",
+        address: "Portal B2B https://www.sisegusa.com/shop",
+        category: "CCTV / Cámaras",
+        brands: ["Hikvision", "HiLook", "EZVIZ", "AX PRO", "Newlink", "Forza"],
+        discountTerms: "Distribuidor mayorista CCTV e intrusión; precios de catálogo protegidos por sesión B2B (PVP cotizado con promedio Quito + 23%)",
+        creditDays: 30,
+        warrantyNotes: "Garantía directa de fábrica en línea Hikvision, HiLook y EZVIZ en Ecuador.",
+        internalNotes: "Proveedor clave de cámaras ColorVu, Turbo HD, IP AcuSense, NVRs, DVRs, controles de acceso, alarmas AX PRO y soportes Hikvision.",
+        isPreferred: true,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-tecnomega-ec",
+        name: "TecnoMega C.A.",
+        contactName: "Ventas Mayoristas TecnoMega",
+        phone: "+593 99 794 5662",
+        email: "soportetienda@tecnomega.com",
+        city: "Quito / Guayaquil / Cuenca",
+        address: "Sector La Granja, Quito (RUC 1709540478001) · https://tecnomegastore.ec",
+        category: "Cómputo & CCTV",
+        brands: ["TP-Link Tapo", "TP-Link VIGI", "Mercusys", "Logitech", "Genius", "Argom", "Corsair", "WD Purple"],
+        discountTerms: "Precios mayoristas con IVA en portal tecnomegastore.ec (PVP +20% sobre fuente)",
+        creditDays: 15,
+        warrantyNotes: "Garantía oficial Ecuador según marca con factura autorizada.",
+        internalNotes: "Proveedor clave de TP-Link Tapo/VIGI, cámaras Mercusys, videoconferencia Logitech, webcams y discos WD Purple.",
+        isPreferred: true,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-multitecnologia-ec",
+        name: "MultiTecnología V&V",
+        contactName: "Gerencia Comercial MultiTecnología",
+        phone: "+593 98 407 2123",
+        email: "g.comercial@multitecnologiavyv.com",
+        city: "Guayaquil / Quito",
+        address: "Portal Distribuidor https://multitecnologiavyv.com",
+        category: "CCTV / Cámaras",
+        brands: ["Tiandy", "Control iD", "HID", "DeltaTech", "Tiandy PoE"],
+        discountTerms: "Lista distribuidor WooCommerce + 15% IVA (PVP +20% sobre costo con IVA)",
+        creditDays: 15,
+        warrantyNotes: "Garantía local de 1 año en cámaras Tiandy, NVRs IA y baluns pasivos.",
+        internalNotes: "Fuente principal de cámaras IP Tiandy Color Maker, LPR, Polar Day, NVRs, baluns HD 8MP y switches PoE.",
+        isPreferred: true,
+        supplierType: "IMPORTADOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-idc-mayoristas",
+        name: "IDC Mayoristas en Computación",
+        contactName: "Lesly / Ventas Mayoristas IDC",
+        phone: "+593 98 010 1091",
+        email: "https://www.idcmayoristas.com",
+        city: "Quito",
+        address: "Quito Norte · https://www.idcmayoristas.com",
+        category: "Cómputo & Seguridad",
+        brands: ["Hikvision", "EZVIZ", "IMOU", "TP-Link Tapo", "VIGI", "Nexxt", "Grandstream"],
+        discountTerms: "Precios directos distribuidor Quito (+20% PVP); referencia real de costos Hikvision y EZVIZ en Quito",
+        creditDays: 15,
+        warrantyNotes: "Garantía directa en Quito por cada fabricante.",
+        internalNotes: "Catálogo activo de cámaras Tapo, VIGI, EZVIZ, Hikvision, baluns Teclam, fuentes 12V y switches PoE.",
+        isPreferred: true,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-impormel-ec",
+        name: "Impormel Ecuador",
+        contactName: "Asesoría Comercial Impormel",
+        phone: "+593 99 989 1272",
+        email: "https://impormel.com",
+        city: "Quito / Nacional",
+        address: "https://impormel.com",
+        category: "Seguridad & Espía",
+        brands: ["IMOU", "Dahua", "EZVIZ", "Bodycam", "Vipertek"],
+        discountTerms: "Precio web público +20% en línea de seguridad, bodycams, cámaras espía y accesorios CCTV",
+        creditDays: 0,
+        warrantyNotes: "Garantía local de importador.",
+        internalNotes: "Amplio surtido en cámaras espía Wi-Fi, bodycams HD/4K, ojos de pez IP, DVRs Dahua y probadores CCTV.",
+        isPreferred: false,
+        supplierType: "IMPORTADOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-cronte-ec",
+        name: "Cronte Technology",
+        contactName: "Distribución Cronte Technology",
+        phone: "https://cronte.net",
+        email: "https://cronte.net",
+        city: "Ecuador",
+        address: "https://cronte.net",
+        category: "CCTV / Cámaras",
+        brands: ["EZVIZ", "Hikvision", "Dahua", "Tuya Smart"],
+        discountTerms: "Catálogo mayorista de seguridad electrónica (+20% PVP sobre fuente)",
+        creditDays: 0,
+        warrantyNotes: "Garantía de 1 año en equipos EZVIZ, Hikvision y Dahua.",
+        internalNotes: "Referencia de precios reales para EZVIZ H3C, H6C, H7C, H8C, H9C, EB8 y paneles solares EZVIZ.",
+        isPreferred: false,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-lacompetencia-ec",
+        name: "La Competencia (Diel / Kocom)",
+        contactName: "Atención Distribuidor La Competencia",
+        phone: "+593 2 382 7390",
+        email: "https://competencia.com.ec",
+        city: "Quito",
+        address: "https://competencia.com.ec",
+        category: "Cerraduras & CCTV",
+        brands: ["DIEL", "KOCOM", "KDM", "ZKTeco", "Tuya"],
+        discountTerms: "Precios de catálogo web (+20% PVP)",
+        creditDays: 0,
+        warrantyNotes: "Garantía directa DIEL / KOCOM en Ecuador.",
+        internalNotes: "Kits inalámbricos DIEL de 2/4/8/16 cámaras, videófonos KOCOM, citófonos y cámaras KDM.",
+        isPreferred: false,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-bpecuador-ec",
+        name: "Banco del Perno (BP Ecuador)",
+        contactName: "Servicio al Cliente BP Ecuador",
+        phone: "+593 4 381 1800",
+        email: "servicioalcliente@bpecuador.com",
+        city: "Guayaquil / Nacional",
+        address: "https://bpecuador.com",
+        category: "Ferretería & CCTV",
+        brands: ["JVS", "Ferretería Industrial", "CCTV Full Color"],
+        discountTerms: "Precios directos BP Ecuador (+20% PVP)",
+        creditDays: 0,
+        warrantyNotes: "Garantía estándar BP Ecuador.",
+        internalNotes: "Línea económica JVS de cámaras 2MP/3MP/5MP PoE, grabadores XVR/NVR y baluns.",
+        isPreferred: false,
+        supplierType: "IMPORTADOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-meeltech-ec",
+        name: "Meeltech Store",
+        contactName: "Ventas Meeltech Store",
+        phone: "https://meeltechstore.com",
+        email: "https://meeltechstore.com",
+        city: "Ecuador",
+        address: "https://meeltechstore.com",
+        category: "Importaciones & Gadgets",
+        brands: ["V380 Pro", "GoPro", "Insta360", "DJI", "AKASO", "Blink"],
+        discountTerms: "Catálogo Shopify (+20% PVP)",
+        creditDays: 0,
+        warrantyNotes: "Garantía comercial Meeltech Store.",
+        internalNotes: "Cámaras Wi-Fi solares VTS30/QL23, bombillos 360, cámaras de acción y gadgets espía.",
+        isPreferred: false,
+        supplierType: "IMPORTADOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-jmtech-ec",
+        name: "JM Technology",
+        contactName: "Ventas JM Technology",
+        phone: "+593 98 474 5405",
+        email: "https://jmtechnology.ec",
+        city: "Quito / Guayaquil",
+        address: "https://jmtechnology.ec",
+        category: "Cómputo & Video",
+        brands: ["Logitech", "DJI", "Redragon", "Primus"],
+        discountTerms: "Precio web (+20% PVP)",
+        creditDays: 0,
+        warrantyNotes: "Garantía oficial fabricante.",
+        internalNotes: "Webcams Logitech C270/C920s/C922, drones DJI y estabilizadores DJI RS 3 Mini.",
+        isPreferred: false,
+        supplierType: "DISTRIBUIDOR",
+        updatedAt: new Date().toISOString()
+    },
+    {
+        id: "sup-yale-ec",
+        name: "Yale Ecuador",
+        contactName: "Servicio al Cliente Yale Ecuador",
+        phone: "+593 99 721 9321",
+        email: "servicioalcliente@yale.com.ec",
+        city: "Quito / Guayaquil",
+        address: "https://yale.com.ec",
+        category: "Cerraduras & CCTV",
+        brands: ["Yale", "ASSA ABLOY", "Yale Lumo"],
+        discountTerms: "Catálogo oficial Yale Ecuador (+20% PVP en timbre con cámara)",
+        creditDays: 0,
+        warrantyNotes: "Garantía oficial Yale ASSA ABLOY.",
+        internalNotes: "Cerraduras digitales premium y timbre inteligente con cámara Lumo.",
+        isPreferred: false,
+        supplierType: "MARCA",
+        updatedAt: new Date().toISOString()
     }
 ]
 
@@ -216,6 +414,19 @@ async function getStoredSuppliers(): Promise<SupplierItem[]> {
         if (setting && setting.value) {
             const parsed = JSON.parse(setting.value)
             if (Array.isArray(parsed) && parsed.length > 0) {
+                const existingIds = new Set(parsed.map((s: SupplierItem) => s.id))
+                const existingNames = new Set(parsed.map((s: SupplierItem) => (s.name || "").toLowerCase()))
+                const missingDefaults = DEFAULT_SUPPLIERS.filter(
+                    (def) =>
+                        !existingIds.has(def.id) &&
+                        !existingNames.has(def.name.toLowerCase()) &&
+                        !(def.id === "sup-sisegusa-ec" && Array.from(existingNames).some((n) => n.includes("sisegusa")))
+                )
+                if (missingDefaults.length > 0) {
+                    const merged = [...parsed, ...missingDefaults]
+                    await saveStoredSuppliers(merged)
+                    return merged
+                }
                 return parsed
             }
         }

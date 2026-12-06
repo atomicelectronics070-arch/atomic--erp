@@ -75,7 +75,7 @@ export function resolveSupplierDetails(
     } else if (pLower.includes("meeltech")) {
         supplierDomain = "meeltechstore.com";
         supplierUrl = `https://meeltechstore.com/search?q=${encodeURIComponent(cleanName)}`;
-    } else if (pLower.includes("idc mayorista") || pLower.includes("idcmayoristas")) {
+    } else if (pLower.includes("idc")) {
         supplierDomain = "idcmayoristas.com";
         supplierUrl = `https://www.idcmayoristas.com/?s=${encodeURIComponent(cleanName)}&post_type=product`;
     } else if (pLower.includes("competencia")) {
@@ -359,7 +359,7 @@ export async function GET(req: NextRequest) {
                 totalWithProvider: Math.max(0, totalCatalogCount - withoutProviderCount),
             },
             categories: formattedCategories,
-            topSuppliers: formattedProviderStats.slice(0, 15),
+            topSuppliers: formattedProviderStats.slice(0, 40),
         });
     } catch (error: any) {
         console.error("Error in confidential supplier products API:", error);

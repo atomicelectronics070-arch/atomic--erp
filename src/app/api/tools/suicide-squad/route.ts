@@ -20,6 +20,7 @@ const SQUADS_CONFIG = [
         colorTheme: "rose" as const,
         categories: [
             "Cámaras de Seguridad",
+            "Accesorios CCTV y Soportes",
             "Alarmas",
             "Seguridad LC"
         ],
@@ -220,9 +221,11 @@ function buildSubcategoryFilterClause(keywords: string[], excludeKeywords?: stri
 const WIFI_EXCLUDE_ACCESSORIES = [
     "cable", "balun", "conector", "fuente", "transformador", "eliminador",
     "soporte", "caja metal", "joystick", "switch", "enrolador", "lectora",
-    "detector", "teclado", "pila", "cubre lente", "estuche", "microfono",
-    "spliter", "panel solar para", "cinta led", "drone", "gopro", "insta 360",
-    "dji action", "instax", "boroscopio", "dispensador"
+    "detector", "teclado", "pila", "bateria", "batería", "cubre lente", "estuche",
+    "microfono", "micrófono", "spliter", "splitter", "panel solar para",
+    "cinta led", "drone", "gopro", "insta 360", "insta360", "dji action",
+    "instax", "boroscopio", "dispensador", "micro sd", "microsd",
+    "pechera", "harness", "lente de camara", "anillo", "soplador", "tarjeta usb dvr"
 ]
 
 const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
@@ -231,15 +234,22 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
         {
             id: "interior-exterior-wifi",
             name: "Interior y Exterior 100% Wi-Fi",
-            keywords: ["Interior y Exterior 100% Wi-Fi", "100% WiFi", "wifi", "wi-fi", "ezviz", "imou", "tapo", "v380", "icam", "bombilla"],
+            keywords: ["Interior y Exterior 100% Wi-Fi", "100% WiFi", "wifi", "wi-fi", "ezviz", "imou", "tapo", "v380", "icam", "bombilla", "mercusys", "nexxt", "tiandy", "tc-h"],
             excludeKeywords: WIFI_EXCLUDE_ACCESSORIES,
             description: "Cámaras inalámbricas hogar y exterior (incluye los modelos oficiales de Landing Hogar & Exterior sin alterar landings)"
         },
-        { id: "tubo-bala", name: "Cámaras Tubo / Bala Exterior", keywords: ["bala", "tubo", "exterior", "ip67", "ip66"], description: "Para fachadas, postes y exteriores resistentes a lluvia" },
-        { id: "domo", name: "Cámaras Domo Interior / Techo", keywords: ["domo", "turret", "interior"], description: "Diseño discreto para cielo raso en oficinas, locales y salas" },
+        { id: "tubo-bala", name: "Cámaras Tubo / Bala Exterior", keywords: ["bala", "tubo", "bullet", "exterior", "ip67", "ip66"], description: "Para fachadas, postes y exteriores resistentes a lluvia" },
+        { id: "domo", name: "Cámaras Domo Interior / Techo", keywords: ["domo", "dome", "turret", "interior"], description: "Diseño discreto para cielo raso en oficinas, locales y salas" },
         { id: "nvr-dvr", name: "Grabadores NVR, DVR & Kits CCTV", keywords: ["nvr", "dvr", "xvr", "grabador", "combo", "kit cctv", "kit de"], description: "Sistemas de grabación continua 24/7, kits multicanal y servidores de video" },
-        { id: "kits-accesorios", name: "Cables, Baluns, Fuentes & Soportes", keywords: ["balun", "conector", "cable", "rack", "gabinete", "soporte", "probador", "fuente", "transformador", "eliminador", "pila", "switch", "panel solar"], description: "Baluns pasivos, conectores DC, fuentes centralizadas, UTP y soportes metálicos" },
-        { id: "especiales", name: "PTZ, Speed Dome, Térmicas, ANPR & Espía", keywords: ["ptz", "speed dome", "tandemvu", "termica", "térmica", "ojo de pez", "fisheye", "antivand", "antiband", "anpr", "espia", "espía", "webcam", "conference", "rally", "meetup"], description: "Domos motorizados 32X, térmicas bi-espectro, ocultas y videoconferencia" }
+        { id: "especiales", name: "PTZ, Speed Dome, Térmicas, ANPR, Espía & Webcams", keywords: ["ptz", "speed dome", "tandemvu", "termica", "térmica", "ojo de pez", "fisheye", "antivand", "antiband", "anpr", "lpr", "espia", "espía", "bodycam", "dash", "webcam", "conference", "rally", "meetup", "brio", "c920", "c922", "c925", "c930", "c270", "streamcam", "facecam", "gopro", "insta360"], description: "Domos motorizados, térmicas, lectura de placas, ocultas, bodycams y videoconferencia" }
+    ],
+    "accesorios cctv y soportes": [
+        { id: "soportes-cajas", name: "Soportes, Brazos, Cajas Estancas & Racks", keywords: ["soporte", "brazo", "caja", "gabinete", "rack", "base", "montaje", "esquinero", "mastil", "mástil", "estabilizador", "tripode", "trípode", "pechera"], description: "Soportes metálicos de pared/techo/poste, cajas de paso y gabinetes DVR" },
+        { id: "baluns-conectores", name: "Baluns HD, Splitters & Conectores BNC / DC", keywords: ["balun", "video balun", "conector", "bnc", "rca", "plug", "jack", "spliter", "splitter", "bornera", "patch"], description: "Transceptores pasivos UTP/HD-TVI/CVI, divisores de voltaje y conectores" },
+        { id: "cables-cctv", name: "Cables UTP, Coaxial & Cables Video/Energía", keywords: ["cable", "bobina", "rollo", "utp", "coaxial", "rg59", "patchcord", "canaleta"], description: "Cableado estructurado 100% cobre, rollos coaxiales y extensiones armadas CCTV" },
+        { id: "fuentes-poe", name: "Fuentes Centralizadas, Switches PoE, Baterías & Solar", keywords: ["fuente", "transformador", "eliminador", "poe", "inyector", "switch", "bateria", "batería", "pila", "solar"], description: "Alimentación 12V multi-canal, inyectores/switches PoE, baterías y paneles solares" },
+        { id: "almacenamiento-lentes", name: "Discos Duros Vigilancia, MicroSD, Lentes & Audio", keywords: ["purple", "skyhawk", "disco duro", "hdd", "micro sd", "microsd", "memoria", "lente", "cubre lente", "estuche", "microfono", "micrófono"], description: "Almacenamiento continuo 24/7 WD Purple / SkyHawk, tarjetas de memoria y micrófonos CCTV" },
+        { id: "probadores-dummies", name: "Probadores / Testers CCTV, Joysticks & Dummies", keywords: ["probador", "tester", "joystick", "teclado", "decoder", "falsa", "simulada", "dummy", "tarjeta usb", "extension"], description: "Monitores probadores 4K de campo, controladores PTZ y cámaras disuasivas" }
     ],
     "alarmas": [
         { id: "sensores", name: "Sensores de Movimiento & Magnéticos", keywords: ["sensor", "pir", "magnetico", "magnético", "detector"], description: "Detección de apertura de puertas y presencia de intrusos" },
@@ -356,6 +366,12 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
     ],
     "procesadores": [
         { id: "cpu-intel-amd", name: "Procesadores Intel Core & AMD Ryzen", keywords: ["intel", "core", "ryzen", "amd", "i5", "i7", "i9"], description: "El motor de procesamiento para armar o actualizar tu PC" }
+    ],
+    "accesorios y varios": [
+        { id: "cables-adaptadores", name: "Cables, Adaptadores, Hub USB & Conectores", keywords: ["cable", "adaptador", "hdmi", "vga", "usb", "tipo c", "hub", "conector", "plug"], description: "Cables de audio/video, adaptadores de pantalla y hubs de conectividad" },
+        { id: "fuentes-energia", name: "Eliminadores, Cargadores, Baterías & Pilas", keywords: ["eliminador", "cargador", "bateria", "batería", "pila", "fuente", "regulador"], description: "Fuentes de poder universales, pilas y cargadores electrónicos" },
+        { id: "soportes-montajes", name: "Soportes TV, Bases, Organizadores & Herramientas", keywords: ["soporte", "base", "organizador", "cincho", "cautin", "cautín", "multimetro", "multímetro", "pinza", "kit"], description: "Montajes de pared/techo, herramientas de precisión y organizadores" },
+        { id: "perifericos-pc", name: "Teclados, Mouse, Audífonos & Limpieza", keywords: ["teclado", "mouse", "audifono", "audífono", "microfono", "micrófono", "limpia", "aire", "alfombrilla"], description: "Periféricos de escritorio y kits de limpieza electrónica" }
     ]
 }
 
