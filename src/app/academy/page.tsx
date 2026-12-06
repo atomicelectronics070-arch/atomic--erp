@@ -103,16 +103,15 @@ export default function AcademyPage() {
                     >
                         <div className="flex items-center gap-3 mb-6">
                             <Zap size={14} className="text-[#E8341A]" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.6em] text-[#E8341A] italic">
-                                Centro de Capacitación · Acceso Gratuito
+                            <span className="text-[10px] font-black uppercase tracking-[0.45em] text-[#E8341A] italic">
+                                Capacitaciones de la Semana · Suscripción $100 USD / Mes
                             </span>
                         </div>
                         <h1 className="text-7xl md:text-9xl font-black text-white tracking-tighter uppercase italic leading-none mb-8">
                             ACADE<span className="text-[#E8341A]">MIA</span>
                         </h1>
-                        <p className="text-lg text-white/40 max-w-xl font-medium leading-relaxed">
-                            Capacitación tecnológica profesional. Accede libremente a todos nuestros cursos, 
-                            sin registro ni pago requerido.
+                        <p className="text-lg text-white/60 max-w-xl font-medium leading-relaxed">
+                            Apartado de capacitación independiente. Accede a todas las capacitaciones de la semana con tu suscripción mensual de $100 USD/mes.
                         </p>
 
                         {isAdmin && (

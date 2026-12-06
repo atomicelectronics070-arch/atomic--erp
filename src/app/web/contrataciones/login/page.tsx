@@ -102,8 +102,8 @@ export default function LoginContratacionesPage() {
           <div className="mt-8 pt-6 border-t border-white/10 text-center">
             <p className="text-xs text-slate-400">
               ¿Aún no te has postulado?{" "}
-              <Link href="/web/contrataciones#formulario-postulacion" className="text-cyan-400 hover:underline font-bold">
-                Postular Aquí
+              <Link href="/contrataciones#presentador" className="text-cyan-400 hover:underline font-bold">
+                Explorar Ecosistema ATOMIC
               </Link>
             </p>
           </div>

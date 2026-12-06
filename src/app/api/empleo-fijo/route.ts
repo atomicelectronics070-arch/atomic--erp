@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            'No es posible continuar sin cumplir los 5 requisitos obligatorios (celular, computadora, espacio seguro y ventilado, horario L-V 9h-17h y uso de plataforma/Zoom).',
+            'No es posible continuar sin confirmar los 5 requisitos obligatorios (experiencia y llamadas, computadora/anuncios asignados, espacio estable, disponibilidad 9:00 AM–5:00 PM y metas de asistencia, reuniones, 25 contactos y 3+1 ventas semanales).',
         },
         { status: 400 }
       );

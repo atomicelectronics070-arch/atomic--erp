@@ -1692,7 +1692,7 @@ _¿Deseas confirmar tu pedido para coordinar el despacho inmediato?_`;
                 { title: "Software Control QR & Tickets", path: "/web/software-qr", icon: "🎫", badge: "Acceso" },
                 { title: "Impulsa tu Tienda en Línea", path: "/web/tienda-en-linea", icon: "🛍️", badge: "E-Commerce" },
                 { title: "Cargadores Laptop Distribuidor", path: "/web/cargadores-laptop", icon: "🔌", badge: "Mayorista" },
-                { title: "Ecosistema Contrataciones", path: "/web/contrataciones", icon: "👥", badge: "Empleo $450" },
+                { title: "Ecosistema ATOMIC", path: "/contrataciones", icon: "👥", badge: "5 Áreas" },
                 { title: "Cargadores de Autos Eléctricos", path: "/web/cargadores-electricos", icon: "🔌", badge: "3 Años G." },
                 { title: "Barreras de Cerco Eléctrico", path: "/web/cercos-electricos", icon: "⚡", badge: "Perimetral" },
                 { title: "Cerraduras Smart Digitales", path: "/web/cerraduras-smart", icon: "🔐", badge: "30% OFF" },

@@ -96,24 +96,29 @@ export default function DirectoryLinksPage() {
           desc: 'Presentación corporativa de alto nivel: Tecnología Residencial, Hogar, Electrónica, Software, Servicios y 4 referencias en video.',
         },
         {
-          title: 'Plan Oficial de Contratación Comercial (Plan 30 Días)',
+          title: 'Ecosistema ATOMIC — Presentación Oficial y Ramificación',
           url: '/contrataciones',
-          desc: 'Convocatoria oficial para asesores comerciales: 7 actividades ordinarias, 2h/día, escala $100 a $450 y matriz de entrega.',
+          desc: 'Portal principal del Ecosistema ATOMIC con reglas generales (30 días, cobro 15 días, +10% ciclo 30d) y las 5 áreas independientes.',
         },
         {
-          title: 'Empleo & Carrera Comercial ATOMIC',
-          url: '/web/empleo',
-          desc: 'Convocatoria comercial, sistema de puntos, escalafón y postulación directa para asesores.',
-        },
-        {
-          title: 'Empleo Freelance & Afiliados por Comisión',
+          title: 'Comunidad 100% Bajo Comisión (15%)',
           url: '/web/empleo-freelance',
-          desc: 'Modalidad freelance bajo comisión para vendedores independientes.',
+          desc: 'Comisión 15% por pertenencia al grupo, bonos, metas, capacitaciones (sin especialidad 30 días), publicaciones asignadas, prospección, 3 asistencias y 2 reuniones/sem.',
         },
         {
-          title: 'Portal Web de Contrataciones',
-          url: '/web/contrataciones',
-          desc: 'Formulario de postulación y detalles del ecosistema de contrataciones ATOMIC.',
+          title: 'Sigue un Plan Laboral Escalonado ($100 → $200 → $450 + 20%)',
+          url: '/web/empleo',
+          desc: 'Escalafón progresivo completo con 7 actividades diarias, puntos, matriz de evidencias y explicación larga.',
+        },
+        {
+          title: 'Postula a Empleo Fijo Directo ($450/mes + 20%)',
+          url: '/web/empleo-fijo',
+          desc: 'Puesto fijo directo 9h–17h con experiencia en llamadas, 25 contactos/sem, 3+1 ventas semanales y 4 días de asistencia/reuniones.',
+        },
+        {
+          title: 'Técnicos Asociados — Red +100 Especialistas',
+          url: '/web/tecnicos-asociados',
+          desc: 'Área independiente de capacitación, subida de nivel, referencia de trabajos y respuesta nacional a proyectos.',
         },
         {
           title: 'Black Friday Stock Real de Oficina (26 Productos)',
@@ -246,9 +251,9 @@ export default function DirectoryLinksPage() {
           desc: 'Módulos interactivos de demostración de software.',
         },
         {
-          title: 'Academia Digital & Cursos',
+          title: 'Academia ATOMIC — Capacitaciones de la Semana ($100/mes)',
           url: '/web/academy',
-          desc: 'Plataforma educativa y capacitaciones digitales.',
+          desc: 'Apartado independiente de formación con suscripción mensual de $100 USD/mes para acceder a todas las capacitaciones semanales.',
         },
       ],
     },

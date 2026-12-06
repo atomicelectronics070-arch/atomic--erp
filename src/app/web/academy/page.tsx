@@ -1,198 +1,372 @@
-import { prisma } from "@/lib/prisma"
-
-export const dynamic = "force-dynamic"
+import { Metadata } from "next"
 import Link from "next/link"
-import { BookOpen, PlayCircle, Clock, ChevronRight, GraduationCap, ArrowRight, LayoutDashboard, Sparkles, Zap } from "lucide-react"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { prisma } from "@/lib/prisma"
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  DollarSign,
+  GraduationCap,
+  LayoutDashboard,
+  PlayCircle,
+  Sparkles,
+  Video,
+} from "lucide-react"
+import { EcosistemaHeader } from "@/components/ecosistema/EcosistemaSharedComponents"
+import { buildWhatsappHref } from "@/lib/ecosistemaAtomicConfig"
+
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
+export const metadata: Metadata = {
+  title: "Academia ATOMIC ($100/mes — Capacitaciones de la Semana) | Formación Profesional",
+  description:
+    "Apartado independiente de Academia ATOMIC: accede a las capacitaciones de la semana mediante suscripción mensual de $100 USD/mes. Catálogo de cursos de seguridad electrónica, domótica, redes y ventas.",
+  openGraph: {
+    title: "Academia ATOMIC — Capacitaciones de la Semana ($100 USD/mes)",
+    description:
+      "Formación técnica y comercial independiente de Empleo con capacitaciones semanales bajo suscripción mensual de $100 USD.",
+    type: "website",
+  },
+}
 
 export default async function AcademyPage() {
-    const session = await getServerSession(authOptions)
-    const userId = session?.user?.id
+  const session = await getServerSession(authOptions)
+  const userId = session?.user?.id
 
-    const [categories, userEnrollments] = await Promise.all([
-        prisma.academyCategory.findMany({
-            include: {
-                courses: {
-                    where: { published: true },
-                    include: {
-                        _count: { select: { lessons: true } }
-                    }
-                }
-            }
-        }),
-        userId ? prisma.courseEnrollment.findMany({
-            where: { userId },
-            include: {
-                course: {
-                    include: { category: true }
-                }
+  const [categories, userEnrollments] = await Promise.all([
+    prisma.academyCategory.findMany({
+      include: {
+        courses: {
+          where: { published: true },
+          include: {
+            _count: { select: { lessons: true } },
+          },
+        },
+      },
+    }),
+    userId
+      ? prisma.courseEnrollment.findMany({
+          where: { userId },
+          include: {
+            course: {
+              include: { category: true },
             },
-            take: 3,
-            orderBy: { updatedAt: 'desc' }
-        }) : []
-    ])
+          },
+          take: 3,
+          orderBy: { updatedAt: "desc" },
+        })
+      : [],
+  ])
 
-    return (
-        <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-[0_0_15px_rgba(34,211,238,0.3)] hover:scale-105 transition-all/10">
-            {/* White Premium Hero Section */}
-            <div className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50 py-40 relative overflow-hidden border-b border-slate-200">
-                {/* Subtle Background pattern */}
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#1E3A8A 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
-                <div className="absolute top-[-10%] right-[-5%] w-[50%] h-[100%] bg-blue-500/5 blur-[120px] rounded-full animate-pulse"></div>
-                
-                <div className="max-w-7xl mx-auto px-8 relative z-10">
-                    <div className="flex flex-col lg:flex-row items-center justify-between gap-20">
-                        <div className="max-w-3xl text-center lg:text-left">
-                            <div className="inline-flex items-center gap-4 px-5 py-2 bg-slate-50 border border-slate-200 mb-10 shadow-[0_4px_15px_rgba(0,0,0,0.3)]">
-                                <Sparkles size={16} className="text-blue-600" />
-                                <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500">Ecosistema de Formación Élite</span>
-                            </div>
-                            <h1 className="text-7xl md:text-9xl font-black text-[#1E3A8A] uppercase tracking-tighter leading-[0.85] mb-10 italic">
-                                ACADEMIA <span className="text-blue-600">ATOMIC.</span>
-                            </h1>
-                            <p className="text-slate-400 text-sm md:text-xl max-w-2xl uppercase tracking-widest leading-relaxed mb-12 italic font-medium">
-                                Sincroniza tus habilidades con la infraestructura tecnológica de mayor impacto en la región.
-                            </p>
-                            
-                            <div className="flex flex-wrap justify-center lg:justify-start gap-6">
-                                <Link href="#categorias" className="px-10 py-5 bg-[#1E3A8A] text-white text-[11px] font-black uppercase tracking-[0.4em] hover:from-cyan-400 hover:to-indigo-500 transition-all shadow-xl hover:-translate-y-1">Explorar Catálogo</Link>
-                                {session && (
-                                    <Link href="/web/academy/dashboard" className="px-10 py-5 border-2 border-slate-200 bg-slate-900/50 backdrop-blur-xl border-slate-700/50 text-slate-900 text-[11px] font-black uppercase tracking-[0.4em] hover:bg-slate-50 transition-all flex items-center gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
-                                        Mi Dashboard <LayoutDashboard size={18} />
-                                    </Link>
-                                )}
-                            </div>
-                        </div>
+  const whatsappSuscripcion = buildWhatsappHref(
+    "Hola Academia ATOMIC! Deseo activar mi suscripción mensual de $100 USD/mes para acceder a las capacitaciones de la semana."
+  )
 
-                        {/* Quick Stats */}
-                        <div className="hidden xl:flex flex-col gap-6">
-                            <div className="p-8 bg-slate-900/50 backdrop-blur-xl border-slate-700/50 border border-slate-200 shadow-2xl w-72 hover:border-blue-200 transition-colors">
-                                <h4 className="text-4xl font-black text-blue-600 italic">24/7</h4>
-                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">Soporte Técnico Especializado</p>
-                            </div>
-                            <div className="p-8 bg-slate-900/50 backdrop-blur-xl border-slate-700/50 border border-slate-200 shadow-2xl w-72 hover:border-blue-200 transition-colors">
-                                <h4 className="text-4xl font-black text-[#1E3A8A] italic">100%</h4>
-                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">Certificación Oficial Atomic</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className="min-h-screen bg-[#050811] text-slate-100 font-sans selection:bg-indigo-500/30">
+      <EcosistemaHeader
+        currentSlug="academia-atomic"
+        ctaHref="/register/academico"
+        ctaLabel="Activar $100/mes"
+        theme="dark"
+      />
 
-            {/* In Progress Section */}
-            {userEnrollments.length > 0 && (
-                <div className="bg-slate-50/50 border-b border-slate-200 relative z-20">
-                    <div className="max-w-7xl mx-auto px-8 py-12">
-                        <div className="flex items-center gap-6 mb-10 border-l-4 border-blue-600 pl-6">
-                            <h3 className="text-xl font-black uppercase tracking-tighter italic text-[#1E3A8A]">Continuar Formación</h3>
-                            <Link href="/web/academy/dashboard" className="text-[9px] font-black uppercase tracking-widest text-blue-600 hover:underline flex items-center gap-2">Ver todos <ArrowRight size={12} /></Link>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                            {userEnrollments.map((en) => (
-                                <Link 
-                                    key={en.id} 
-                                    href={`/web/academy/course/${en.course.slug}`}
-                                    className="group bg-slate-900/50 backdrop-blur-xl border-slate-700/50 p-6 border border-slate-200 hover:border-blue-300 transition-all flex items-center gap-6 shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
-                                >
-                                    <div className="w-16 h-16 bg-slate-100 shrink-0 flex items-center justify-center text-blue-600 relative overflow-hidden rounded-lg">
-                                        {en.course.imageUrl && <img src={en.course.imageUrl} className="absolute inset-0 w-full h-full object-cover opacity-20" />}
-                                        <PlayCircle size={20} className="relative z-10" />
-                                    </div>
-                                    <div className="flex-1 overflow-hidden">
-                                        <h4 className="text-xs font-black uppercase tracking-tight truncate text-slate-700">{en.course.title}</h4>
-                                        <div className="mt-2 w-full h-1 bg-slate-100 rounded-full overflow-hidden">
-                                            <div className="h-full bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-[0_0_15px_rgba(34,211,238,0.3)] hover:scale-105 transition-all" style={{ width: `${en.progress}%` }}></div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Main Content Area */}
-            <div id="categorias" className="max-w-7xl mx-auto px-8 py-32">
-                {categories.length > 0 ? categories.map((cat) => (
-                    <div key={cat.id} className="mb-40 last:mb-0" id={`cat-${cat.slug}`}>
-                        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 border-b border-slate-200 pb-10">
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-4 text-blue-600 text-[10px] font-black uppercase tracking-[0.5em]">
-                                    <div className="w-8 h-px bg-current"></div>
-                                    Área de Especialización
-                                </div>
-                                <h2 className="text-5xl font-black text-[#1E3A8A] uppercase tracking-tighter italic leading-none">{cat.name}</h2>
-                            </div>
-                            <div className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50 px-6 py-3 border border-slate-200 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
-                                <span className="text-[10px] font-black text-slate-400 tracking-[0.3em] uppercase">{cat.courses.length} Módulos Disponibles</span>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                            {cat.courses.map((course) => (
-                                <Link 
-                                    key={course.id} 
-                                    href={`/web/academy/course/${course.slug}`}
-                                    className="group bg-slate-900/50 backdrop-blur-xl border-slate-700/50 border border-slate-200 hover:border-blue-200 transition-all shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:shadow-2xl flex flex-col h-full overflow-hidden relative"
-                                >
-                                    <div className="h-64 bg-slate-50 relative overflow-hidden">
-                                        {course.imageUrl ? (
-                                            <img src={course.imageUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center opacity-5">
-                                                <BookOpen size={100} className="text-[#1E3A8A]" />
-                                            </div>
-                                        )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent"></div>
-                                        <div className="absolute bottom-8 left-8">
-                                            <div className="bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-[0_0_15px_rgba(34,211,238,0.3)] hover:scale-105 transition-all text-white text-[8px] font-black uppercase px-4 py-2 mb-4 inline-block italic shadow-[0_12px_40px_rgba(0,0,0,0.5)]">Fase Profesional</div>
-                                            <h3 className="text-[#1E3A8A] text-2xl font-black uppercase tracking-tighter leading-none italic">{course.title}</h3>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="p-10 flex-1 flex flex-col">
-                                        <p className="text-slate-500 text-xs leading-relaxed mb-10 line-clamp-3 font-medium uppercase tracking-wider">
-                                            {course.description || "Iníciate en los fundamentos técnicos y operativos de esta categoría con nuestra metodología Atomic de alto rendimiento."}
-                                        </p>
-                                        
-                                        <div className="mt-auto pt-8 border-t border-slate-100 flex items-center justify-between">
-                                            <div className="flex items-center gap-6 text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">
-                                                <span className="flex items-center gap-2"><PlayCircle size={14} className="text-blue-600" /> {course._count.lessons} Lecciones</span>
-                                                <span className="flex items-center gap-2"><Clock size={14} /> 2.5h</span>
-                                            </div>
-                                            <div className="w-10 h-10 bg-slate-50 flex items-center justify-center group-hover:bg-[#1E3A8A] group-hover:text-white transition-all">
-                                                <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                )) : (
-                    <div className="py-48 text-center border-2 border-dashed border-slate-200">
-                        <GraduationCap size={64} className="mx-auto text-slate-100 mb-8" />
-                        <h3 className="text-2xl font-black uppercase text-slate-200 tracking-[0.3em] italic">Contenido Educativo en Sincronización</h3>
-                        <p className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.4em] mt-4 max-w-lg mx-auto leading-relaxed">Estamos preparando los núcleos de datos para tu formación técnica superior.</p>
-                    </div>
-                )}
-            </div>
-
-            {/* Premium White Footer */}
-            <footer className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50 py-20 px-8 border-t border-slate-200">
-                <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
-                    <div className="text-center md:text-left">
-                        <h4 className="text-2xl font-black text-[#1E3A8A] uppercase italic tracking-tighter">ATOMIC <span className="text-blue-600">ACADEMY.</span></h4>
-                        <p className="text-slate-400 text-[9px] font-black uppercase tracking-[0.5em] mt-2 italic">Infraestructura de Aprendizaje Profesional</p>
-                    </div>
-                    <div className="flex gap-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                        <Link href="/" className="hover:text-blue-600 transition-colors">Inicio</Link>
-                        <Link href="/web/products" className="hover:text-blue-600 transition-colors">Productos</Link>
-                        <Link href="/dashboard" className="hover:text-blue-600 transition-colors">Dashboard ERP</Link>
-                    </div>
-                </div>
-            </footer>
+      {/* Hero Section: Academia Independiente $100/mes */}
+      <section className="relative overflow-hidden border-b border-slate-800/80 py-16 sm:py-24">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-5%] w-[45%] h-[65%] rounded-full bg-indigo-600/15 blur-[150px]" />
+          <div className="absolute bottom-[-10%] right-[-5%] w-[45%] h-[65%] rounded-full bg-cyan-600/10 blur-[150px]" />
         </div>
-    )
+
+        <div className="max-w-7xl mx-auto px-6 relative z-10 grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/40 text-indigo-300 text-xs font-mono font-bold uppercase tracking-widest">
+              <GraduationCap size={15} />
+              <span>Apartado Independiente de Capacitación · Separado de Empleo</span>
+            </div>
+
+            <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.05]">
+              ACADEMIA <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-blue-400">ATOMIC</span>
+            </h1>
+
+            <p className="text-slate-300 text-sm sm:text-lg max-w-2xl leading-relaxed">
+              División educativa dedicada exclusivamente a formación técnica, implementación y estrategia comercial. Accede a todas las{" "}
+              <strong className="text-white">capacitaciones de la semana</strong> con una membresía clara de{" "}
+              <strong className="text-indigo-300">$100 USD al mes</strong>.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href={whatsappSuscripcion}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl transition-all flex items-center gap-2"
+              >
+                <DollarSign size={16} />
+                <span>Suscribirme ($100 USD/mes)</span>
+              </a>
+              <Link
+                href="/register/academico"
+                className="px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center gap-2"
+              >
+                <span>Crear Cuenta Académica</span>
+                <ArrowRight size={15} />
+              </Link>
+              {session && (
+                <Link
+                  href="/web/academy/dashboard"
+                  className="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2"
+                >
+                  <LayoutDashboard size={16} />
+                  <span>Mi Dashboard</span>
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Pricing Card: $100 USD / Mes Capacitaciones de la Semana */}
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl bg-gradient-to-b from-[#101836] via-[#0b1124] to-[#070b17] border-2 border-indigo-400/50 p-7 sm:p-8 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono text-[11px] font-black uppercase">
+                  Suscripción Mensual Oficial
+                </span>
+                <Video size={20} className="text-cyan-400" />
+              </div>
+
+              <div>
+                <h2 className="text-xl font-black text-white">
+                  Acceso a Capacitaciones de la Semana
+                </h2>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-4xl sm:text-5xl font-black text-white font-mono">$100</span>
+                  <span className="text-sm font-mono font-bold text-indigo-300 uppercase">USD / MES</span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Plan independiente para alumnos, instaladores, emprendedores y profesionales externos o de comunidad.
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-200 border-t border-white/10 pt-4">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>Acceso completo a todas las capacitaciones técnicas y comerciales de la semana.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>Módulos grabados por categoría y biblioteca práctica 24/7.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>Resolución de casos reales, diagramas de instalación y soporte técnico.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>Certificado oficial al completar cada especialidad.</span>
+                </li>
+              </ul>
+
+              <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <a
+                  href={whatsappSuscripcion}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs uppercase tracking-wider text-center transition-all"
+                >
+                  Pagar y Activar $100/Mes →
+                </a>
+                <a
+                  href="#categorias"
+                  className="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider text-center transition-all"
+                >
+                  Ver Módulos
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* In Progress Section (logged-in enrolled courses) */}
+      {userEnrollments.length > 0 && (
+        <section className="bg-[#0a0f1d] border-b border-slate-800">
+          <div className="max-w-7xl mx-auto px-6 py-10">
+            <div className="flex items-center gap-4 mb-6 border-l-4 border-indigo-500 pl-4">
+              <h3 className="text-lg font-black uppercase tracking-tight text-white">
+                Continuar Tu Formación
+              </h3>
+              <Link
+                href="/web/academy/dashboard"
+                className="text-xs font-bold uppercase tracking-wider text-cyan-400 hover:underline flex items-center gap-1"
+              >
+                <span>Ver todos</span>
+                <ArrowRight size={13} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {userEnrollments.map((en) => (
+                <Link
+                  key={en.id}
+                  href={`/web/academy/course/${en.course.slug}`}
+                  className="group bg-slate-900/80 border border-slate-800 hover:border-indigo-400/50 rounded-2xl p-5 transition-all flex items-center gap-4"
+                >
+                  <div className="w-14 h-14 bg-indigo-950/60 border border-indigo-500/30 shrink-0 flex items-center justify-center text-indigo-300 relative overflow-hidden rounded-xl">
+                    {en.course.imageUrl && (
+                      <img
+                        src={en.course.imageUrl}
+                        alt={en.course.title}
+                        className="absolute inset-0 w-full h-full object-cover opacity-30"
+                      />
+                    )}
+                    <PlayCircle size={20} className="relative z-10" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-xs font-black uppercase tracking-tight truncate text-white">
+                      {en.course.title}
+                    </h4>
+                    <div className="mt-2 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-cyan-400 to-indigo-500"
+                        style={{ width: `${en.progress}%` }}
+                      />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Main Courses Content Area */}
+      <section id="categorias" className="max-w-7xl mx-auto px-6 py-16 space-y-16 scroll-mt-24">
+        {categories.length > 0 ? (
+          categories.map((cat) => (
+            <div key={cat.id} className="space-y-8" id={`cat-${cat.slug}`}>
+              <div className="flex flex-col md:flex-row justify-between md:items-end gap-4 border-b border-slate-800 pb-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-cyan-400 text-[11px] font-mono font-bold uppercase tracking-widest">
+                    <Calendar size={13} />
+                    <span>Área de Capacitación · Incluida en Membresía $100/mes</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
+                    {cat.name}
+                  </h2>
+                </div>
+                <span className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-slate-300 uppercase">
+                  {cat.courses.length} Módulos Disponibles
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                {cat.courses.map((course) => (
+                  <Link
+                    key={course.id}
+                    href={`/web/academy/course/${course.slug}`}
+                    className="group rounded-3xl bg-[#0b1121] border border-slate-800 hover:border-indigo-400/50 transition-all shadow-lg flex flex-col h-full overflow-hidden"
+                  >
+                    <div className="h-52 bg-slate-900 relative overflow-hidden">
+                      {course.imageUrl ? (
+                        <img
+                          src={course.imageUrl}
+                          alt={course.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-950/60 to-slate-900">
+                          <BookOpen size={64} className="text-indigo-400/30" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0b1121] via-transparent to-transparent" />
+                      <div className="absolute bottom-4 left-5 right-5">
+                        <span className="px-2.5 py-1 rounded bg-indigo-600/90 text-white text-[10px] font-mono font-bold uppercase inline-block mb-2">
+                          Módulo Semanal
+                        </span>
+                        <h3 className="text-white text-lg font-black uppercase tracking-tight leading-snug">
+                          {course.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="p-6 flex-1 flex flex-col">
+                      <p className="text-slate-400 text-xs leading-relaxed mb-6 line-clamp-3">
+                        {course.description ||
+                          "Fórmate en los fundamentos técnicos, implementación y operación práctica con metodología ATOMIC."}
+                      </p>
+
+                      <div className="mt-auto pt-4 border-t border-slate-800 flex items-center justify-between">
+                        <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400">
+                          <span className="flex items-center gap-1.5">
+                            <PlayCircle size={14} className="text-cyan-400" />
+                            {course._count.lessons} Lecciones
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <Clock size={14} className="text-indigo-400" /> Semanal
+                          </span>
+                        </div>
+                        <div className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-white group-hover:bg-indigo-500 group-hover:border-indigo-400 transition-all">
+                          <ChevronRight size={16} />
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="py-24 text-center rounded-3xl border-2 border-dashed border-slate-800 bg-[#0b1121]">
+            <GraduationCap size={56} className="mx-auto text-indigo-400/50 mb-4" />
+            <h3 className="text-xl font-black uppercase text-white tracking-wider">
+              Capacitaciones de la Semana — Suscripción $100 USD/Mes
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-lg mx-auto leading-relaxed">
+              Los módulos semanales se habilitan directamente en tu cuenta tras activar tu membresía mensual de $100 USD.
+            </p>
+            <div className="mt-6">
+              <a
+                href={whatsappSuscripcion}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs uppercase tracking-wider"
+              >
+                Activar Membresía ($100/mes)
+              </a>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#04070e] py-12 px-6 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="text-center md:text-left">
+            <h4 className="text-xl font-black text-white uppercase tracking-tight">
+              ACADEMIA <span className="text-indigo-400">ATOMIC.</span>
+            </h4>
+            <p className="text-slate-400 text-xs mt-1">
+              Capacitaciones de la Semana · Suscripción Mensual $100 USD/mes
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-6 text-xs font-bold uppercase tracking-wider text-slate-400">
+            <Link href="/contrataciones" className="hover:text-cyan-400 transition-colors">
+              Ecosistema ATOMIC
+            </Link>
+            <Link href="/web" className="hover:text-cyan-400 transition-colors">
+              Tienda Web
+            </Link>
+            <Link href="/register/academico" className="hover:text-cyan-400 transition-colors">
+              Registro Académico
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
 }

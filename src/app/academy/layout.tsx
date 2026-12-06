@@ -3,8 +3,8 @@ import Link from "next/link"
 import { GraduationCap } from "lucide-react"
 
 export const metadata: Metadata = {
-    title: "Atomic Academy — Capacitación Tecnológica Profesional",
-    description: "Accede gratuitamente a cursos de tecnología, reparación, redes, ciberseguridad y más. Formación profesional de Atomic Solutions.",
+    title: "Atomic Academy — Capacitaciones de la Semana ($100/mes)",
+    description: "Apartado independiente de formación técnica y comercial ATOMIC: capacitaciones semanales con suscripción mensual de $100 USD/mes.",
 }
 
 export default function AcademyLayout({ children }: { children: React.ReactNode }) {

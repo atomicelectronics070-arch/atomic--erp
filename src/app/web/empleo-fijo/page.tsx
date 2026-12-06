@@ -1,11 +1,12 @@
 import EmpleoFijoPageClient from './PageClient';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export const metadata = {
-  title: 'Postulación Directa Puesto Fijo (L-V 9h–17h) | ATOMIC Ecuador',
+  title: 'Postula a Empleo Fijo Directo ($450/mes + 20% Comisión) | Ecosistema ATOMIC',
   description:
-    'Convocatoria directa a puesto fijo comercial Lunes a Viernes 09:00 a 17:00 con Oficina Virtual Zoom (10 AM y 1 PM), 10 publicaciones hasta mediodía, 5 WhatsApps de negocios y 1 cotización diaria.',
+    'Gana $450 USD fijos al mes + 20% de comisión + bonos y reconocimientos como asesor con experiencia. Horario 9:00 AM a 5:00 PM, mínimo 3 llamadas diarias, 25 contactos/semana y meta de 3+1 ventas semanales.',
 };
 
 export default function EmpleoFijoPage() {

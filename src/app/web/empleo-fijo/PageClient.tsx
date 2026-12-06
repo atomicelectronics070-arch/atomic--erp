@@ -5,12 +5,13 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   BadgeCheck,
   Briefcase,
-  Check,
+  CalendarCheck,
   CheckCircle2,
   Clock,
-  FileText,
+  DollarSign,
   FolderOpen,
   Laptop,
   MessageSquare,
@@ -19,60 +20,58 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
-  UserCheck,
+  Target,
+  Users,
   Video,
   Wind,
 } from 'lucide-react';
+import {
+  EcosistemaHeader,
+  UniversalEcosystemRules,
+} from '@/components/ecosistema/EcosistemaSharedComponents';
 
-const DAILY_TIMELINE = [
+const WEEKLY_PILLARS = [
   {
-    hours: '09:00 – 09:15',
-    badge: 'ARRANQUE',
-    title: 'Ingreso a Plataforma & Selección del Día',
-    desc: 'Acceso obligatorio al Escritorio Virtual PRO (/dashboard/precios-vendedor). Escoges tus productos propios desde el Glosario de Productos y Anuncios preparados por Stefy.',
-    accent: 'border-sky-500/40 bg-sky-950/25 text-sky-300',
+    hours: '09:00 AM – 05:00 PM',
+    badge: 'JORNADA COMPLETA',
+    title: 'Disponibilidad Total 9:00 AM a 5:00 PM',
+    desc: 'Horario completo de 9:00 AM a 5:00 PM. Se considera atraso desde las 10:00 AM y se considera razonable salida anticipada a las 4:30 PM.',
+    accent: 'border-orange-500/45 bg-orange-950/25 text-orange-300',
   },
   {
-    hours: '09:15 – 12:00 PM',
-    badge: 'LÍMITE MEDIODÍA',
-    title: '10 Publicaciones Diarias (Máximo hasta las 12:00 PM)',
-    desc: 'Debes publicar 10 anuncios diarios escogidos por ti del Glosario de Productos y Anuncios de Stefy antes del mediodía en Marketplace/grupos y registrar el respaldo en tu perfil.',
-    accent: 'border-amber-500/45 bg-amber-950/25 text-amber-300',
-  },
-  {
-    hours: '10:00 AM – 11:00 AM',
-    badge: 'ZOOM OBLIGATORIO #1',
-    title: 'Oficina Virtual Zoom · Llamada Diaria Mañana',
-    desc: 'La empresa abre sala Zoom a las 10:00 AM en punto. Conexión obligatoria con cámara/micrófono para ejecutar tu bloque de llamadas en vivo junto a Coordinación.',
+    hours: 'DIARIO',
+    badge: 'DOMINIO DE LLAMADAS',
+    title: 'Mínimo 1 a 3 Llamadas Diarias',
+    desc: 'Requisito obligatorio de experiencia y dominio telefónico: ejecutar al menos 1 llamada obligatoria al día bajo estándar operativo de mínimo 3 llamadas diarias.',
     accent: 'border-indigo-500/45 bg-indigo-950/30 text-indigo-300',
   },
   {
-    hours: '12:00 – 13:00',
-    badge: 'RECESO',
-    title: 'Pausa / Almuerzo',
-    desc: 'Tiempo de descanso antes de la segunda sesión obligatoria de Oficina Virtual.',
-    accent: 'border-slate-700 bg-slate-900/60 text-slate-300',
+    hours: '≥ 4 DÍAS / SEMANA',
+    badge: 'ASISTENCIA & REUNIONES',
+    title: 'Asistir 4 Días a Asistencia y 4 Días a Reuniones',
+    desc: 'Registrar asistencia al menos 4 días a la semana en la plataforma y asistir mínimo 4 días semanales a las reuniones de seguimiento comercial.',
+    accent: 'border-sky-500/40 bg-sky-950/25 text-sky-300',
   },
   {
-    hours: '13:00 (1:00 PM) – 14:30',
-    badge: 'ZOOM OBLIGATORIO #2',
-    title: 'Oficina Virtual Zoom · Llamada Diaria Tarde',
-    desc: 'Reapertura obligatoria a la 1:00 PM en punto. Es obligatorio conectarse en AMBOS horarios (10 AM y 1 PM) para el espacio diario de llamadas y cierres.',
-    accent: 'border-purple-500/45 bg-purple-950/30 text-purple-300',
+    hours: 'ACTIVIDAD PUNTUAL #1',
+    badge: 'PUBLICIDAD ASIGNADA',
+    title: 'Publicar Tus Anuncios Asignados',
+    desc: 'Cumplir puntualmente con la publicación de los anuncios oficiales asignados por coordinación en los canales correspondientes.',
+    accent: 'border-amber-500/45 bg-amber-950/25 text-amber-300',
   },
   {
-    hours: '14:30 – 16:30',
-    badge: 'PROSPECCIÓN + COTIZACIÓN',
-    title: 'Exactamente 5 WhatsApps Activos de Negocios + 1 Cotización Formal',
-    desc: 'Buscar 5 contactos WhatsApp activos de negocios reales (posibles clientes), escribirles mensaje de acercamiento con captura de evidencia, y generar mínimo 1 Cotización Formal al día en el sistema (a quien sea).',
+    hours: '25 CONTACTOS / SEMANA',
+    badge: 'PROSPECCIÓN ALTO VALOR',
+    title: 'Extraer 25 Contactos de Alto Valor y Escribirles',
+    desc: 'Investigar y extraer semanalmente 25 contactos de alto valor, registrarlos en plataforma y escribirles a todos con propuesta comercial.',
     accent: 'border-emerald-500/45 bg-emerald-950/25 text-emerald-300',
   },
   {
-    hours: '16:30 – 17:00',
-    badge: 'CIERRE Y AUTO-AUDITORÍA',
-    title: 'Dominio de Plataforma & Auto-Auditoría en Perfil',
-    desc: 'Verificación automática en /dashboard/profile?tab=audit de tus 10 anuncios antes de mediodía, Zoom 10am/1pm, 5 WhatsApps con evidencia y 1 cotización diaria.',
-    accent: 'border-rose-500/40 bg-rose-950/20 text-rose-300',
+    hours: '3 PROPIAS + 1 ASIGNADO',
+    badge: 'CUOTA SEMANAL DE VENTAS',
+    title: '3 Ventas Estrategia Propia + 1 Cliente Proporcionado',
+    desc: 'Meta semanal clara: concretar al menos 3 ventas a la semana de estrategia propia (de tus publicaciones y búsqueda) más 1 venta de cliente proporcionado por la empresa.',
+    accent: 'border-rose-500/45 bg-rose-950/25 text-rose-300',
   },
 ];
 
@@ -80,32 +79,32 @@ const MANDATORY_REQUIREMENTS = [
   {
     key: 'hasPhone' as const,
     icon: Smartphone,
-    title: 'Celular Propio Activo (Obligatorio)',
-    desc: 'Indispensable para llamadas diarias, WhatsApp Business / comercial y capturas de evidencia. Sin celular funcional no puedes continuar.',
+    title: 'Experiencia Comercial, Celular Activo & Dominio de Llamadas (Mín. 1–3/día)',
+    desc: 'Contar con experiencia en ventas, dominar el cierre telefónico y realizar al menos 1 llamada al día (estándar mínimo 3 llamadas diarias).',
   },
   {
     key: 'hasComputer' as const,
     icon: Laptop,
-    title: 'Computadora Propia Funcional (Obligatorio)',
-    desc: 'Necesaria para operar Escritorio Virtual PRO, emitir cotizaciones PDF formales y conectarte a Oficina Virtual Zoom. Sin computadora no puedes continuar.',
+    title: 'Computadora Funcional & Publicación de Anuncios Asignados',
+    desc: 'PC o laptop operativa para gestionar anuncios asignados, extraer 25 contactos de alto valor por semana y operar el cotizador ERP.',
   },
   {
     key: 'hasSafeVentilatedSpace' as const,
     icon: Wind,
-    title: 'Espacio Seguro, Estable, Ventilado y Dedicado',
-    desc: 'Ambiente tranquilo, con buena conexión, iluminación/ventilación y a total disposición exclusiva de trabajo durante la jornada laboral.',
+    title: 'Espacio Seguro y Ventilado para Jornada Completa',
+    desc: 'Ambiente estable, silencioso y con internet confiable dedicado exclusivamente durante tu horario laboral.',
   },
   {
     key: 'available9to5MonFri' as const,
     icon: Clock,
-    title: 'Disponibilidad Total 09:00 a 17:00 · Solo Lunes a Viernes',
-    desc: 'Jornada continua de 9:00 AM a 5:00 PM únicamente de Lunes a Viernes (fines de semana libres), conectándote obligatoriamente a Zoom 10:00 AM y 1:00 PM.',
+    title: 'Disponibilidad Completa 9:00 AM a 5:00 PM (Atraso 10:00 AM / Salida 4:30 PM)',
+    desc: 'Jornada de 9:00 AM a 5:00 PM: atraso considerado desde las 10:00 AM y salida anticipada razonable considerada a las 4:30 PM.',
   },
   {
     key: 'commitsPlatformAndZoom' as const,
     icon: ShieldCheck,
-    title: 'Aprender la Plataforma ATOMIC & Auto-Auditoría Diaria',
-    desc: 'Compromiso de dominar el Escritorio Virtual, Glosario de Productos, Anuncios de Stefy, Cotizador Formal y reporte diario auto-auditable en tu Perfil.',
+    title: 'Asistencia 4 Días, Reuniones 4 Días & Cuota Semanal (3 Propias + 1 Asignado)',
+    desc: 'Compromiso de asistir ≥4 días a asistencia y 4 días a reuniones, escribir a 25 contactos/sem y lograr 3 ventas de estrategia propia + 1 de cliente proporcionado.',
   },
 ];
 
@@ -144,7 +143,7 @@ export default function EmpleoFijoPageClient() {
 
     if (!allRequirementsMet) {
       setErrorMsg(
-        'Debes confirmar los 5 requisitos obligatorios (celular, computadora, espacio seguro y ventilado, horario L-V 9h-17h y uso de plataforma/Zoom). Si falta alguno, no es posible continuar en esta modalidad.'
+        'Debes confirmar los 5 requisitos obligatorios (experiencia y llamadas, PC/anuncios asignados, espacio estable, disponibilidad 9h–17h y meta 4 días asistencia/reuniones + 25 contactos + 3+1 ventas). Si falta alguno, no es posible continuar en esta modalidad.'
       );
       return;
     }
@@ -170,148 +169,118 @@ export default function EmpleoFijoPageClient() {
 
   const whatsappDirectHref = submittedApp
     ? `https://wa.me/593963226319?text=${encodeURIComponent(
-        `Hola Dirección ATOMIC, envié mi Postulación Directa al Puesto Fijo L-V (9h-17h).\n` +
+        `Hola Dirección ATOMIC, envié mi Postulación Directa a Empleo Fijo ($450/mes + 20% comisión).\n` +
           `• Nombre: ${submittedApp.fullName}\n` +
           `• WhatsApp: ${submittedApp.phone}\n` +
           `• Ciudad: ${submittedApp.city}\n` +
-          `• Confirmo 5/5 requisitos (celular, computadora, espacio estable/ventilado, Zoom 10am y 1pm, 10 publicaciones antes 12pm, 5 WhatsApps diarios y 1 cotización diaria). Código: ${submittedApp.id}`
+          `• Confirmo disponibilidad 9:00 AM–5:00 PM (atraso 10am / salida 4:30pm), mínimo 1–3 llamadas diarias, 4 días asistencia y reuniones, anuncios asignados, 25 contactos/semana y cuota 3 ventas propias + 1 asignado. Código: ${submittedApp.id}`
       )}`
     : '#';
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-orange-500/30 pb-20">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-xl border-b border-white/[0.08]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-orange-400/50 flex items-center justify-center">
-              <Briefcase size={16} className="text-orange-400" />
-            </div>
-            <div>
-              <div className="text-sm font-bold text-white tracking-tight">
-                ATOMIC <span className="text-orange-400 font-mono text-xs">/ PUESTO FIJO L–V</span>
-              </div>
-              <div className="text-[10px] font-mono text-zinc-400">
-                Convocatoria Directa #2 · Oficina Virtual 9:00 – 17:00
-              </div>
-            </div>
-          </div>
+      <EcosistemaHeader
+        currentSlug="empleo-fijo-directo"
+        ctaHref="#postulacion-fija"
+        ctaLabel="Postular a $450 Fijo"
+        theme="dark"
+      />
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/web/empleo"
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs text-zinc-300"
-            >
-              Ver Modalidad 1 / Senior
-            </Link>
-            <a
-              href="#postulacion-fija"
-              className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs uppercase tracking-wider transition"
-            >
-              Postular Directo
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-10">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-12">
         {/* HERO */}
-        <section className="rounded-3xl border border-orange-400/35 bg-gradient-to-br from-slate-900/95 via-zinc-950 to-indigo-950/70 p-6 sm:p-10 shadow-2xl space-y-5 relative overflow-hidden">
+        <section className="rounded-3xl border border-orange-400/40 bg-gradient-to-br from-slate-900/95 via-zinc-950 to-orange-950/35 p-6 sm:p-10 shadow-2xl space-y-6 relative overflow-hidden">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase bg-orange-500/15 text-orange-300 border border-orange-400/40">
-              <Sparkles size={13} /> Postulación Directa Fija · Solo Lunes a Viernes
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase bg-orange-500/20 text-orange-300 border border-orange-400/40">
+              <Sparkles size={13} /> Postulación Directa Empleo Fijo · Con Experiencia
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-              <Clock size={13} /> Horario Fijo: 09:00 AM – 05:00 PM
+              <DollarSign size={13} /> $450 USD Fijos / Mes + 20% Comisión + Bonos
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            Asesor Comercial de Planta Remoto <br />
-            <span className="text-sky-400">Oficina Virtual Zoom &amp; Plataforma ATOMIC</span>
+          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+            Postula a un Empleo Fijo Directo: <br />
+            <span className="text-orange-400">Gana $450 USD/Mes + 20% Comisiones</span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Buscamos personas disciplinadas y enfocadas para puesto fijo en horario de{' '}
-            <strong className="text-white">09:00 a 17:00 exclusivamente de Lunes a Viernes</strong>. Trabajarás con
-            nuestro <strong className="text-sky-300">Glosario de Productos y Anuncios de Stefy</strong>, con respaldo en
-            vivo dentro de nuestra <strong className="text-indigo-300">Oficina Virtual en Zoom (10:00 AM y 1:00 PM)</strong>{' '}
-            y metas diarias claras y auto-auditables dentro de tu perfil.
+            Si ya tienes <strong className="text-white">experiencia comercial y dominas llamadas</strong>, postula directamente como{' '}
+            <strong className="text-orange-300">Asesor Fijo</strong> con sueldo base de{' '}
+            <strong className="text-white">$450 USD mensuales</strong> más{' '}
+            <strong className="text-emerald-300">20% de comisión, bonos y reconocimientos</strong>.
           </p>
 
-          {/* 4 CORE DAILY METRICS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-            <div className="rounded-2xl border border-amber-400/35 bg-slate-900/90 p-4 space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-amber-300">
-                <span>10 Publicaciones</span>
-                <FolderOpen size={16} />
+          {/* 4 CORE HIGHLIGHTS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
+            <div className="rounded-2xl border border-orange-400/35 bg-slate-900/90 p-4 space-y-1">
+              <div className="flex items-center justify-between text-xs font-bold text-orange-300">
+                <span>Sueldo + Comisión</span>
+                <DollarSign size={16} />
               </div>
-              <div className="text-lg font-extrabold text-white">Máximo 12:00 PM</div>
+              <div className="text-lg font-extrabold text-white">$450 + 20%</div>
               <p className="text-[11px] text-slate-400">
-                Escogidas por ti del Glosario de Productos y Anuncios de Stefy cada mañana.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-indigo-400/35 bg-slate-900/90 p-4 space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-indigo-300">
-                <span>Zoom Oficina Virtual</span>
-                <Video size={16} />
-              </div>
-              <div className="text-lg font-extrabold text-white">10:00 AM y 1:00 PM</div>
-              <p className="text-[11px] text-slate-400">
-                Conexión obligatoria en ambos horarios para tu espacio diario de llamadas en vivo.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-emerald-400/35 bg-slate-900/90 p-4 space-y-1">
-              <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
-                <span>WhatsApp Negocios</span>
-                <MessageSquare size={16} />
-              </div>
-              <div className="text-lg font-extrabold text-white">Exactamente 5 / día</div>
-              <p className="text-[11px] text-slate-400">
-                Buscar 5 WhatsApps activos de negocios reales, enviar mensaje de acercamiento y subir evidencia.
+                $450 USD fijos al mes + 20% de comisión + bonos y reconocimientos.
               </p>
             </div>
 
             <div className="rounded-2xl border border-sky-400/35 bg-slate-900/90 p-4 space-y-1">
               <div className="flex items-center justify-between text-xs font-bold text-sky-300">
-                <span>Cotización Formal</span>
-                <FileText size={16} />
+                <span>Horario Oficial</span>
+                <Clock size={16} />
               </div>
-              <div className="text-lg font-extrabold text-white">Mínimo 1 al día</div>
+              <div className="text-lg font-extrabold text-white">9:00 AM – 5:00 PM</div>
               <p className="text-[11px] text-slate-400">
-                Emitir al menos una cotización formal diaria en la plataforma (a cualquier prospecto/cliente).
+                Atraso considerado 10:00 AM · Salida anticipada razonable 4:30 PM.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-400/35 bg-slate-900/90 p-4 space-y-1">
+              <div className="flex items-center justify-between text-xs font-bold text-indigo-300">
+                <span>Asistencia & Llamadas</span>
+                <PhoneCall size={16} />
+              </div>
+              <div className="text-lg font-extrabold text-white">4 Días · 1–3 Llam./Día</div>
+              <p className="text-[11px] text-slate-400">
+                Al menos 4 días asistencia y 4 días reuniones · 1 llamada obligatoria / mín. 3 diarias.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-400/35 bg-slate-900/90 p-4 space-y-1">
+              <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
+                <span>Prospección & Cierres</span>
+                <Target size={16} />
+              </div>
+              <div className="text-lg font-extrabold text-white">25 Cont. / 3+1 Ventas</div>
+              <p className="text-[11px] text-slate-400">
+                Anuncios asignados, 25 contactos alto valor/sem y 3 ventas propias + 1 proporcionado/sem.
               </p>
             </div>
           </div>
         </section>
 
-        {/* DAILY SCHEDULE HOUR BY HOUR */}
-        <section className="space-y-4">
+        {/* CONDICIONES Y KPI DEL PUESTO FIJO */}
+        <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span className="text-xs font-mono uppercase tracking-wider text-orange-400 font-bold">
-                Rutina Operativa Estricta
+                Condiciones Operativas del Asesor Fijo
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
-                Plan Diario por Horas · Lunes a Viernes (09:00 a 17:00)
+                Requisitos Diarios y Metas Semanales Obligatorias
               </h2>
             </div>
-            <span className="text-xs text-slate-400">Hora oficial Ecuador · Sin fines de semana</span>
+            <span className="text-xs text-slate-400">Hora oficial Ecuador · Disponibilidad completa 9h–17h</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {DAILY_TIMELINE.map((slot) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {WEEKLY_PILLARS.map((slot) => (
               <div
-                key={slot.hours}
-                className={`rounded-2xl border p-4 space-y-2 ${slot.accent}`}
+                key={slot.title}
+                className={`rounded-2xl border p-5 space-y-2 ${slot.accent}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-extrabold text-white bg-black/40 px-2.5 py-1 rounded-lg border border-white/10">
-                    {slot.hours}
-                  </span>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10">
+                  <span className="text-xs font-mono font-bold text-white">{slot.hours}</span>
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/40 border border-white/15 uppercase">
                     {slot.badge}
                   </span>
                 </div>
@@ -322,19 +291,22 @@ export default function EmpleoFijoPageClient() {
           </div>
         </section>
 
-        {/* MANDATORY ELIMINATORY REQUIREMENTS */}
-        <section className="rounded-3xl border border-rose-500/35 bg-gradient-to-br from-rose-950/35 via-slate-900/95 to-slate-950 p-6 sm:p-8 space-y-5">
+        {/* REGLAS UNIVERSALES DEL ECOSISTEMA */}
+        <UniversalEcosystemRules variant="dark" />
+
+        {/* FILTRO DE REQUISITOS */}
+        <section className="rounded-3xl border border-rose-500/35 bg-rose-950/15 p-6 sm:p-8 space-y-6">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="text-rose-400 shrink-0 mt-1" size={24} />
+            <AlertTriangle size={24} className="text-rose-400 shrink-0 mt-0.5" />
             <div>
               <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-rose-300">
-                Filtro Eliminatorio Obligatorio
+                Verificación de Requisitos para Empleo Fijo ($450)
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
-                Requisitos Técnicos y de Espacio Indispensables
+                5 Condiciones Indispensables para Postular
               </h2>
               <p className="text-xs sm:text-sm text-rose-200/80 mt-1">
-                Si no cuentas con alguno de estos puntos, lamentablemente no podrás continuar en el puesto fijo:
+                Confirma cada punto antes de enviar tu postulación a Dirección y Coordinación:
               </p>
             </div>
           </div>
@@ -348,7 +320,7 @@ export default function EmpleoFijoPageClient() {
                   className="rounded-2xl border border-white/10 bg-slate-950/80 p-4 space-y-2"
                 >
                   <div className="flex items-center gap-2 text-rose-300 font-bold text-xs sm:text-sm">
-                    <Icon size={17} />
+                    <Icon size={17} className="shrink-0" />
                     <span className="text-white">{req.title}</span>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">{req.desc}</p>
@@ -361,14 +333,14 @@ export default function EmpleoFijoPageClient() {
         {/* DIRECT APPLICATION FORM */}
         <section
           id="postulacion-fija"
-          className="rounded-3xl border border-sky-500/30 bg-slate-900/95 p-6 sm:p-8 shadow-2xl space-y-6"
+          className="rounded-3xl border border-sky-500/30 bg-slate-900/95 p-6 sm:p-8 shadow-2xl space-y-6 scroll-mt-24"
         >
           <div className="space-y-1">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">
-              Directa Postulación Fija
+              Postulación Directa Empleo Fijo ($450 + 20% Com.)
             </span>
             <h2 className="text-xl sm:text-2xl font-bold text-white">
-              Confirma Tus Requisitos y Postula Directamente Hoy
+              Confirma Tus Requisitos y Postula Hoy
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
               Tu postulación entra directo a Dirección y Coordinación dentro del sistema ATOMIC.
@@ -409,7 +381,6 @@ export default function EmpleoFijoPageClient() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Mandatory Checkboxes */}
               <div className="space-y-2.5 rounded-2xl bg-slate-950/80 border border-white/10 p-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-orange-300 mb-2">
                   Marca los 5 requisitos obligatorios para habilitar tu envío:
@@ -483,13 +454,13 @@ export default function EmpleoFijoPageClient() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Describe brevemente tu experiencia en ventas y tu computador/espacio de trabajo
+                  Describe brevemente tu experiencia en llamadas comerciales y cierre de ventas
                 </label>
                 <textarea
                   rows={3}
                   value={form.experience}
                   onChange={(e) => setForm((p) => ({ ...p, experience: e.target.value }))}
-                  placeholder="Cuéntanos sobre tu experiencia comercial, manejo de Marketplace/WhatsApp y confirma tu espacio estable para jornada 9h-17h..."
+                  placeholder="Cuéntanos tu experiencia vendiendo por llamadas/WhatsApp, manejo de prospección y disponibilidad completa 9h-17h..."
                   className="w-full rounded-xl bg-slate-950 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"
                 />
               </div>
@@ -515,7 +486,7 @@ export default function EmpleoFijoPageClient() {
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-zinc-950 font-extrabold text-xs uppercase tracking-wider transition cursor-pointer"
                 >
                   <Send size={15} />
-                  <span>{submitting ? 'Enviando...' : 'Enviar Postulación Fija Directa'}</span>
+                  <span>{submitting ? 'Enviando...' : 'Enviar Postulación Empleo Fijo ($450)'}</span>
                 </button>
               </div>
             </form>

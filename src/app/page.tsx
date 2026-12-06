@@ -69,7 +69,7 @@ export default function Presence01() {
             className="text-cyan-300 hover:text-cyan-200 transition-colors flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 hover:bg-cyan-900/40"
           >
             <Briefcase size={14} className="text-cyan-400" />
-            <span>Empleo</span>
+            <span>Ecosistema ATOMIC</span>
           </Link>
           <Link 
             href="/web" 
@@ -165,7 +165,7 @@ export default function Presence01() {
           </Link>
           <Link href="/contrataciones" className="flex-1 flex flex-col items-center gap-1 text-cyan-300">
             <Briefcase size={16} />
-            <span>Empleo</span>
+            <span>Ecosistema</span>
           </Link>
           <a href="https://wa.me/593963226319?text=Hola%20ATOMIC!%20Deseo%20informaci%C3%B3n%20sobre%20sus%20productos." target="_blank" rel="noreferrer" className="flex-1 flex flex-col items-center gap-1 text-emerald-400">
             <MessageCircle size={16} />

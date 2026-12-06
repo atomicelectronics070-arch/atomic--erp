@@ -110,7 +110,7 @@ function VendedorRegisterForm() {
                         <CheckCircle2 size={36} className="text-cyan-400" />
                     </div>
                     <span className="text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 inline-block mb-3">
-                        {modality === "PLAN_LABORAL_30D" ? "Plan Laboral 30 Días" : modality === "MEDIO_TIEMPO_225" ? "Vendedor Remoto ($225)" : "Vendedor Afiliado"}
+                        {modality === "PLAN_LABORAL_30D" ? "Plan Laboral Escalonado" : modality === "MEDIO_TIEMPO_225" ? "Vendedor Fijo Directo ($450)" : "Comunidad Bajo Comisión (15%)"}
                     </span>
                     <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-3">
                         ¡Registro y Activación Exitosa!
@@ -202,7 +202,7 @@ function VendedorRegisterForm() {
                                     />
                                 </div>
                                 <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-                                    Sueldo base de $100 a $450 según cumplimiento + comisiones. Escalamiento en Mes 2 a $450-$650 fijo con contrato formal.
+                                    Sueldo escalonado de $100 → $200 → $450 + 20% comisión y bonos tras cumplir los 30 días de ley + 1 semana de gracia.
                                 </p>
                                 <button
                                     type="button"
@@ -216,7 +216,7 @@ function VendedorRegisterForm() {
                                 </button>
                             </div>
 
-                            {/* Modalidad 2: Vendedor con Experiencia Medio Tiempo ($225) */}
+                            {/* Modalidad 2: Empleo Fijo Directo ($450) / Vendedor con Experiencia */}
                             <div
                                 onClick={() => setModality("MEDIO_TIEMPO_225")}
                                 className={`p-4 rounded-2xl border cursor-pointer transition-all relative ${
@@ -233,8 +233,8 @@ function VendedorRegisterForm() {
                                             <Phone size={16} />
                                         </div>
                                         <div>
-                                            <h3 className="text-sm font-bold text-white">Vendedor Remoto</h3>
-                                            <span className="text-[10px] text-amber-400 font-medium">$225 Medio Tiempo</span>
+                                            <h3 className="text-sm font-bold text-white">Vendedor Fijo Directo</h3>
+                                            <span className="text-[10px] text-amber-400 font-medium">$450/mes + 20% Com.</span>
                                         </div>
                                     </div>
                                     <input
@@ -246,7 +246,7 @@ function VendedorRegisterForm() {
                                     />
                                 </div>
                                 <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-                                    100% a distancia (4 horas). Gestión de llamadas y mensajería comercial. Contratación inmediata tras perfil.
+                                    Horario 9h–17h (atraso 10am / salida 4:30pm), mínimo 1–3 llamadas diarias, 25 contactos/sem y cuota 3+1 ventas.
                                 </p>
                                 <button
                                     type="button"
@@ -260,7 +260,7 @@ function VendedorRegisterForm() {
                                 </button>
                             </div>
 
-                            {/* Modalidad 3: Vendedor Bajo Comisión Afiliado */}
+                            {/* Modalidad 3: Comunidad 100% Bajo Comisión */}
                             <div
                                 onClick={() => setModality("COMISIONISTA_AFILIADO")}
                                 className={`p-4 rounded-2xl border cursor-pointer transition-all relative ${
@@ -277,8 +277,8 @@ function VendedorRegisterForm() {
                                             <DollarSign size={16} />
                                         </div>
                                         <div>
-                                            <h3 className="text-sm font-bold text-white">Comisión Afiliado</h3>
-                                            <span className="text-[10px] text-blue-400 font-medium">100% Freelance</span>
+                                            <h3 className="text-sm font-bold text-white">Comunidad Bajo Comisión</h3>
+                                            <span className="text-[10px] text-blue-400 font-medium">15% Comisión Grupo</span>
                                         </div>
                                     </div>
                                     <input
@@ -290,7 +290,7 @@ function VendedorRegisterForm() {
                                     />
                                 </div>
                                 <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-                                    100% independiente sin horarios ni timbraje forzoso. Comisiones altas directas del 10% al 25% liquidadas por proforma cobrada.
+                                    15% de comisión + bonos, metas y capacitaciones (sin especialidad 30 días). Cobro a 15 días (+10% en ciclo 30d).
                                 </p>
                                 <button
                                     type="button"
@@ -569,23 +569,23 @@ function VendedorRegisterForm() {
                                 </div>
                             </div>
 
-                            {/* Escalamiento Mes 2 */}
+                            {/* Escalamiento y Reglas */}
                             <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/30 to-cyan-950/30 border border-emerald-500/30">
                                 <h4 className="text-sm font-bold text-emerald-400 mb-2 flex items-center gap-2">
-                                    <Sparkles size={16} /> Escalamiento al Mes 2
+                                    <Sparkles size={16} /> Escalamiento Progresivo (20% Comisión + Bonos)
                                 </h4>
                                 <p className="text-slate-300 leading-relaxed text-[11px]">
-                                    Al completar con éxito tus primeros 30 días, escalas a <strong>Sueldo Base Fijo de $450.00 a $650.00 mensuales</strong> + 5% a 8% de comisión neta por venta + <strong>Contrato Indefinido Formal</strong> con estabilidad y beneficios de ley.
+                                    Superados los <strong>30 días de ley primero + 1 semana de gracia</strong> para validar compromiso, escalas en remuneración fija (<strong>$100 Mes 1 → $200 Mes 2 → $450 Mes 3</strong>) más <strong>20% de comisión directa</strong>, bonos y reconocimientos.
                                 </p>
                             </div>
 
-                            {/* Condición de Timbraje */}
+                            {/* Condición Universal de Cobro y Comunidad */}
                             <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90">
                                 <h4 className="text-xs font-bold text-amber-300 mb-1 flex items-center gap-1.5">
-                                    <Clock size={14} /> Requisito de Asistencia Diaria
+                                    <Clock size={14} /> Condiciones Universales del Ecosistema
                                 </h4>
                                 <p className="text-[11px] leading-relaxed">
-                                    Para que el sistema compute con exactitud tus días trabajados y tu sueldo base se liquide puntualmente al finalizar tu ciclo, es indispensable registrar tu asistencia diaria en la plataforma cada mañana al iniciar tus actividades. El bot te enviará un recordatorio amigable cada día.
+                                    Quienes no pertenezcan al menos 30 días a la comunidad en todas las áreas no pueden pugnar por metas, bonos ni comisiones. Las comisiones se cobran a los 15 días en todos los casos (+10% porcentual adicional si aguantas la comisión a un ciclo de 30 días).
                                 </p>
                             </div>
                         </div>
@@ -705,10 +705,10 @@ function VendedorRegisterForm() {
                                     <Zap size={16} /> Características Principales
                                 </h4>
                                 <ul className="space-y-2 text-slate-300 text-[11px]">
-                                    <li>• <strong>100% Flexible y Sin Horarios:</strong> Trabajas a tu propio ritmo, desde cualquier ciudad de Ecuador o de forma digital.</li>
-                                    <li>• <strong>Sin Timbraje de Asistencia Obligatorio:</strong> No tienes compromiso de horas mínimas ni penalizaciones.</li>
-                                    <li>• <strong>Altas Comisiones por Venta:</strong> Ganas entre el 10% y el 25% del valor neto del producto vendido.</li>
-                                    <li>• <strong>Liquidación Inmediata:</strong> Cobras tus comisiones inmediatamente después de que el cliente cancela su proforma.</li>
+                                    <li>• <strong>15% de Comisión por Grupo:</strong> Quienes pertenecen solo a la comunidad 100% bajo comisión reciben el 15% directo, bonos, metas, recompensas y acceso a capacitaciones.</li>
+                                    <li>• <strong>Sin Especialidad por 30 Días:</strong> Durante los primeros 30 días no se asigna especialidad exclusiva (aplican 30 días de ley + 1 semana de gracia para validar compromiso).</li>
+                                    <li>• <strong>Compromisos de Grupo:</strong> Publicaciones del plan con anuncios asignados, extraer números de prospectos y escribirles, asistencia ≥3 veces/semana y reuniones ≥2 veces/semana.</li>
+                                    <li>• <strong>Cobro a 15 Días (+10% Ciclo 30 Días):</strong> Las comisiones se cobran a los 15 días en todos los casos; si aguantas la comisión a un ciclo de 30 días recibes +10% extra porcentual.</li>
                                 </ul>
                             </div>
 

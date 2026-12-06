@@ -703,11 +703,11 @@ export default function DashboardLayout({
                             </a>
 
                             <a
-                                href="/web/contrataciones"
+                                href="/contrataciones"
                                 target="_blank"
                                 className="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-purple-500/50 flex items-center justify-between transition-all group"
                             >
-                                <span className="text-white group-hover:text-purple-300">Portal Colaboradores</span>
+                                <span className="text-white group-hover:text-purple-300">Ecosistema ATOMIC</span>
                                 <ExternalLink size={13} className="text-slate-500 group-hover:text-purple-400" />
                             </a>
 
