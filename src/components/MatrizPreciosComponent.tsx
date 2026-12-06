@@ -1696,6 +1696,7 @@ _¿Deseas confirmar tu pedido para coordinar el despacho inmediato?_`;
                 { title: "Cargadores de Autos Eléctricos", path: "/web/cargadores-electricos", icon: "🔌", badge: "3 Años G." },
                 { title: "Barreras de Cerco Eléctrico", path: "/web/cercos-electricos", icon: "⚡", badge: "Perimetral" },
                 { title: "Cerraduras Smart Digitales", path: "/web/cerraduras-smart", icon: "🔐", badge: "30% OFF" },
+                { title: "Transformadores (10 Variantes)", path: "/web/transformadores", icon: "🔌", badge: "NUEVO" },
                 { title: "Cámaras para Hogar 4K", path: "/web/camaras-hogar", icon: "📹", badge: "2 Años G." },
                 { title: "Ecosistema Apple Oficial", path: "/web/apple", icon: "🍏", badge: "Original" },
                 { title: "Laptops & Computación", path: "/web/laptops", icon: "💻", badge: "Equipos" },

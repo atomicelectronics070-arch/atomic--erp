@@ -1921,6 +1921,7 @@ export default function PublicWebClient({
                         { name: "Barreras Vehiculares Automáticas", href: "/web/barreras-vehiculares", badge: "2026" },
                         { name: "Cámaras Hogar 4K (2 Años Garantía)", href: "/web/camaras-hogar", badge: "2 AÑOS" },
                         { name: "Cerraduras Smart + Instalación", href: "/web/cerraduras-smart", badge: "KITS" },
+                        { name: "Transformadores & Fuentes 12V–24V", href: "/web/transformadores", badge: "10 VAR." },
                         { name: "Mandos & Consolas Gaming", href: "/web/mandos", badge: "NUEVO" },
                         { name: "Encimeras & Hornos", href: "/web/cocinas", badge: "HOGAR" },
                         { name: "Laptops & Computadoras Portátiles", href: "/web/laptops", badge: "PRO" },

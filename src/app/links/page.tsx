@@ -171,6 +171,11 @@ export default function DirectoryLinksPage() {
       category: '🚀 LANDINGS DE PRODUCTOS ESPECIALES & PRESENTACIONES',
       items: [
         {
+          title: 'Transformadores & Fuentes de Poder (10 Variantes Ecuador)',
+          url: '/web/transformadores',
+          desc: 'Catálogo con selector de las 10 variantes más vendidas: 12V 1A a 20A, 5V 2A, 9V 1A, 24V 2A DC y 16.5V AC 40VA.',
+        },
+        {
           title: 'Campanas Extractoras de Cocina (Todos los Modelos)',
           url: '/web/campanas',
           desc: 'Página de presentación de campanas extractoras de cocina (Isla, Pared y Retráctil).',

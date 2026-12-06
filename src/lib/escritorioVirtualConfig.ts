@@ -22,7 +22,7 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
       'Barreras Vehiculares',
       'Cerraduras Smart y Accesos',
       'Cerraduras Inteligentes',
-      'Seguridad LC',
+      'Transformadores',
     ],
   },
   {
@@ -50,7 +50,7 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
     contact: '093 942 2033',
     conditions:
       'IMOU, EZVIZ, kits NVR IP66 y alarmas. Confirmar disco duro incluido o adicional antes de facturar.',
-    dbCategories: ['Cámaras de Seguridad', 'Accesorios CCTV y Soportes', 'Alarmas'],
+    dbCategories: ['Cámaras de Seguridad', 'Accesorios CCTV y Soportes', 'Alarmas', 'Transformadores'],
   },
   {
     code: '04_Celulares_y_Tablets',

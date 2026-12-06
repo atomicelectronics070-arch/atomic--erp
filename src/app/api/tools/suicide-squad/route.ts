@@ -22,7 +22,7 @@ const SQUADS_CONFIG = [
             "Cámaras de Seguridad",
             "Accesorios CCTV y Soportes",
             "Alarmas",
-            "Seguridad LC"
+            "Transformadores"
         ],
         mission: "Prevenir asaltos e intrusiones antes de que sucedan en Ecuador mediante disuasión activa con luces, sirenas y visión a color 24/7.",
         viralHook: "Seguridad Activa vs Pasiva: 'Tu cámara vieja solo sirve para ver cómo te robaron. Esta cámara los saca corriendo.'",
@@ -295,6 +295,26 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
             name: "Cercos Eléctricos, Botones de Pánico & Controles",
             keywords: ["cerco", "cerca electrica", "cerca eléctrica", "electrificador", "generador de cerca", "panther", "panico", "pánico", "emergencia", "control remoto", "discador", "alambre", "bujia", "bujía", "aislador", "letrero", "ax 65l", "ax65l", "vox 500", "vox500", "ppa", "alarma personal"],
             description: "Electrificadores Linseg Panther / PPA, alarmas comunitarias, botones SOS y controles RF"
+        }
+    ],
+    "transformadores": [
+        {
+            id: "plug-12v-compacto",
+            name: "Adaptadores Plug 12V (1A / 2A / 3A)",
+            keywords: ["12v 1a", "12v 2a", "12v 3a"],
+            description: "Adaptadores enchufe plano Ecuador con plug 5.5x2.1mm para cámaras CCTV, biométricos, routers y DVRs"
+        },
+        {
+            id: "alta-potencia-12v",
+            name: "Fuentes Alta Corriente 12V (5A / 10A / 20A)",
+            keywords: ["12v 5a", "12v 10a", "12v 20a"],
+            description: "Fuentes tipo ladrillo 60W y switching metálicas industriales 120W–240W para proyectos multipunto"
+        },
+        {
+            id: "especiales-voltaje",
+            name: "Voltajes Especiales (5V / 9V / 24V DC y 16.5V AC)",
+            keywords: ["5v 2a", "9v 1a", "24v 2a", "16.5v ac"],
+            description: "Transformadores para TV Box, balanzas, impresoras térmicas POS 24V y centrales de alarma 16.5V AC"
         }
     ],
     // Escuadra 2: Llave Cero
