@@ -4,7 +4,15 @@ const categoryKeywords = {
     'Automatización Inteligente': ['sonoff', 'interruptor inteligente', 'enchufe inteligente', 'rele wifi', 'alexa', 'google home'],
     'Gaming & Consolas': ['gamer', 'silla gamer', 'teclado mecanico', 'mouse gamer', 'auriculares gamer'],
     'Consolas de Video Juegos': ['playstation', 'ps4', 'ps5', 'xbox', 'nintendo switch', 'consola'],
-    'Alarmas': ['sirena', 'panel de alarma', 'sensor de movimiento', 'pir', 'contacto magnetico', 'sensor de humo'],
+    'Alarmas': [
+        'central de alarma', 'panel de alarma', 'kit alarma', 'kit de alarma', 'kit central de alarma',
+        'sirena', 'luz estrobo', 'estroboscopica', 'chicharra',
+        'sensor de movimiento pir', 'sensor pir', 'detector pir', 'movimiento pir', 'sensor de movimiento', 'detector de movimiento',
+        'contacto magnetico', 'sensor magnetico', 'interruptor magnetico', 'puerta o ventana', 'puerta ventana',
+        'sensor de humo', 'detector de humo', 'detector optico', 'detector termico', 'sensor de gas', 'detector de gas',
+        'boton de panico', 'pulsador de alarma', 'estacion manual', 'ruptura de cristal', 'fotobeam',
+        'paradox', 'ax pro', 'ax home', 'axhome', 'cofem', 'mircom', 'linseg', 'panther', 'electrificador', 'cerco electrico'
+    ],
     'Antenas': ['antena', 'ubiquiti', 'mikrotik', 'punto de acceso', 'access point'],
     'Barreras Vehiculares': ['talanquera', 'barrera', 'brazo vehicular', 'motor corredizo', 'motor abatible'],
     'Accesorios CCTV y Soportes': ['balun', 'soporte para camara', 'soporte camara', 'soporte ptz', 'soporte de pared', 'conector bnc', 'conector dc', 'probador', 'tester cctv', 'eliminador', 'cable cctv', 'cable coaxial', 'panel solar para camara', 'caja de paso', 'caja estanca'],
@@ -24,6 +32,22 @@ const categoryKeywords = {
     'TECNOLOGIA RESIDENCIAL': ['televisor', 'smart tv', 'licuadora', 'plancha', 'electrodomestico']
 };
 
+const ALARM_EXCLUSION_PATTERNS = [
+    /\baspirador/i, /\bsoplador/i, /\bespiral/i, /\binspiron\b/i, /\baspire\b/i,
+    /\bpiramide\b/i, /\bpirámide\b/i, /\brespiraci/i, /\bcalefactor/i,
+    /\bbombillo\b/i, /\breflector\b/i, /\bluminaria\b/i, /\bcamara\b/i, /\bcámara\b/i,
+    /\bnvr\b/i, /\bdvr\b/i, /\bvideoportero\b/i, /\bcerradura\b/i
+];
+
+function matchesKeyword(nameLower, keyword) {
+    const kw = keyword.toLowerCase();
+    if (kw.length <= 3 || /^[a-z0-9]{2,4}$/.test(kw)) {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(nameLower);
+    }
+    return nameLower.includes(kw);
+}
+
 /**
  * Classifies a product name into one of the provided categories.
  * @param {string} productName - The name of the product
@@ -36,7 +60,10 @@ function classifyProduct(productName, dbCategories) {
 
     // 1. Try to match by keywords
     for (const [catName, keywords] of Object.entries(categoryKeywords)) {
-        if (keywords.some(keyword => nameLower.includes(keyword.toLowerCase()))) {
+        if (catName === 'Alarmas' && ALARM_EXCLUSION_PATTERNS.some(rx => rx.test(nameLower))) {
+            continue;
+        }
+        if (keywords.some(keyword => matchesKeyword(nameLower, keyword))) {
             const matchedCat = dbCategories.find(c => c.name === catName);
             if (matchedCat) return matchedCat.id;
         }

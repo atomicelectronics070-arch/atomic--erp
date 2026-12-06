@@ -252,10 +252,44 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
         { id: "probadores-dummies", name: "Probadores / Testers CCTV, Joysticks & Dummies", keywords: ["probador", "tester", "joystick", "teclado", "decoder", "falsa", "simulada", "dummy", "tarjeta usb", "extension"], description: "Monitores probadores 4K de campo, controladores PTZ y cámaras disuasivas" }
     ],
     "alarmas": [
-        { id: "sensores", name: "Sensores de Movimiento & Magnéticos", keywords: ["sensor", "pir", "magnetico", "magnético", "detector"], description: "Detección de apertura de puertas y presencia de intrusos" },
-        { id: "sirenas", name: "Sirenas de Alta Potencia & Estrobos", keywords: ["sirena", "bocina", "estrobo", "luz"], description: "Disuasión auditiva y luminosa de alto impacto sonoro" },
-        { id: "centrales", name: "Centrales de Alarma & Paneles", keywords: ["panel", "central", "kit alarma", "dsc"], description: "Cerebros de control con comunicación GSM y celular" },
-        { id: "panico", name: "Botones de Pánico & Controles", keywords: ["panico", "pánico", "pulsador", "control"], description: "Activación inmediata ante emergencias y asaltos" }
+        {
+            id: "centrales-paneles",
+            name: "Centrales, Paneles & Kits de Alarma",
+            keywords: ["central de alarma", "central de monitoreo", "central algoritm", "central algorítm", "central compacta", "central convencional", "central digital", "central rubi", "central quartz", "spectra central", "magellan central", "digiplex evo", "panel de alarma", "kit alarma", "kit de alarma", "kit de central", "kit central", "kit seguridad", "sistema de seguridad", "sp4000", "sp5500", "mg5050", "evohd", "ds-pha", "ds-pwa", "ds-pa201", "shome-2000", "shome-2100", "shome-2400", "hub inteligente", "alarma gsm", "alarma sirena", "electrificador", "generador de cerca"],
+            excludeKeywords: ["para shome-", "bateria para panel", "batería para panel", "modulo ", "módulo ", "pulsador", "kit para conexion", "kit para conexión", "kit convertidor"],
+            description: "Centrales Paradox, Hikvision AX PRO / Hybrid, Cofem, kits Wi-Fi/GSM y electrificadores"
+        },
+        {
+            id: "sirenas-estrobos",
+            name: "Sirenas, Cajas de Sirena, Estrobos & Perifoneo",
+            keywords: ["sirena", "caja de sirena", "estrobo", "estrobosc", "chicharra", "campana", "parlante para alarma", "luz led roja", "luz led ambar", "luz led ámbar", "perifoneo"],
+            description: "Sirenas de alta potencia, cajas metálicas de sirena, luces estroboscópicas y perifoneo"
+        },
+        {
+            id: "sensores-movimiento",
+            name: "Sensores PIR, Magnéticos, Impacto & Fotobeams",
+            keywords: ["sensor de movimiento", "sensor movimiento", "sensor pir", "detector de movimiento", "det. de mov", "magnetico", "magnético", "puerta o ventana", "puerta ventana", "ruptura de cristal", "impacto", "fotobeam", "vibracion", "vibración", "inundacion", "inundación"],
+            excludeKeywords: ["aspiradora", "espiral", "inspiron", "piramide", "pirámide", "respiracion"],
+            description: "Detectores infrarrojos antimascotas, contactos magnéticos, fotobeams y ruptura de cristal"
+        },
+        {
+            id: "incendio-humo-gas",
+            name: "Detectores de Humo, Calor, Gas & Incendio",
+            keywords: ["humo", "gas", "monoxido", "monóxido", "termico", "térmico", "incendio", "fotoelectrico", "fotoeléctrico", "optico", "óptico", "estacion manual", "estación manual", "zocalo", "zócalo", "base para detector", "bucle", "a50", "c50", "mix-"],
+            description: "Detectores de humo/calor/gas, estaciones manuales, zócalos y módulos direccionables"
+        },
+        {
+            id: "teclados-modulos",
+            name: "Teclados, Expansores, Comunicadores & Baterías",
+            keywords: ["teclado", "expansor", "expansora", "comunicador", "receptor", "repetidor", "modulo", "módulo", "convertidor", "interface", "cable de comunicacion", "transformador", "caja de alarma", "fuente", "bateria", "batería", "ip150", "pcs2", "rtx3", "zx8", "tm70", "tm50", "k10", "k32", "k64", "k65"],
+            description: "Teclados LCD/Touch, expansores de zona, comunicadores IP/4G, gabinetes y baterías 12V/6V"
+        },
+        {
+            id: "cercos-panico",
+            name: "Cercos Eléctricos, Botones de Pánico & Controles",
+            keywords: ["cerco", "cerca electrica", "cerca eléctrica", "electrificador", "generador de cerca", "panther", "panico", "pánico", "emergencia", "control remoto", "discador", "alambre", "bujia", "bujía", "aislador", "letrero", "ax 65l", "ax65l", "vox 500", "vox500", "ppa", "alarma personal"],
+            description: "Electrificadores Linseg Panther / PPA, alarmas comunitarias, botones SOS y controles RF"
+        }
     ],
     // Escuadra 2: Llave Cero
     "control de acceso": [
