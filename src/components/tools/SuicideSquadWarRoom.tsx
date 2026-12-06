@@ -397,6 +397,7 @@ export default function SuicideSquadWarRoom() {
     const [totalProductsCount, setTotalProductsCount] = useState(0)
     const [productPage, setProductPage] = useState(1)
     const [productTotalPages, setProductTotalPages] = useState(1)
+    const [productLimit, setProductLimit] = useState<number>(50)
 
     // Copy alert
     const [copiedKey, setCopiedKey] = useState<string | null>(null)
@@ -631,7 +632,7 @@ export default function SuicideSquadWarRoom() {
         setExplorerLevel(3)
         setExplorerOpen(true)
         fetchSubcategories(targetCat)
-        fetchProducts(targetCat, initialAllSub, "", "price_asc", 1, squad.id)
+        fetchProducts(targetCat, initialAllSub, "", "price_asc", 1, squad.id, productLimit)
     }
 
     const handleOpenSquadCategories = (squad: SquadData) => {
@@ -659,7 +660,7 @@ export default function SuicideSquadWarRoom() {
         setProductSearch("")
         setProductSort("price_asc")
         setProductPage(1)
-        fetchProducts(selectedCategory || "", sub, "", "price_asc", 1)
+        fetchProducts(selectedCategory || "", sub, "", "price_asc", 1, undefined, productLimit)
     }
 
     const fetchProducts = async (
@@ -668,7 +669,8 @@ export default function SuicideSquadWarRoom() {
         query: string = "",
         sort: string = "price_asc",
         pageNum: number = 1,
-        overrideSquadId?: string
+        overrideSquadId?: string,
+        limitNum: number = productLimit
     ) => {
         setProductsLoading(true)
         try {
@@ -680,7 +682,7 @@ export default function SuicideSquadWarRoom() {
             const squadParam = effSquadId ? `&squadId=${effSquadId}` : ""
             const catParam = categoryName ? `&categoryName=${encodeURIComponent(categoryName)}` : ""
 
-            const url = `/api/tools/suicide-squad?action=products${catParam}${squadParam}${subIdParam}${kwParam}&query=${encodeURIComponent(query)}&sortBy=${sort}&page=${pageNum}&limit=48`
+            const url = `/api/tools/suicide-squad?action=products${catParam}${squadParam}${subIdParam}${kwParam}&query=${encodeURIComponent(query)}&sortBy=${sort}&page=${pageNum}&limit=${limitNum}`
             const res = await fetch(url)
             const data = await res.json()
             if (data.success) {
@@ -698,11 +700,11 @@ export default function SuicideSquadWarRoom() {
     useEffect(() => {
         if (!explorerOpen || explorerLevel !== 3 || !selectedCategory) return
         const timer = setTimeout(() => {
-            fetchProducts(selectedCategory, selectedSubcategory, productSearch, productSort, productPage)
+            fetchProducts(selectedCategory, selectedSubcategory, productSearch, productSort, productPage, undefined, productLimit)
         }, 220)
         return () => clearTimeout(timer)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [productSearch, productSort, productPage])
+    }, [productSearch, productSort, productPage, productLimit])
 
     const handleNavigateBack = () => {
         if (explorerLevel === 3) {
@@ -2448,28 +2450,53 @@ export default function SuicideSquadWarRoom() {
                                                 )}
                                             </div>
 
-                                            {productTotalPages > 1 && (
-                                                <div className="flex items-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        disabled={productPage <= 1 || productsLoading}
-                                                        onClick={() => setProductPage((prev) => Math.max(1, prev - 1))}
-                                                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
+                                            <div className="flex items-center gap-2 ml-auto">
+                                                <div className="flex items-center gap-1.5">
+                                                    <label htmlFor="warroom-page-limit" className="text-[11px] text-slate-400 hidden sm:inline">
+                                                        Mostrar:
+                                                    </label>
+                                                    <select
+                                                        id="warroom-page-limit"
+                                                        value={productLimit}
+                                                        disabled={productsLoading}
+                                                        onChange={(e) => {
+                                                            const nextLimit = Number(e.target.value)
+                                                            setProductPage(1)
+                                                            setProductLimit(nextLimit)
+                                                        }}
+                                                        title="Cantidad de productos por página (elige 1000 para ver sin paginar)"
+                                                        className="bg-slate-900 border border-slate-700/80 hover:border-emerald-400/70 rounded-xl px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-emerald-400 disabled:opacity-50 cursor-pointer transition-colors"
                                                     >
-                                                        <ArrowLeft size={13} />
-                                                        <span>Anterior</span>
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        disabled={productPage >= productTotalPages || productsLoading}
-                                                        onClick={() => setProductPage((prev) => Math.min(productTotalPages, prev + 1))}
-                                                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
-                                                    >
-                                                        <span>Siguiente</span>
-                                                        <ArrowRight size={13} />
-                                                    </button>
+                                                        <option value={10}>10</option>
+                                                        <option value={50}>50</option>
+                                                        <option value={100}>100</option>
+                                                        <option value={1000}>1000</option>
+                                                    </select>
                                                 </div>
-                                            )}
+
+                                                {productTotalPages > 1 && (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            disabled={productPage <= 1 || productsLoading}
+                                                            onClick={() => setProductPage((prev) => Math.max(1, prev - 1))}
+                                                            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
+                                                        >
+                                                            <ArrowLeft size={13} />
+                                                            <span>Anterior</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={productPage >= productTotalPages || productsLoading}
+                                                            onClick={() => setProductPage((prev) => Math.min(productTotalPages, prev + 1))}
+                                                            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
+                                                        >
+                                                            <span>Siguiente</span>
+                                                            <ArrowRight size={13} />
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
                                         </div>
                                     )}
                                 </>
