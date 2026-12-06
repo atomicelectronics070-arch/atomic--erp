@@ -51,7 +51,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
   const [selectedPs4Config, setSelectedPs4Config] = useState<number>(3)
 
   // Live Catalog Filter & Search State
-  const [catalogFilter, setCatalogFilter] = useState<'all' | 'ps5' | 'ps4' | 'controls' | 'audio'>('all')
+  const [catalogFilter, setCatalogFilter] = useState<'all' | 'consolas' | 'ps5' | 'ps4' | 'controls'>('all')
   const [catalogSearch, setCatalogSearch] = useState('')
 
   const getProductImage = (imagesStr?: string | null, productName?: string) => {
@@ -62,12 +62,15 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
         if (Array.isArray(arr) && arr.length > 0) img = arr[0]
       } catch (e) {}
     }
-    // Fix broken Amazon image link for DualShock 4
-    if (img && img.includes('_AC_UF1000') && !img.includes('.jpg')) {
-      img = 'https://m.media-amazon.com/images/I/71d9U+F5lbL._AC_UF1000,1000_QL80_.jpg'
+    if (productName) {
+      const nl = productName.toLowerCase()
+      if (nl.includes('dualsense') && nl.includes('midnight')) return '/images/gaming/dualsense-negro.jpg'
+      if (nl.includes('dualsense') && nl.includes('blanco')) return '/images/gaming/dualsense-blanco.jpg'
+      if (nl.includes('dualshock')) return '/images/gaming/dualshock4-negro.jpg'
+      if ((nl.includes('ps5') || nl.includes('playstation 5')) && nl.includes('digital')) return '/images/gaming/ps5-slim-digital-caja.jpg'
+      if ((nl.includes('ps5') || nl.includes('playstation 5')) && nl.includes('disco')) return '/images/gaming/ps5-slim-disco-caja.jpg'
     }
-    // Only use God of War photo if it's explicitly an actual PS4 console
-    if ((!img || img === '/images/gaming/ps4-slim-1tb-god-of-war.jpg') && productName && /ps4|playstation 4/i.test(productName)) {
+    if ((!img || img === '/images/gaming/ps4-slim-1tb-god-of-war.jpg') && productName && /ps4|playstation 4/i.test(productName) && !/mando|control|dual/i.test(productName)) {
       return '/images/gaming/ps4-slim-1tb-god-of-war.jpg'
     }
     if (!img) return '/images/gaming/placeholder-gaming.svg'
@@ -79,17 +82,18 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
       const text = `${p.name} ${p.description || ''} ${p.sku || ''}`.toLowerCase()
       if (catalogSearch && !text.includes(catalogSearch.toLowerCase())) return false
       const nameLower = (p.name || '').toLowerCase()
+      const isController = nameLower.includes('mando') || nameLower.includes('control') || nameLower.includes('dualsense') || nameLower.includes('dualshock') || nameLower.includes('portal')
+      if (catalogFilter === 'consolas') {
+        return !isController && (nameLower.includes('playstation') || nameLower.includes('ps4') || nameLower.includes('ps5') || nameLower.includes('pandora'))
+      }
       if (catalogFilter === 'ps5') {
-        return (nameLower.includes('playstation 5') || nameLower.includes('ps5 slim') || nameLower.includes('ps5 pro') || nameLower.includes('ps5 1tb') || nameLower.includes('portal')) && !nameLower.includes('headset') && !nameLower.includes('audifono') && !nameLower.includes('ssd') && !nameLower.includes('volante')
+        return !isController && (nameLower.includes('playstation 5') || nameLower.includes('ps5'))
       }
       if (catalogFilter === 'ps4') {
-        return (nameLower.includes('playstation 4') || nameLower.includes('ps4 slim') || nameLower.includes('ps4 pro') || nameLower.includes('ps4 1tb') || nameLower.includes('pandora')) && !nameLower.includes('headset') && !nameLower.includes('audifono') && !nameLower.includes('volante') && !nameLower.includes('joystick') && !nameLower.includes('dualshock')
+        return !isController && (nameLower.includes('playstation 4') || nameLower.includes('ps4') || nameLower.includes('pandora'))
       }
       if (catalogFilter === 'controls') {
-        return nameLower.includes('mando') || nameLower.includes('control') || nameLower.includes('dualsense') || nameLower.includes('dualshock') || nameLower.includes('volante') || nameLower.includes('joystick') || nameLower.includes('racing wheel')
-      }
-      if (catalogFilter === 'audio') {
-        return nameLower.includes('headset') || nameLower.includes('audifono') || nameLower.includes('audífono') || nameLower.includes('turtle') || nameLower.includes('ssd') || nameLower.includes('memoria')
+        return isController
       }
       return true
     })
@@ -175,6 +179,100 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
   ]
 
   const activeConfig = PS4_CONFIGS.find(c => c.id === selectedPs4Config) || PS4_CONFIGS[2]
+
+  const PS5_SLIM_VARIANTS = [
+    {
+      sku: "PS5-SLIM-DIGITAL-NUEVA",
+      edition: "Edición Digital • Nueva en Caja Kit Sony",
+      conditionBadge: "NUEVA EN CAJA • BAJO PEDIDO",
+      isOpenBox: false,
+      price: 1050.00,
+      image: "/images/gaming/ps5-slim-digital-caja.jpg",
+      shortNote: "Solo consola nueva en caja kit oficial de Sony. Controles adicionales y juegos se adquieren aparte.",
+      includes: [
+        "Consola PlayStation 5 Slim Edición Digital (Nueva Sellada)",
+        "Caja Kit oficial Sony con cables originales de fábrica",
+        "Traída bajo pedido directo con respaldo ATOMIC",
+        "Controles adicionales y juegos físicos/digitales se cotizan aparte"
+      ],
+      whatsappText: "Hola ATOMIC Gaming! Me interesa la PlayStation 5 Slim EDICIÓN DIGITAL NUEVA en caja kit de Sony (solo consola) por $1,050 USD bajo pedido. ¿Cómo coordinamos?"
+    },
+    {
+      sku: "PS5-SLIM-DISCO-NUEVA",
+      edition: "Edición con Disco • Nueva en Caja Kit Sony",
+      conditionBadge: "NUEVA EN CAJA • BAJO PEDIDO",
+      isOpenBox: false,
+      price: 1100.00,
+      image: "/images/gaming/ps5-slim-disco-caja.jpg",
+      shortNote: "Solo consola nueva en caja kit oficial de Sony con lector Blu-ray. Controles adicionales y juegos aparte.",
+      includes: [
+        "Consola PlayStation 5 Slim con Lector de Disco (Nueva Sellada)",
+        "Caja Kit oficial Sony con lector Ultra HD Blu-ray integrado",
+        "Traída bajo pedido directo con respaldo ATOMIC",
+        "Controles adicionales y juegos se adquieren aparte"
+      ],
+      whatsappText: "Hola ATOMIC Gaming! Me interesa la PlayStation 5 Slim EDICIÓN CON DISCO NUEVA en caja kit de Sony (solo consola) por $1,100 USD bajo pedido. ¿Cómo coordinamos?"
+    },
+    {
+      sku: "PS5-SLIM-DIGITAL-OPENBOX",
+      edition: "Edición Digital • Open Box Certificada",
+      conditionBadge: "OPEN BOX • BÚSQUEDA + GARANTÍAS",
+      isOpenBox: true,
+      price: 910.00,
+      image: "/images/gaming/ps5-slim-digital-caja.jpg",
+      shortNote: "Bajo nuestra modalidad de búsqueda certificada ATOMIC con garantías incluidas. Controles extra y juegos aparte.",
+      includes: [
+        "Consola PS5 Slim Digital Open Box seleccionada minuciosamente",
+        "Revisión técnica, control térmico y pruebas completas de laboratorio",
+        "2 Años de Garantía Certificada por escrito ATOMIC",
+        "Traída bajo pedido • Controles adicionales y juegos aparte"
+      ],
+      whatsappText: "Hola ATOMIC Gaming! Me interesa la PlayStation 5 Slim EDICIÓN DIGITAL OPEN BOX por $910 USD con sus garantías bajo pedido. ¿Cómo iniciamos la búsqueda?"
+    },
+    {
+      sku: "PS5-SLIM-DISCO-OPENBOX",
+      edition: "Edición con Disco • Open Box Certificada",
+      conditionBadge: "OPEN BOX • BÚSQUEDA + GARANTÍAS",
+      isOpenBox: true,
+      price: 1010.00,
+      image: "/images/gaming/ps5-slim-disco-caja.jpg",
+      shortNote: "Bajo nuestra modalidad de búsqueda certificada ATOMIC con lector y garantías incluidas. Controles extra y juegos aparte.",
+      includes: [
+        "Consola PS5 Slim con Lector de Disco Open Box seleccionada",
+        "Lector Blu-ray verificado, control térmico y pruebas de carga",
+        "2 Años de Garantía Certificada por escrito ATOMIC",
+        "Traída bajo pedido • Controles adicionales y juegos aparte"
+      ],
+      whatsappText: "Hola ATOMIC Gaming! Me interesa la PlayStation 5 Slim EDICIÓN CON DISCO OPEN BOX por $1,010 USD con sus garantías bajo pedido. ¿Cómo iniciamos la búsqueda?"
+    }
+  ]
+
+  const CONTROLES_APARTE = [
+    {
+      id: "ctl-dualsense-wht",
+      sku: "CTL-PS5-DUALSENSE-WHT",
+      name: "Control DualSense™ PS5 (Blanco Original)",
+      platform: "Producto Separado • PlayStation 5",
+      price: 80.00,
+      image: "/images/gaming/dualsense-blanco.jpg"
+    },
+    {
+      id: "ctl-dualsense-blk",
+      sku: "CTL-PS5-DUALSENSE-BLK",
+      name: "Control DualSense™ PS5 (Midnight Black)",
+      platform: "Producto Separado • PlayStation 5",
+      price: 80.00,
+      image: "/images/gaming/dualsense-negro.jpg"
+    },
+    {
+      id: "ctl-dualshock4-blk",
+      sku: "CTL-PS4-DUALSHOCK4-BLK",
+      name: "Control DUALSHOCK®4 PS4 (Jet Black)",
+      platform: "Producto Separado • PlayStation 4",
+      price: 35.00,
+      image: "/images/gaming/dualshock4-negro.jpg"
+    }
+  ]
 
   // Sold consoles with real locations & coordinates
   const SOLD_CONSOLES_MAP: SoldConsolePin[] = [
@@ -433,16 +531,19 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
 
           {/* Direct Nav Links to Sections */}
           <div className="hidden lg:flex items-center gap-2 font-mono text-xs">
+            <a href="#seccion-ps5" className="px-3 py-1.5 rounded-lg bg-white text-slate-950 font-black hover:bg-slate-200 transition-colors flex items-center gap-1.5 shadow-sm">
+              <span>PS5 Slim ($910–$1,100)</span>
+            </a>
             <a href="#seccion-disponibles" className="px-3 py-1.5 rounded-lg bg-blue-900/40 border border-blue-500/40 text-blue-300 hover:text-white transition-colors flex items-center gap-1.5 shadow-sm">
               <Gamepad2 size={13} className="text-yellow-400" />
-              <span>En Stock ({filteredCatalog.length})</span>
+              <span>Catálogo ({filteredCatalog.length})</span>
             </a>
             <a href="#mapa-consolas-vendidas" className="px-3 py-1.5 rounded-lg bg-blue-950/60 border border-blue-500/40 text-blue-300 hover:text-white transition-colors flex items-center gap-1.5">
               <MapPin size={13} className="text-red-400" />
-              <span>Mapa Consolas Vendidas</span>
+              <span>Mapa Vendidas</span>
             </a>
             <a href="#seccion-blog" className="px-3 py-1.5 rounded-lg text-stone-300 hover:text-white hover:bg-blue-950/40 transition-colors">
-              Blog & YouTube
+              Reseñas
             </a>
           </div>
 
@@ -524,19 +625,19 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
-                href="#seccion-disponibles"
+                href="#seccion-ps4-gow"
                 className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider font-mono shadow-[0_0_30px_rgba(37,99,235,0.4)] transition-all active:scale-95 cursor-pointer"
               >
-                <span>Ver Consola Disponible ($260)</span>
+                <span>PS4 God of War ($260)</span>
                 <ArrowRight size={14} />
               </a>
 
               <a
-                href="#mapa-consolas-vendidas"
-                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#0a162b] hover:bg-[#122344] border border-blue-500/40 text-blue-200 text-xs font-bold uppercase tracking-wider font-mono transition-all"
+                href="#seccion-ps5"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-black text-xs uppercase tracking-wider font-mono shadow-lg transition-all active:scale-95 cursor-pointer"
               >
-                <MapPin size={15} className="text-red-400" />
-                <span>Explorar Mapa de Consolas Vendidas</span>
+                <span>Ver PlayStation 5 Slim ($910–$1,100)</span>
+                <ArrowRight size={14} />
               </a>
             </div>
 
@@ -580,7 +681,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
       {/* ══════════════════════════════════════════════════════════════════════════════
           APARTADO 1: CONSOLAS DISPONIBLES (EN STOCK INMEDIATO)
       ══════════════════════════════════════════════════════════════════════════════ */}
-      <section className="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-blue-950" id="seccion-disponibles">
+      <section className="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-blue-950" id="seccion-ps4-gow">
         
         <div className="max-w-3xl mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider border border-emerald-500/30 mb-2">
@@ -743,7 +844,255 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════════
-          APARTADO: CATÁLOGO EN STOCK DE CONSOLAS, MANDOS & ACCESORIOS DISPONIBLES
+          APARTADO PS5: PLAYSTATION 5 SLIM • TEMA BLANCO & NEGRO (MÁS BLANCO QUE NEGRO)
+      ══════════════════════════════════════════════════════════════════════════════ */}
+      <section className="py-16 px-4 sm:px-8 max-w-7xl mx-auto" id="seccion-ps5">
+        <div className="rounded-[2.25rem] bg-gradient-to-b from-white via-slate-50 to-white text-slate-950 border border-slate-200 shadow-[0_25px_70px_rgba(255,255,255,0.12)] overflow-hidden p-6 sm:p-10 lg:p-12 space-y-10">
+
+          {/* PS5 White & Black Header */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-slate-200 pb-8">
+            <div className="space-y-3 max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 text-white text-[11px] font-mono font-bold uppercase tracking-widest">
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span>PLAYSTATION 5 SLIM • MODALIDAD BAJO PEDIDO &amp; BÚSQUEDA</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950 uppercase leading-[1.06]">
+                PlayStation 5 Slim <br />
+                <span className="text-slate-600">Digital &amp; Con Lector de Disco</span>
+              </h2>
+              <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
+                Aplicamos exactamente la misma modalidad que nos respalda: <strong>traemos tu PS5 bajo pedido</strong>. Puedes elegir entre{" "}
+                <strong>Consola Nueva sellada en caja kit de Sony</strong> (solo consola en caja; controles adicionales y juegos se adquieren aparte) o nuestra{" "}
+                <strong>modalidad Open Box de búsqueda certificada</strong> con revisión térmica/técnica y <strong>2 años de garantía ATOMIC</strong>.
+              </p>
+            </div>
+
+            {/* Clean Contrast Legend */}
+            <div className="grid grid-cols-2 gap-3 shrink-0">
+              <div className="p-3.5 rounded-2xl bg-slate-950 text-white border border-slate-800">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Nuevas en Caja Sony</span>
+                <span className="text-sm font-black block mt-0.5">$1,050 – $1,100</span>
+                <span className="text-[10px] text-slate-300 block mt-0.5">Solo consola · Bajo pedido</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-100 text-slate-950 border-2 border-slate-950">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-600 block">Open Box + Garantías</span>
+                <span className="text-sm font-black block mt-0.5">$910 – $1,010</span>
+                <span className="text-[10px] text-slate-700 block mt-0.5">Búsqueda ATOMIC · 2 Años Gar.</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 4 PS5 Slim Cards Grid (White Studio Theme with Jet Black Details) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {PS5_SLIM_VARIANTS.map((ps5) => {
+              const isAdded = addedItem === ps5.sku;
+              return (
+                <div
+                  key={ps5.sku}
+                  className={`rounded-3xl border-2 p-6 flex flex-col justify-between transition-all duration-300 ${
+                    ps5.isOpenBox
+                      ? "bg-slate-50 border-slate-900 shadow-lg"
+                      : "bg-white border-slate-200 hover:border-slate-950 shadow-md"
+                  }`}
+                >
+                  <div className="space-y-4">
+                    {/* Top Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-wider ${
+                          ps5.isOpenBox
+                            ? "bg-white text-slate-950 border border-slate-950"
+                            : "bg-slate-950 text-white"
+                        }`}
+                      >
+                        {ps5.conditionBadge}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
+                        {ps5.sku}
+                      </span>
+                    </div>
+
+                    {/* Real Box Image on Pure White Canvas */}
+                    <div className="relative aspect-[16/10] w-full rounded-2xl bg-white border border-slate-200 p-3 flex items-center justify-center overflow-hidden">
+                      <img
+                        src={ps5.image}
+                        alt={ps5.edition}
+                        className="w-full h-full object-contain hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+
+                    {/* Title & Note */}
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-black text-slate-950 uppercase leading-tight">
+                        {ps5.edition}
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        {ps5.shortNote}
+                      </p>
+                    </div>
+
+                    {/* Included Bullets */}
+                    <ul className="space-y-1.5 pt-1">
+                      {ps5.includes.map((inc, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-slate-800">
+                          <CheckCircle2 size={14} className="text-slate-950 shrink-0 mt-0.5" />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Price & Actions */}
+                  <div className="pt-5 mt-5 border-t border-slate-200 space-y-3">
+                    <div className="flex items-baseline justify-between">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
+                          {ps5.isOpenBox ? "Modalidad Búsqueda Open Box" : "Solo Consola en Caja Kit Sony"}
+                        </span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-3xl sm:text-4xl font-black font-mono text-slate-950">
+                            ${ps5.price.toLocaleString("en-US")}
+                          </span>
+                          <span className="text-xs font-mono font-bold text-slate-600">USD</span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-950 text-white">
+                        {ps5.isOpenBox ? "2 Años Garantía" : "Bajo Pedido"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addToCart({
+                            id: ps5.sku,
+                            name: ps5.edition,
+                            price: ps5.price,
+                            quantity: 1,
+                            image: ps5.image
+                          });
+                          setAddedItem(ps5.sku);
+                          setTimeout(() => setAddedItem(null), 2500);
+                        }}
+                        className={`py-3 px-3 rounded-xl font-mono font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          isAdded
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-100 hover:bg-slate-200 text-slate-950 border border-slate-300"
+                        }`}
+                      >
+                        <ShoppingCart size={14} />
+                        <span>{isAdded ? "¡Añadida!" : "Al Carrito"}</span>
+                      </button>
+
+                      <a
+                        href={`https://wa.me/${officialPhone}?text=${encodeURIComponent(ps5.whatsappText)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="py-3 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-mono font-black text-xs uppercase flex items-center justify-center gap-1.5 transition-all shadow-md"
+                      >
+                        <Phone size={13} />
+                        <span>Pedir Ahora</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Controles Aparte (Productos Separados) */}
+          <div className="pt-8 border-t border-slate-200 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500 block">
+                  PRODUCTOS SEPARADOS • NO INCLUIDOS COMO ADICIONALES
+                </span>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-950 uppercase">
+                  Controles Oficiales Aparte (PS5 DualSense &amp; PS4 DualShock 4)
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-slate-600">
+                Juegos físicos y digitales también se cotizan por separado
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {CONTROLES_APARTE.map((ctl) => {
+                const ctlAdded = addedItem === ctl.id;
+                return (
+                  <div
+                    key={ctl.id}
+                    className="rounded-2xl bg-white border border-slate-200 hover:border-slate-900 p-4 flex flex-col justify-between gap-3 transition-all shadow-sm"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-20 h-20 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
+                        <img
+                          src={ctl.image}
+                          alt={ctl.name}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[9.5px] font-mono font-bold uppercase text-slate-500 block">
+                          {ctl.platform}
+                        </span>
+                        <h4 className="text-sm font-black text-slate-950 leading-snug">
+                          {ctl.name}
+                        </h4>
+                        <span className="text-lg font-black font-mono text-slate-950 block mt-0.5">
+                          ${ctl.price.toFixed(2)} <span className="text-[10px] text-slate-500">USD</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addToCart({
+                            id: ctl.id,
+                            name: ctl.name,
+                            price: ctl.price,
+                            quantity: 1,
+                            image: ctl.image
+                          });
+                          setAddedItem(ctl.id);
+                          setTimeout(() => setAddedItem(null), 2500);
+                        }}
+                        className={`py-2 px-2 rounded-xl text-[11px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          ctlAdded
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-100 hover:bg-slate-200 text-slate-950 border border-slate-300"
+                        }`}
+                      >
+                        <ShoppingCart size={12} />
+                        <span>{ctlAdded ? "¡Listo!" : "Añadir"}</span>
+                      </button>
+
+                      <a
+                        href={`https://wa.me/${officialPhone}?text=${encodeURIComponent(
+                          `Hola ATOMIC Gaming! Deseo comprar aparte el control: ${ctl.name} ($${ctl.price.toFixed(2)} USD).`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="py-2 px-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-mono font-bold flex items-center justify-center gap-1"
+                      >
+                        <Phone size={11} />
+                        <span>Comprar</span>
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════════════
+          APARTADO: CATÁLOGO EN VIVO (SOLO CONSOLAS & CONTROLES APARTE)
       ══════════════════════════════════════════════════════════════════════════════ */}
       <section className="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-blue-950" id="seccion-disponibles">
         
@@ -752,13 +1101,13 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-mono font-bold uppercase tracking-wider border border-blue-500/30 mb-2">
               <Gamepad2 size={13} className="text-blue-400" />
-              <span>Inventario Certificado en Vivo ({filteredCatalog.length} disponibles)</span>
+              <span>Solo Consolas &amp; Controles Aparte ({filteredCatalog.length} ítems)</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-white uppercase tracking-tight font-sans">
-              Consolas, Mandos & Accesorios en Stock
+              Catálogo Oficial de Consolas &amp; Controles Separados
             </h2>
             <p className="text-stone-400 text-xs sm:text-sm mt-0.5">
-              Todos los equipos se entregan probados, con pasta térmica nueva, garantía de 2 años y despacho inmediato en Quito y a todo el Ecuador.
+              Todas las consolas se entregan verificadas, con garantía de 2 años en equipos Open Box / certificados y despacho a todo el Ecuador. Controles adicionales se adquieren aparte.
             </p>
           </div>
 
@@ -769,7 +1118,7 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
               type="text"
               value={catalogSearch}
               onChange={(e) => setCatalogSearch(e.target.value)}
-              placeholder="Buscar PS5, PS4, DualSense, volante..."
+              placeholder="Buscar PS5, PS4, DualSense..."
               className="w-full bg-[#081020] border border-blue-950 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-blue-500 transition-all"
             />
           </div>
@@ -779,10 +1128,10 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
         <div className="flex flex-wrap items-center gap-2 mb-8">
           {[
             { id: 'all', label: `TODOS (${initialProducts?.length || 0})` },
+            { id: 'consolas', label: 'SOLO CONSOLAS' },
             { id: 'ps5', label: 'PLAYSTATION 5' },
             { id: 'ps4', label: 'PLAYSTATION 4' },
-            { id: 'controls', label: 'MANDOS & VOLANTES' },
-            { id: 'audio', label: 'AUDIO & ACCESORIOS' }
+            { id: 'controls', label: 'CONTROLES APARTE' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -815,12 +1164,13 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredCatalog.map((prod) => {
               const imgUrl = getProductImage(prod.images, prod.name);
+              const isWhiteStudioBg = imgUrl.includes('ps5-slim') || imgUrl.includes('dualsense') || imgUrl.includes('dualshock');
               const waBuyMsg = encodeURIComponent(
                 `Hola ATOMIC Gaming! Deseo comprar/consultar disponibilidad de:\n` +
                 `🎮 *Producto:* ${prod.name}\n` +
                 `💵 *Precio:* $${Number(prod.price).toFixed(2)} USD\n` +
-                `🛡️ *Garantía:* 2 Años Certificada ATOMIC\n` +
-                `¿Tienen entrega inmediata en mi ciudad?`
+                `🛡️ *Garantía:* Certificada ATOMIC\n` +
+                `¿Tienen entrega o pedido disponible en mi ciudad?`
               );
               return (
                 <div
@@ -834,12 +1184,14 @@ export default function AtomicGamingClient({ initialProducts }: { initialProduct
                         {prod.provider || "ATOMIC GAMING"}
                       </span>
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full font-bold">
-                        ✓ 2 Años Garantía
+                        ✓ Garantía ATOMIC
                       </span>
                     </div>
 
                     {/* Image */}
-                    <div className="relative aspect-video w-full rounded-2xl bg-black border border-slate-800/80 p-4 flex items-center justify-center overflow-hidden mb-4 group-hover:border-blue-900 transition-colors">
+                    <div className={`relative aspect-video w-full rounded-2xl border p-3 flex items-center justify-center overflow-hidden mb-4 transition-colors ${
+                      isWhiteStudioBg ? 'bg-white border-slate-200' : 'bg-black border-slate-800/80 group-hover:border-blue-900'
+                    }`}>
                       <img
                         src={imgUrl}
                         alt={prod.name}
