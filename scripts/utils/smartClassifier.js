@@ -7,7 +7,7 @@ const categoryKeywords = {
     'Alarmas': ['sirena', 'panel de alarma', 'sensor de movimiento', 'pir', 'contacto magnetico', 'sensor de humo'],
     'Antenas': ['antena', 'ubiquiti', 'mikrotik', 'punto de acceso', 'access point'],
     'Barreras Vehiculares': ['talanquera', 'barrera', 'brazo vehicular', 'motor corredizo', 'motor abatible'],
-    'Camaras de Seguridad': ['camara', 'dvr', 'nvr', 'cctv', 'ptz', 'dahua', 'hikvision', 'ezviz', 'imou', 'balun'],
+    'Cámaras de Seguridad': ['camara', 'dvr', 'nvr', 'cctv', 'ptz', 'dahua', 'hikvision', 'ezviz', 'imou', 'balun'],
     'Repuestos de Laptop': ['bateria laptop', 'teclado laptop', 'pantalla laptop', 'cargador laptop', 'flex'],
     'Celulares Tablets y Computacion': ['celular', 'smartphone', 'iphone', 'tablet', 'ipad', 'laptop', 'computadora', 'ram', 'ssd', 'disco duro', 'monitor', 'impresora', 'flash', 'pendrive', 'micro sd', 'funda', 'mica', 'cable usb', 'cargador pared'],
     'Energia': ['ups', 'generador', 'bateria 12v', 'bateria gel', 'inversor', 'panel solar', 'motobomba', 'regulador', 'transformador', 'fuente de poder', 'power bank'],

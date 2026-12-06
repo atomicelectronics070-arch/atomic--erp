@@ -49,9 +49,17 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Videoportero/Portero con precio inferior al mínimo de mercado" }
     }
 
-    // 3. Cámaras de Seguridad / CCTV / DVR / NVR
-    const isCCTV = combined.includes("camara") || combined.includes("cctv") || combined.includes("dvr") || combined.includes("nvr") || combined.includes("colorvu")
-    if (isCCTV && price < 18) {
+    // 3. Cámaras de Seguridad / CCTV / DVR / NVR (only fix broken/corrupted <=$5 hardware prices; keep valid accessories/dummies/SD cards/cables)
+    const isCctvAccessoryOrSensor =
+        combined.includes("balun") || combined.includes("cable") || combined.includes("conector") ||
+        combined.includes("fuente") || combined.includes("transformador") || combined.includes("eliminador") ||
+        combined.includes("soporte") || combined.includes("caja") || combined.includes("pila") ||
+        combined.includes("micro sd") || combined.includes("microsd") || combined.includes("tarjeta") ||
+        combined.includes("simulada") || combined.includes("dummy") || combined.includes("cubre lente") ||
+        combined.includes("estuche") || combined.includes("microfono") || combined.includes("spliter") ||
+        combined.includes("adaptador") || combined.includes("panel solar")
+    const isCCTV = (combined.includes("camara") || combined.includes("cctv") || combined.includes("dvr") || combined.includes("nvr") || combined.includes("colorvu")) && !isCctvAccessoryOrSensor
+    if (isCCTV && price > 0 && price <= 5) {
         let newPrice = 29.90
         if (combined.includes("kit") || combined.includes("8 ch") || combined.includes("16 ch") || combined.includes("4 ch")) {
             newPrice = 189.00
@@ -60,7 +68,7 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         } else if (combined.includes("ip") || combined.includes("4mp") || combined.includes("colorvu")) {
             newPrice = 36.00
         }
-        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Equipo CCTV con precio anómalo inferior a $18" }
+        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Equipo CCTV con precio corrupto <= $5" }
     }
 
     // 4. UPS & Respaldo Eléctrico

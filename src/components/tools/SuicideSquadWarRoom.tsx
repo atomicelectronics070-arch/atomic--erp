@@ -71,6 +71,8 @@ export interface ProductItem {
     publicUrl?: string
     whatsappPitch?: string
     sku?: string | null
+    provider?: string | null
+    keywords?: string | null
     stock: number
     images?: string | null
     specSheetUrl?: string | null
@@ -393,6 +395,8 @@ export default function SuicideSquadWarRoom() {
     const [productSearch, setProductSearch] = useState("")
     const [productSort, setProductSort] = useState<"price_asc" | "price_desc" | "name_asc">("price_asc")
     const [totalProductsCount, setTotalProductsCount] = useState(0)
+    const [productPage, setProductPage] = useState(1)
+    const [productTotalPages, setProductTotalPages] = useState(1)
 
     // Copy alert
     const [copiedKey, setCopiedKey] = useState<string | null>(null)
@@ -607,22 +611,31 @@ export default function SuicideSquadWarRoom() {
         handleSaveAssignments(updated)
     }
 
-    // ── 3. HIERARCHICAL EXPLORER LOGIC (NIVELES 1, 2 Y 3) ──
-    const handleOpenCategoryDirectly = (squad: SquadData, categoryName: string) => {
+    // ── 3. HIERARCHICAL EXPLORER LOGIC (OPEN FIRST LIST IMMEDIATELY ON CLICK) ──
+    const handleOpenCategoryDirectly = (squad: SquadData, categoryName?: string) => {
+        const targetCat = categoryName || squad.categories[0] || ""
+        const detail = squad.categoryDetails?.find(c => c.name.toLowerCase() === targetCat.toLowerCase())
+        const initialAllSub: SubcategoryItem = {
+            id: "all",
+            name: `Todos los Modelos (${detail?.count ?? squad.productCount})`,
+            count: detail?.count ?? squad.productCount,
+            keywords: [],
+            isAll: true
+        }
         setActiveSquad(squad)
-        setSelectedCategory(categoryName)
-        setSelectedSubcategory(null)
-        setExplorerLevel(2)
+        setSelectedCategory(targetCat)
+        setSelectedSubcategory(initialAllSub)
+        setProductSearch("")
+        setProductSort("price_asc")
+        setProductPage(1)
+        setExplorerLevel(3)
         setExplorerOpen(true)
-        fetchSubcategories(categoryName)
+        fetchSubcategories(targetCat)
+        fetchProducts(targetCat, initialAllSub, "", "price_asc", 1, squad.id)
     }
 
     const handleOpenSquadCategories = (squad: SquadData) => {
-        setActiveSquad(squad)
-        setSelectedCategory(null)
-        setSelectedSubcategory(null)
-        setExplorerLevel(1)
-        setExplorerOpen(true)
+        handleOpenCategoryDirectly(squad, squad.categories[0])
     }
 
     const fetchSubcategories = async (categoryName: string) => {
@@ -645,24 +658,35 @@ export default function SuicideSquadWarRoom() {
         setExplorerLevel(3)
         setProductSearch("")
         setProductSort("price_asc")
-        fetchProducts(selectedCategory || "", sub, "", "price_asc")
+        setProductPage(1)
+        fetchProducts(selectedCategory || "", sub, "", "price_asc", 1)
     }
 
-    const fetchProducts = async (categoryName: string, sub: SubcategoryItem | null, query: string = "", sort: string = "price_asc") => {
+    const fetchProducts = async (
+        categoryName: string,
+        sub: SubcategoryItem | null,
+        query: string = "",
+        sort: string = "price_asc",
+        pageNum: number = 1,
+        overrideSquadId?: string
+    ) => {
         setProductsLoading(true)
         try {
+            const subIdParam = sub && sub.id ? `&subId=${encodeURIComponent(sub.id)}` : ""
             const kwParam = sub && !sub.isAll && sub.keywords && sub.keywords.length > 0
                 ? `&keywords=${encodeURIComponent(sub.keywords.join(','))}`
                 : ""
-            const squadParam = activeSquad ? `&squadId=${activeSquad.id}` : ""
+            const effSquadId = overrideSquadId || activeSquad?.id
+            const squadParam = effSquadId ? `&squadId=${effSquadId}` : ""
             const catParam = categoryName ? `&categoryName=${encodeURIComponent(categoryName)}` : ""
 
-            const url = `/api/tools/suicide-squad?action=products${catParam}${squadParam}${kwParam}&query=${encodeURIComponent(query)}&sortBy=${sort}&limit=100`
+            const url = `/api/tools/suicide-squad?action=products${catParam}${squadParam}${subIdParam}${kwParam}&query=${encodeURIComponent(query)}&sortBy=${sort}&page=${pageNum}&limit=48`
             const res = await fetch(url)
             const data = await res.json()
             if (data.success) {
                 setProductsList(data.products || [])
                 setTotalProductsCount(data.total || 0)
+                setProductTotalPages(data.totalPages || 1)
             }
         } catch (e) {
             console.error("Error fetching products:", e)
@@ -670,6 +694,15 @@ export default function SuicideSquadWarRoom() {
             setProductsLoading(false)
         }
     }
+
+    useEffect(() => {
+        if (!explorerOpen || explorerLevel !== 3 || !selectedCategory) return
+        const timer = setTimeout(() => {
+            fetchProducts(selectedCategory, selectedSubcategory, productSearch, productSort, productPage)
+        }, 220)
+        return () => clearTimeout(timer)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [productSearch, productSort, productPage])
 
     const handleNavigateBack = () => {
         if (explorerLevel === 3) {
@@ -944,7 +977,9 @@ export default function SuicideSquadWarRoom() {
                                 return (
                                     <div
                                         key={squad.id}
-                                        className={`rounded-3xl bg-[#080d22]/95 border-2 ${style.border} ${style.borderHover} ${style.cardGlow} p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 relative group hover:-translate-y-1`}
+                                        onClick={() => handleOpenSquadCategories(squad)}
+                                        className={`rounded-3xl bg-[#080d22]/95 border-2 ${style.border} ${style.borderHover} ${style.cardGlow} p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 relative group hover:-translate-y-1 cursor-pointer`}
+                                        title={`Clic para abrir el primer listado de ${squad.name}`}
                                     >
                                         {/* Card Top: Code, Priority, Viral Gauge */}
                                         <div className="space-y-4">
@@ -981,14 +1016,14 @@ export default function SuicideSquadWarRoom() {
                                                 </p>
                                             </div>
 
-                                            {/* ── BOTONES DE CADA CATEGORÍA (NIVEL 1) ── */}
+                                            {/* ── BOTONES DE CADA CATEGORÍA ── */}
                                             <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2.5">
                                                 <div className="flex items-center justify-between text-[11px] font-mono">
                                                     <span className="flex items-center gap-1.5 font-bold text-cyan-300">
                                                         <FolderTree size={13} />
                                                         Líneas de la Escuadra ({squad.categories.length})
                                                     </span>
-                                                    <span className="text-[10px] text-slate-400">Clic para abrir</span>
+                                                    <span className="text-[10px] text-slate-400">Clic para ver listado</span>
                                                 </div>
                                                 
                                                 <div className="flex flex-wrap gap-1.5">
@@ -1000,9 +1035,12 @@ export default function SuicideSquadWarRoom() {
                                                             <div key={catName} className="inline-flex items-center rounded-xl bg-slate-900 border border-slate-700/80 hover:border-cyan-400 transition-all shadow-sm">
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => handleOpenCategoryDirectly(squad, catName)}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation()
+                                                                        handleOpenCategoryDirectly(squad, catName)
+                                                                    }}
                                                                     className="group/cat flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono text-slate-200 hover:text-white transition-all cursor-pointer active:scale-95"
-                                                                    title={`Explorar subcategorías de ${catName}`}
+                                                                    title={`Abrir listado de ${catName}`}
                                                                 >
                                                                     <span className="font-semibold">{catName}</span>
                                                                     {count > 0 && (
@@ -1016,6 +1054,7 @@ export default function SuicideSquadWarRoom() {
                                                                     href={`/bienvenida/categoria/${landingSlug}`}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
+                                                                    onClick={(e) => e.stopPropagation()}
                                                                     className="p-1.5 pr-2 text-slate-400 hover:text-cyan-300 border-l border-slate-800 transition-colors"
                                                                     title={`Abrir Landing de Bienvenida de ${catName}`}
                                                                 >
@@ -1036,7 +1075,10 @@ export default function SuicideSquadWarRoom() {
                                                     </span>
                                                     <button
                                                         type="button"
-                                                        onClick={() => copyToClipboard(squad.viralHook, `hook-${squad.id}`)}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            copyToClipboard(squad.viralHook, `hook-${squad.id}`)
+                                                        }}
                                                         className="text-amber-400 hover:text-white transition-colors cursor-pointer p-0.5"
                                                         title="Copiar gancho al portapapeles"
                                                     >
@@ -1049,7 +1091,10 @@ export default function SuicideSquadWarRoom() {
                                             </div>
 
                                             {/* Assigned Operatives */}
-                                            <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2.5">
+                                            <div
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2.5 cursor-default"
+                                            >
                                                 <div className="flex items-center justify-between text-[11px] font-mono">
                                                     <span className="font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                                                         <Users size={13} className="text-cyan-400" />
@@ -1057,7 +1102,10 @@ export default function SuicideSquadWarRoom() {
                                                     </span>
                                                     <button
                                                         type="button"
-                                                        onClick={() => setAssigningSquadId(squad.id)}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            setAssigningSquadId(squad.id)
+                                                        }}
                                                         className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg border flex items-center gap-1 transition-all cursor-pointer ${style.badgeBg} ${style.badgeText} hover:scale-105`}
                                                     >
                                                         <UserPlus size={12} />
@@ -1091,7 +1139,10 @@ export default function SuicideSquadWarRoom() {
                                                                     </span>
                                                                     <button
                                                                         type="button"
-                                                                        onClick={() => handleRemoveMember(squad.id, m.id)}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation()
+                                                                            handleRemoveMember(squad.id, m.id)
+                                                                        }}
                                                                         className="p-1 rounded text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
                                                                         title="Remover miembro"
                                                                     >
@@ -1132,6 +1183,7 @@ export default function SuicideSquadWarRoom() {
                                                 href={`/bienvenida/categoria/${getCategoryLandingSlug(squad.categories[0] || '', squad.id)}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
+                                                onClick={(e) => e.stopPropagation()}
                                                 className="w-full py-2 px-3 rounded-2xl bg-cyan-950/40 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm group/landing"
                                             >
                                                 <Sparkles size={13} className="text-cyan-400 group-hover/landing:animate-spin" />
@@ -1142,7 +1194,10 @@ export default function SuicideSquadWarRoom() {
                                             <div className="flex gap-2.5">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setSelectedSquadForPlaybook(squad)}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        setSelectedSquadForPlaybook(squad)
+                                                    }}
                                                     className="flex-1 py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
                                                 >
                                                     <FileText size={14} className="text-cyan-400" />
@@ -1151,7 +1206,10 @@ export default function SuicideSquadWarRoom() {
 
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleOpenSquadCategories(squad)}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        handleOpenSquadCategories(squad)
+                                                    }}
                                                     className={`flex-1 py-2.5 px-3 rounded-2xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 ${style.btnPrimary}`}
                                                 >
                                                     <Eye size={14} />
@@ -2112,15 +2170,96 @@ export default function SuicideSquadWarRoom() {
                             {/* ── VISTA NIVEL 3: PRODUCTOS CON PVP PÚBLICO Y ACCIONES ── */}
                             {explorerLevel === 3 && (
                                 <>
+                                    {/* Quick Line Switcher + Subfamily Filter Pills */}
+                                    <div className="pt-3 pb-1 space-y-2 shrink-0 border-b border-slate-800/70">
+                                        {activeSquad.categories.length > 0 && (
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-1">
+                                                        Líneas:
+                                                    </span>
+                                                    {activeSquad.categories.map((catName) => {
+                                                        const detail = activeSquad.categoryDetails?.find(c => c.name.toLowerCase() === catName.toLowerCase())
+                                                        const isActiveCat = selectedCategory?.toLowerCase() === catName.toLowerCase()
+                                                        return (
+                                                            <button
+                                                                key={catName}
+                                                                type="button"
+                                                                onClick={() => handleOpenCategoryDirectly(activeSquad, catName)}
+                                                                className={`px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer border ${
+                                                                    isActiveCat
+                                                                        ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/60 shadow-sm"
+                                                                        : "bg-slate-900/90 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700"
+                                                                }`}
+                                                            >
+                                                                {catName}{typeof detail?.count === "number" ? ` (${detail.count})` : ""}
+                                                            </button>
+                                                        )
+                                                    })}
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setExplorerLevel(2)}
+                                                    className="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-[11px] font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                                    title="Ver subfamilias en tarjetas"
+                                                >
+                                                    <Layers size={12} className="text-emerald-400" />
+                                                    <span>Subfamilias</span>
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {(subcategoriesLoading || subcategoriesList.length > 0) && (
+                                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
+                                                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 shrink-0 mr-0.5">
+                                                    División:
+                                                </span>
+                                                {subcategoriesLoading && subcategoriesList.length === 0 ? (
+                                                    <span className="text-[11px] font-mono text-slate-500">Cargando divisiones...</span>
+                                                ) : (
+                                                    subcategoriesList.map((sub) => {
+                                                        const isSelected = selectedSubcategory?.id === sub.id || (!selectedSubcategory && sub.isAll)
+                                                        const isWifiDivision = sub.id === "interior-exterior-wifi" || sub.name.toLowerCase().includes("100% wi-fi")
+                                                        return (
+                                                            <button
+                                                                key={sub.id}
+                                                                type="button"
+                                                                onClick={() => handleSelectSubcategory(sub)}
+                                                                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
+                                                                    isSelected
+                                                                        ? isWifiDivision
+                                                                            ? "bg-cyan-500/25 text-cyan-200 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
+                                                                            : "bg-emerald-500/20 text-emerald-200 border-emerald-400/70"
+                                                                        : isWifiDivision
+                                                                            ? "bg-cyan-950/60 text-cyan-300 border-cyan-500/40 hover:border-cyan-400"
+                                                                            : "bg-slate-950 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700"
+                                                                }`}
+                                                                title={sub.description || sub.name}
+                                                            >
+                                                                {isWifiDivision && <Sparkles size={11} className="text-cyan-300" />}
+                                                                <span>{sub.name}</span>
+                                                                <span className="opacity-75">({sub.count})</span>
+                                                            </button>
+                                                        )
+                                                    })
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+
                                     {/* Search & Sort Filter Bar */}
-                                    <div className="py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                                    <div className="py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
                                         <div className="relative flex-1 min-w-[240px]">
                                             <Search size={15} className="absolute left-3.5 top-3 text-slate-400" />
                                             <input
                                                 type="text"
                                                 value={productSearch}
-                                                onChange={(e) => setProductSearch(e.target.value)}
-                                                placeholder={`Buscar por nombre, SKU o marca en ${selectedSubcategory?.name || 'subcategoría'}...`}
+                                                onChange={(e) => {
+                                                    setProductPage(1)
+                                                    setProductSearch(e.target.value)
+                                                }}
+                                                placeholder={`Buscar por nombre, SKU, proveedor o marca en ${selectedSubcategory?.name || selectedCategory || 'catálogo'}...`}
                                                 className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400 font-mono"
                                             />
                                         </div>
@@ -2129,7 +2268,10 @@ export default function SuicideSquadWarRoom() {
                                             <span className="text-xs font-mono text-slate-400 hidden sm:inline">Ordenar:</span>
                                             <select
                                                 value={productSort}
-                                                onChange={(e) => setProductSort(e.target.value as any)}
+                                                onChange={(e) => {
+                                                    setProductPage(1)
+                                                    setProductSort(e.target.value as any)
+                                                }}
                                                 className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400"
                                             >
                                                 <option value="price_asc">Menor PVP ($ → $$$)</option>
@@ -2196,16 +2338,28 @@ export default function SuicideSquadWarRoom() {
                                                                     </span>
                                                                 </div>
 
-                                                                {/* Title & SKU */}
+                                                                {/* Title, SKU & Provider */}
                                                                 <div>
                                                                     <h4 className="text-xs font-bold text-white line-clamp-2 leading-snug group-hover:text-emerald-300 transition-colors" title={p.name}>
                                                                         {p.name}
                                                                     </h4>
-                                                                    {p.sku && (
-                                                                        <span className="text-[10px] font-mono text-slate-500 block mt-1">
-                                                                            REF/SKU: {p.sku}
-                                                                        </span>
-                                                                    )}
+                                                                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                                                        {p.sku && (
+                                                                            <span className="text-[10px] font-mono text-slate-400">
+                                                                                REF/SKU: {p.sku}
+                                                                            </span>
+                                                                        )}
+                                                                        {p.provider && (
+                                                                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-slate-300">
+                                                                                Prov: {p.provider}
+                                                                            </span>
+                                                                        )}
+                                                                        {(p.provider === "ATOMIC Oficial" || p.keywords?.toLowerCase().includes("landing")) && (
+                                                                            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">
+                                                                                Landing Oficial
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
                                                                 </div>
 
                                                                 {/* PVP Público Highlighted Box */}
@@ -2280,6 +2434,44 @@ export default function SuicideSquadWarRoom() {
                                             </div>
                                         )}
                                     </div>
+
+                                    {/* Pagination Footer */}
+                                    {totalProductsCount > 0 && (
+                                        <div className="shrink-0 pt-2.5 mt-1 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+                                            <div>
+                                                Mostrando <span className="text-white font-bold">{productsList.length}</span> de{" "}
+                                                <span className="text-emerald-400 font-bold">{totalProductsCount}</span> modelos
+                                                {productTotalPages > 1 && (
+                                                    <span className="ml-2 text-slate-500">
+                                                        (Página {productPage} de {productTotalPages})
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {productTotalPages > 1 && (
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        disabled={productPage <= 1 || productsLoading}
+                                                        onClick={() => setProductPage((prev) => Math.max(1, prev - 1))}
+                                                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
+                                                    >
+                                                        <ArrowLeft size={13} />
+                                                        <span>Anterior</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={productPage >= productTotalPages || productsLoading}
+                                                        onClick={() => setProductPage((prev) => Math.min(productTotalPages, prev + 1))}
+                                                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700/80 flex items-center gap-1 transition-colors cursor-pointer"
+                                                    >
+                                                        <span>Siguiente</span>
+                                                        <ArrowRight size={13} />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </>
                             )}
 

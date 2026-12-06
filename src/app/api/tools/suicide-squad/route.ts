@@ -20,7 +20,6 @@ const SQUADS_CONFIG = [
         colorTheme: "rose" as const,
         categories: [
             "Cámaras de Seguridad",
-            "Camaras de Seguridad",
             "Alarmas",
             "Seguridad LC"
         ],
@@ -184,11 +183,11 @@ const SQUADS_CONFIG = [
     }
 ]
 
-// Taxonomy rules for Subcategory drilldown
 export interface SubcategoryRule {
     id: string
     name: string
     keywords: string[]
+    excludeKeywords?: string[]
     description: string
 }
 
@@ -196,15 +195,51 @@ function normalizeStr(text: string) {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
 }
 
+function buildSubcategoryFilterClause(keywords: string[], excludeKeywords?: string[]) {
+    const clauses: any[] = []
+    if (keywords.length > 0) {
+        clauses.push({
+            OR: keywords.flatMap(kw => [
+                { name: { contains: kw, mode: "insensitive" as const } },
+                { keywords: { contains: kw, mode: "insensitive" as const } }
+            ])
+        })
+    }
+    if (excludeKeywords && excludeKeywords.length > 0) {
+        clauses.push({
+            NOT: {
+                OR: excludeKeywords.map(ek => ({
+                    name: { contains: ek, mode: "insensitive" as const }
+                }))
+            }
+        })
+    }
+    return clauses
+}
+
+const WIFI_EXCLUDE_ACCESSORIES = [
+    "cable", "balun", "conector", "fuente", "transformador", "eliminador",
+    "soporte", "caja metal", "joystick", "switch", "enrolador", "lectora",
+    "detector", "teclado", "pila", "cubre lente", "estuche", "microfono",
+    "spliter", "panel solar para", "cinta led", "drone", "gopro", "insta 360",
+    "dji action", "instax", "boroscopio", "dispensador"
+]
+
 const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
     // Escuadra 1: Guardián Urbano
     "camaras de seguridad": [
-        { id: "tubo-bala", name: "Cámaras Tubo / Bala Exterior", keywords: ["bala", "tubo", "exterior"], description: "Para fachadas, postes y exteriores resistentes a lluvia IP67" },
-        { id: "domo", name: "Cámaras Domo Interior / Techo", keywords: ["domo", "interior"], description: "Diseño discreto para cielo raso en oficinas y salas" },
-        { id: "wifi-ptz", name: "Cámaras Wi-Fi & Robóticas PTZ 360°", keywords: ["wifi", "wi-fi", "ptz", "bombilla", "robotica", "robótica", "inalambrica", "inalámbrica"], description: "Conexión a celular sin cables, seguimiento inteligente y rotación" },
-        { id: "nvr-dvr", name: "Grabadores NVR, DVR & Almacenamiento", keywords: ["nvr", "dvr", "xvr", "grabador", "hdd"], description: "Sistemas de grabación continua 24/7 y servidores de video" },
-        { id: "kits-accesorios", name: "Kits CCTV & Accesorios de Conexión", keywords: ["balun", "conector", "cable", "rack", "gabinete", "soporte", "kit", "probador"], description: "Baluns pasivos, conectores de corriente, cables siameses y racks" },
-        { id: "especiales", name: "Cámaras Especiales & Ojo de Pez", keywords: ["ojo de pez", "fisheye", "termica", "térmica", "antivand", "antiband"], description: "Monitoreo panorámico 360° y lentes antivandálicos reforzados" }
+        {
+            id: "interior-exterior-wifi",
+            name: "Interior y Exterior 100% Wi-Fi",
+            keywords: ["Interior y Exterior 100% Wi-Fi", "100% WiFi", "wifi", "wi-fi", "ezviz", "imou", "tapo", "v380", "icam", "bombilla"],
+            excludeKeywords: WIFI_EXCLUDE_ACCESSORIES,
+            description: "Cámaras inalámbricas hogar y exterior (incluye los modelos oficiales de Landing Hogar & Exterior sin alterar landings)"
+        },
+        { id: "tubo-bala", name: "Cámaras Tubo / Bala Exterior", keywords: ["bala", "tubo", "exterior", "ip67", "ip66"], description: "Para fachadas, postes y exteriores resistentes a lluvia" },
+        { id: "domo", name: "Cámaras Domo Interior / Techo", keywords: ["domo", "turret", "interior"], description: "Diseño discreto para cielo raso en oficinas, locales y salas" },
+        { id: "nvr-dvr", name: "Grabadores NVR, DVR & Kits CCTV", keywords: ["nvr", "dvr", "xvr", "grabador", "combo", "kit cctv", "kit de"], description: "Sistemas de grabación continua 24/7, kits multicanal y servidores de video" },
+        { id: "kits-accesorios", name: "Cables, Baluns, Fuentes & Soportes", keywords: ["balun", "conector", "cable", "rack", "gabinete", "soporte", "probador", "fuente", "transformador", "eliminador", "pila", "switch", "panel solar"], description: "Baluns pasivos, conectores DC, fuentes centralizadas, UTP y soportes metálicos" },
+        { id: "especiales", name: "PTZ, Speed Dome, Térmicas, ANPR & Espía", keywords: ["ptz", "speed dome", "tandemvu", "termica", "térmica", "ojo de pez", "fisheye", "antivand", "antiband", "anpr", "espia", "espía", "webcam", "conference", "rally", "meetup"], description: "Domos motorizados 32X, térmicas bi-espectro, ocultas y videoconferencia" }
     ],
     "alarmas": [
         { id: "sensores", name: "Sensores de Movimiento & Magnéticos", keywords: ["sensor", "pir", "magnetico", "magnético", "detector"], description: "Detección de apertura de puertas y presencia de intrusos" },
@@ -384,9 +419,7 @@ export async function GET(req: Request) {
                         isDeleted: false,
                         isActive: true,
                         category: { name: { equals: categoryName, mode: "insensitive" } },
-                        OR: rule.keywords.map(kw => ({
-                            name: { contains: kw, mode: "insensitive" }
-                        }))
+                        AND: buildSubcategoryFilterClause(rule.keywords, rule.excludeKeywords)
                     }
                 })
 
@@ -430,11 +463,12 @@ export async function GET(req: Request) {
         if (action === "products") {
             const squadId = searchParams.get("squadId")
             const categoryName = (searchParams.get("categoryName") || "").trim()
+            const subId = (searchParams.get("subId") || "").trim()
             const subcategoryKeywords = (searchParams.get("keywords") || "").trim()
             const query = (searchParams.get("query") || "").trim()
             const sortBy = searchParams.get("sortBy") || "price_asc" // price_asc, price_desc, name_asc
-            const page = parseInt(searchParams.get("page") || "1", 10)
-            const limit = parseInt(searchParams.get("limit") || "40", 10)
+            const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10))
+            const limit = Math.min(200, Math.max(1, parseInt(searchParams.get("limit") || "48", 10)))
 
             const whereClause: any = {
                 isDeleted: false,
@@ -449,17 +483,23 @@ export async function GET(req: Request) {
                 whereClause.category = { name: { in: squadConfig.categories } }
             }
 
-            // Subcategory keywords filter
-            if (subcategoryKeywords && subcategoryKeywords !== "all") {
+            // Subcategory filter: prefer exact rule lookup by subId when available
+            const normalizedKey = normalizeStr(categoryName)
+            const matchedRule = subId && subId !== "all"
+                ? (CATEGORY_TAXONOMY[normalizedKey] || []).find(r => r.id === subId)
+                : undefined
+
+            if (matchedRule) {
+                whereClause.AND = [
+                    ...(whereClause.AND || []),
+                    ...buildSubcategoryFilterClause(matchedRule.keywords, matchedRule.excludeKeywords)
+                ]
+            } else if (subcategoryKeywords && subcategoryKeywords !== "all") {
                 const kwArray = subcategoryKeywords.split(",").map(k => k.trim()).filter(Boolean)
                 if (kwArray.length > 0) {
                     whereClause.AND = [
                         ...(whereClause.AND || []),
-                        {
-                            OR: kwArray.map(kw => ({
-                                name: { contains: kw, mode: "insensitive" }
-                            }))
-                        }
+                        ...buildSubcategoryFilterClause(kwArray)
                     ]
                 }
             }
@@ -473,6 +513,7 @@ export async function GET(req: Request) {
                             { name: { contains: query, mode: "insensitive" } },
                             { description: { contains: query, mode: "insensitive" } },
                             { sku: { contains: query, mode: "insensitive" } },
+                            { provider: { contains: query, mode: "insensitive" } },
                             { keywords: { contains: query, mode: "insensitive" } }
                         ]
                     }
@@ -493,6 +534,8 @@ export async function GET(req: Request) {
                     price: true,
                     compareAtPrice: true,
                     sku: true,
+                    provider: true,
+                    keywords: true,
                     stock: true,
                     images: true,
                     specSheetUrl: true,
@@ -505,12 +548,12 @@ export async function GET(req: Request) {
 
             // Format with explicit PVP Público, sanitized prices and fallback images
             const products = rawProducts.map(p => {
-                const categoryName = p.category?.name || ""
-                const priceCheck = sanitizeProductPrice(p.name, p.price, categoryName)
+                const catName = p.category?.name || ""
+                const priceCheck = sanitizeProductPrice(p.name, p.price, catName)
                 const pvp = priceCheck.price
                 const distributorPrice = p.compareAtPrice && p.compareAtPrice > 0 ? p.compareAtPrice : null
                 const publicUrl = `https://atomiccotizador.shop/web/product/${p.id}`
-                const sanitizedImage = sanitizeProductImage(p.name, p.images, categoryName)
+                const sanitizedImage = sanitizeProductImage(p.name, p.images, catName)
 
                 return {
                     ...p,
@@ -529,7 +572,7 @@ export async function GET(req: Request) {
                 products,
                 total,
                 page,
-                totalPages: Math.ceil(total / limit)
+                totalPages: Math.max(1, Math.ceil(total / limit))
             })
         }
 
@@ -561,7 +604,9 @@ export async function GET(req: Request) {
         })
 
         const categoryCountsMap: Record<string, number> = {}
+        let totalProductsInCatalog = 0
         for (const gc of groupCounts) {
+            totalProductsInCatalog += gc._count.id
             if (gc.categoryId && nameById[gc.categoryId]) {
                 categoryCountsMap[nameById[gc.categoryId]] = gc._count.id
             }
@@ -602,7 +647,7 @@ export async function GET(req: Request) {
 
         return NextResponse.json({
             success: true,
-            totalProductsInCatalog: 9736,
+            totalProductsInCatalog,
             squads: squadsWithData,
             systemUsers
         })
