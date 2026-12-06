@@ -71,8 +71,8 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Equipo CCTV con precio corrupto <= $5" }
     }
 
-    // 4. UPS & Respaldo Eléctrico
-    const isUPS = combined.includes("ups") || combined.includes("regulador") || combined.includes("no-break")
+    // 4. UPS & Respaldo Eléctrico (no aplicar a baterías 12V de reemplazo para alarmas/UPS)
+    const isUPS = (combined.includes("ups") || combined.includes("regulador") || combined.includes("no-break")) && !combined.includes("bateria")
     if (isUPS && price < 25) {
         let newPrice = 44.90
         if (combined.includes("online") || combined.includes("rack") || combined.includes("2000va") || combined.includes("3000va")) {
@@ -83,8 +83,8 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         return { price: newPrice, isSanitized: true, originalPrice: price, reason: "UPS/Regulador con precio anómalo" }
     }
 
-    // 5. Energía Solar & Paneles
-    const isSolar = combined.includes("solar") || combined.includes("panel") || combined.includes("inversor")
+    // 5. Energía Solar & Paneles Solares (no confundir "panel de alarma" / "batería para panel")
+    const isSolar = (combined.includes("solar") || combined.includes("panel solar") || combined.includes("inversor")) && !combined.includes("bateria") && !combined.includes("panel de alarma")
     if (isSolar && price < 30) {
         let newPrice = 69.00
         if (combined.includes("kit") || combined.includes("1000 w")) {
