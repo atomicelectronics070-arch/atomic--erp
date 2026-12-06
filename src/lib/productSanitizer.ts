@@ -57,6 +57,7 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         combined.includes("micro sd") || combined.includes("microsd") || combined.includes("tarjeta") ||
         combined.includes("simulada") || combined.includes("dummy") || combined.includes("cubre lente") ||
         combined.includes("estuche") || combined.includes("microfono") || combined.includes("spliter") ||
+        combined.includes("adaptador") || combined.includes("panel solar") || combined.includes("disco duro")
     const isCctvStowaway =
         combined.includes("tubo led") || combined.includes("tubo de abasto") ||
         combined.includes("llave de tubo") || combined.includes("tijera de tubo") ||
