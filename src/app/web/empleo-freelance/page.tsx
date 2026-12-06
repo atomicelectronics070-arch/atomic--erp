@@ -5,13 +5,13 @@ export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 export const metadata: Metadata = {
-  title: "Comunidad 100% Bajo Comisión (15%) | Ecosistema ATOMIC",
+  title: "Programa de Afiliados ATOMIC (15% Comisión • Libre) | Ecosistema ATOMIC",
   description:
-    "Únete a la comunidad 100% bajo comisión del Ecosistema ATOMIC: 15% de comisión, bonos, metas, recompensas y acceso a capacitaciones. Sin especialidad por 30 días.",
+    "Únete al Programa de Afiliados ATOMIC con visión social y amigable: 15% de comisión desde tu primera venta cobrada, sin horarios fijos ni asistencia obligatoria (con RUC y factura).",
   openGraph: {
-    title: "Comunidad 100% Bajo Comisión (15%) | Ecosistema ATOMIC",
+    title: "Programa de Afiliados ATOMIC (15% Comisión) | Ecosistema ATOMIC",
     description:
-      "Publicaciones con asignación de anuncios, prospección de prospectos, asistencia 3 veces/semana y reuniones 2 veces/semana.",
+      "Comparte el catálogo, refiere clientes o cierra ventas a tu propio ritmo desde cualquier ciudad. Cero horarios obligatorios y cobro a 15 días.",
     type: "website",
   },
 }

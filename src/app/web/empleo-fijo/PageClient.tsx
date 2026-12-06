@@ -169,11 +169,11 @@ export default function EmpleoFijoPageClient() {
 
   const whatsappDirectHref = submittedApp
     ? `https://wa.me/593963226319?text=${encodeURIComponent(
-        `Hola Dirección ATOMIC, envié mi Postulación Directa a Empleo Fijo ($450/mes + 20% comisión).\n` +
+        `Hola Dirección ATOMIC, envié mi Postulación Directa a Empleo Fijo ($482/mes SBU + 20% comisión + IESS).\n` +
           `• Nombre: ${submittedApp.fullName}\n` +
           `• WhatsApp: ${submittedApp.phone}\n` +
           `• Ciudad: ${submittedApp.city}\n` +
-          `• Confirmo disponibilidad 9:00 AM–5:00 PM (atraso 10am / salida 4:30pm), mínimo 1–3 llamadas diarias, 4 días asistencia y reuniones, anuncios asignados, 25 contactos/semana y cuota 3 ventas propias + 1 asignado. Código: ${submittedApp.id}`
+          `• Confirmo disponibilidad 9:00 AM–5:00 PM (atraso 10am / salida 4:30pm), roleplay previo, mínimo 1–3 llamadas diarias, 4 días asistencia y reuniones, anuncios asignados, 25 contactos/semana y cuota 3 ventas propias + 1 asignado. Código: ${submittedApp.id}`
       )}`
     : '#';
 
@@ -182,7 +182,7 @@ export default function EmpleoFijoPageClient() {
       <EcosistemaHeader
         currentSlug="empleo-fijo-directo"
         ctaHref="#postulacion-fija"
-        ctaLabel="Postular a $450 Fijo"
+        ctaLabel="Postular a $482 SBU"
         theme="dark"
       />
 
@@ -194,32 +194,33 @@ export default function EmpleoFijoPageClient() {
               <Sparkles size={13} /> Postulación Directa Empleo Fijo · Con Experiencia
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-              <DollarSign size={13} /> $450 USD Fijos / Mes + 20% Comisión + Bonos
+              <DollarSign size={13} /> $482 USD Fijos / Mes (SBU 2026) + IESS + 20% Comisión
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
             Postula a un Empleo Fijo Directo: <br />
-            <span className="text-orange-400">Gana $450 USD/Mes + 20% Comisiones</span>
+            <span className="text-orange-400">Gana $482 USD/Mes (SBU) + 20% Comisiones</span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
             Si ya tienes <strong className="text-white">experiencia comercial y dominas llamadas</strong>, postula directamente como{' '}
             <strong className="text-orange-300">Asesor Fijo</strong> con sueldo base de{' '}
-            <strong className="text-white">$450 USD mensuales</strong> más{' '}
-            <strong className="text-emerald-300">20% de comisión, bonos y reconocimientos</strong>.
+            <strong className="text-white">$482,00 USD mensuales (SBU 2026)</strong>,{' '}
+            <strong className="text-cyan-300">afiliación al IESS desde el día 1</strong> y{' '}
+            <strong className="text-emerald-300">20% de comisión, bonos y reconocimientos</strong> (pre-filtro roleplay en vivo + evaluación a los 7–15 días dentro del período de prueba legal de hasta 90 días).
           </p>
 
           {/* 4 CORE HIGHLIGHTS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
             <div className="rounded-2xl border border-orange-400/35 bg-slate-900/90 p-4 space-y-1">
               <div className="flex items-center justify-between text-xs font-bold text-orange-300">
-                <span>Sueldo + Comisión</span>
+                <span>Sueldo SBU + Comisión</span>
                 <DollarSign size={16} />
               </div>
-              <div className="text-lg font-extrabold text-white">$450 + 20%</div>
+              <div className="text-lg font-extrabold text-white">$482 + 20%</div>
               <p className="text-[11px] text-slate-400">
-                $450 USD fijos al mes + 20% de comisión + bonos y reconocimientos.
+                $482 USD fijos al mes (SBU 2026) + IESS día 1 + 20% comisión y bonos.
               </p>
             </div>
 
@@ -300,7 +301,7 @@ export default function EmpleoFijoPageClient() {
             <AlertTriangle size={24} className="text-rose-400 shrink-0 mt-0.5" />
             <div>
               <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-rose-300">
-                Verificación de Requisitos para Empleo Fijo ($450)
+                Verificación de Requisitos para Empleo Fijo ($482 SBU)
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
                 5 Condiciones Indispensables para Postular
@@ -337,7 +338,7 @@ export default function EmpleoFijoPageClient() {
         >
           <div className="space-y-1">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">
-              Postulación Directa Empleo Fijo ($450 + 20% Com.)
+              Postulación Directa Empleo Fijo ($482 SBU + 20% Com.)
             </span>
             <h2 className="text-xl sm:text-2xl font-bold text-white">
               Confirma Tus Requisitos y Postula Hoy
@@ -486,7 +487,7 @@ export default function EmpleoFijoPageClient() {
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-zinc-950 font-extrabold text-xs uppercase tracking-wider transition cursor-pointer"
                 >
                   <Send size={15} />
-                  <span>{submitting ? 'Enviando...' : 'Enviar Postulación Empleo Fijo ($450)'}</span>
+                  <span>{submitting ? 'Enviando...' : 'Enviar Postulación Empleo Fijo ($482 SBU)'}</span>
                 </button>
               </div>
             </form>

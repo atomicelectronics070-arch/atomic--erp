@@ -120,7 +120,7 @@ export default function EmpleoLandingPage() {
   const [selectedDayDemo, setSelectedDayDemo] = useState<number>(4)
 
   const whatsappEscalonado = buildWhatsappHref(
-    "Hola Ecosistema ATOMIC! Quiero iniciar el Plan Laboral Escalonado ($100 → $200 → $450 + 20% comisión) cumpliendo el período de 30 días de ley + 1 semana de gracia."
+    "Hola Ecosistema ATOMIC! Quiero iniciar el Plan Laboral Escalonado por Jornada ($120,50 → $241 → $482 SBU + 20% comisión + IESS) pasando primero mi pre-filtro roleplay."
   )
 
   return (
@@ -147,20 +147,22 @@ export default function EmpleoLandingPage() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 font-mono text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Área Independiente · Sigue un Plan Laboral Escalonado</span>
+              <span>Área Independiente · Plan Laboral Escalonado por Jornada</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight font-heading">
               Plan Laboral Escalonado & <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-200 to-slate-300">
-                Escalafón de Sueldos Fijos 2026
+                Escalafón SBU 2026 ($120,50 → $482)
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              Apartado dedicado íntegramente al plan escalonado meritocrático: desde la fase inicial de 30 días de ley + 1 semana de gracia hasta los niveles fijos de{" "}
-              <strong className="text-white">$25, $100, $200 y $450 USD</strong> más{" "}
-              <strong className="text-emerald-300">20% de comisión, bonos y reconocimientos</strong>.
+              Progresión formal por horas contratadas sobre el SBU 2026 (USD 482): inicia en jornada parcial de{" "}
+              <strong className="text-white">2 h/día ($120,50)</strong>, escala a{" "}
+              <strong className="text-white">4 h/día ($241,00)</strong> y alcanza jornada completa de{" "}
+              <strong className="text-white">8 h/día ($482,00)</strong> más{" "}
+              <strong className="text-emerald-300">IESS desde el día 1, 20% de comisión y bonos</strong>.
             </p>
           </motion.div>
         </section>
@@ -174,17 +176,20 @@ export default function EmpleoLandingPage() {
               </div>
               <h2 className="text-xl sm:text-3xl font-black text-white leading-snug">
                 También puedes postular directamente a{" "}
-                <span className="text-rose-400">Empleo Fijo $450/mes + 20%</span>
+                <span className="text-rose-400">Empleo Fijo $482/mes (SBU) + 20%</span>
               </h2>
               <p className="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
-                Si prefieres evitar la ruta escalonada y ya dominas las llamadas, el horario de 9:00 AM a 5:00 PM y la cuota de 25 contactos semanales con 3+1 ventas, revisa el apartado independiente de Empleo Fijo Directo. (Recuerda que en todas las áreas aplica el reglamento general de 30 días en la comunidad para beneficios de metas, bonos y comisiones).
+                Si prefieres ingresar directo a jornada completa (9:00 AM a 5:00 PM) y ya dominas las llamadas y la cuota de 25 contactos semanales con 3+1 ventas, revisa el apartado independiente de Empleo Fijo Directo. O si prefieres empezar sin horarios ni sueldo fijo, conoce nuestro{" "}
+                <Link href="/web/empleo-freelance" className="underline text-amber-300 font-bold">
+                  Programa de Afiliados (15%)
+                </Link>.
               </p>
             </div>
             <Link
               href="/web/empleo-fijo"
               className="shrink-0 px-6 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg"
             >
-              <span>Ir a Empleo Fijo $450</span>
+              <span>Ir a Empleo Fijo $482</span>
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -196,13 +201,13 @@ export default function EmpleoLandingPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-6">
               <div>
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300 font-mono text-xs font-semibold uppercase tracking-widest mb-2">
-                  <ShieldCheck size={14} className="text-emerald-400" /> Escalafón Meritocrático Oficial
+                  <ShieldCheck size={14} className="text-emerald-400" /> Escalafón Legal por Jornada (SBU 2026)
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-white font-heading">
                   Niveles del Plan Laboral Escalonado
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-                  Progresión estructurada desde el período obligatorio inicial hasta el sueldo fijo de $450 USD + 20% de comisión, bonos y reconocimientos.
+                  Progresión estructurada por horas diarias con sueldo legal proporcional desde el día 1, IESS y 20% de comisión.
                 </p>
               </div>
 
@@ -221,18 +226,17 @@ export default function EmpleoLandingPage() {
             <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/30 text-amber-200 space-y-2">
               <div className="flex items-center gap-2 font-bold text-amber-400 text-xs sm:text-sm font-mono uppercase tracking-wide">
                 <ShieldCheck size={18} className="text-amber-400 shrink-0" />
-                <span>Período Inicial de Ley (30 Días + 1 Semana de Gracia) vs. Clasificación</span>
+                <span>Pre-Filtro Práctico + Evaluación 7–15 Días (Art. 15 Código del Trabajo)</span>
               </div>
               <div className="text-xs sm:text-sm text-slate-300 space-y-1.5 leading-relaxed">
                 <p>
-                  <strong className="text-amber-300">1. Nuevos Ingresos (30 Días de Ley + 1 Semana de Gracia):</strong> Para quienes ingresan al escalafón aplican primero{" "}
-                  <strong>30 días de ley</strong> y <strong>una semana adicional de gracia para validar compromiso</strong>. Quienes no pertenezcan al menos 30 días a la comunidad en todas las áreas{" "}
-                  <strong className="text-rose-400">no pueden pugnar por ningún beneficio de metas, bonos ni comisiones</strong>.
+                  <strong className="text-amber-300">1. Pre-Filtro Gratuito y Meritocracia:</strong> Antes de firmar contrato realizas una prueba corta simulada (roleplay de llamada en vivo + anuncio de prueba). También puedes demostrar ventas primero en el{" "}
+                  <Link href="/web/empleo-freelance" className="underline text-amber-300 font-semibold">Programa de Afiliados (15%)</Link>.
                 </p>
                 <p>
-                  <strong className="text-amber-300">2. Escala Fija Tras Validar Compromiso:</strong> Superada la etapa inicial de 30 días + semana de gracia, clasificas a los escalafones de sueldo fijo{" "}
-                  <strong>($25 estímulo base, $100 Mes 1, $200 Mes 2 y $450 Mes 3)</strong> más{" "}
-                  <strong>20% de comisión en los planes fijos</strong>, cobrados a los <strong>15 días</strong> (o con <strong>+10% extra</strong> si aguantas el ciclo de 30 días).
+                  <strong className="text-amber-300">2. Período de Prueba Legal (Hasta 90 Días con Evaluación a los 7 y 15 Días):</strong> Al ingresar al escalafón cuentas con{" "}
+                  <strong>sueldo legal proporcional ($120,50 / $241 / $482) e IESS desde el día 1</strong>. En los primeros <strong>7 a 15 días</strong> evaluamos tu cumplimiento; el &gt;80% de metas desbloquea{" "}
+                  <strong>bonos adicionales ($50 / $65)</strong> y el ascenso de jornada. Las comisiones del <strong>20%</strong> se cobran a los <strong>15 días</strong> (o <strong>+10% extra</strong> en ciclo de 30 días).
                 </p>
               </div>
             </div>
@@ -243,21 +247,21 @@ export default function EmpleoLandingPage() {
               <div className="p-5 rounded-2xl bg-[#0e1424] border border-slate-800 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 uppercase tracking-wider block w-fit mb-3">
-                    Etapa 0 • Ley Inicial
+                    Etapa 0 • Pre-Filtro
                   </span>
-                  <h3 className="text-sm font-black text-white leading-snug">Validación 30 Días + Gracia</h3>
+                  <h3 className="text-sm font-black text-white leading-snug">Roleplay & Selección</h3>
                   <div className="my-3 py-2 px-3 rounded-xl bg-black/40 border border-white/5">
-                    <p className="text-base font-black text-slate-300 font-mono">30 Días + 1 Sem.</p>
-                    <p className="text-[10px] text-slate-400 font-mono">Validación de Compromiso</p>
+                    <p className="text-base font-black text-slate-300 font-mono">Evaluación 7–15d</p>
+                    <p className="text-[10px] text-slate-400 font-mono">Prueba Legal Art. 15 CT</p>
                   </div>
                   <ul className="text-xs text-slate-400 space-y-2">
-                    <li>• 30 días de ley en comunidad primero + 1 semana de gracia.</li>
-                    <li>• Timbrado de asistencia y aprendizaje de las 7 actividades.</li>
-                    <li>• Con &lt;30 días aún no se pugna por metas, bonos ni comisiones.</li>
+                    <li>• Roleplay de llamada en vivo y anuncio simulado (sin costo).</li>
+                    <li>• Al firmar ingreso: IESS desde el día 1 y sueldo proporcional.</li>
+                    <li>• Revisión de metas en Día 7 y Día 15 de prueba.</li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-black/30 border border-white/5 text-[11px] text-slate-400">
-                  Paso obligatorio de consolidación antes de cobrar sueldo fijo, bonos o comisiones.
+                  Paso transparente antes de escalar a jornadas mayores.
                 </div>
               </div>
 
@@ -265,21 +269,21 @@ export default function EmpleoLandingPage() {
               <div className="p-5 rounded-2xl bg-[#0c182b] border border-blue-500/40 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 uppercase tracking-wider block w-fit mb-3">
-                    Nivel 1 • Incentivo
+                    Estudiantes • Opcional
                   </span>
-                  <h3 className="text-sm font-black text-white leading-snug">Rendimiento Básico</h3>
+                  <h3 className="text-sm font-black text-white leading-snug">Pasantía Académica</h3>
                   <div className="my-3 py-2 px-3 rounded-xl bg-black/40 border border-blue-500/20">
-                    <p className="text-lg font-black text-blue-300 font-mono">$25.00 USD Fijo</p>
-                    <p className="text-[10px] text-blue-400/80 font-mono">Tras 30 Días + 20% Comis.</p>
+                    <p className="text-lg font-black text-blue-300 font-mono">$160.67 USD/Mes</p>
+                    <p className="text-[10px] text-blue-400/80 font-mono">4–6 h/día + IESS (Máx. 6m)</p>
                   </div>
                   <ul className="text-xs text-slate-300 space-y-2">
-                    <li>• Asistencia &gt;80% y Publicaciones &gt;80%.</li>
-                    <li>• 3 números diarios de empresas con WhatsApp activo y escribirles.</li>
-                    <li>• 3 llamadas semanales (al menos 1 llamada larga).</li>
+                    <li>• Exclusivo para estudiantes con convenio universitario/instituto.</li>
+                    <li>• Estipendio legal (1/3 SBU) + aporte IESS sobre SBU completo.</li>
+                    <li>• Formación práctica en ventas y CRM sin relación laboral.</li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-blue-950/40 border border-blue-500/20 text-[11px] text-blue-200">
-                  Estímulo fijo de $25 USD + 20% comisión + acceso a bonos y reconocimientos.
+                  Vía formativa oficial bajo la Ley de Pasantías del Ecuador.
                 </div>
               </div>
 
@@ -287,21 +291,21 @@ export default function EmpleoLandingPage() {
               <div className="p-5 rounded-2xl bg-[#091b1a] border border-emerald-500/40 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider block w-fit mb-3">
-                    Nivel 2 • Escalón Mes 1
+                    Nivel 1 • Mes 1 (2 h/día)
                   </span>
-                  <h3 className="text-sm font-black text-white leading-snug">Puesto Fijo Junior</h3>
+                  <h3 className="text-sm font-black text-white leading-snug">Jornada Parcial 25%</h3>
                   <div className="my-3 py-2 px-3 rounded-xl bg-black/40 border border-emerald-500/20">
-                    <p className="text-lg font-black text-emerald-300 font-mono">$100.00 USD Fijo</p>
-                    <p className="text-[10px] text-emerald-400/80 font-mono">+ 20% Comis. + Bono $50</p>
+                    <p className="text-lg font-black text-emerald-300 font-mono">$120.50 USD Fijo</p>
+                    <p className="text-[10px] text-emerald-400/80 font-mono">+ 20% Comis. + IESS</p>
                   </div>
                   <ul className="text-xs text-slate-300 space-y-2">
-                    <li>• Cumplimiento &gt;80% de las 7 actividades ordinarias completas.</li>
-                    <li>• 5 números diarios de empresas comprobables + propuesta formal.</li>
-                    <li>• 3 llamadas largas semanales + seguimiento diario.</li>
+                    <li>• 2 horas diarias (10 h/semana) — Sueldo legal 25% del SBU.</li>
+                    <li>• Cumplimiento de 7 actividades y 5 números diarios de empresas.</li>
+                    <li>• &gt;80% efectividad desbloquea bono $50 y ascenso al Mes 2.</li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/20 text-[11px] text-emerald-200">
-                  $100 USD fijos + 20% comisiones + bono $50 por metas y reconocimientos.
+                  $120,50 USD fijos + IESS + 20% comisiones + bono $50 por metas.
                 </div>
               </div>
 
@@ -309,21 +313,21 @@ export default function EmpleoLandingPage() {
               <div className="p-5 rounded-2xl bg-[#141026] border border-purple-500/40 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider block w-fit mb-3">
-                    Nivel 3 • Escalón Mes 2
+                    Nivel 2 • Mes 2 (4 h/día)
                   </span>
-                  <h3 className="text-sm font-black text-white leading-snug">Puesto Fijo Intermedio</h3>
+                  <h3 className="text-sm font-black text-white leading-snug">Jornada Parcial 50%</h3>
                   <div className="my-3 py-2 px-3 rounded-xl bg-black/40 border border-purple-500/20">
-                    <p className="text-lg font-black text-purple-300 font-mono">$200.00 USD Fijo</p>
+                    <p className="text-lg font-black text-purple-300 font-mono">$241.00 USD Fijo</p>
                     <p className="text-[10px] text-purple-400/80 font-mono">+ 20% Comis. + Bono $65</p>
                   </div>
                   <ul className="text-xs text-slate-300 space-y-2">
-                    <li>• 7 números diarios comprobables + seguimiento continuo.</li>
-                    <li>• 5 llamadas semanales (1 diaria de negociación).</li>
+                    <li>• 4 horas diarias (20 h/semana) — Sueldo legal 50% del SBU.</li>
+                    <li>• 7 números diarios comprobables + 5 llamadas semanales.</li>
                     <li>• <strong className="text-purple-300">Cerrar al menos 1 venta en el mes.</strong></li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-purple-950/40 border border-purple-500/20 text-[11px] text-purple-200">
-                  $200 USD fijos + 20% comisión + bono $65 + prioridad en leads.
+                  $241,00 USD fijos + IESS + 20% comisión + bono $65 + leads.
                 </div>
               </div>
 
@@ -331,21 +335,21 @@ export default function EmpleoLandingPage() {
               <div className="p-5 rounded-2xl bg-[#1c0f18] border-2 border-rose-500/60 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40 uppercase tracking-wider block w-fit mb-3">
-                    Nivel 4 • Escalón Mes 3
+                    Nivel 3 • Mes 3 (8 h/día)
                   </span>
-                  <h3 className="text-sm font-black text-white leading-snug">Puesto Fijo de Planta</h3>
+                  <h3 className="text-sm font-black text-white leading-snug">Puesto Fijo Completo</h3>
                   <div className="my-3 py-2 px-3 rounded-xl bg-black/40 border border-rose-500/30">
-                    <p className="text-lg font-black text-rose-300 font-mono">$450.00 USD Fijo</p>
-                    <p className="text-[10px] text-rose-400/80 font-mono">+ 20% Comis. + Bonos</p>
+                    <p className="text-lg font-black text-rose-300 font-mono">$482.00 USD Fijo</p>
+                    <p className="text-[10px] text-rose-400/80 font-mono">SBU 2026 + 20% Comis.</p>
                   </div>
                   <ul className="text-xs text-slate-300 space-y-2">
-                    <li>• Jornada 9:00 AM – 5:00 PM con PC + celular.</li>
+                    <li>• Jornada 9:00 AM – 5:00 PM (40 h/semana) con PC + celular.</li>
                     <li>• Mínimo 1–3 llamadas diarias + 25 contactos alto valor/sem.</li>
                     <li>• <strong className="text-rose-300">Meta semanal 3 propias + 1 asignada.</strong></li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-rose-950/50 border border-rose-500/30 text-[11px] text-rose-200 font-medium">
-                  $450 USD fijos + 20% comisión + bonos y reconocimientos formales.
+                  $482,00 USD fijos (SBU) + IESS + 20% comisión + bonos formales.
                 </div>
               </div>
             </div>
@@ -550,7 +554,7 @@ export default function EmpleoLandingPage() {
                 <Calendar size={16} className="text-cyan-400 shrink-0" />
                 <span>
                   <strong className="text-white">Día {selectedDayDemo} seleccionado:</strong> Sube tus evidencias en{" "}
-                  <code className="text-cyan-300">/dashboard/asistencia</code> para acumular los 30 días de ley y validar tu escalón.
+                  <code className="text-cyan-300">/dashboard/asistencia</code> para tu evaluación de desempeño (Día 7 y Día 15) y ascenso de jornada.
                 </span>
               </div>
               <a
@@ -577,9 +581,9 @@ export default function EmpleoLandingPage() {
               </p>
               <div className="space-y-2.5">
                 {[
-                  "Escalafón estructurado ($25 / $100 → $200 → $450) con criterios objetivos.",
-                  "20% de comisión directa en planes fijos + bonos y reconocimientos.",
-                  "Cobro de comisiones a los 15 días tras el período inicial de 30 días + 1 semana de gracia.",
+                  "Escalafón legal por jornada ($120,50 → $241 → $482 SBU) + IESS desde el día 1.",
+                  "20% de comisión directa en planes laborales + bonos y reconocimientos.",
+                  "Cobro de comisiones a los 15 días de su validación (+10% extra en ciclo de 30 días).",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300">
                     <Check size={15} className="text-emerald-400 shrink-0" />
@@ -597,7 +601,7 @@ export default function EmpleoLandingPage() {
                 Comienza Tu Plan Escalonado Hoy
               </h3>
               <p className="text-xs text-slate-300 max-w-md mx-auto">
-                Crea tu usuario en la plataforma y valida tus primeros 30 días de ley + 1 semana de gracia para escalar hacia sueldos fijos, 20% de comisión y bonos.
+                Crea tu usuario en la plataforma, agenda tu roleplay de ingreso y escala progresivamente hacia sueldos fijos ($482 SBU), 20% de comisión y bonos.
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <Link

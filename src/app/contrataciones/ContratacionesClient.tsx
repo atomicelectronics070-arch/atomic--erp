@@ -104,16 +104,16 @@ export default function ContratacionesClient() {
 Explora nuestra presentación oficial y elige el área independiente acorde a tu perfil:
 https://atomiccotizador.shop/contrataciones
 
-1) Comunidad 100% Bajo Comisión (15% comisión + bonos/metas/capacitaciones; sin especialidad 30 días):
+1) Programa de Afiliados ATOMIC (15% comisión • 100% libre sin horarios, RUC y factura):
 https://atomiccotizador.shop/web/empleo-freelance
 
-2) Sigue un Plan Laboral Escalonado ($100 → $200 → $450 + 20% comisión):
+2) Sigue un Plan Laboral Escalonado por Jornada ($120,50 → $241 → $482 SBU + 20% comisión + IESS):
 https://atomiccotizador.shop/web/empleo
 
-3) Postula a Empleo Fijo Directo ($450/mes + 20% comisión, 9h-17h):
+3) Postula a Empleo Fijo Directo ($482/mes SBU + 20% comisión + IESS, 9h-17h):
 https://atomiccotizador.shop/web/empleo-fijo
 
-4) Técnicos Asociados (Red +100 especialistas en el país):
+4) Técnicos Asociados (Red +100 especialistas en el país, por obra/proyecto):
 https://atomiccotizador.shop/web/tecnicos-asociados
 
 5) Academia ATOMIC — Dos Apartados Independientes:
@@ -121,11 +121,11 @@ https://atomiccotizador.shop/web/tecnicos-asociados
    • Sesiones Gratis Abiertas: https://atomiccotizador.shop/web/academy/sesiones-gratis
    • Vista General: https://atomiccotizador.shop/web/academy
 
-Reglas generales de todo el ecosistema:
-• Quienes no pertenezcan al menos 30 días en todas las áreas no pueden pugnar por metas, bonos ni comisiones.
-• Para nuevos: 30 días de ley primero + 1 semana de gracia para validar compromiso.
-• Cobro de comisiones en todos los casos a los 15 días.
-• Si aguantas una comisión a un ciclo de 30 días: +10% más de beneficio porcentual sobre tus comisiones.`
+Reglas generales del ecosistema:
+• Afiliados y Técnicos operan sin horarios ni asistencia obligatoria (cobran contra factura desde su primera venta/obra).
+• Plan Escalonado y Empleo Fijo incluyen sueldo SBU proporcional/completo + IESS desde el día 1, pre-filtro roleplay y evaluación a los 7–15 días (período de prueba legal hasta 90 días, Art. 15 CT).
+• Cobro de comisiones en todos los casos a los 15 días de su validación y cobro efectivo.
+• Si aguantas una comisión a un ciclo de 30 días: +10% más de beneficio porcentual adicional.`
 
   const handleCopy = () => {
     navigator.clipboard.writeText(plantillaInformativa)
@@ -171,7 +171,7 @@ Reglas generales de todo el ecosistema:
               className="px-6 py-3 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 font-bold text-xs sm:text-sm transition-all flex items-center gap-2"
             >
               <ShieldCheck size={15} className="text-amber-700" />
-              <span>Condiciones Universales (30 Días / 15 Días / +10%)</span>
+              <span>Condiciones Universales (IESS Día 1 / 15 Días / +10%)</span>
             </a>
           </div>
         </div>
@@ -415,23 +415,23 @@ Reglas generales de todo el ecosistema:
                   <th className="py-3.5 px-4 border-r border-slate-800">Área Independiente</th>
                   <th className="py-3.5 px-4 border-r border-slate-800">Comisión / Sueldo</th>
                   <th className="py-3.5 px-4 border-r border-slate-800">Requisitos Clave</th>
-                  <th className="py-3.5 px-4 border-r border-slate-800">Regla 30d / Cobro 15d</th>
+                  <th className="py-3.5 px-4 border-r border-slate-800">Régimen Legal / Cobro</th>
                   <th className="py-3.5 px-4 text-center">Acceso</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-slate-800">
                 <tr>
                   <td className="py-3.5 px-4 font-black text-amber-900 border-r border-slate-200">
-                    1. Comunidad 100% Bajo Comisión
+                    1. Programa de Afiliados ATOMIC
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    <strong>15% comisión</strong> + bonos, metas, recompensas y capacitaciones
+                    <strong>15% comisión</strong> desde venta #1 (+10% en ciclo 30d)
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Publicaciones plan c/ anuncios asignados, extraer prospectos y escribir, ≥3 asistencias/sem, ≥2 reuniones/sem, sin especialidad 30 días
+                    100% libre: sin horarios, sin asistencia obligatoria ni reuniones obligatorias. RUC y factura electrónica
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    30 días comunidad + 1 sem. gracia · Cobro 15 días · +10% en ciclo 30 días
+                    Civil/Comercial (RUC) · Cobro a 15 días de venta cobrada
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <Link href="/web/empleo-freelance" className="text-blue-600 font-bold hover:underline">
@@ -441,16 +441,16 @@ Reglas generales de todo el ecosistema:
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-black text-cyan-900 border-r border-slate-200">
-                    2. Plan Laboral Escalonado
+                    2. Plan Laboral Escalonado por Jornada
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    <strong>$100 → $200 → $450</strong> + <strong>20% comisión</strong> + bonos y reconocimientos
+                    <strong>$120,50 (2h) → $241 (4h) → $482 (8h)</strong> + <strong>20% comisión</strong> + IESS
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    7 actividades diarias, puntos, matriz de evidencias, &gt;80% cumplimiento mensual (sin bajo comisión)
+                    Pre-filtro roleplay, 7 actividades diarias, evidencias, &gt;80% metas para bonos y ascenso de jornada (opción pasantía $160,67)
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    30 días ley primero + 1 sem. gracia · Cobro 15 días · +10% en ciclo 30 días
+                    IESS día 1 · Eval. 7–15d (prueba Art. 15 CT hasta 90d) · Com. 15d
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <Link href="/web/empleo" className="text-blue-600 font-bold hover:underline">
@@ -460,16 +460,16 @@ Reglas generales de todo el ecosistema:
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-black text-orange-900 border-r border-slate-200">
-                    3. Empleo Fijo Directo $450
+                    3. Empleo Fijo Directo ($482 SBU)
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    <strong>$450 USD fijos/mes</strong> + <strong>20% comisión</strong> + bonos y reconocimientos
+                    <strong>$482,00 USD fijos/mes (SBU 2026)</strong> + <strong>20% comisión</strong> + IESS
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    9h–17h (atraso 10:00am / salida 4:30pm), 4 días asistencia y reuniones, 1–3 llamadas/día, 25 contactos/sem, 3 ventas propias + 1 asignada/sem
+                    Roleplay previo, 9h–17h (atraso 10:00am / salida 4:30pm), 1–3 llamadas/día, 25 contactos/sem, cuota 3+1 ventas/sem
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    30 días comunidad p/ bonos/metas · Cobro 15 días · +10% en ciclo 30 días
+                    IESS día 1 · Eval. 7–15d (prueba Art. 15 CT hasta 90d) · Com. 15d
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <Link href="/web/empleo-fijo" className="text-blue-600 font-bold hover:underline">
@@ -482,13 +482,13 @@ Reglas generales de todo el ecosistema:
                     4. Técnicos Asociados
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Pago por proyecto / referencia de trabajos
+                    Pago por obra/proyecto o 15–20% referencia
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Red nacional de +100 especialistas, capacitación, subir de nivel y responder proyectos empresa
+                    Red nacional de +100 especialistas, capacitación, subir de nivel y responder proyectos empresa con RUC y factura
                   </td>
                   <td className="py-3.5 px-4 border-r border-slate-200">
-                    Mínimo 30 días comunidad para metas/bonos/comisiones
+                    Civil/Comercial (RUC) · Cobro desde primer trabajo a 15 días
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <Link href="/web/tecnicos-asociados" className="text-blue-600 font-bold hover:underline">

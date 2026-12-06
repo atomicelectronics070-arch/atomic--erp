@@ -6,20 +6,16 @@ import Link from "next/link"
 import {
   ArrowRight,
   Award,
-  CalendarCheck,
   CheckCircle2,
   ChevronRight,
   DollarSign,
   FileText,
   GraduationCap,
-  Layers,
-  PhoneCall,
   Share2,
-  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Target,
-  Users,
-  Video,
+  TrendingUp,
 } from "lucide-react"
 import {
   EcosistemaHeader,
@@ -27,67 +23,63 @@ import {
 } from "@/components/ecosistema/EcosistemaSharedComponents"
 import { buildWhatsappHref } from "@/lib/ecosistemaAtomicConfig"
 
-const GROUP_CONDITIONS = [
+const AFFILIATE_CONDITIONS = [
   {
     number: "1",
     icon: Share2,
-    color: "amber",
-    badge: "Publicidad Asignada",
-    title: "Publicaciones Plan con Asignación de Anuncios",
-    desc: "Realizar tus publicaciones siguiendo el plan con asignación oficial de anuncios entregados por coordinación dentro de la comunidad.",
+    badge: "100% Libre y Flexible",
+    title: "Sin Horarios ni Asistencia Obligatoria",
+    desc: "Trabajas a tu propio ritmo desde tu celular o computadora. No hay horarios fijos, no hay marcación obligatoria ni reuniones obligatorias.",
   },
   {
     number: "2",
-    icon: PhoneCall,
-    color: "cyan",
-    badge: "Prospección Activa",
-    title: "Extraer Números de Prospectos y Escribirles",
-    desc: "Investigar y extraer números reales de clientes potenciales, registrarlos y escribirles directamente presentando nuestras líneas de productos y servicios.",
+    icon: DollarSign,
+    badge: "Desde la Venta #1",
+    title: "15% de Comisión por Venta Cobrada",
+    desc: "Ganas 15% directo sobre ventas cerradas y cobradas desde tu primera operación, con liquidación a los 15 días (o +10% extra si acumulas a ciclo de 30 días).",
   },
   {
     number: "3",
-    icon: CalendarCheck,
-    color: "emerald",
-    badge: "Mínimo 3 Días / Semana",
-    title: "Asistencia al Menos 3 Veces a la Semana",
-    desc: "Registrar tu asistencia activa en la plataforma al menos 3 veces por semana para mantener vigente tu pertenencia dentro de la comunidad comercial.",
+    icon: FileText,
+    badge: "Facturación SRI",
+    title: "RUC Activo y Factura Electrónica",
+    desc: "Al operar como afiliado independiente sin relación laboral, emites tu factura electrónica (o comprobante autorizado) por tus comisiones ganadas, sujeto a retenciones de ley.",
   },
   {
     number: "4",
-    icon: Video,
-    color: "indigo",
-    badge: "Mínimo 2 Días / Semana",
-    title: "Conectarse a Reuniones al Menos 2 Veces a la Semana",
-    desc: "Asistir y participar en las reuniones operativas oficiales del equipo al menos 2 veces a la semana para alineación, lanzamientos y metas.",
+    icon: CheckCircle2,
+    badge: "Transparencia",
+    title: "Precios Oficiales y Respeto de Marca",
+    desc: "Comparte el catálogo oficial ATOMIC respetando los precios vigentes y usando el cotizador o enlace asignado para acreditar correctamente tus referidos.",
   },
 ]
 
-const GROUP_BENEFITS = [
+const AFFILIATE_BENEFITS = [
   {
     icon: DollarSign,
-    title: "15% de Comisión por Pertenecer al Grupo",
-    desc: "Los integrantes que solo pertenecen a la comunidad 100% bajo comisión reciben 15% directo por venta concretada.",
+    title: "15% Directo + Bono +10% a 30 Días",
+    desc: "Sin bloqueos de 30 días: cobras a los 15 días de validado el pago del cliente, o ganas +10% adicional si aguantas a ciclo de 30 días.",
   },
   {
-    icon: Award,
-    title: "Bonos, Metas y Recompensas",
-    desc: "Acceso a bonos por cumplimiento, metas comerciales e incentivos del grupo tras superar los 30 días mínimos en la comunidad.",
+    icon: TrendingUp,
+    title: "Puerta Directa al Empleo Fijo",
+    desc: "Los afiliados que demuestran cierres constantes tienen prioridad directa para recibir oferta de Plan Escalonado o Empleo Fijo ($482 SBU).",
   },
   {
     icon: GraduationCap,
-    title: "Pertenencia al Grupo y Capacitaciones",
-    desc: "Integración oficial a los grupos operativos, material publicitario, mentoría comercial y acceso a sesiones de capacitación interna.",
+    title: "Comunidad y Capacitaciones Abiertas",
+    desc: "Acceso 100% voluntario al grupo de comunidad, material gráfico de anuncios y sesiones abiertas para mejorar tus ventas.",
   },
   {
-    icon: FileText,
-    title: "Catálogo Oficial y Cotizador ERP",
-    desc: "Genera cotizaciones formales con tu nombre y consulta el inventario en tiempo real desde la plataforma web ATOMIC.",
+    icon: Award,
+    title: "Catálogo Multi-Categoría y Cotizador",
+    desc: "Acceso a todo el portafolio de tecnología, seguridad, energía y maquinaria para ofrecer soluciones reales en todo el país.",
   },
 ]
 
 export default function EmpleoFreelancePageClient() {
-  const whatsappComunidad = buildWhatsappHref(
-    "Hola Ecosistema ATOMIC! Quiero unirme al área de Comunidad 100% Bajo Comisión (15% comisión), con publicaciones asignadas, extracción de prospectos, 3 asistencias/sem y 2 reuniones/sem."
+  const whatsappAfiliados = buildWhatsappHref(
+    "Hola Ecosistema ATOMIC! Quiero unirme al Programa de Afiliados ATOMIC (15% de comisión, sin horarios fijos, cobro contra factura desde la venta #1)."
   )
 
   return (
@@ -100,7 +92,7 @@ export default function EmpleoFreelancePageClient() {
       <EcosistemaHeader
         currentSlug="comunidad-bajo-comision"
         ctaHref="/register/vendedor"
-        ctaLabel="Unirme al Grupo (15%)"
+        ctaLabel="Unirme como Afiliado (15%)"
         theme="dark"
       />
 
@@ -114,34 +106,34 @@ export default function EmpleoFreelancePageClient() {
             className="text-center max-w-4xl mx-auto space-y-6"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-500/35 bg-amber-500/10 text-amber-300 font-bold text-xs uppercase tracking-widest">
-              <Sparkles size={14} /> Ecosistema y Comunidad • 100% Bajo Comisión
+              <Sparkles size={14} /> Visión Social & Amigable • 100% Libre
             </div>
 
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
-              Comunidad Comercial <br />
+              Programa de Afiliados <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400">
-                100% Bajo Comisión (15%)
+                ATOMIC (15% Comisión)
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 font-medium leading-relaxed max-w-3xl mx-auto">
-              Área independiente del <strong className="text-white">Ecosistema ATOMIC</strong> para quienes trabajan{" "}
-              <strong className="text-amber-300">100% bajo comisión</strong> solo por pertenecer al grupo. Recibes el{" "}
-              <strong className="text-amber-300">15% de comisión</strong>, bonos, metas, recompensas y acceso a capacitaciones.
+              Área independiente del <strong className="text-white">Ecosistema ATOMIC</strong> diseñada bajo una visión social y abierta:
+              comparte nuestro catálogo, refiere clientes o cierra ventas a tu ritmo,{" "}
+              <strong className="text-amber-300">sin horarios ni ataduras</strong>, ganando{" "}
+              <strong className="text-amber-300">15% de comisión</strong> desde tu primera venta.
             </p>
 
-            {/* Notice: Sin Especialidad 30 días + 30 días mínimos */}
-            <div className="max-w-3xl mx-auto rounded-2xl border border-rose-500/40 bg-rose-950/30 p-4 text-xs sm:text-sm text-rose-100 flex items-start gap-3 text-left">
-              <ShieldAlert size={20} className="text-rose-400 shrink-0 mt-0.5" />
+            {/* Legal clarity banner */}
+            <div className="max-w-3xl mx-auto rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-4 text-xs sm:text-sm text-emerald-100 flex items-start gap-3 text-left">
+              <ShieldCheck size={20} className="text-emerald-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <strong className="text-white block">
-                  Importante sobre Especialidad y Antigüedad (Regla de Grupo):
+                  Modalidad Independiente Transparente (Contrato Civil / RUC):
                 </strong>
                 <span>
-                  Quienes únicamente pertenecen al grupo 100% bajo comisión ganan el{" "}
-                  <strong className="text-amber-300">15% de comisión</strong> y{" "}
-                  <strong className="text-rose-300 underline">no tendrán especialidad asignada durante los primeros 30 días</strong>.
-                  Además, en todas las áreas aplica el mínimo de <strong className="text-white">30 días en la comunidad</strong> (de ley 30 días primero + 1 semana de gracia) para pugnar por metas, bonos o comisiones.
+                  Como Afiliado ATOMIC <strong className="text-emerald-300">no tienes horarios fijos, no marcas asistencia y no estás obligado a asistir a reuniones</strong>.
+                  Ganas <strong className="text-amber-300">15% de comisión</strong> desde tu primera venta cobrada (contra factura electrónica) y, si demuestras cierres constantes, obtienes pase prioritario a{" "}
+                  <strong className="text-white">Empleo Escalonado o Fijo ($482 SBU)</strong>.
                 </span>
               </div>
             </div>
@@ -151,34 +143,34 @@ export default function EmpleoFreelancePageClient() {
                 href="/register/vendedor"
                 className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-black font-black text-sm uppercase tracking-wider transition-transform hover:scale-[1.02] shadow-xl flex items-center justify-center gap-2"
               >
-                <span>Registrarme en Comunidad (15%)</span>
+                <span>Registrarme como Afiliado (15%)</span>
                 <ArrowRight size={18} />
               </Link>
               <a
-                href={whatsappComunidad}
+                href={whatsappAfiliados}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2"
               >
-                <span>Solicitar Ingreso por WhatsApp</span>
+                <span>Solicitar Acceso por WhatsApp</span>
               </a>
             </div>
           </motion.div>
         </section>
 
-        {/* 2. LAS 4 CONDICIONES DE LA COMUNIDAD 100% BAJO COMISIÓN */}
+        {/* 2. REGLAS DEL PROGRAMA DE AFILIADOS */}
         <section className="max-w-7xl mx-auto px-6">
           <div className="p-7 sm:p-10 rounded-[2rem] bg-gradient-to-b from-[#101736] via-[#0b1026] to-[#050814] border-2 border-amber-500/40 shadow-[0_0_60px_rgba(245,158,11,0.16)] space-y-8">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-6">
               <div>
                 <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold uppercase tracking-widest mb-3">
-                  <Target size={14} /> Condiciones Obligatorias de Pertenencia
+                  <Target size={14} /> Cómo Funciona el Programa de Afiliados
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-black text-white">
-                  Requisitos de la Comunidad 100% Bajo Comisión
+                  Reglas Claras de Afiliación Libre (Sin Subordinación)
                 </h2>
                 <p className="text-slate-300 text-sm mt-2 max-w-2xl">
-                  Para pertenecer al grupo 100% bajo comisión, acceder a bonos, metas, recompensas y capacitaciones al 15%, debes cumplir estos 4 compromisos semanales:
+                  Diseñado para emprendedores, estudiantes con RUC, creadores o contactos que desean comisionar con total libertad:
                 </p>
               </div>
               <span className="px-4 py-2 rounded-xl bg-amber-500 text-black font-black text-xs uppercase tracking-wider shrink-0">
@@ -187,7 +179,7 @@ export default function EmpleoFreelancePageClient() {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {GROUP_CONDITIONS.map((item) => {
+              {AFFILIATE_CONDITIONS.map((item) => {
                 const Icon = item.icon
                 return (
                   <div
@@ -218,19 +210,19 @@ export default function EmpleoFreelancePageClient() {
           </div>
         </section>
 
-        {/* 3. BENEFICIOS DEL GRUPO */}
+        {/* 3. BENEFICIOS DEL PROGRAMA */}
         <section className="max-w-7xl mx-auto px-6 space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <h2 className="text-2xl sm:text-4xl font-black text-white">
-              Beneficios por Pertenecer al Grupo
+              Beneficios para Afiliados ATOMIC
             </h2>
             <p className="text-slate-400 text-sm">
-              Al formar parte activa de la comunidad desbloqueas herramientas, metas, recompensas y capacitaciones continuas.
+              Genera ingresos variables sin techo y accede voluntariamente a nuestras herramientas y comunidad.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {GROUP_BENEFITS.map((b) => {
+            {AFFILIATE_BENEFITS.map((b) => {
               const Icon = b.icon
               return (
                 <div
@@ -248,7 +240,7 @@ export default function EmpleoFreelancePageClient() {
           </div>
         </section>
 
-        {/* 4. REGLAS UNIVERSALES DEL ECOSISTEMA (30 DÍAS / 15 DÍAS / +10%) */}
+        {/* 4. REGLAS UNIVERSALES DEL ECOSISTEMA */}
         <section className="max-w-7xl mx-auto px-6">
           <UniversalEcosystemRules variant="dark" />
         </section>
@@ -261,7 +253,7 @@ export default function EmpleoFreelancePageClient() {
                 ¿Prefieres un Plan con Sueldo Fijo o Tienes Experiencia?
               </h2>
               <p className="text-amber-100 font-medium text-sm max-w-2xl">
-                Si buscas sueldo fijo escalonado o un puesto fijo directo de $450/mes al 20% de comisión, visita nuestros apartados independientes.
+                Si buscas sueldo fijo escalonado por jornada ($120,50 → $241 → $482) o un puesto fijo directo de $482/mes (SBU 2026) al 20% de comisión con IESS, visita nuestros apartados laborales.
               </p>
             </div>
 
@@ -270,7 +262,7 @@ export default function EmpleoFreelancePageClient() {
                 href="/register/vendedor"
                 className="px-6 py-3.5 rounded-2xl bg-black text-white hover:bg-slate-900 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-xl"
               >
-                <span>Registrarme en Comunidad (15%)</span>
+                <span>Registrarme como Afiliado (15%)</span>
                 <ChevronRight size={16} className="text-amber-400" />
               </Link>
               <Link
