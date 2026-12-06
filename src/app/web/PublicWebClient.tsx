@@ -551,7 +551,8 @@ function getCategoryTargetHref(name: string, slug?: string): string {
   if (/celular|samsung|galaxy|iphone|tel[eé]fono|smartphone|tablet|ipad/i.test(n) || /celular|telefonia|tablet/i.test(s)) return '/web/phones'
   if (/computaci|laptop|port[aá]til|cpu|servidor/i.test(n) || /laptop|computacion|cpu/i.test(s)) return '/web/laptops'
   if (/cocina|encimera|horno|campana|freidora/i.test(n) || /cocina|encimera|horno/i.test(s)) return '/web/cocinas'
-  if (/mando|consola|playstation|ps5|ps4|gaming|nintendo|dualsense/i.test(n) || /mando|consola|gaming/i.test(s)) return '/web/mandos'
+  if (/consola|playstation|ps5|ps4|gaming|nintendo/i.test(n) || /consola|gaming/i.test(s)) return '/web/consolas'
+  if (/mando|dualsense|dualshock/i.test(n) || /mando/i.test(s)) return '/web/consolas'
   if (/cerradura|chapa|biometric|smart\s*lock/i.test(n) || /cerradura/i.test(s)) return '/web/cerraduras-smart'
   if (/c[aá]mara|cctv|vigilancia|ezviz|imou/i.test(n) || /camara|seguridad/i.test(s)) return '/web/camaras-hogar'
   if (/barrera|vehicular/i.test(n) || /barrera/i.test(s)) return '/web/barreras-vehiculares'
@@ -600,7 +601,7 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
     return { name: "Cocinas, Encimeras & Hornos", subtitle: "Línea empotrable a gas, inducción y hornos", href: "/web/cocinas", icon: "🍳" }
   }
   if (/mando|consola|playstation|ps5|ps4|gaming|dualsense/i.test(qClean)) {
-    return { name: "Mandos & Consolas Gaming", subtitle: "DualSense PS5, mandos Xbox, Nintendo y PS4", href: "/web/mandos", icon: "🎮" }
+    return { name: "Consolas PS5, PS4 & Mandos", subtitle: "PS5 Slim Digital/Disco ($910–$1,100), PS4 God of War ($260) y DualSense aparte", href: "/web/consolas", icon: "🎮" }
   }
   if (/cerradura|chapa|biometric|smart\s*lock/i.test(qClean)) {
     return { name: "Cerraduras Smart Biométricas", subtitle: "Kits de cerraduras inteligentes con instalación", href: "/web/cerraduras-smart", icon: "🔐" }
@@ -4652,6 +4653,14 @@ export default function PublicWebClient({
             </Link>
 
             <Link
+              href="/web/consolas"
+              className="px-5 py-3 rounded-full bg-slate-950 border border-slate-800 hover:bg-blue-700 text-xs font-bold text-white transition-all flex items-center gap-2 shadow-sm group"
+            >
+              <span className="font-heading uppercase tracking-wider text-[11px]">CONSOLAS PS5 & PS4</span>
+              <span className="text-[10px] bg-white text-slate-950 px-2 py-0.5 rounded-full font-mono font-black">DESDE $260</span>
+            </Link>
+
+            <Link
               href="/web/blogs/guia-maquinas-de-bloques"
               className="px-5 py-3 rounded-full bg-white border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 text-xs font-bold text-slate-800 transition-all flex items-center gap-2 shadow-sm group"
             >
@@ -4665,6 +4674,113 @@ export default function PublicWebClient({
 
       {/* ═══════════ RELOCATED: FUTURISTIC PARALLAX BANNER (RIGHT AFTER OFERTAS, BEFORE CATEGORIAS) ═══════════ */}
       <FuturisticParallaxSection />
+
+      {/* ═══════════ BANNER OFICIAL PLAYSTATION 5 & CONSOLAS (TEMA BLANCO & NEGRO — ANTES DE SECCIONES POR CATEGORÍA) ═══════════ */}
+      <section className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-14 pt-8 pb-4" id="banner-ps5-consolas">
+        <div className="rounded-[34px] bg-gradient-to-br from-white via-slate-50 to-slate-100 text-slate-950 border-2 border-slate-200 shadow-[0_25px_65px_rgba(15,23,42,0.12)] overflow-hidden p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Copy & Pricing Summary */}
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 text-white text-[10px] font-mono font-black uppercase tracking-widest">
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span>PLAYSTATION 5 SLIM &amp; CONSOLAS CERTIFICADAS ATOMIC</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-slate-950 font-heading leading-[1.05]">
+                PlayStation 5 Slim <br />
+                <span className="text-slate-500">Digital &amp; Disco en Caja Sony</span>
+              </h2>
+
+              <p className="text-slate-700 text-xs sm:text-sm leading-relaxed max-w-xl">
+                Traídas <strong>bajo pedido</strong> y seleccionadas bajo nuestra modalidad de búsqueda técnica certificada: elige entre <strong>Nueva sellada en caja kit de Sony</strong> (solo consola en caja; controles extra y juegos aparte) o <strong>Open Box con 2 años de garantía</strong>. También disponible <strong>PS4 Slim God of War</strong> desde $260.
+              </p>
+
+              {/* Price Pills Grid */}
+              <div className="grid grid-cols-2 gap-3 max-w-xl">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                  <span className="text-[10px] font-mono font-bold uppercase text-slate-500 block">Nuevas en Caja Sony</span>
+                  <div className="text-sm sm:text-base font-black text-slate-950 mt-0.5">
+                    Digital $1,050 · Disco $1,100
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-950 text-white border border-slate-900 shadow-sm">
+                  <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">Open Box + 2 Años Gar.</span>
+                  <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                    Digital $910 · Disco $1,010
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/web/consolas#seccion-ps5"
+                  className="px-7 py-4 rounded-2xl bg-slate-950 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-lg flex items-center gap-2"
+                >
+                  <span>Explorar PlayStation 5 Slim</span>
+                  <span>→</span>
+                </Link>
+                <Link
+                  href="/web/consolas"
+                  className="px-6 py-4 rounded-2xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all"
+                >
+                  Ver Todas las Consolas &amp; Controles Aparte
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Real Box Visual Showcase */}
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Link
+                href="/web/consolas#seccion-ps5"
+                className="group rounded-3xl bg-white border-2 border-slate-200 hover:border-slate-950 p-4 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-950 text-white">
+                    SLIM DIGITAL
+                  </span>
+                  <span className="text-xs font-mono font-black text-slate-950">
+                    $910 / $1,050
+                  </span>
+                </div>
+                <div className="aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+                  <img
+                    src="/images/gaming/ps5-slim-digital-caja.jpg"
+                    alt="PlayStation 5 Slim Edición Digital con Caja"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <span className="text-[11px] font-bold text-slate-700 mt-2 block text-center">
+                  Nueva en Caja ($1,050) • Open Box ($910)
+                </span>
+              </Link>
+
+              <Link
+                href="/web/consolas#seccion-ps5"
+                className="group rounded-3xl bg-white border-2 border-slate-200 hover:border-slate-950 p-4 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
+                    SLIM CON DISCO
+                  </span>
+                  <span className="text-xs font-mono font-black text-slate-950">
+                    $1,010 / $1,100
+                  </span>
+                </div>
+                <div className="aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+                  <img
+                    src="/images/gaming/ps5-slim-disco-caja.jpg"
+                    alt="PlayStation 5 Slim Edición con Lector de Disco y Caja"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <span className="text-[11px] font-bold text-slate-700 mt-2 block text-center">
+                  Nueva en Caja ($1,100) • Open Box ($1,010)
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ═══════════ CATEGORÍAS — WIDE ARCHITECTURAL SHOWCASE WITH STRUCTURED ANIMATED SHADOWS ═══════════ */}
       <section className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-14 py-14 sm:py-20 scroll-mt-24 relative overflow-x-clip" id="categorias-seccion">
@@ -4799,13 +4915,13 @@ export default function PublicWebClient({
               },
               {
                 id: 'cat-entretenimiento',
-                title: 'GAMING & ENTRETENIMIENTO',
-                subtitle: 'CONSOLAS, MANDOS & ACCESORIOS',
-                description: 'Mandos DualSense inalámbricos para PS5, consolas PlayStation 4, PlayStation Portal, Nintendo Switch y accesorios gamer.',
-                image: '/images/categories/entretenimiento.jpg',
-                badge: 'GAMING OFICIAL',
-                query: 'mando',
-                href: '/web/mandos',
+                title: 'CONSOLAS PS5, PS4 & GAMING',
+                subtitle: 'PS5 SLIM EN CAJA, PS4 GOD OF WAR & CONTROLES',
+                description: 'PlayStation 5 Slim Digital y Disco (Nuevas en caja Sony y Open Box con garantía), PS4 Slim 1TB God of War desde $260 y controles DualSense aparte.',
+                image: '/images/gaming/ps5-slim-disco-caja.jpg',
+                badge: 'CONSOLAS OFICIALES',
+                query: 'ps5',
+                href: '/web/consolas',
               },
               {
                 id: 'cat-computacion',
@@ -4922,25 +5038,25 @@ export default function PublicWebClient({
         <section className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-14 py-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {/* Promo Card 1: Mandos Gaming */}
+            {/* Promo Card 1: Consolas & Mandos Aparte */}
             <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 bg-white p-8 shadow-[0_15px_35px_rgba(0,0,0,0.06)] hover:shadow-xl hover:border-blue-400/50 flex flex-col justify-between group transition-all">
               <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px] pointer-events-none" />
               <div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 border border-blue-200 rounded-full text-blue-700 font-mono text-[10px] font-bold uppercase tracking-widest mb-4">
-                  🎮 SECCIÓN DESTACADA GAMING
+                  🎮 SECCIÓN DESTACADA CONSOLAS
                 </div>
                 <h3 className="text-3xl font-black uppercase text-slate-950 mb-2 leading-tight font-heading">
-                  Mandos DualSense & Consolas
+                  PS5 Slim, PS4 &amp; Controles Aparte
                 </h3>
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-xl mb-6">
-                  Descubre mandos originales para PS5, PS4, Xbox Series X|S, Nintendo Switch y la nueva PlayStation Portal Remote Player con fotos HD y especificaciones.
+                  Consolas PS5 Slim Digital y Disco (Nuevas en caja Sony y Open Box con garantías), PS4 Slim 1TB God of War desde $260 y controles DualSense oficiales aparte.
                 </p>
               </div>
               <Link
-                href="/web/mandos"
+                href="/web/consolas"
                 className="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-950 text-white hover:bg-blue-600 rounded-full font-bold text-xs uppercase tracking-wider transition-all shadow-md w-fit"
               >
-                <span>Explorar Mandos & Consolas</span>
+                <span>Explorar Consolas &amp; PS5</span>
                 <span>→</span>
               </Link>
             </div>
