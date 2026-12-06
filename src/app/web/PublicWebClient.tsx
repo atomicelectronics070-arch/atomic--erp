@@ -1634,6 +1634,13 @@ export default function PublicWebClient({
                 ECOSISTEMA ATOMIC
               </Link>
               <Link
+                href="/web/outsourcing"
+                onClick={() => setIsMegaMenuOpen(false)}
+                className="shrink-0 px-2 lg:px-2.5 xl:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-black tracking-wider font-heading transition-all duration-200 whitespace-nowrap border bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-600 hover:text-white"
+              >
+                OUTSOURCING
+              </Link>
+              <Link
                 href="/web/black-friday"
                 onClick={() => setIsMegaMenuOpen(false)}
                 className="shrink-0 px-2 lg:px-2.5 xl:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-black tracking-wider font-heading transition-all duration-200 whitespace-nowrap border bg-amber-100/80 text-amber-800 border-amber-300 hover:bg-amber-200"
@@ -2117,6 +2124,18 @@ export default function PublicWebClient({
                           <span>Nuestro Equipo & Liderazgo</span>
                         </div>
                         <div className="text-[10px] text-slate-500 pl-3.5">Perfiles de Santiago Guzmán (CEO) y Juan Pablo Guzmán (Ventas)</div>
+                      </Link>
+
+                      <Link
+                        href="/web/outsourcing"
+                        onClick={() => setIsMegaMenuOpen(false)}
+                        className="relative cursor-pointer hover:bg-indigo-50/60 p-2 rounded-xl transition-all after:absolute after:top-1/2 after:-left-3 after:w-3 after:h-0.5 after:bg-indigo-400 block"
+                      >
+                        <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
+                          <span>Servicio de Outsourcing (5 Áreas)</span>
+                        </div>
+                        <div className="text-[10px] text-slate-500 pl-3.5">Edición Multimedia, Gestión ERP, Desarrollo Web, RR.HH. &amp; Coordinación</div>
                       </Link>
 
                       <div

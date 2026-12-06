@@ -121,6 +121,11 @@ export default function DirectoryLinksPage() {
           desc: 'Área independiente de capacitación, subida de nivel, referencia de trabajos y respuesta nacional a proyectos.',
         },
         {
+          title: 'Servicio de Outsourcing Corporativo (5 Áreas Activas)',
+          url: '/web/outsourcing',
+          desc: 'Edición y Multimedia, Gestión ERP y SRI, Desarrollo Web, Recursos Humanos y Coordinación Operativa.',
+        },
+        {
           title: 'Black Friday Stock Real de Oficina (26 Productos)',
           url: '/web/black-friday',
           desc: 'Liquidación de inventario físico en oficina con fotos reales verificadas.',
@@ -251,9 +256,19 @@ export default function DirectoryLinksPage() {
           desc: 'Módulos interactivos de demostración de software.',
         },
         {
-          title: 'Academia ATOMIC — Capacitaciones de la Semana ($100/mes)',
+          title: 'Academia ATOMIC — Vista General (Premium + Sesiones Gratis)',
           url: '/web/academy',
-          desc: 'Apartado independiente de formación con suscripción mensual de $100 USD/mes para acceder a todas las capacitaciones semanales.',
+          desc: 'División educativa separada de Empleo con los dos apartados: Academia Premium ($100 USD/mes) y Sesiones Gratis.',
+        },
+        {
+          title: 'Academia Premium — Capacitaciones de la Semana ($100/mes)',
+          url: '/web/academy/premium',
+          desc: 'Suscripción mensual de $100 USD/mes para acceder a todas las capacitaciones semanales y catálogo completo.',
+        },
+        {
+          title: 'Academia Sesiones Gratis — Clases Abiertas',
+          url: '/web/academy/sesiones-gratis',
+          desc: 'Apartado sin costo con sesiones introductorias y lecciones abiertas de demostración.',
         },
       ],
     },
