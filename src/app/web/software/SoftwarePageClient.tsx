@@ -271,6 +271,14 @@ export default function SoftwarePageClient() {
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </a>
 
+              <Link
+                href="/web/ecosistema"
+                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+              >
+                <Layers size={17} />
+                <span>Ecosistema Constructoras, Fabricables & IA</span>
+              </Link>
+
               <a
                 href="#plataformas"
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
@@ -283,7 +291,7 @@ export default function SoftwarePageClient() {
         </section>
 
         {/* ── METRICS & GUARANTEE STRIP ── */}
-        <section className="px-4 sm:px-6 max-w-7xl mx-auto pb-16">
+        <section className="px-4 sm:px-6 max-w-7xl mx-auto pb-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-slate-900/40 border border-slate-800 backdrop-blur-md">
             <div className="text-center space-y-1">
               <div className="text-2xl sm:text-3xl font-black text-white font-heading">100%</div>
@@ -304,6 +312,38 @@ export default function SoftwarePageClient() {
               <div className="text-2xl sm:text-3xl font-black text-white font-heading">IA</div>
               <div className="text-[11px] font-mono text-purple-400 uppercase tracking-wider font-bold">Automatización</div>
               <p className="text-xs text-slate-400">Bots y cotizadores conversacionales</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ── BANNER DESTACADO: APARTADO CONSTRUCTORAS, FABRICABLES & 16 MÓDULOS ── */}
+        <section className="px-4 sm:px-6 max-w-7xl mx-auto pb-14">
+          <div className="p-6 sm:p-9 rounded-3xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/50 border border-emerald-500/40 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xl">
+            <div className="space-y-2.5 max-w-3xl">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-widest">
+                NUEVO APARTADO B2B · PÁGINAS INDEPENDIENTES + VISUALIZADOR DE 16 MÓDULOS
+              </span>
+              <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight">
+                Tienda en Línea por Fuera + Gestión Modular & IA por Detrás
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Diseñado especialmente para <strong className="text-white">Constructoras, Inmobiliarias y Empresas de Fabricables</strong>: explora en páginas independientes cada plan ($1,000 / $1,250 / $1,800), los 4 motores de IA (Cotizador Técnico, Lector de Facturas, Agente 24/7, Copiloto Gerencial) y prueba en vivo los 16 módulos del sistema.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full lg:w-auto">
+              <Link
+                href="/web/ecosistema"
+                className="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Abrir Apartado & 16 Módulos</span>
+                <ArrowRight size={15} />
+              </Link>
+              <Link
+                href="/web/ecosistema/ia-cotizador-tecnico"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs text-center transition-colors"
+              >
+                Ver Ficha Cotizador IA →
+              </Link>
             </div>
           </div>
         </section>
