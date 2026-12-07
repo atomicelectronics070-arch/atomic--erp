@@ -23,30 +23,54 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
     const combined = `${normName} ${normCat}`
     const price = typeof rawPrice === "number" && !isNaN(rawPrice) ? rawPrice : 0
 
-    // 1. Cerraduras Digitales / Smart Locks
-    const isLock = combined.includes("cerradura") || combined.includes("chapa") || combined.includes("smart lock") || combined.includes("manija digital")
-    if (isLock && price < 35) {
+    // 1. Cerraduras Inteligentes / Smart Locks (no sobrescribir chapas mecánicas, electroimanes ni accesorios L/U/Z/Zigbee/Mortice)
+    const isMechanicalOrAccessHardware =
+        normCat === "chapas, manijas y barras antipanico" ||
+        combined.includes("electroim") ||
+        combined.includes("electromagnet") ||
+        combined.includes("soporte ") ||
+        combined.includes("mortice") ||
+        combined.includes("control remoto") ||
+        combined.includes("modulo") ||
+        combined.includes("módulo") ||
+        combined.includes("brazo hidr") ||
+        combined.includes("cajon") ||
+        combined.includes("casillero") ||
+        combined.includes("pomo") ||
+        combined.includes("sobrepuesta") ||
+        combined.includes("blindada") ||
+        combined.includes("cerrojo caja") ||
+        combined.includes("antipanico")
+    const isSmartLock = (combined.includes("cerradura") || combined.includes("chapa") || combined.includes("smart lock") || combined.includes("manija digital")) && !isMechanicalOrAccessHardware
+    if (isSmartLock && price > 0 && price < 18) {
         let newPrice = 54.90
         if (combined.includes("wifi") || combined.includes("wi-fi") || combined.includes("tuya") || combined.includes("biometric") || combined.includes("facial")) {
             newPrice = 89.00
         } else if (combined.includes("manija") || combined.includes("digital") || combined.includes("clave")) {
             newPrice = 64.50
         }
-        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Cerradura digital con precio inferior al costo de importación" }
+        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Cerradura inteligente con precio corrupto inferior al mínimo" }
     }
 
-    // 2. Videoporteros / Citófonos / Intercomunicadores
-    const isIntercom = combined.includes("videoportero") || combined.includes("video portero") || combined.includes("citofono") || combined.includes("portero") || combined.includes("intercomunicador")
-    if (isIntercom && price < 25) {
+    // 2. Videoporteros / Citófonos / Intercomunicadores (no alterar cables, marcos modulares, fuentes ni botoneras de audio simples)
+    const isIntercomAccessoryOrSimpleAudio =
+        combined.includes("cable") ||
+        combined.includes("marco") ||
+        combined.includes("tapa ciega") ||
+        combined.includes("adaptador") ||
+        combined.includes("fuente") ||
+        combined.includes("botonera de audio")
+    const isIntercom = (combined.includes("videoportero") || combined.includes("video portero") || combined.includes("citofono") || combined.includes("portero") || combined.includes("intercomunicador")) && !isIntercomAccessoryOrSimpleAudio
+    if (isIntercom && price > 0 && price < 18) {
         let newPrice = 48.00
         if (combined.includes("kit") || combined.includes("pantalla") || combined.includes("touch") || combined.includes("ip") || combined.includes("7")) {
             newPrice = 119.00
         } else if (combined.includes("frente") || combined.includes("camara") || combined.includes("placa")) {
             newPrice = 59.90
         } else if (combined.includes("citofono") || combined.includes("auricular")) {
-            newPrice = 19.50
+            newPrice = 24.50
         }
-        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Videoportero/Portero con precio inferior al mínimo de mercado" }
+        return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Videoportero/Portero con precio corrupto inferior al mínimo de mercado" }
     }
 
     // 3. Cámaras de Seguridad / CCTV / DVR / NVR (only fix broken/corrupted <=$5 hardware prices; keep valid accessories/dummies/SD cards/cables)

@@ -19,9 +19,11 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
       'Enfoque B2B, conjuntos residenciales, colegios y parqueaderos. Cierre telefónico directo; cotizar instalación aparte según visita técnica.',
     dbCategories: [
       'Control de Acceso',
-      'Barreras Vehiculares',
-      'Cerraduras Smart y Accesos',
       'Cerraduras Inteligentes',
+      'Chapas, Manijas y Barras Antipánico',
+      'Barreras Vehiculares',
+      'Motores de Portón y Garaje',
+      'Torniquetes y Control Peatonal',
       'Transformadores',
     ],
   },
@@ -32,14 +34,12 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
     advisor: 'Asesor Corporativo TI',
     contact: '099 976 1626',
     conditions:
-      'ZKTeco, controles con tarjeta, videoporteros IP y edificios. Verificar compatibilidad eléctrica de chapa antes de cerrar.',
+      'ZKTeco, controles con tarjeta, videoporteros IP, kits y edificios. Verificar compatibilidad eléctrica de chapa antes de cerrar.',
     dbCategories: [
-      'Videoporteros e Intercomunicadores',
-      'Kit Video Portero',
-      'Portero Eléctrico',
-      'Porteria Electronica',
-      'Citófonos',
-      'Video Botoneras',
+      'Control de Acceso',
+      'Videoporteros y Video Botoneras',
+      'Kits de Videoportero',
+      'Porteros de Audio y Citofonía',
     ],
   },
   {
@@ -79,13 +79,13 @@ export const MASTER_BUSINESS_LINES: MasterBusinessLine[] = [
     conditions:
       'PS5, mandos, laptops, monitores, PC gamer y periféricos. Confirmar versión (Digital/Disco/RAM/SSD) al confirmar orden.',
     dbCategories: [
+      'Gaming & Consolas',
       'Consolas de Video Juegos',
       'Controles de Videojuegos',
       'Mandos para Consolas',
       'Computadores',
       'Laptops',
       'Monitores',
-      'Monitores LC',
       'Proyectores',
       'Impresoras',
       'Tintas y Toners',

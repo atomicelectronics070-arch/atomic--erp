@@ -90,10 +90,10 @@ export function getCategoryLandingSlug(catName?: string, squadId?: string): stri
     }
     const lower = catName.toLowerCase();
     if (lower.includes('cámara') || lower.includes('camara') || lower.includes('cctv')) return 'camaras-de-seguridad';
-    if (lower.includes('alarma') || lower.includes('cerco')) return 'alarmas-y-seguridad';
-    if (lower.includes('cerradura') || lower.includes('chapa') || lower.includes('smart')) return 'cerraduras-smart';
-    if (lower.includes('torniquete') || lower.includes('barrera') || lower.includes('peatonal') || lower.includes('acceso')) return 'control-de-acceso';
-    if (lower.includes('videoportero') || lower.includes('citofon') || lower.includes('portero')) return 'videoporteros-y-citofonia';
+    if (lower.includes('alarma') || lower.includes('cerco') || lower.includes('transformador')) return 'alarmas-y-seguridad';
+    if (lower.includes('videoportero') || lower.includes('citofon') || lower.includes('citófon') || lower.includes('portero') || lower.includes('botonera')) return 'videoporteros-y-citofonia';
+    if (lower.includes('cerradura') || lower.includes('chapa') || lower.includes('manija') || lower.includes('antipánico') || lower.includes('antipanico') || lower.includes('smart')) return 'cerraduras-smart';
+    if (lower.includes('torniquete') || lower.includes('barrera') || lower.includes('motor') || lower.includes('portón') || lower.includes('porton') || lower.includes('peatonal') || lower.includes('acceso')) return 'control-de-acceso';
     if (lower.includes('ups') || lower.includes('regulador') || lower.includes('fuente')) return 'ups-y-energia';
     if (lower.includes('solar') || lower.includes('panel')) return 'paneles-solares';
     if (lower.includes('cargador') || lower.includes('ev') || lower.includes('movilidad')) return 'cargadores-ev';
@@ -511,7 +511,7 @@ export default function SuicideSquadWarRoom() {
     const loadSquadsData = async () => {
         setIsLoading(true)
         try {
-            const res = await fetch("/api/tools/suicide-squad")
+            const res = await fetch("/api/tools/suicide-squad", { cache: "no-store" })
             const data = await res.json()
             if (data.success) {
                 setSquads(data.squads)
@@ -642,7 +642,7 @@ export default function SuicideSquadWarRoom() {
     const fetchSubcategories = async (categoryName: string) => {
         setSubcategoriesLoading(true)
         try {
-            const res = await fetch(`/api/tools/suicide-squad?action=subcategories&categoryName=${encodeURIComponent(categoryName)}`)
+            const res = await fetch(`/api/tools/suicide-squad?action=subcategories&categoryName=${encodeURIComponent(categoryName)}`, { cache: "no-store" })
             const data = await res.json()
             if (data.success) {
                 setSubcategoriesList(data.subcategories || [])
@@ -683,7 +683,7 @@ export default function SuicideSquadWarRoom() {
             const catParam = categoryName ? `&categoryName=${encodeURIComponent(categoryName)}` : ""
 
             const url = `/api/tools/suicide-squad?action=products${catParam}${squadParam}${subIdParam}${kwParam}&query=${encodeURIComponent(query)}&sortBy=${sort}&page=${pageNum}&limit=${limitNum}`
-            const res = await fetch(url)
+            const res = await fetch(url, { cache: "no-store" })
             const data = await res.json()
             if (data.success) {
                 setProductsList(data.products || [])

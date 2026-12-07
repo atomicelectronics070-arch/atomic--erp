@@ -50,16 +50,14 @@ const SQUADS_CONFIG = [
         colorTheme: "emerald" as const,
         categories: [
             "Control de Acceso",
-            "Cerraduras Smart y Accesos",
             "Cerraduras Inteligentes",
+            "Chapas, Manijas y Barras Antipánico",
             "Torniquetes y Control Peatonal",
             "Barreras Vehiculares",
-            "Videoporteros e Intercomunicadores",
-            "Kit Video Portero",
-            "Portero Eléctrico",
-            "Citófonos",
-            "Video Botoneras",
-            "Porteria Electronica"
+            "Motores de Portón y Garaje",
+            "Videoporteros y Video Botoneras",
+            "Kits de Videoportero",
+            "Porteros de Audio y Citofonía"
         ],
         mission: "Eliminar las llaves físicas tradicionales en casas, oficinas y Airbnb de Ecuador. Control biométrico, códigos temporales y apertura remota.",
         viralHook: "El Fin de las Llaves Perdidas: 'Salí a trotar sin nada en los bolsillos y le abrí la puerta a un invitado desde mi trabajo.'",
@@ -156,7 +154,6 @@ const SQUADS_CONFIG = [
             "Computadores",
             "Laptops",
             "Monitores",
-            "Monitores LC",
             "Gaming & Consolas",
             "Gaming",
             "Consolas de Video Juegos",
@@ -319,32 +316,49 @@ const CATEGORY_TAXONOMY: Record<string, SubcategoryRule[]> = {
     ],
     // Escuadra 2: Llave Cero
     "control de acceso": [
-        { id: "biometricos", name: "Biométricos Faciales & Huella Digital", keywords: ["biometr", "huella", "facial", "face", "zkteco"], description: "Registro biométrico sin contacto de alta velocidad" },
-        { id: "chapas", name: "Cerraduras Electromagnéticas & Chapas", keywords: ["cerradura", "chapa", "electroim", "destrab"], description: "Fuerza de sujeción para puertas de madera, vidrio o metal" },
-        { id: "rfid", name: "Tarjetas RFID & Tags de Proximidad", keywords: ["tarjeta", "rfid", "tag", "llavero", "proxim"], description: "Credenciales seguras para residentes y empleados" },
-        { id: "botones", name: "Pulsadores & Botones de Salida Touch", keywords: ["boton", "botón", "pulsador", "salida", "exit", "touch"], description: "Apertura sin contacto / liberación rápida" },
-        { id: "fuentes-acceso", name: "Fuentes & Respaldo para Accesos", keywords: ["fuente", "respaldo", "bater", "cargador"], description: "Suministro eléctrico con batería para no quedar bloqueado" }
-    ],
-    "cerraduras smart y accesos": [
-        { id: "cerraduras-wifi", name: "Cerraduras Inteligentes Wi-Fi / Bluetooth", keywords: ["wifi", "wi-fi", "smart", "bluetooth", "tuya"], description: "Apertura remota desde celular y contraseñas temporales" },
-        { id: "manijas-digitales", name: "Manijas Digitales con Huella y Clave", keywords: ["manija", "huella", "teclado", "digital"], description: "Sustituto directo de cerraduras convencionales" },
-        { id: "vidrio-aluminio", name: "Cerraduras para Puertas de Vidrio y Aluminio", keywords: ["vidrio", "cristal", "aluminio"], description: "Diseñadas para locales comerciales y puertas corredizas" }
+        { id: "biometricos", name: "Biométricos Faciales, Huella & Asistencia", keywords: ["biometr", "biométr", "facial", "huella", "senseface", "speedface", "speedpalm", "facedepot", "horus", "idface", "idaccess", "idflex", "idbox", "ds-k1t", "ma300", "x7", "asistencia", "stand alone"], description: "Terminales faciales 3D, huella y relojes de asistencia TCP/IP" },
+        { id: "lectoras", name: "Lectoras RFID, QR & Largo Alcance UHF", keywords: ["lector", "lectora", "uhf", "qr", "idprox", "kr100", "kr500", "kr602", "fr1200", "fr1500", "k1802", "k1107", "k1201", "kinutek", "seg-157", "rfid y teclado"], excludeKeywords: ["enrolador", "enrrolador"], description: "Lectoras esclavas Wiegand/RS-485, UHF vehiculares 5–10m y QR" },
+        { id: "controladoras", name: "Controladoras IP, Módulos & Fuentes 5A", keywords: ["controladora", "4 puertas", "modulo de control", "modulo control", "modulo de expansion", "modulo de seguridad", "modulo de huella", "inbio", "c2-260", "ec10", "k2804", "k2814", "k2m", "acm12", "a408117", "fuente", "tpm005b", "kas-7m01"], description: "Paneles 1–4 puertas, ascensores 10 pisos y fuentes continuas 5A" },
+        { id: "electroimanes-botones", name: "Electroimanes, Soportes L/U/Z & Botones Touch", keywords: ["electromagnet", "electroim", "soporte l", "soporte u", "soporte z", "lmb", "al-180", "al-280", "boton de salida", "don`t touch", "don't touch", "pulsador", "ex800", "tleb"], description: "Cerraduras magnéticas 270–600 lbs, soportes ZL y botones No-Touch" },
+        { id: "rfid-enroladores", name: "Enroladores USB, Tarjetas RFID & Tags", keywords: ["enrolador", "enrrolador", "tarjeta", "tag", "llavero", "mifare", "cr10e", "cr60w", "9500", "k1f", "s50"], description: "Credenciales Mifare/125kHz, tags en paquete y enroladores USB" }
     ],
     "cerraduras inteligentes": [
-        { id: "cerraduras-wifi", name: "Cerraduras Inteligentes Wi-Fi / Bluetooth", keywords: ["wifi", "wi-fi", "smart", "bluetooth", "tuya"], description: "Apertura remota desde celular y contraseñas temporales" },
-        { id: "manijas-digitales", name: "Manijas Digitales con Huella y Clave", keywords: ["manija", "huella", "teclado", "digital"], description: "Sustituto directo de cerraduras convencionales" }
+        { id: "cerraduras-wifi-facial", name: "Cerraduras Facial 3D, Wi-Fi & Tuya Smart", keywords: ["facial", "3d", "wifi", "wi-fi", "tuya", "smart", "bluetooth", "ezviz", "dl03", "dl04", "dl05", "tl800", "lock-", "os527", "toma foto", "huella dactilar"], excludeKeywords: ["candado", "mueble", "cajon", "modulo de ", "módulo de ", "gateway"], description: "Apertura remota desde app, claves temporales Airbnb y rostro 3D" },
+        { id: "manijas-cerrojos", name: "Manijas Biométricas, Cerrojos Digitales & Hoteleras", keywords: ["manija", "cerrojo", "pomo", "embutir", "hotelera", "lh6000", "voltex", "hyperbolt", "plasma", "quantum", "ionsecure", "nova", "yale", "yrd", "ymf", "ymc", "ydf", "yrl", "ydl", "ydm", "ydr", "lia", "ml100", "tl400", "phillips", "geek", "cilindro", "nira", "diel", "gemini"], excludeKeywords: ["modulo de ", "módulo de ", "vidrio", "corrediza", "aluminio", "electrica", "eléctrica"], description: "Cerraduras Yale, ZKTeco, DIEL, MAADOK y líneas hoteleras RFID" },
+        { id: "vidrio-aluminio-muebles", name: "Puertas de Vidrio, Aluminio, Muebles & Candados", keywords: ["vidrio", "aluminio", "corrediza", "ysd100", "mueble", "yf67", "candado", "cajon", "cajones", "slim", "pico de pato"], description: "Soluciones para mamparas de vidrio, perfilería fina y lockers" },
+        { id: "electricas-zigbee", name: "Cerraduras Eléctricas 12V & Módulos Zigbee / Hub", keywords: ["electrica", "eléctrica", "chapa el", "zigbee", "hub", "gateway", "mortice", "control remoto", "transformador"], description: "Chapas eléctricas peatonales 12V y conectividad Yale Connect" }
     ],
-    "videoporteros e intercomunicadores": [
-        { id: "kits-video", name: "Kits de Videoportero IP & Pantallas Touch", keywords: ["kit", "pantalla", "monitor", "touch", "ip", "7"], description: "Pantalla a color en sala o cocina con llamada al celular" },
-        { id: "frentes-calle", name: "Frentes de Calle & Video Botoneras", keywords: ["frente", "placa", "botonera", "timbre"], description: "Unidad exterior resistente a lluvia con cámara HD" },
-        { id: "citofonos", name: "Citófonos & Intercomunicadores de Audio", keywords: ["citofon", "citófon", "audio", "intercom"], description: "Comunicación clásica y económica para condominios" }
-    ],
-    "barreras vehiculares": [
-        { id: "barreras-auto", name: "Barreras Vehiculares Automáticas", keywords: ["barrera", "pluma", "motor"], description: "Apertura rápida para control de estacionamientos" },
-        { id: "accesorios-vehicular", name: "Plumas, Sensores de Masa & Controles", keywords: ["brazo", "lazo", "sensor", "control"], description: "Mástiles articulados y sensores inductivos anti-aplastamiento" }
+    "chapas, manijas y barras antipanico": [
+        { id: "barras-antipanico", name: "Barras Antipánico & Salida de Emergencia", keywords: ["antipanico", "antipánico", "anti panico", "anti pánico", "antpanico", "emergencia", "toallero", "push", "orion", "orión"], description: "Barras certificadas 1 y 3 puntos para salidas de emergencia" },
+        { id: "brazos-hidraulicos", name: "Brazos Hidráulicos Cierra-Puertas", keywords: ["brazo hidr", "hidraulico", "hidráulico"], description: "Cierra-puertas hidráulicos Yale regulables de uso pesado" },
+        { id: "chapas-manijas-pomo", name: "Chapas, Manijas & Pomos Mecánicos", keywords: ["manija", "pomo", "cilindro", "dormitorio", "cajon", "cajón", "casillero", "principal", "engrampe"], excludeKeywords: ["antipanico", "antipánico", "emergencia", "orion", "orión"], description: "Cerraduras tubulares, de manija, oficina, dormitorio y cajón" },
+        { id: "sobreponer-blindadas", name: "Cerraduras Blindadas, Sobreponer & Cerrojos", keywords: ["sobreponer", "sobrepuesta", "blindada", "cerrojo", "pistones", "pistillos", "trvx", "roseta", "brandeburgo", "maguncia", "bamberg", "hannover", "oldemburgo", "borkum", "essen", "weimar", "bremen", "dortmund", "hamburgo", "kassel"], description: "Cerraduras blindadas multipunto de alta resistencia física" }
     ],
     "torniquetes y control peatonal": [
-        { id: "torniquetes-tripode", name: "Torniquetes Trípode & Pasarelas Flap", keywords: ["torniquete", "tripode", "trípode", "pasarela", "peatonal"], description: "Control estricto de entrada uno a uno para empresas y gimnasios" }
+        { id: "torniquetes-peatonales", name: "Torniquetes Trípode & Pasarelas de Vidrio", keywords: ["torniquete", "ts2022", "horizontal", "puertas de vidrio"], excludeKeywords: ["bobina", "fotosensor", "bracket"], description: "Control estricto bidireccional para lobbies, empresas y gimnasios" },
+        { id: "repuestos-torniquetes", name: "Fotosensores, Soportes & Solenoides", keywords: ["bobina", "fotosensor", "bracket"], description: "Repuestos y brackets de lectora para mantenimiento de torniquetes" }
+    ],
+    "barreras vehiculares": [
+        { id: "barreras-auto", name: "Barreras Vehiculares Automáticas", keywords: ["barrera", "barreira", "k10", "kd2", "bgm", "tmg300", "tmg4b0", "bg10", "s4a", "ipmecd", "garen", "qik"], excludeKeywords: ["barra de repuesto", "soporte de barra", "fuente", "control manual", "control inalambrico", "breaker", "caja de control", "cubierta"], description: "Talanqueras vehiculares brushless e italianas de 3m a 6m" },
+        { id: "accesorios-vehicular", name: "Mástiles LED, Radares, Sensores & Repuestos", keywords: ["barra de repuesto", "soporte", "fuente", "control manual", "control inalambrico", "breaker", "caja de control", "cubierta", "radar", "masa", "psa02", "vr10"], description: "Brazos de aluminio, radares de obstáculos y tarjetas electrónicas" }
+    ],
+    "motores de porton y garaje": [
+        { id: "motores-porton", name: "Motores Corredizos, Pivotantes & Enrollables", keywords: ["motor de garaje", "corredizo", "pivot", "pivo piston", "enrollable", "batiente", "cremallera", "motoconj"], excludeKeywords: ["repuesto", "panel", "bateria", "batería", "bobina", "soporte", "rodamiento", "herraje", "engranaje", "brazo motor"], description: "Automatizaciones Fortedoor y PPA 600kg–1800kg para garajes" },
+        { id: "controles-fotocelulas", name: "Controles Remotos, Fotocélulas & Módulos Smart", keywords: ["control remoto", "fotocelula", "fotocélula", "sensor", "fin de curso", "panel de control", "conexión smart", "conexion smart", "smart ppa", "rele", "relé", "bateria", "batería"], description: "Controles PPA Zap 433MHz, fotocélulas 10m y centrales de respaldo" },
+        { id: "repuestos-motores", name: "Brazos, Herrajes & Repuestos de Motor", keywords: ["repuesto", "rodamiento", "soporte", "herraje", "engranaje", "bobina", "brazo motor", "covertor", "carter"], description: "Piñones, tornillos sin fin, cobertores aluminio y rodamientos Koyo" }
+    ],
+    "videoporteros y video botoneras": [
+        { id: "monitores-pantallas", name: "Monitores & Pantallas IP / Wi-Fi / AHD", keywords: ["pantalla", "monitor", "estacion master", "lcd de audio", "sd7", "kh6", "kh9", "kh2", "km9503", "vt07", "fanvil", "i504", "i64", "i67", "videofono", "videófono", "83225", "83207", "distribuidor"], excludeKeywords: ["botonera", "frente", "marco"], description: "Pantallas interiores touch de 4.3\", 7\" y 10\" Hikvision, Kocom, Diel & Fanvil" },
+        { id: "video-botoneras", name: "Video Botoneras & Frentes de Calle (1–12 Deptos)", keywords: ["botonera", "frente", "camara de videoportero", "kv9", "kv8", "kd92", "klp-", "ahd", "mc24", "tc302", "tc306", "tc308", "83223", "83238", "estacion facial"], description: "Frentes exteriores IP/AHD unifamiliares y multidepartamentales" },
+        { id: "modulos-videoportero", name: "Módulos LCD/RFID & Marcos Modulares", keywords: ["marco", "modulo de display", "modular", "cable bnc", "adaptador"], description: "Marcos de empotrar/sobreponer y módulos Hikvision serie KD" }
+    ],
+    "kits de videoportero": [
+        { id: "kits-ip-wifi", name: "Kits Videoportero IP / Wi-Fi / App Celular", keywords: ["wifi", "wi-fi", "ip", "smart", "hp7", "602", "603", "606", "608", "83723"], description: "Apertura remota desde el celular con notificación en tiempo real" },
+        { id: "kits-analogo-lcd", name: "Kits Videoportero LCD 4.3\" / 7\" / 10\" & Multidepto", keywords: ["4.3", "7", "10", "212", "213", "302", "313", "kcv-", "lite", "departamentos", "video portero"], excludeKeywords: ["wifi", "wi-fi", "ip"], description: "Kits listos con pantalla interior + frente exterior antivandálico" }
+    ],
+    "porteros de audio y citofonia": [
+        { id: "citofonos-audio", name: "Citófonos & Consolas de Conserjería", keywords: ["citofono", "citófono", "consola", "kip-", "kdp-", "84501", "f82501"], excludeKeywords: ["kit de audio"], description: "Teléfonos citófonos de audio Kocom/Diel y centrales de guardia" },
+        { id: "frentes-audio", name: "Frentes de Calle Audio, Kits & Fuentes", keywords: ["botonera de audio", "portero", "kit de audio", "ms-2d", "msd-4b", "kal-", "kel-", "adaptador", "fuente"], description: "Frentes exteriores de 1 a 12 departamentos y kits completos de audio" }
     ],
     // Escuadra 3: Anti-Apagones
     "ups y energia": [
@@ -532,7 +546,7 @@ export async function GET(req: Request) {
                 categoryName,
                 total,
                 subcategories: formattedSubs
-            })
+            }, { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } })
         }
 
         // ── ACTION: GET PRODUCTS (Hierarchical Level 3 & Drawer) ──
@@ -650,7 +664,7 @@ export async function GET(req: Request) {
                 total,
                 page,
                 totalPages: Math.max(1, Math.ceil(total / limit))
-            })
+            }, { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } })
         }
 
         // ── ACTION: DEFAULT (GET MAIN SQUADS METADATA & PERSISTED ASSIGNMENTS) ──
@@ -727,7 +741,7 @@ export async function GET(req: Request) {
             totalProductsInCatalog,
             squads: squadsWithData,
             systemUsers
-        })
+        }, { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } })
 
     } catch (error: any) {
         console.error("Error in /api/tools/suicide-squad:", error)
