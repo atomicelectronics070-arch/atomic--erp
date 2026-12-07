@@ -23,16 +23,16 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
     const combined = `${normName} ${normCat}`
     const price = typeof rawPrice === "number" && !isNaN(rawPrice) ? rawPrice : 0
 
-    // 1. Cerraduras Inteligentes / Smart Locks (no sobrescribir chapas mecánicas, electroimanes ni accesorios L/U/Z/Zigbee/Mortice)
+    // 1. Cerraduras Inteligentes / Smart Locks (no sobrescribir chapas mecánicas, tags/tarjetas ni accesorios de Control de Acceso)
     const isMechanicalOrAccessHardware =
         normCat === "chapas, manijas y barras antipanico" ||
+        normCat === "control de acceso" ||
         combined.includes("electroim") ||
         combined.includes("electromagnet") ||
         combined.includes("soporte ") ||
         combined.includes("mortice") ||
         combined.includes("control remoto") ||
         combined.includes("modulo") ||
-        combined.includes("módulo") ||
         combined.includes("brazo hidr") ||
         combined.includes("cajon") ||
         combined.includes("casillero") ||
@@ -40,7 +40,12 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         combined.includes("sobrepuesta") ||
         combined.includes("blindada") ||
         combined.includes("cerrojo caja") ||
-        combined.includes("antipanico")
+        combined.includes("antipanico") ||
+        combined.includes("tag") ||
+        combined.includes("tarjeta") ||
+        combined.includes("llavero") ||
+        combined.includes("enrolador") ||
+        combined.includes("enrrolador")
     const isSmartLock = (combined.includes("cerradura") || combined.includes("chapa") || combined.includes("smart lock") || combined.includes("manija digital")) && !isMechanicalOrAccessHardware
     if (isSmartLock && price > 0 && price < 18) {
         let newPrice = 54.90
