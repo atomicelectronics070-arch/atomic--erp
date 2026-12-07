@@ -1,0 +1,1657 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aqua Park El Surillal — Experiencia Resort &amp; Parque Acuático 2027 | Atacames, Ecuador</title>
+  <link rel="icon" href="/propuestas/desarrollo/bocetos/aquapark/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --abyss: #041c2c;
+      --deep: #072a40;
+      --lagoon: #0096c7;
+      --cyan: #00d4ff;
+      --mint: #2ec4b6;
+      --sun: #ffb703;
+      --coral: #fb8500;
+      --surface: #f4f9fc;
+      --white: #ffffff;
+      --ink: #0f2433;
+      --muted: #556b7a;
+      --border: rgba(7, 42, 64, 0.1);
+      --glass: rgba(255, 255, 255, 0.12);
+      --shadow-lg: 0 24px 60px -15px rgba(4, 28, 44, 0.22);
+      --shadow-md: 0 12px 30px -10px rgba(4, 28, 44, 0.14);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Outfit', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Concept Preview Bar */
+    .concept-bar {
+      background: linear-gradient(90deg, #02111b 0%, #072a40 60%, #005f8a 100%);
+      color: #e2f5ff;
+      font-size: 0.82rem;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+    }
+    .concept-bar .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .concept-bar .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .concept-bar .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .concept-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      background: rgba(0, 212, 255, 0.16);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+    .concept-btn:hover { background: var(--cyan); color: var(--abyss); }
+
+    /* Header / Nav */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(7, 42, 64, 0.08);
+    }
+    .nav-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo-link img {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--deep);
+    }
+    .nav-links a:hover { color: var(--lagoon); }
+    .nav-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sun) 0%, var(--coral) 100%);
+      color: var(--abyss);
+      box-shadow: 0 10px 24px -6px rgba(251, 133, 0, 0.45);
+    }
+    .btn-lagoon {
+      background: linear-gradient(135deg, var(--lagoon) 0%, #0077b6 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px -6px rgba(0, 150, 199, 0.45);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--deep);
+      border: 1.5px solid rgba(7, 42, 64, 0.2);
+    }
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--deep);
+    }
+
+    /* Hero 2027 */
+    .hero {
+      position: relative;
+      min-height: 86vh;
+      display: flex;
+      align-items: center;
+      padding: 72px 24px 120px;
+      color: #fff;
+      background: var(--abyss);
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(105deg, rgba(4, 28, 44, 0.92) 0%, rgba(4, 28, 44, 0.68) 52%, rgba(0, 150, 199, 0.35) 100%),
+        url('/propuestas/desarrollo/bocetos/aquapark/assets/slider-home01.jpg');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.03);
+    }
+    .hero-glow {
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      right: -120px;
+      top: -120px;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.28) 0%, rgba(0, 212, 255, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(0, 212, 255, 0.16);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      color: #9ef0ff;
+      font-weight: 600;
+      font-size: 0.84rem;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 4.7vw, 4rem);
+      line-height: 1.06;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--cyan), var(--sun));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 580px;
+      margin-bottom: 30px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .hero-stat strong {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      color: var(--sun);
+    }
+    .hero-stat span {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Quick Booking Card (Conversion Engine 2027) */
+    .booking-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: 0 32px 80px -15px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .booking-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .booking-card-head h3 { font-size: 1.3rem; color: var(--abyss); }
+    .qr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e6f9ff;
+      color: #0077b6;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .booking-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #edf4f8;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .booking-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .booking-tab.active {
+      background: var(--white);
+      color: var(--abyss);
+      box-shadow: 0 4px 12px rgba(4, 28, 44, 0.08);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full { grid-column: span 2; }
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-field input, .form-field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #dce7ee;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: #fbfdff;
+    }
+    .form-field input:focus, .form-field select:focus {
+      outline: none;
+      border-color: var(--lagoon);
+    }
+    .booking-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Section Containers */
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 88px 24px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 42px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--lagoon);
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      color: var(--abyss);
+      line-height: 1.12;
+      max-width: 650px;
+    }
+    .section-head p {
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Bento Grid Experiencia */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 22px;
+    }
+    .bento-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px;
+      color: #fff;
+      box-shadow: var(--shadow-md);
+      background: var(--abyss);
+    }
+    .bento-card img.bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .bento-card:hover img.bg-photo { transform: scale(1.06); }
+    .bento-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4, 28, 44, 0.08) 0%, rgba(4, 28, 44, 0.86) 100%);
+    }
+    .bento-content { position: relative; z-index: 2; }
+    .bento-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .bento-card h3 { font-size: 1.55rem; margin-bottom: 8px; }
+    .bento-card p { font-size: 0.92rem; color: rgba(255, 255, 255, 0.88); max-width: 480px; }
+    .col-7 { grid-column: span 7; min-height: 410px; }
+    .col-5 { grid-column: span 5; min-height: 410px; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+
+    /* Rooms Carousel / Filter */
+    .dark-band {
+      background: linear-gradient(180deg, var(--abyss) 0%, #06273c 100%);
+      color: #fff;
+      padding: 88px 24px;
+    }
+    .dark-band .section { padding: 0; }
+    .dark-band .eyebrow { color: var(--cyan); }
+    .dark-band h2 { color: #fff; }
+    .dark-band .section-head p { color: rgba(255, 255, 255, 0.75); }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .filter-pill {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #d7eefc;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--cyan);
+      color: var(--abyss);
+      border-color: var(--cyan);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .room-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .room-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 212, 255, 0.55);
+    }
+    .room-img {
+      height: 210px;
+      width: 100%;
+      object-fit: cover;
+      background: #0a3450;
+    }
+    .room-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .room-top h3 { font-size: 1.25rem; color: #fff; }
+    .cap-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--sun);
+      white-space: nowrap;
+    }
+    .room-body p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+    .amenity-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .amenity {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #cbeaff;
+    }
+
+    /* Gastronomy 4-card strip */
+    .gastro-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .gastro-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .gastro-card img {
+      height: 230px;
+      width: 100%;
+      object-fit: cover;
+    }
+    .gastro-body { padding: 20px; }
+    .gastro-body h3 { font-size: 1.15rem; color: var(--abyss); margin-bottom: 8px; }
+    .gastro-body p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Smart Turnstile & QR Experience Banner */
+    .qr-section {
+      background: linear-gradient(135deg, #0077b6 0%, #041c2c 100%);
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .qr-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+    }
+    .qr-step {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .qr-step span {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--sun);
+      color: var(--abyss);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .qr-step h4 { font-size: 1rem; margin-bottom: 4px; }
+    .qr-step p { font-size: 0.82rem; color: rgba(255, 255, 255, 0.8); }
+
+    .qr-pass-mockup {
+      background: #fff;
+      color: var(--abyss);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      max-width: 360px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .qr-pass-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed #dce7ee;
+      margin-bottom: 16px;
+    }
+    .qr-box {
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #f4f9fc;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .qr-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Gallery & Promos */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .gallery-grid img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s ease;
+    }
+    .gallery-grid img:hover { transform: scale(1.03); }
+
+    /* Footer 2027 */
+    .site-footer {
+      background: #02131e;
+      color: #cfe4f2;
+      padding: 64px 24px 28px;
+      margin-top: 40px;
+    }
+    .footer-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .footer-logo { height: 52px; margin-bottom: 16px; }
+    .footer-grid h4 { color: #fff; margin-bottom: 14px; font-size: 1.05rem; }
+    .footer-grid ul { list-style: none; display: grid; gap: 10px; font-size: 0.9rem; }
+    .footer-grid a:hover { color: var(--cyan); }
+    .footer-bottom {
+      max-width: 1240px;
+      margin: 24px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: rgba(207, 228, 242, 0.72);
+    }
+
+    /* Floating WhatsApp 2027 (Moderno, sin mensajes obsoletos) */
+    .wa-float {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 90;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      background: #25d366;
+      color: #052814;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 14px 32px rgba(37, 211, 102, 0.4);
+      transition: transform 0.2s ease;
+    }
+    .wa-float:hover { transform: translateY(-3px); }
+
+    /* Modal Demo */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 17, 27, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: #fff;
+      color: var(--ink);
+      border-radius: var(--radius-xl);
+      max-width: 480px;
+      width: 100%;
+      padding: 30px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      border: none;
+      background: #edf4f8;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    /* Live Promo Banner in Hero controlled by Mobile App Simulator */
+    .live-promo-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 183, 3, 0.18);
+      border: 1px solid rgba(255, 183, 3, 0.48);
+      color: #ffe8a3;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .room-status-pill {
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(46, 196, 182, 0.22);
+      color: #7bf1e6;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .room-card.sold-out { opacity: 0.62; }
+    .room-card.sold-out .room-status-pill {
+      background: rgba(251, 133, 0, 0.24);
+      color: #ffd18c;
+    }
+
+    /* Modular CMS + Mobile App Showcase */
+    .cms-showcase {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 46px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .cms-feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 24px 0 28px;
+    }
+    .cms-feat {
+      background: #f4f9fc;
+      border: 1px solid rgba(7, 42, 64, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .cms-feat strong { display: block; color: var(--abyss); font-size: 0.95rem; margin-bottom: 4px; }
+    .cms-feat span { font-size: 0.82rem; color: var(--muted); }
+
+    /* Interactive Smartphone Frame (Showcase + Floating Simulator Drawer) */
+    .phone-frame {
+      background: #071926;
+      border-radius: 34px;
+      padding: 14px;
+      border: 4px solid #16374d;
+      box-shadow: 0 28px 60px -12px rgba(4, 28, 44, 0.45);
+      color: #fff;
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .phone-notch {
+      width: 110px;
+      height: 18px;
+      background: #020c14;
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+    .phone-screen {
+      background: #0b2638;
+      border-radius: 22px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .phone-app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 10px;
+    }
+    .phone-stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .phone-mini-stat {
+      background: rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.76rem;
+    }
+    .phone-mini-stat strong { display: block; font-size: 1rem; color: var(--cyan); }
+    .phone-module-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    /* Floating Interactive Mobile Admin Drawer */
+    .app-drawer {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      bottom: 84px;
+      width: 355px;
+      max-width: calc(100vw - 24px);
+      z-index: 160;
+      background: #061824;
+      color: #fff;
+      border: 2px solid var(--cyan);
+      border-radius: 30px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .app-drawer.open { display: flex; }
+    .app-drawer-head {
+      padding: 16px 18px;
+      background: #092638;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .app-drawer-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+      flex: 1;
+    }
+    .app-ctrl {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .app-ctrl label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8ce2ff;
+    }
+    .app-ctrl input, .app-ctrl select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #03111a;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .app-mini-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .app-chip {
+      border: 1px solid rgba(0,212,255,0.35);
+      background: rgba(0,212,255,0.12);
+      color: #dff7ff;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .app-chip:hover { background: var(--cyan); color: var(--abyss); }
+    .app-toast {
+      background: #047857;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px;
+      display: none;
+    }
+    .app-toast.show { display: block; }
+
+    @media (max-width: 1024px) {
+      .hero-inner, .qr-section, .cms-showcase { grid-template-columns: 1fr; }
+      .cms-feature-list { grid-template-columns: 1fr; }
+      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
+      .gastro-grid { grid-template-columns: repeat(2, 1fr); }
+      .col-7, .col-5, .col-4, .col-6 { grid-column: span 12; min-height: 320px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .nav-links, .nav-cta-group .btn-outline-dark { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+      }
+      .rooms-grid, .gastro-grid, .qr-steps, .gallery-grid, .footer-grid { grid-template-columns: 1fr; }
+      .qr-section { padding: 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Demo Comercial -->
+  <div class="concept-bar">
+    <div class="tag">
+      <span class="dot"></span>
+      <span>PROTOTIPO 2027 · Web de Ventas + Gestor Modular desde App Móvil</span>
+    </div>
+    <div class="actions">
+      <button class="concept-btn" style="cursor:pointer;" onclick="toggleAppDrawer()">📱 Probar App Móvil Gestora</button>
+      <a class="concept-btn" href="/propuestas/desarrollo/bocetos/aquapark/propuesta">Ver Propuesta &amp; Precios →</a>
+    </div>
+  </div>
+
+  <!-- Header Glassmorphism -->
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a href="#inicio" class="logo-link">
+        <img src="/propuestas/desarrollo/bocetos/aquapark/assets/aqua-park-surillal-logo-horizontal.png" alt="Aqua Park El Surillal" />
+      </a>
+      <button class="mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('mobile-open')" aria-label="Menú">☰</button>
+      <ul class="nav-links">
+        <li><a href="#experiencias">Parque</a></li>
+        <li><a href="#hospedaje">Hospedaje</a></li>
+        <li><a href="#gastronomia">Gastronomía</a></li>
+        <li><a href="#gestor-movil">App Móvil</a></li>
+        <li><a href="#acceso-qr">Acceso QR</a></li>
+      </ul>
+      <div class="nav-cta-group">
+        <a href="tel:+59362995190" class="btn btn-outline-dark">(06) 299 5190</a>
+        <button class="btn btn-primary" onclick="openDemoModal('Reserva Directa 2027')">Reservar Ahora</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero 2027 -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-pill" id="heroStatusPill">🟢 Parque Abierto · Atacames, Vía La Unión Km 5</div>
+        <div class="live-promo-strip" id="heroPromoBanner">⚡ Promo Activa: Disfruta Toboganes, Piscinas y Hostería en Familia</div>
+        <h1>Un mundo de <span>diversión acuática</span> y descanso en familia</h1>
+        <p class="lead">
+          Disfruta escenarios y figuras en tamaño real, toboganes de gran altura, río lento, piscina con bar integrado y cómodas habitaciones con acceso directo al parque.
+        </p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="openDemoModal('Compra de Entradas / Pasadía')">Comprar Entradas QR</button>
+          <a href="#hospedaje" class="btn btn-ghost">Explorar Habitaciones</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>6 Tipos de Suite &amp; Hab.</strong>
+            <span>Individual hasta Suite con Jacuzzi</span>
+          </div>
+          <div class="hero-stat">
+            <strong>4 Espacios Gastronómicos</strong>
+            <span>Esmeraldeña, Picapiedras, Pool Bar &amp; Buffet</span>
+          </div>
+          <div class="hero-stat">
+            <strong>Ingreso Ágil QR</strong>
+            <span>Sin filas en taquilla (Demo Integración)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget Rápido de Conversión (Reemplaza el antiguo popup sin pasarela) -->
+      <div class="booking-card">
+        <div class="booking-card-head">
+          <h3>Reserva o Cotiza en 30s</h3>
+          <span class="qr-badge">Pase Digital QR</span>
+        </div>
+        <div class="booking-tabs">
+          <button class="booking-tab active" onclick="setBookingMode(this, 'Pasadía Parque')">Pasadía Parque</button>
+          <button class="booking-tab" onclick="setBookingMode(this, 'Hospedaje + Parque')">Hospedaje</button>
+          <button class="booking-tab" onclick="setBookingMode(this, 'Grupos y Eventos')">Grupos / Colegios</button>
+        </div>
+        <form onsubmit="event.preventDefault(); openDemoModal(document.getElementById('bookingModeLabel').value);">
+          <input type="hidden" id="bookingModeLabel" value="Pasadía Parque" />
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Experiencia seleccionada</label>
+              <input type="text" id="bookingExperienceDisplay" value="Pasadía Parque Acuático + Áreas Temáticas" readonly />
+            </div>
+            <div class="form-field">
+              <label>Fecha de visita</label>
+              <input type="date" id="visitDate" />
+            </div>
+            <div class="form-field">
+              <label>Visitantes</label>
+              <select id="guestCount">
+                <option>2 Adultos</option>
+                <option>Familia (2 Adultos + 2 Niños)</option>
+                <option>Grupo (5 a 10 personas)</option>
+                <option>Excursión / Evento (+15 personas)</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>WhatsApp o Correo para recibir Pase / Cotización</label>
+              <input type="text" placeholder="Ej: 099 123 4567 o correo@ejemplo.com" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-lagoon" style="width: 100%;">Generar Pre-Reserva &amp; Vista de Pase QR →</button>
+        </form>
+        <p class="booking-note">* Interfaz demostrativa 2027: tarifas y pasarela de pago local configurables por el parque.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid de Experiencias -->
+  <section class="section" id="experiencias">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Experiencias Aqua Park El Surillal</span>
+        <h2>Emoción y tranquilidad en perfecta armonía</h2>
+      </div>
+      <p>Rediseño visual limpio con fotografías reales del complejo, eliminando plantillas antiguas y enlaces rotos para maximizar reservas directas.</p>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card col-7">
+        <img class="bg-photo" src="/propuestas/desarrollo/bocetos/aquapark/assets/parque.jpg" alt="Parque Acuático El Surillal" />
+        <div class="bento-content">
+          <span class="bento-badge">Atracción Principal</span>
+          <h3>Parque Acuático Temático</h3>
+          <p>Piscinas amplias, toboganes de gran altura, río lento, hidromasajes y escenarios con figuras a tamaño real pensados para grandes y chicos.</p>
+        </div>
+      </div>
+
+      <div class="bento-card col-5">
+        <img class="bg-photo" src="/propuestas/desarrollo/bocetos/aquapark/assets/hospedaje.jpg" alt="Hospedaje Hostería Aqua Park" />
+        <div class="bento-content">
+          <span class="bento-badge">Descanso Familiar</span>
+          <h3>Hostería &amp; Suites</h3>
+          <p>Desde habitaciones individuales hasta Suites con jacuzzi y vista panorámica al parque acuático.</p>
+        </div>
+      </div>
+
+      <div class="bento-card col-6">
+        <img class="bg-photo" src="/propuestas/desarrollo/bocetos/aquapark/assets/port-servicio-restaur.jpg" alt="Restaurante El Surillal" />
+        <div class="bento-content">
+          <span class="bento-badge">Sabor Esmeraldeño</span>
+          <h3>Restaurante, Bar &amp; Eventos</h3>
+          <p>Gastronomía típica de la provincia verde, platos internacionales, Pool Bar dentro de la piscina y salones para eventos.</p>
+        </div>
+      </div>
+
+      <div class="bento-card col-6">
+        <img class="bg-photo" src="/propuestas/desarrollo/bocetos/aquapark/assets/cumple.jpg" alt="Promociones y Cumpleaños" onerror="this.src='/propuestas/desarrollo/bocetos/aquapark/assets/slide-home11.jpg'" />
+        <div class="bento-content">
+          <span class="bento-badge">Alto Ticket &amp; Temporadas</span>
+          <h3>Cumpleaños, Colegios y Corporativos</h3>
+          <p>Paquetes especiales todo el año para celebraciones familiares, excursiones escolares y eventos empresariales en Atacames.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hospedaje con Filtros Interactivos -->
+  <section class="dark-band" id="hospedaje">
+    <div class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Hostería El Surillal</span>
+          <h2>Cómodas habitaciones con acceso al parque</h2>
+        </div>
+        <p>Todas nuestras habitaciones cuentan con baño privado, agua caliente, TV pantalla plana con DirecTV, aire acondicionado, teléfono, armario y Wi-Fi.</p>
+      </div>
+
+      <div class="filter-pills">
+        <button class="filter-pill active" onclick="filterRooms(this, 'all')">Todas (6)</button>
+        <button class="filter-pill" onclick="filterRooms(this, 'pareja')">1 – 2 Personas</button>
+        <button class="filter-pill" onclick="filterRooms(this, 'familia')">Familias (4 – 7 Personas)</button>
+        <button class="filter-pill" onclick="filterRooms(this, 'vip')">Suite con Jacuzzi</button>
+      </div>
+
+      <div class="rooms-grid" id="roomsGrid">
+        <article class="room-card" data-cat="pareja">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/individual.jpg" alt="Habitación Individual" />
+          <div class="room-body">
+            <div class="room-top">
+              <h3>Habitación Individual</h3>
+              <span class="cap-tag">1 – 2 personas</span>
+            </div>
+            <p>Cama de 2 o 2 plazas y media, baño privado, agua caliente, artículos de aseo y acceso al parque acuático.</p>
+            <div class="amenity-list">
+              <span class="amenity">A/C</span><span class="amenity">DirecTV</span><span class="amenity">Wi-Fi</span><span class="amenity">Parque Acuático</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Habitación Individual')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+
+        <article class="room-card" data-cat="pareja">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/suite-2.jpg" alt="Habitación Matrimonial" />
+          <div class="room-body">
+            <div class="room-top">
+              <h3>Habitación Matrimonial</h3>
+              <span class="cap-tag">2 personas</span>
+            </div>
+            <p>1 cama de 2½ plazas ideal para escapadas en pareja, con toallas para habitación y piscina.</p>
+            <div class="amenity-list">
+              <span class="amenity">Cama 2½</span><span class="amenity">Toallas Piscina</span><span class="amenity">A/C</span><span class="amenity">Wi-Fi</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Habitación Matrimonial')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+
+        <article class="room-card" data-cat="familia" id="room-doble">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/doble.jpg" alt="Habitación Doble" />
+          <div class="room-body">
+            <div><span class="room-status-pill" id="status-doble">Disponible Hoy</span></div>
+            <div class="room-top">
+              <h3>Habitación Doble</h3>
+              <span class="cap-tag">Máx. 4 personas</span>
+            </div>
+            <p>2 camas de 2 plazas (ideal 2 adultos y 2 niños) totalmente equipada con toallas de habitación y piscina.</p>
+            <div class="amenity-list">
+              <span class="amenity">2 Camas</span><span class="amenity">Familiar</span><span class="amenity">DirecTV</span><span class="amenity">Wi-Fi</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Habitación Doble')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+
+        <article class="room-card" data-cat="familia">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/triple.jpg" alt="Habitación Triple" />
+          <div class="room-body">
+            <div class="room-top">
+              <h3>Habitación Triple</h3>
+              <span class="cap-tag">Máx. 6 personas</span>
+            </div>
+            <p>2 camas de 2½ plazas más 1 cama de 2 plazas, amplio baño privado con agua caliente y toallas para piscina.</p>
+            <div class="amenity-list">
+              <span class="amenity">3 Camas</span><span class="amenity">Baño Amplio</span><span class="amenity">A/C</span><span class="amenity">Wi-Fi</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Habitación Triple')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+
+        <article class="room-card" data-cat="familia">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/cuadruple.jpg" alt="Habitación Cuádruple" />
+          <div class="room-body">
+            <div class="room-top">
+              <h3>Habitación Cuádruple</h3>
+              <span class="cap-tag">Máx. 7 personas</span>
+            </div>
+            <p>1 cama de 2½ plazas + 1 cama de 2 plazas + 1 litera de 2 plazas cada cama. Perfecta para grupos grandes.</p>
+            <div class="amenity-list">
+              <span class="amenity">Hasta 7 pers.</span><span class="amenity">Litera 2 plazas</span><span class="amenity">DirecTV</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Habitación Cuádruple')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+
+        <article class="room-card" data-cat="vip" id="room-suite">
+          <img class="room-img" src="/propuestas/desarrollo/bocetos/aquapark/assets/suite.jpg" alt="Suite Panorámica con Jacuzzi" />
+          <div class="room-body">
+            <div><span class="room-status-pill" id="status-suite">Disponible Hoy</span></div>
+            <div class="room-top">
+              <h3>Suite Panorámica</h3>
+              <span class="cap-tag">Jacuzzi VIP</span>
+            </div>
+            <p>Cama Queen + sofá cama, jacuzzi privado, mini bar y vista panorámica directa hacia el parque acuático.</p>
+            <div class="amenity-list">
+              <span class="amenity">Jacuzzi</span><span class="amenity">Vista al Parque</span><span class="amenity">Mini Bar</span><span class="amenity">Queen</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openDemoModal('Suite Panorámica con Jacuzzi')">Consultar Disponibilidad</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gastronomía -->
+  <section class="section" id="gastronomia">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Gastronomía &amp; Bares</span>
+        <h2>4 ambientes culinarios para disfrutar todo el día</h2>
+      </div>
+      <p>Desde desayunos buffet energéticos hasta cócteles sin salir de la piscina y platos con sabor esmeraldeño.</p>
+    </div>
+
+    <div class="gastro-grid">
+      <div class="gastro-card">
+        <img src="/propuestas/desarrollo/bocetos/aquapark/assets/banner-vertical-bambu.jpg" alt="Restaurante Bambú" />
+        <div class="gastro-body">
+          <h3>Restaurante Principal</h3>
+          <p>Gastronomía inspirada en la diversidad culinaria de Esmeraldas y alternativas de cocina internacional.</p>
+        </div>
+      </div>
+
+      <div class="gastro-card">
+        <img src="/propuestas/desarrollo/bocetos/aquapark/assets/banner-vertical-roca.jpg" alt="Zona Tematizada Picapiedras" />
+        <div class="gastro-body">
+          <h3>Zona Los Picapiedras</h3>
+          <p>Comida rápida en un ambiente tematizado donde disfrutas tu combo favorito junto a personajes clásicos.</p>
+        </div>
+      </div>
+
+      <div class="gastro-card">
+        <img src="/propuestas/desarrollo/bocetos/aquapark/assets/banner-vertical-orca.jpg" alt="Pool Bar en la piscina" />
+        <div class="gastro-body">
+          <h3>Bar en la Piscina</h3>
+          <p>Nada directamente hasta la barra y disfruta una gran variedad de cócteles y bebidas refrescantes.</p>
+        </div>
+      </div>
+
+      <div class="gastro-card">
+        <img src="/propuestas/desarrollo/bocetos/aquapark/assets/desayunos.jpg" alt="Desayunos y Buffet" />
+        <div class="gastro-body">
+          <h3>Desayuno &amp; Buffet Nocturno</h3>
+          <p>Inicia el día con nuestro desayuno buffet y cierra la jornada con propuestas gastronómicas de calidad.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gestor Modular + App Móvil Administrativa -->
+  <section class="section" id="gestor-movil" style="padding-top: 20px;">
+    <div class="cms-showcase">
+      <div>
+        <span class="eyebrow">Control Total Sin Depender de Técnicos</span>
+        <h2 style="font-size: clamp(1.75rem, 3vw, 2.35rem); color: var(--abyss); margin-bottom: 12px;">Gestor Modular Backend + App Móvil desde tu Celular</h2>
+        <p style="color: var(--muted); font-size: 0.96rem;">
+          Detrás de esta web 2027 entregamos un <strong>gestor modular propio</strong> conectado a una <strong>App Móvil administrativa</strong>. Desde cualquier teléfono, la gerencia actualiza precios, promociones, habitaciones y fotos en segundos.
+        </p>
+
+        <div class="cms-feature-list">
+          <div class="cms-feat">
+            <strong>⚡ Promociones en 2 Toques</strong>
+            <span>Activa banners de Carnaval, feriados o cumpleaños al instante sin tocar código.</span>
+          </div>
+          <div class="cms-feat">
+            <strong>🛏️ Control de Habitaciones</strong>
+            <span>Pausa o habilita tipos de habitación y tarifas según ocupación real del día.</span>
+          </div>
+          <div class="cms-feat">
+            <strong>📸 Fotos desde tu Cámara</strong>
+            <span>Sube imágenes nuevas del parque y restaurante directo desde la galería del celular.</span>
+          </div>
+          <div class="cms-feat">
+            <strong>🎟️ Aforo &amp; Torniquete en Vivo</strong>
+            <span>Consulta entradas QR vendidas e ingresos diarios conectados con la Raspberry Pi.</span>
+          </div>
+        </div>
+
+        <button class="btn btn-lagoon" onclick="toggleAppDrawer()">📱 Abrir Simulador Interactivo de App Móvil →</button>
+      </div>
+
+      <div class="phone-frame" aria-label="Vista previa App Móvil Gestora">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-app-head">
+            <div>
+              <strong style="font-size: 0.88rem; display:block;">Surillal Manager App</strong>
+              <span style="font-size: 0.7rem; color: #8ce2ff;">Gestor Modular 2027 · En línea</span>
+            </div>
+            <span class="qr-badge" style="font-size: 0.68rem;">2FA OK</span>
+          </div>
+          <div class="phone-stat-row">
+            <div class="phone-mini-stat">
+              <span>Estado Web</span>
+              <strong>Blindada SSL</strong>
+            </div>
+            <div class="phone-mini-stat">
+              <span>Torniquete Pi</span>
+              <strong>Conectado QR</strong>
+            </div>
+          </div>
+          <div class="phone-module-item">
+            <span>⚡ Banner de Portada</span>
+            <span style="color: var(--sun); font-weight: 700;">Editable</span>
+          </div>
+          <div class="phone-module-item">
+            <span>🛏️ Habitaciones (6)</span>
+            <span style="color: #7bf1e6; font-weight: 700;">Activas</span>
+          </div>
+          <div class="phone-module-item">
+            <span>🍽️ Menú &amp; Galería</span>
+            <span style="color: var(--cyan); font-weight: 700;">Cámara / Sync</span>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 0.82rem;" onclick="toggleAppDrawer()">Probar Cambios en Vivo →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visión 2027: Integración Web + Torniquete Raspberry Pi con QR -->
+  <section class="section" id="acceso-qr" style="padding-top: 10px;">
+    <div class="qr-section">
+      <div>
+        <span class="eyebrow" style="color: var(--sun);">Innovación Operativa 2027</span>
+        <h2 style="color: #fff; font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 14px;">Compra online en segundos y entra directo por el torniquete</h2>
+        <p style="color: rgba(255,255,255,0.86); font-size: 0.98rem;">
+          Al modernizar la web y actualizar el servidor del torniquete de accesos (Raspberry Pi), los visitantes reciben su pase QR al instante, eliminando filas en feriados y asegurando control total de ingresos para gerencia.
+        </p>
+        <div class="qr-steps">
+          <div class="qr-step">
+            <span>1</span>
+            <h4>Compra Online</h4>
+            <p>El cliente reserva su pasadía o combo familiar 24/7 desde su celular.</p>
+          </div>
+          <div class="qr-step">
+            <span>2</span>
+            <h4>Recibe su QR</h4>
+            <p>Confirmación automática por correo y WhatsApp con código único.</p>
+          </div>
+          <div class="qr-step">
+            <span>3</span>
+            <h4>Escaneo en Puerta</h4>
+            <p>Validación instantánea en el torniquete, incluso sin conexión estable.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-pass-mockup">
+        <div class="qr-pass-top">
+          <div>
+            <strong style="font-size: 1rem; display: block;">PASE DIGITAL DEMO</strong>
+            <span style="font-size: 0.78rem; color: var(--muted);">Aqua Park El Surillal · Atacames</span>
+          </div>
+          <span class="qr-badge">VÁLIDO 1 USO</span>
+        </div>
+        <div class="qr-box">
+          <!-- SVG QR ilustrativo (no funcional) -->
+          <svg width="140" height="140" viewBox="0 0 28 28" fill="#041c2c" aria-label="Código QR de muestra">
+            <rect x="0" y="0" width="8" height="8" rx="1.2"/>
+            <rect x="1.5" y="1.5" width="5" height="5" fill="#fff"/>
+            <rect x="2.8" y="2.8" width="2.4" height="2.4"/>
+            <rect x="20" y="0" width="8" height="8" rx="1.2"/>
+            <rect x="21.5" y="1.5" width="5" height="5" fill="#fff"/>
+            <rect x="22.8" y="2.8" width="2.4" height="2.4"/>
+            <rect x="0" y="20" width="8" height="8" rx="1.2"/>
+            <rect x="1.5" y="21.5" width="5" height="5" fill="#fff"/>
+            <rect x="2.8" y="22.8" width="2.4" height="2.4"/>
+            <rect x="10" y="2" width="2" height="2"/><rect x="14" y="2" width="4" height="2"/><rect x="11" y="5" width="3" height="3"/>
+            <rect x="16" y="6" width="2" height="4"/><rect x="2" y="10" width="4" height="2"/><rect x="8" y="10" width="4" height="4"/>
+            <rect x="14" y="12" width="4" height="2"/><rect x="20" y="10" width="3" height="3"/><rect x="25" y="11" width="3" height="5"/>
+            <rect x="2" y="14" width="3" height="4"/><rect x="7" y="16" width="5" height="2"/><rect x="14" y="16" width="3" height="4"/>
+            <rect x="19" y="15" width="4" height="3"/><rect x="10" y="20" width="3" height="3"/><rect x="15" y="22" width="5" height="2"/>
+            <rect x="22" y="20" width="4" height="4"/><rect x="11" y="25" width="3" height="3"/><rect x="20" y="25" width="6" height="3"/>
+          </svg>
+        </div>
+        <div class="qr-meta">
+          <span><strong>Tipo:</strong> Pasadía Familiar</span>
+          <span><strong>Puerta:</strong> Torniquete Principal</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galería Real del Parque -->
+  <section class="section" id="galeria">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Galería del Complejo</span>
+        <h2>Escenarios reales que enamoran a las familias</h2>
+      </div>
+      <a href="/propuestas/desarrollo/bocetos/aquapark/propuesta" class="btn btn-outline-dark">Ver cómo potenciamos estas fotos con SEO →</a>
+    </div>
+    <div class="gallery-grid">
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-025-1.jpg" alt="Piscinas Aqua Park El Surillal" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-032.jpg" alt="Toboganes Aqua Park El Surillal" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-041.jpg" alt="Figuras temáticas Aqua Park El Surillal" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-051.jpg" alt="Áreas recreativas Aqua Park El Surillal" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-053.jpg" alt="Diversión acuática en Atacames" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-055.jpg" alt="Instalaciones Aqua Park El Surillal" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/slide-home04.jpg" alt="Zonas familiares" />
+      <img src="/propuestas/desarrollo/bocetos/aquapark/assets/slide-home11.jpg" alt="Complejo turístico Atacames" />
+    </div>
+  </section>
+
+  <!-- Footer Actualizado 2027 -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <img class="footer-logo" src="/propuestas/desarrollo/bocetos/aquapark/assets/aqua-park-surillal-logo-trazo.png" alt="Aqua Park El Surillal" />
+        <p style="font-size: 0.9rem; max-width: 320px;">
+          Tus mejores vacaciones vívelas en familia. Parque acuático temático, hostería y gastronomía en Atacames, Esmeraldas.
+        </p>
+      </div>
+      <div>
+        <h4>Servicios</h4>
+        <ul>
+          <li><a href="#experiencias">Parque Acuático</a></li>
+          <li><a href="#hospedaje">Hospedaje &amp; Suites</a></li>
+          <li><a href="#gastronomia">Restaurante &amp; Pool Bar</a></li>
+          <li><a href="#acceso-qr">Entradas &amp; Grupos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contacto Directo</h4>
+        <ul>
+          <li>Atacames, Paso lateral, vía La Unión</li>
+          <li>Tel: <a href="tel:+59362995190">(06) 299 5190</a></li>
+          <li>WhatsApp: <a href="https://api.whatsapp.com/send?phone=593984843189" target="_blank" rel="noopener">+593 98 484 3189</a></li>
+          <li><a href="mailto:reservaciones@aquaparkelsurillal.com">reservaciones@aquaparkelsurillal.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Redes Oficiales</h4>
+        <ul>
+          <li><a href="https://www.facebook.com/Aqua-Park-El-Surillal-Hosteria-Atacames-959584454084841/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/aquaparkelsurillal/" target="_blank" rel="noopener">Instagram (@aquaparkelsurillal)</a></li>
+          <li><a href="https://twitter.com/elsurillal" target="_blank" rel="noopener">X / Twitter (@elsurillal)</a></li>
+          <li><a href="https://www.youtube.com/watch?v=l058b0-7KVw" target="_blank" rel="noopener">Video en YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2027 Aqua Park El Surillal — Atacames, Ecuador. Todos los derechos reservados.</span>
+      <span>Prototipo visual demostrativo preparado con recursos públicos del complejo.</span>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Limpio 2027 -->
+  <a class="wa-float" href="https://api.whatsapp.com/send?phone=593984843189&text=Hola%20Aqua%20Park%20El%20Surillal,%20deseo%20informaci%C3%B3n%20sobre%20entradas%20y%20hospedaje" target="_blank" rel="noopener">
+    <span>💬</span> Chat WhatsApp Directo
+  </a>
+
+  <!-- Modal Simulación de Flujo 2027 -->
+  <div class="modal-backdrop" id="demoModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeDemoModal()" aria-label="Cerrar">✕</button>
+      <span class="eyebrow">Simulación de Flujo de Venta 2027</span>
+      <h3 id="modalTitle" style="font-size: 1.45rem; color: var(--abyss); margin-bottom: 10px;">Reserva Directa</h3>
+      <p style="font-size: 0.92rem; color: var(--muted); margin-bottom: 18px;">
+        En la versión final implementada sobre el sitio del parque, este botón conectará directamente con:
+      </p>
+      <ul style="display: grid; gap: 10px; margin-bottom: 22px; padding-left: 18px; font-size: 0.9rem; color: var(--ink);">
+        <li><strong>Calendario de disponibilidad real</strong> (pasadías o habitaciones).</li>
+        <li><strong>Pasarela de pagos en Ecuador</strong> (tarjetas / transferencias verificadas).</li>
+        <li><strong>Emisión automática de Pase QR</strong> por correo y WhatsApp listo para el torniquete.</li>
+      </ul>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="https://api.whatsapp.com/send?phone=593984843189&text=Hola,%20deseo%20reservar" target="_blank" rel="noopener" class="btn btn-lagoon" style="flex: 1;">Probar Contacto WhatsApp</a>
+        <a href="/propuestas/desarrollo/bocetos/aquapark/propuesta" class="btn btn-primary" style="flex: 1;">Ver Propuesta &amp; Precios</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulador Interactivo: App Móvil Gestora desde el Celular -->
+  <aside class="app-drawer" id="appDrawer" aria-label="Simulador App Móvil Gestora">
+    <div class="app-drawer-head">
+      <div>
+        <strong style="font-size: 0.94rem; display:block;">📱 App Móvil Gestora</strong>
+        <span style="font-size: 0.72rem; color: #8ce2ff;">Edita la web en vivo desde tu celular</span>
+      </div>
+      <button onclick="toggleAppDrawer()" style="background: rgba(255,255,255,0.14); color:#fff; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
+    </div>
+    <div class="app-toast" id="appToast">✓ Cambio publicado en la web al instante</div>
+    <div class="app-drawer-body">
+      <div class="app-ctrl">
+        <label>1. Banner Promocional en Portada</label>
+        <input type="text" id="appPromoInput" value="⚡ Promo Activa: Disfruta Toboganes, Piscinas y Hostería en Familia" oninput="updatePromoFromApp(this.value)" />
+        <div class="app-mini-btns">
+          <button class="app-chip" onclick="setPresetPromo('🎉 Feriado Activo: Descuento Familiar en Pasadías + Almuerzo')">Promo Feriado</button>
+          <button class="app-chip" onclick="setPresetPromo('🎂 Celebra tu Cumpleaños con Amigos en el Parque Acuático')">Cumpleaños</button>
+          <button class="app-chip" onclick="setPresetPromo('🏫 Paquetes Escolares y Eventos Corporativos 2027')">Colegios</button>
+        </div>
+      </div>
+
+      <div class="app-ctrl">
+        <label>2. Estado y Horario del Parque</label>
+        <select onchange="updateStatusFromApp(this.value)">
+          <option value="🟢 Parque Abierto · Atacames, Vía La Unión Km 5">🟢 Parque Abierto · Horario Normal</option>
+          <option value="🌞 Feriado en Atacames · Horario Extendido">🌞 Feriado · Horario Extendido</option>
+          <option value="🔧 Aviso: Mantenimiento Preventivo Programado">🔧 Mantenimiento Programado</option>
+        </select>
+      </div>
+
+      <div class="app-ctrl">
+        <label>3. Cambiar Foto Principal (Desde Celular)</label>
+        <div class="app-mini-btns">
+          <button class="app-chip" onclick="changeHeroPhoto('/propuestas/desarrollo/bocetos/aquapark/assets/slider-home01.jpg')">Foto Tobogán</button>
+          <button class="app-chip" onclick="changeHeroPhoto('/propuestas/desarrollo/bocetos/aquapark/assets/slide-home11.jpg')">Foto Piscina</button>
+          <button class="app-chip" onclick="changeHeroPhoto('/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-032.jpg')">Vista Aérea</button>
+        </div>
+      </div>
+
+      <div class="app-ctrl">
+        <label>4. Disponibilidad en Hostería (2 Toques)</label>
+        <div class="app-mini-btns">
+          <button class="app-chip" id="btnToggleSuite" onclick="toggleRoomState('suite', 'Suite Panorámica')">Suite: Disponible</button>
+          <button class="app-chip" id="btnToggleDoble" onclick="toggleRoomState('doble', 'Hab. Doble')">Doble: Disponible</button>
+        </div>
+      </div>
+
+      <div class="app-ctrl" style="background: rgba(0, 212, 255, 0.08); border-color: rgba(0, 212, 255, 0.3);">
+        <label>5. Monitor Torniquete Raspberry Pi (Demo)</label>
+        <span style="font-size: 0.78rem; color: #d8f3ff;">
+          En producción muestra pases QR validados hoy y alertas de conexión offline/online en tiempo real.
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    function setBookingMode(btn, mode) {
+      document.querySelectorAll('.booking-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('bookingModeLabel').value = mode;
+      const map = {
+        'Pasadía Parque': 'Pasadía Parque Acuático + Áreas Temáticas',
+        'Hospedaje + Parque': 'Alojamiento en Hostería + Acceso al Parque',
+        'Grupos y Eventos': 'Paseo Escolar, Corporativo o Cumpleaños'
+      };
+      document.getElementById('bookingExperienceDisplay').value = map[mode] || mode;
+    }
+
+    function filterRooms(btn, cat) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#roomsGrid .room-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+
+    function openDemoModal(title) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('demoModal').classList.add('open');
+    }
+
+    function closeDemoModal() {
+      document.getElementById('demoModal').classList.remove('open');
+    }
+
+    document.getElementById('demoModal').addEventListener('click', function(e) {
+      if (e.target === this) closeDemoModal();
+    });
+
+    function toggleAppDrawer() {
+      document.getElementById('appDrawer').classList.toggle('open');
+    }
+
+    let toastTimer;
+    function showAppToast(msg) {
+      const t = document.getElementById('appToast');
+      t.textContent = msg || '✓ Cambio publicado en la web al instante';
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function updatePromoFromApp(val) {
+      document.getElementById('heroPromoBanner').textContent = val || 'Aqua Park El Surillal · Atacames';
+      showAppToast('✓ Banner promocional actualizado');
+    }
+
+    function setPresetPromo(text) {
+      document.getElementById('appPromoInput').value = text;
+      updatePromoFromApp(text);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStatusFromApp(val) {
+      document.getElementById('heroStatusPill').textContent = val;
+      showAppToast('✓ Estado del parque actualizado');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeHeroPhoto(path) {
+      document.getElementById('heroBg').style.backgroundImage =
+        "linear-gradient(105deg, rgba(4, 28, 44, 0.92) 0%, rgba(4, 28, 44, 0.68) 52%, rgba(0, 150, 199, 0.35) 100%), url('" + path + "')";
+      showAppToast('✓ Fotografía de portada reemplazada');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleRoomState(key, label) {
+      const card = document.getElementById('room-' + key);
+      const pill = document.getElementById('status-' + key);
+      const btn = document.getElementById('btnToggle' + (key === 'suite' ? 'Suite' : 'Doble'));
+      const soldOut = card.classList.toggle('sold-out');
+      pill.textContent = soldOut ? 'Agotada Hoy' : 'Disponible Hoy';
+      btn.textContent = label + ': ' + (soldOut ? 'Agotada' : 'Disponible');
+      showAppToast('✓ Disponibilidad de ' + label + ' actualizada');
+      document.getElementById('hospedaje').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>
+
+

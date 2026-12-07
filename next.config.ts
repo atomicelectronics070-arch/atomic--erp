@@ -94,6 +94,14 @@ const nextConfig: NextConfig = {
         destination: "/scraper/:path*",
       },
       {
+        source: "/propuestas/desarrollo/bocetos/aquapark",
+        destination: "/propuestas/desarrollo/bocetos/aquapark/index.html",
+      },
+      {
+        source: "/propuestas/desarrollo/bocetos/aquapark/propuesta",
+        destination: "/propuestas/desarrollo/bocetos/aquapark/propuesta.html",
+      },
+      {
         source: "/scraper-api/:path*",
         destination: "http://localhost:5005/api/:path*",
       },
@@ -113,6 +121,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/PROPUESTAS/DESARROLLO/BOCETOS/AQUAPARK",
+        destination: "/propuestas/desarrollo/bocetos/aquapark",
+        permanent: false,
+      },
+      {
+        source: "/PROPUESTAS/DESARROLLO/BOCETOS/AQUAPARK/PROPUESTA",
+        destination: "/propuestas/desarrollo/bocetos/aquapark/propuesta",
+        permanent: false,
+      },
       {
         source: "/blogs",
         destination: "/web/blogs",
