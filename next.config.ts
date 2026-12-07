@@ -122,16 +122,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/PROPUESTAS/DESARROLLO/BOCETOS/AQUAPARK",
-        destination: "/propuestas/desarrollo/bocetos/aquapark",
-        permanent: false,
-      },
-      {
-        source: "/PROPUESTAS/DESARROLLO/BOCETOS/AQUAPARK/PROPUESTA",
-        destination: "/propuestas/desarrollo/bocetos/aquapark/propuesta",
-        permanent: false,
-      },
-      {
         source: "/blogs",
         destination: "/web/blogs",
         permanent: false,
