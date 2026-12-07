@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-const MARGEN = 0.15; // 15%
+const MARGEN = 0.20; // 20% sobre proveedor real
 
 const IMPORTADORA_CELL_PRODUCTS = [
   {
@@ -227,7 +227,7 @@ export async function GET() {
 
     for (const rawProd of IMPORTADORA_CELL_PRODUCTS) {
       const salePrice = Math.round(rawProd.costPrice * (1 + MARGEN) * 100) / 100;
-      const compareAt = Math.round(salePrice * 1.15 * 100) / 100;
+      const compareAt = rawProd.costPrice;
 
       let existing = await prisma.product.findFirst({
         where: { sku: rawProd.sku },

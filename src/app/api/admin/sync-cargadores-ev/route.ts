@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-const MARGEN = 0.15; // 15% de margen comercial
+const MARGEN = 0.20; // 20% de margen comercial sobre costo proveedor
 
 const EV_CHARGERS_CATALOG = [
   {
@@ -148,7 +148,7 @@ export async function GET() {
 
     for (const rawProd of EV_CHARGERS_CATALOG) {
       const salePrice = Math.round(rawProd.costPrice * (1 + MARGEN) * 100) / 100;
-      const compareAt = Math.round(salePrice * 1.18 * 100) / 100;
+      const compareAt = rawProd.costPrice;
 
       let existing = await prisma.product.findFirst({
         where: { sku: rawProd.sku },

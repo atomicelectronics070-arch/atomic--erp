@@ -4,8 +4,8 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// Margen comercial asignado: 15% sobre precio base del proveedor BP Ecuador
-const MARGEN = 0.15; // 15%
+// Margen comercial asignado: 20% sobre precio base del proveedor BP Ecuador
+const MARGEN = 0.20; // 20%
 
 const BP_CALEFACTORES_RAW = [
   {
@@ -286,7 +286,7 @@ export async function GET() {
     for (const rawProd of BP_CALEFACTORES_RAW) {
       // Precio Venta al Público con +15% de margen comercial
       const salePrice = Math.round(rawProd.bpCost * (1 + MARGEN) * 100) / 100;
-      const compareAt = Math.round(salePrice * 1.15 * 100) / 100;
+      const compareAt = rawProd.bpCost;
 
       let existing = await prisma.product.findFirst({
         where: { sku: rawProd.sku },

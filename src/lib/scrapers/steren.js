@@ -112,7 +112,8 @@ async function scrapeSteren() {
     for (const p of allProducts) {
         if (!p.name || isNaN(p.price) || p.price <= 0) continue;
 
-        const sellingPrice = p.price * 1.15;
+        const providerCost = Math.round(p.price * 100) / 100;
+        const sellingPrice = Math.round(providerCost * 1.20 * 100) / 100;
         
         // Determine category based on product name keywords
         let productCategoryId = categoryId;
@@ -133,6 +134,7 @@ async function scrapeSteren() {
                 where: { sku: p.sku },
                 update: {
                     price: sellingPrice,
+                    compareAtPrice: providerCost,
                     images: JSON.stringify([p.image]),
                     isActive: true,
                     isDeleted: false,
@@ -144,6 +146,7 @@ async function scrapeSteren() {
                     name: p.name,
                     sku: p.sku,
                     price: sellingPrice,
+                    compareAtPrice: providerCost,
                     images: JSON.stringify([p.image]),
                     description: p.description,
                     isActive: true,
