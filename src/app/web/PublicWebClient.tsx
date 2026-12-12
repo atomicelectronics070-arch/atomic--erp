@@ -1578,6 +1578,13 @@ export default function PublicWebClient({
                   {tab.label}
                 </button>
               ))}
+              <Link
+                href="/presentaciones"
+                onClick={() => setIsMegaMenuOpen(false)}
+                className="shrink-0 px-2 lg:px-2.5 xl:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-black tracking-wider font-heading transition-all duration-200 whitespace-nowrap border bg-slate-950 text-cyan-300 border-slate-900 hover:bg-blue-700 hover:text-white shadow-sm"
+              >
+                PRESENTACIONES DE PRODUCTOS
+              </Link>
             </div>
 
             {/* LÍNEA DIVISORIA VERTICAL 1 */}
@@ -1853,6 +1860,39 @@ export default function PublicWebClient({
                   >
                     Entrar al Portal Vendedores →
                   </Link>
+                </div>
+
+                {/* Presentaciones de Productos (6 Líneas Ejecutivas con PDF) */}
+                <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-md">
+                  <div>
+                    <h4 className="text-sm font-black text-white uppercase tracking-wide flex items-center gap-2">
+                      <span className="text-cyan-400">◆</span>
+                      Presentaciones de Productos & Exportación PDF
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      Páginas independientes por vertical con referencias reales, subcategorías, filtros y catálogo PDF.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { label: "Hub General", href: "/presentaciones" },
+                      { label: "Seguridad", href: "/presentaciones/seguridad" },
+                      { label: "Energía", href: "/presentaciones/energia" },
+                      { label: "Iluminación", href: "/presentaciones/iluminacion" },
+                      { label: "Hogar", href: "/presentaciones/hogar" },
+                      { label: "Importación", href: "/presentaciones/importacion" },
+                      { label: "Desarrollo & IA", href: "/presentaciones/desarrollo" },
+                    ].map((pLink) => (
+                      <Link
+                        key={pLink.href}
+                        href={pLink.href}
+                        onClick={() => setIsMegaMenuOpen(false)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-cyan-600 border border-slate-700 hover:border-cyan-400 text-[11px] font-bold text-white transition-colors"
+                      >
+                        {pLink.label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Conceptual Map Grid with Interconnected Tree Lines */}
@@ -3436,6 +3476,37 @@ export default function PublicWebClient({
                   <span className="mt-4 inline-block text-[10px] font-mono text-blue-600 uppercase font-black">Ver Landing →</span>
                 </Link>
               ))}
+            </div>
+
+            <div className="mt-10 pt-8 border-t border-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <h3 className="text-xl font-black uppercase tracking-tight text-slate-950 font-heading">
+                  Presentaciones de Productos (Catálogos & PDF Exportable)
+                </h3>
+                <Link
+                  href="/presentaciones"
+                  className="px-4 py-2 rounded-xl bg-slate-950 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                >
+                  Abrir Hub de Presentaciones →
+                </Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { name: 'Seguridad Electrónica', href: '/presentaciones/seguridad', desc: 'Cerraduras, cámaras, control de acceso y motores con referencias reales', icon: '🛡️' },
+                  { name: 'Energía & Respaldo Solar', href: '/presentaciones/energia', desc: 'Generadores, paneles solares, inversores, Anker SOLIX, UPS y cargadores EV', icon: '⚡' },
+                  { name: 'Iluminación Departamento & LED', href: '/presentaciones/iluminacion', desc: 'Luminarias económicas para sala/depto, focos Wi-Fi, cintas LED y solares', icon: '💡' },
+                  { name: 'Hogar, Baño & Línea Blanca', href: '/presentaciones/hogar', desc: 'Lavamanos, espejos LED, fregaderos, acabados mármol y línea blanca', icon: '🏡' },
+                  { name: 'Importación Dual (Repuestos & Retail)', href: '/presentaciones/importacion', desc: 'Criterio dual: 1,800+ repuestos PC activos + pre-registro lote chino retail', icon: '📦' },
+                  { name: 'Desarrollo Web, IA & ERP Modular', href: '/presentaciones/desarrollo', desc: 'Tienda en Línea, 6 Tickets IA y ERP Modular con empresa asociada + formulario de proyecto', icon: '🤖' },
+                ].map(p => (
+                  <Link key={p.href} href={p.href} className="p-5 rounded-2xl bg-slate-950 text-white border border-slate-800 hover:border-cyan-400 transition-all group block shadow-md text-left">
+                    <div className="text-2xl mb-2">{p.icon}</div>
+                    <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">{p.name}</h4>
+                    <p className="text-xs text-slate-400">{p.desc}</p>
+                    <span className="mt-3 inline-block text-[10px] font-mono text-cyan-400 uppercase font-black">Abrir Presentación + PDF →</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </motion.section>
         )}

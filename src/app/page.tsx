@@ -72,6 +72,12 @@ export default function Presence01() {
             <span>Ecosistema ATOMIC</span>
           </Link>
           <Link 
+            href="/presentaciones" 
+            className="text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 hover:bg-amber-900/40"
+          >
+            <span>Presentaciones</span>
+          </Link>
+          <Link 
             href="/web" 
             className="text-white hover:text-blue-400 transition-colors flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600/20 border border-blue-500/30 hover:bg-blue-600/30"
           >
