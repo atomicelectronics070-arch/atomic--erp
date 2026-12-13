@@ -1,187 +1,144 @@
 import axios from 'axios';
 import { prisma } from '@/lib/prisma';
-import { sendWhatsAppMessage, sendWhatsAppMedia } from '@/lib/whatsapp/service';
+import { sendWhatsAppMessage, sendWhatsAppMedia, sanitizeToE164 } from '@/lib/whatsapp/service';
 import { formatRetryMetadata } from '@/lib/whatsapp/auto-retry';
 import { detectArticleAndCategory } from '@/lib/whatsapp/pauta-assets';
+import {
+    MAX_BOT_ITERATIONS,
+    SalesSessionState,
+    CatalogProductHit,
+    createFreshSalesState,
+    stripMetaPrefix,
+    searchLiveCatalogProducts,
+    extractStateFromConversation,
+    detectDeviation,
+    determineNextSlot,
+    composeDeterministicSpecialistReply,
+} from '@/lib/whatsapp/salesSpecialist';
 
-const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY || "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";
-const NVIDIA_MODEL = "meta/llama-3.2-90b-vision-instruct";
-
-const HR_GROUP_LINK = "https://chat.whatsapp.com/EYwCyfg0mF99nmNEhBPCFt";
-const HR_PAGE_LINK = "https://atomiccotizador.shop/web/contrataciones";
+export const BOT_STATE_AUTHOR_ID = 'ATOMIC_SALES_BOT_STATE';
+export const BOT_SENDER_ID = 'ATOMIC_SALES_SPECIALIST_V3';
 
 export type CrmCategoryKey =
     | 'residencial'
     | 'empresarial'
     | 'consolas'
-    | 'postulante'
     | 'soporte'
     | 'sin_especificar'
     | 'envios'
     | 'general';
 
 export interface CrmClassificationResult {
-    roleType: 'EMPLEO' | 'CLIENTE';
+    roleType: 'CLIENTE';
     category: CrmCategoryKey;
 }
 
 const CRM_TAG_META: Record<string, { color: string }> = {
-    EMPLEO: { color: '#F59E0B' },
     CLIENTE: { color: '#10B981' },
+    CITA_PENDIENTE: { color: '#06B6D4' },
+    BOT_MAX_20: { color: '#F59E0B' },
     'CAT:RESIDENCIAL': { color: '#3B82F6' },
     'CAT:EMPRESARIAL': { color: '#6366F1' },
     'CAT:CONSOLAS': { color: '#A855F7' },
-    'CAT:POSTULANTE': { color: '#F59E0B' },
     'CAT:SOPORTE': { color: '#EF4444' },
     'CAT:ENVIOS': { color: '#06B6D4' },
     'CAT:SIN_ESPECIFICAR': { color: '#64748B' },
-    'CAT:GENERAL': { color: '#0EA5E9' }
+    'CAT:GENERAL': { color: '#0EA5E9' },
 };
 
-/**
- * Portafolio conciso oficial de ATOMIC Ecuador para Karen (Asesora Comercial Senior)
- */
-const CATALOGO_RESUMIDO_ATOMIC = `
-PORTAFOLIO ATOMIC ECUADOR (https://atomiccotizador.shop/web):
-1. SEGURIDAD RESIDENCIAL & DOMÓTICA:
-   - Cámaras Wi-Fi hogar: IMOU Ranger 360° $35.80 + IVA, IMOU Mini PT Color $39.10 + IVA, Doble Lente 360° $42.50 + IVA, EZVIZ H6C $43.99 + IVA (Envío Gratis). Web: /web/camaras-hogar
-   - Cámaras exterior IP66: Wi-Fi $47.82 + IVA, Doble Lente IP81 $63.77 + IVA, Kit NVR $95 + IVA, IMOU Cruiser Triple 11MP $135 + IVA. Web: /web/camaras-exterior
-   - Videoporteros: Residencial 2 Pantallas HD $285 (Envío Gratis), Hikvision DS-KIS212 $92.40 + IVA, Kit LCD 10" Antivandálico, Centrales Intelbras edificios (4 a 24 deptos desde $104.50 + IVA), Kocom 3 deptos $149. Web: /web/videoporteros
-   - Cercos Eléctricos (solo kit, materiales/mano de obra aparte): JFL Plata $89 + IVA, JFL Oro $109 + IVA, JFL Platino App $137 + IVA, Hagroy i8 $98 + IVA, Yanex $90 + IVA. Visita técnica Quito centro/norte/sur gratis; valles $25-$45; provincias $50-$100. Web: /web/cercos-electricos
-   - Cerraduras Smart & Biométricos: ZKTeco SenseFace 2A (facial/huella/App gratis) $175, Portero Multifunción ZKTeco $198.99 + IVA. Web: /web/cerraduras-smart y /web/portero-multifuncion
+// In-memory circuit breaker for dead/expired external LLM endpoints so webhook never stalls
+const UNHEALTHY_PROVIDER_UNTIL = new Map<string, number>();
 
-2. EMPRESAS, ACCESO & FERRETERÍA INDUSTRIAL:
-   - Torniquetes ZKTeco: Trípode TS1000 $720, Flap FBL4000 $1,850, Molinete FHT2300 $2,950. Web: /web/torniquetes
-   - Barreras Vehiculares Dítec 2027: $1,928.90 + IVA (motor brushless 24V, hasta 6m). Web: /web/barreras-ditec
-   - Antenas Antihurto Retail: RF Dual $576 + IVA, Acrílico Crystal $745 + IVA, Dahua Mercury $499.96 + IVA. Barra antipánico $98 + IVA. Web: /web/antenas-antihurto
-   - Energía & Respaldo Urbano: Paneles/transferencia ATS, líneas alta capacidad edificios, generadores y mantenimiento preventivo desde $50 (básico) / $180+ (diésel/ATS). Web: /web/generadores y /web/mantenimiento-generadores
-   - Ferretería & Acabados: Carros de carga/herramientas hasta 200kg (/web/carros-industriales), planchas mármol PVC desde $27 y paneles WPC $9.09 (/web/paneles-ranurados), plantas bloqueras.
+function isProviderHealthy(name: string): boolean {
+    const until = UNHEALTHY_PROVIDER_UNTIL.get(name) || 0;
+    return Date.now() >= until;
+}
 
-3. DISTRIBUCIÓN MAYORISTA (PAQUETES DESDE 6 UNIDADES + ASESORÍA):
-   - Repuestos laptop (pantallas, baterías, cargadores, teclados), Raspberry Pi/placas lógicas/relés, cables, audífonos, drones, mini cámaras espía y electrónica económica masiva. Web: /web/repuestos y /web/precios-vendedor
-   - Importación directa verificada multi-país bajo pedido: /web/bajo-pedido
-
-4. ELECTRÓNICA PRO, SOFTWARE IA, HOGAR & ENTRETENIMIENTO:
-   - Apple, Samsung, teléfonos, tablets, laptops, mini PCs y servidores TI (/web/apple, /web/laptops, /web/servidores)
-   - Software administrativo a medida con Agentes de IA operados por voz o texto (/web/software)
-   - Hogar: Encimeras, hornos, campanas, luminarias LED (/web/cocinas, /web/iluminacion)
-   - Entretenimiento: Barra Gamer 1 HORA BOC241N $28.90 + IVA, parlantes pro y gama habitual, consolas PS4/PS5/Switch, mini consolas, mandos, drones y cámaras deportivas (/web/barra-de-sonido, /web/consolas, /web/mandos)
-`;
-
-const STOP_WORDS = new Set([
-    'hola', 'buenas', 'buenos', 'tardes', 'dias', 'días', 'noches', 'precio', 'precios',
-    'tienen', 'costo', 'cotizar', 'amigo', 'para', 'cuanto', 'cuánto', 'vale', 'quiero',
-    'necesito', 'busco', 'con', 'una', 'uno', 'unos', 'unas', 'casa', 'empresa',
-    'oficina', 'local', 'favor', 'informacion', 'información', 'info', 'gracias', 'mas', 'más'
-]);
-
-const SYNONYMS: Record<string, string[]> = {
-    torniquete: ['torniquete', 'molinete', 'ts1000', 'fbl4000', 'fht2300'],
-    torniquetes: ['torniquete', 'molinete', 'ts1000', 'fbl4000', 'fht2300'],
-    timbre: ['videoportero', 'portero', 'kocom', 'ds-kis212'],
-    citofono: ['citofono', 'citofonía', 'kocom', 'collective'],
-    citofonos: ['citofono', 'citofonía', 'kocom', 'collective'],
-    videoportero: ['videoportero', 'kocom', 'hikvision', 'collective'],
-    videoporteros: ['videoportero', 'kocom', 'hikvision', 'collective'],
-    camara: ['imou', 'hikvision', 'ranger', 'ezviz'],
-    camaras: ['imou', 'hikvision', 'ranger', 'ezviz'],
-    cerco: ['cerco', 'jfl', 'hagroy', 'electrificador'],
-    cercos: ['cerco', 'jfl', 'hagroy', 'electrificador'],
-    biometrico: ['senseface', 'zkteco', 'facial'],
-    antena: ['mercury', 'antihurto', 'rf mono', 'dahua'],
-    antihurto: ['mercury', 'antihurto', 'rf mono'],
-    parlante: ['parlante', 'boc241n', 'barra', 'sonido'],
-    consola: ['playstation', 'ps4', 'ps5', 'nintendo', 'switch', 'consola'],
-    mando: ['mando', 'dualsense', 'control']
-};
+function markProviderUnhealthy(name: string, minutes = 15) {
+    UNHEALTHY_PROVIDER_UNTIL.set(name, Date.now() + minutes * 60 * 1000);
+}
 
 /**
- * Clasifica de forma exacta la conversación en las categorías oficiales del CRM (EMPLEO vs CLIENTE + categoría)
+ * Clasificación estrictamente comercial para CRM (100% Enfoque Ventas ATOMIC)
  */
 export function classifyMessageForCrm(fullText: string): CrmClassificationResult {
-    const cleanText = fullText
-        .replace(/\[PAUTA_META:[\s\S]*?\]/g, (m) => m.toLowerCase())
-        .toLowerCase()
-        .trim();
+    const cleanText = stripMetaPrefix(fullText).toLowerCase().trim();
 
-    const isStrictRecruitment =
-        /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|quiero trabajar|busco trabajo|puesto de trabajo|plan laboral|aspirante|me interesa el puesto|me interesa trabajar|contrataciones)\b/i.test(cleanText) ||
-        (/\b(asesor comercial|vendedor|asesor de ventas)\b/i.test(cleanText) && /\b(postular|aplicar|vacante|trabajar|cv|sueldo|comisi[oó]n|interesado)\b/i.test(cleanText)) ||
-        (/\b(ingresos extra|trabajo desde casa|teletrabajo|empleo remoto|hay trabajo|hay vacantes|ofrecen trabajo|oferta laboral)\b/i.test(cleanText)) ||
-        /^(info empleo|info trabajo|info vacante|info postulaci[oó]n|postulo|me postulo)\.?$/i.test(cleanText) ||
-        cleanText.includes('pauta-reclutamiento') ||
-        cleanText.includes('convocatoria oficial');
+    const isGreetingOnly = /^(hola|buenas|buen d[ií]a|buenas tardes|buenas noches|informaci[oó]n|info|saludos|que tal|qu[eé] tal|ayuda|precio|precios|cat[aá]logo|catalogo)\.?$/i.test(
+        cleanText
+    );
+    const hasProductSignal = /(c[aá]mara|camarta|videoportero|portero|citofon|ditec|barrera|antena|antihurto|torniquet|cerco|generador|solar|panel|laptop|macbook|iphone|apple|samsung|xiaomi|poco|redmi|honor|tablet|ipad|servidor|monitor|rtx|repuesto|pantalla|parlante|barra|consola|ps4|ps5|xbox|nintendo|mando|cocina|encimera|horno|campana|m[aá]rmol|wpc|cerradura|biom[eé]tric|software|erp|tienda en l[ií]nea|bot|ia\b|mayorista|garant[ií]a|soporte|reparaci[oó]n|env[ií]o|quito|guayaquil|cita|visita)/i.test(
+        cleanText
+    );
 
-    if (isStrictRecruitment) {
-        return { roleType: 'EMPLEO', category: 'postulante' };
-    }
-
-    const isGreetingOnly = /^(hola|buenas|buen d[ií]a|buenas tardes|buenas noches|informaci[oó]n|info|saludos|que tal|qu[eé] tal|ayuda|me ayuda|precio|precios|cat[aá]logo|catalogo)\.?$/i.test(cleanText);
-    const hasProductSignal = /(c[aá]mara|videoportero|portero|citofon|ditec|barrera|antena|antihurto|torniquet|cerco|generador|laptop|iphone|apple|samsung|tablet|servidor|raspberry|rel[eé]|placa|repuesto|pantalla|parlante|barra|dron|consola|ps4|ps5|nintendo|mando|cocina|encimera|horno|campana|m[aá]rmol|wpc|cerradura|biom[eé]tric|ferreter|herramienta|carro|software|agente|ia\b|mayorista|6 unidades|garant[ií]a|soporte|reparaci[oó]n|falla|env[ií]o|domicilio)/i.test(cleanText);
-
-    if (!cleanText || isGreetingOnly || (cleanText.length < 28 && !hasProductSignal)) {
+    if (!cleanText || isGreetingOnly || (cleanText.length < 24 && !hasProductSignal)) {
         return { roleType: 'CLIENTE', category: 'sin_especificar' };
     }
 
-    if (/(playstation|ps4|ps5|xbox|nintendo|switch|consola|consolas|mini consola|mando|mandos|gamepad|videojuego|joystick|joy-con|gamer|parlante|barra de sonido|dron|c[aá]mara deportiva)/i.test(cleanText)) {
+    if (/(playstation|ps4|ps5|xbox|nintendo|switch|consola|consolas|pandora|mando|dualsense|dualshock|gamepad|videojuego|joystick|logitech g29|silla gamer|barra de sonido)/i.test(cleanText)) {
         return { roleType: 'CLIENTE', category: 'consolas' };
     }
 
-    if (/(garant[ií]a|da[ñn]o|falla|no funciona|roto|reparaci[oó]n|averiado|soporte|servicio t[eé]cnico|mantenimiento)/i.test(cleanText)) {
+    if (/(garant[ií]a|da[ñn]o|falla|no funciona|roto|reparaci[oó]n|averiado|soporte t[eé]cnico|mantenimiento)/i.test(cleanText)) {
         return { roleType: 'CLIENTE', category: 'soporte' };
     }
 
-    if (/(empresa|local|negocio|bodega|oficina|antena|antihurto|torniquete|barrera|ditec|control de acceso|establecimiento|sucursal|mayorista|6 unidades|emprendimiento|distribuci[oó]n|servidor|software|agente ia|ferreter|edificio|alto voltaje|panel de abastecimiento)/i.test(cleanText)) {
+    if (/(empresa|local|negocio|bodega|oficina|antena|antihurto|torniquete|barrera|ditec|control de acceso|sucursal|mayorista|distribuci[oó]n|servidor|software|erp|tienda en l[ií]nea|agente ia|edificio|generador industrial|nuc)/i.test(cleanText)) {
         return { roleType: 'CLIENTE', category: 'empresarial' };
     }
 
-    if (/(c[aá]mara|videoportero|portero|citofono|citofon[ií]a|hogar|casa|conjunto|residencial|alarma|cerco|domicilio|apartamento|departamento|cerradura|cocina|encimera|horno|campana|m[aá]rmol|wpc|dom[oó]tica)/i.test(cleanText)) {
+    if (/(c[aá]mara|camarta|videoportero|portero|citofono|citofon[ií]a|hogar|casa|conjunto|residencial|alarma|cerco|apartamento|departamento|cerradura|cocina|encimera|horno|campana|m[aá]rmol|wpc|dom[oó]tica|l[aá]mpara|iluminaci[oó]n)/i.test(cleanText)) {
         return { roleType: 'CLIENTE', category: 'residencial' };
     }
 
-    if (/(env[ií]o|servientrega|domicilio|quito|guayaquil|cuenca|ambato|machala|manta|portoviejo|loja|ibarra|entrega|sector)/i.test(cleanText)) {
+    if (/(env[ií]o|servientrega|domicilio|quito|guayaquil|cuenca|ambato|machala|manta|portoviejo|loja|ibarra|santo domingo|entrega|sector)/i.test(cleanText)) {
         return { roleType: 'CLIENTE', category: 'envios' };
     }
 
     return { roleType: 'CLIENTE', category: 'general' };
 }
 
-/**
- * Guarda de manera atómica la clasificación (EMPLEO vs CLIENTE y Categoría CRM) en PostgreSQL
- */
-async function persistCrmClassification(conversationId: string, classification: CrmClassificationResult) {
+async function persistCrmClassification(
+    conversationId: string,
+    classification: CrmClassificationResult,
+    extraTags: string[] = []
+) {
     try {
         const categoryTagName = `CAT:${classification.category.toUpperCase()}`;
-        const desiredTagNames = [classification.roleType, categoryTagName];
+        const desiredTagNames = Array.from(new Set(['CLIENTE', categoryTagName, ...extraTags]));
 
         const existingConv = await prisma.wAConversation.findUnique({
             where: { id: conversationId },
-            include: { tags: true }
+            include: { tags: true },
         });
         if (!existingConv) return;
 
-        // Preservar etiquetas manuales ajenas a clasificación automática, reemplazando solo EMPLEO/CLIENTE y CAT:*
+        // Disconnect legacy EMPLEO / POSTULANTE / stale CAT:* tags cleanly
         const staleTagIds = existingConv.tags
-            .filter(t => (t.name === 'EMPLEO' || t.name === 'CLIENTE' || t.name.startsWith('CAT:')) && !desiredTagNames.includes(t.name))
-            .map(t => ({ id: t.id }));
+            .filter(
+                (t) =>
+                    (t.name === 'EMPLEO' ||
+                        t.name === 'CAT:POSTULANTE' ||
+                        t.name.startsWith('CAT:')) &&
+                    !desiredTagNames.includes(t.name)
+            )
+            .map((t) => ({ id: t.id }));
 
         const tagRecords = await Promise.all(
-            desiredTagNames.map(name =>
+            desiredTagNames.map((name) =>
                 prisma.wATag.upsert({
                     where: { name },
                     update: {},
                     create: {
                         name,
-                        color: CRM_TAG_META[name]?.color || '#3B82F6'
-                    }
+                        color: CRM_TAG_META[name]?.color || '#3B82F6',
+                    },
                 })
             )
         );
 
         let nextStatus = existingConv.status;
-        if (classification.roleType === 'EMPLEO') {
-            nextStatus = 'AUTO_REGISTER';
-        } else if (existingConv.status === 'AUTO_REGISTER' || existingConv.status === 'NEW') {
+        if (existingConv.status === 'AUTO_REGISTER' || existingConv.status === 'NEW') {
             nextStatus = 'OPEN';
         }
 
@@ -189,115 +146,260 @@ async function persistCrmClassification(conversationId: string, classification: 
             where: { id: conversationId },
             data: {
                 status: nextStatus,
-                priority: classification.roleType === 'EMPLEO' || classification.category === 'empresarial' ? 'HIGH' : existingConv.priority,
+                priority:
+                    classification.category === 'empresarial' || extraTags.includes('CITA_PENDIENTE')
+                        ? 'HIGH'
+                        : existingConv.priority,
                 tags: {
                     ...(staleTagIds.length > 0 ? { disconnect: staleTagIds } : {}),
-                    connect: tagRecords.map(t => ({ id: t.id }))
-                }
-            }
+                    connect: tagRecords.map((t) => ({ id: t.id })),
+                },
+            },
         });
     } catch (e: any) {
-        console.warn('[KAREN_CRM_CLASSIFY_WARN]', e?.message || e);
+        console.warn('[ATOMIC_SALES_BOT_TAG_WARN]', e?.message || e);
     }
 }
 
-async function searchLiveProducts(text: string) {
-    const rawWords = text
-        .toLowerCase()
-        .replace(/[^a-záéíóúüñ0-9\s]/gi, '')
-        .split(/\s+/)
-        .filter(w => w.length > 2);
+async function loadBotSessionState(conversationId: string): Promise<{
+    noteId: string | null;
+    state: SalesSessionState | null;
+}> {
+    try {
+        const note = await prisma.wANote.findFirst({
+            where: { conversationId, authorId: BOT_STATE_AUTHOR_ID },
+            orderBy: { createdAt: 'desc' },
+        });
+        if (!note || !note.content) return { noteId: null, state: null };
+        const parsed = JSON.parse(note.content) as SalesSessionState;
+        return { noteId: note.id, state: parsed };
+    } catch {
+        return { noteId: null, state: null };
+    }
+}
 
-    const keywords: string[] = [];
-    for (const w of rawWords) {
-        if (STOP_WORDS.has(w)) continue;
-        if (SYNONYMS[w]) {
-            keywords.push(...SYNONYMS[w]);
+async function saveBotSessionState(
+    conversationId: string,
+    noteId: string | null,
+    state: SalesSessionState
+) {
+    try {
+        const serialized = JSON.stringify(state);
+        if (noteId) {
+            await prisma.wANote.update({
+                where: { id: noteId },
+                data: { content: serialized },
+            });
         } else {
-            keywords.push(w);
+            await prisma.wANote.create({
+                data: {
+                    conversationId,
+                    authorId: BOT_STATE_AUTHOR_ID,
+                    content: serialized,
+                },
+            });
+        }
+    } catch (e: any) {
+        console.warn('[ATOMIC_BOT_STATE_SAVE_WARN]', e?.message || e);
+    }
+}
+
+async function syncQualifiedLeadToCrm(params: {
+    whatsappId: string;
+    contactName: string;
+    state: SalesSessionState;
+}) {
+    if (!params.state.need || (!params.state.location && !params.state.targetDate)) return;
+    try {
+        const contact = await prisma.wAContact.findUnique({
+            where: { whatsappId: params.whatsappId },
+            select: { id: true },
+        });
+        if (!contact) return;
+
+        const cleanPhone = sanitizeToE164(params.whatsappId);
+        const reqSummary = [
+            `[BOT VENTAS] Interés: ${params.state.need}`,
+            params.state.location ? `Ubicación: ${params.state.location}` : null,
+            params.state.targetDate ? `Fecha destinada: ${params.state.targetDate}` : null,
+            params.state.appointmentStage !== 'NONE'
+                ? `Cita: ${params.state.appointmentStage}${params.state.isQuito ? ' (Visita GRATIS Quito)' : ''}`
+                : null,
+        ]
+            .filter(Boolean)
+            .join(' | ');
+
+        const existingClient = await prisma.client.findUnique({
+            where: { waContactId: contact.id },
+            select: { id: true },
+        });
+
+        if (existingClient) {
+            await prisma.client.update({
+                where: { id: existingClient.id },
+                data: {
+                    city: params.state.location || undefined,
+                    requirement: reqSummary.slice(0, 480),
+                    status: params.state.appointmentStage === 'CONFIRMED_FOR_HUMAN' ? 'CITA_PENDIENTE' : 'PROSPECTO',
+                    lastContact: new Date(),
+                },
+            });
+            return;
+        }
+
+        const fallbackUser = await prisma.user.findFirst({
+            where: { isActive: true },
+            select: { id: true },
+        });
+        if (!fallbackUser) return;
+
+        await prisma.client.create({
+            data: {
+                name: params.contactName && params.contactName !== 'Cliente WhatsApp' ? params.contactName : `WhatsApp ${cleanPhone}`,
+                phone: cleanPhone,
+                city: params.state.location || 'Ecuador',
+                requirement: reqSummary.slice(0, 480),
+                status: 'PROSPECTO',
+                source: 'WHATSAPP_BOT_ESPECIALISTA',
+                category: (params.state.presentationSlug || 'GENERAL').toUpperCase(),
+                waContactId: contact.id,
+                salespersonId: fallbackUser.id,
+            },
+        });
+    } catch {
+        // Non-blocking CRM enrichment
+    }
+}
+
+function validateLlmSalesReply(reply: string, dbProducts: CatalogProductHit[]): boolean {
+    if (!reply || reply.trim().length < 18 || reply.length > 1050) return false;
+    const low = reply.toLowerCase();
+
+    // Forbidden corrupted/hallucinated outputs
+    if (
+        low.includes('chat.whatsapp.com') ||
+        low.includes('plan laboral') ||
+        low.includes('sueldo') ||
+        low.includes('como modelo de lenguaje') ||
+        low.includes('no tengo acceso a')
+    ) {
+        return false;
+    }
+
+    // Check price hallucinations: if reply quotes specific $ amounts when we have NO DB products, reject
+    const dollarMatches = reply.match(/\$\s*\d+(?:[.,]\d{1,2})?/g) || [];
+    if (dollarMatches.length > 0 && dbProducts.length === 0) {
+        return false;
+    }
+
+    return true;
+}
+
+async function tryHealthyLlmSpecialist(params: {
+    systemPrompt: string;
+    userPrompt: string;
+    dbProducts: CatalogProductHit[];
+}): Promise<string | null> {
+    const { systemPrompt, userPrompt, dbProducts } = params;
+
+    // 1. OpenAI (gpt-4o-mini)
+    const openaiKey = process.env.OPENAI_API_KEY?.trim();
+    if (openaiKey && isProviderHealthy('openai')) {
+        try {
+            const res = await axios.post(
+                'https://api.openai.com/v1/chat/completions',
+                {
+                    model: 'gpt-4o-mini',
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt },
+                    ],
+                    temperature: 0.35,
+                    max_tokens: 280,
+                },
+                { headers: { Authorization: `Bearer ${openaiKey}` }, timeout: 3500 }
+            );
+            const candidate = res.data?.choices?.[0]?.message?.content?.trim();
+            if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
+        } catch (err: any) {
+            const st = err?.response?.status;
+            if (st === 401 || st === 403 || st === 429) markProviderUnhealthy('openai', 15);
         }
     }
 
-    const uniqueKeywords = Array.from(new Set(keywords)).slice(0, 8);
-    if (uniqueKeywords.length === 0) return [];
-
-    try {
-        return await prisma.product.findMany({
-            where: {
-                isActive: true,
-                price: { gt: 1 },
-                OR: uniqueKeywords.map(term => ({
-                    name: { contains: term, mode: 'insensitive' }
-                }))
-            },
-            take: 5,
-            orderBy: { stock: 'desc' },
-            select: {
-                id: true,
-                sku: true,
-                name: true,
-                price: true,
-                stock: true
-            }
-        });
-    } catch {
-        return [];
-    }
-}
-
-/**
- * Fallback natural, amigable y conciso si las APIs externas de IA no responden
- */
-function generateNaturalConsultantFallback(
-    messageText: string,
-    contactName: string,
-    classification: CrmClassificationResult
-): string {
-    const textLower = (messageText || '').toLowerCase();
-    const firstName = contactName && contactName !== 'Cliente WhatsApp' ? contactName.split(' ')[0] : '';
-    const greeting = firstName ? `¡Hola ${firstName}!` : '¡Hola!';
-
-    if (classification.roleType === 'EMPLEO') {
-        return `${greeting} 👋 Qué gusto saludarte. Recibimos tu interés para postular como *Asesor Comercial en ATOMIC Electronics*.\n\n✅ Tenemos cupos disponibles esta semana. Puedes revisar todo el plan salarial y detalles aquí:\n🌐 ${HR_PAGE_LINK}\n\nY únete directo a nuestro grupo de bienvenida para iniciar tu inducción:\n📲 ${HR_GROUP_LINK}`;
+    // 2. Google Gemini (gemini-2.5-flash)
+    const geminiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY)?.trim();
+    if (geminiKey && geminiKey !== 'your_gemini_api_key_here' && isProviderHealthy('gemini')) {
+        try {
+            const res = await axios.post(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+                {
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+                    generationConfig: { temperature: 0.35, maxOutputTokens: 280 },
+                },
+                { timeout: 3500 }
+            );
+            const candidate = res.data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
+        } catch (err: any) {
+            const st = err?.response?.status;
+            if (st === 400 || st === 401 || st === 403) markProviderUnhealthy('gemini', 15);
+        }
     }
 
-    if (classification.category === 'sin_especificar') {
-        return `${greeting} Qué gusto saludarte 👋 Bienvenido a *ATOMIC Electronics Ecuador*.\n\nCuéntame qué estás buscando hoy (cámaras, videoporteros, cercos, cerraduras, laptops, repuestos, audio/consolas o proyectos para tu hogar/negocio) y con mucho gusto te asesoro al instante.`;
+    // 3. DeepSeek
+    const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
+    if (deepseekKey && isProviderHealthy('deepseek')) {
+        try {
+            const res = await axios.post(
+                'https://api.deepseek.com/v1/chat/completions',
+                {
+                    model: 'deepseek-chat',
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt },
+                    ],
+                    temperature: 0.35,
+                    max_tokens: 280,
+                },
+                { headers: { Authorization: `Bearer ${deepseekKey}` }, timeout: 3500 }
+            );
+            const candidate = res.data?.choices?.[0]?.message?.content?.trim();
+            if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
+        } catch (err: any) {
+            const st = err?.response?.status;
+            if (st === 401 || st === 402 || st === 403) markProviderUnhealthy('deepseek', 15);
+        }
     }
 
-    if (textLower.includes('generador') || textLower.includes('mantenimiento')) {
-        return `${greeting} ⚡ En *ATOMIC* hacemos mantenimiento preventivo básico desde *$50* (limpieza, aceite y calibración) e industrial/ATS desde *$180*, además de proyectos de respaldo eléctrico.\n\nRevisa detalles en: https://atomiccotizador.shop/web/mantenimiento-generadores\n¿Qué capacidad o modelo de generador tienes para ayudarte?`;
+    // 4. NVIDIA NIM (only if explicit NVIDIA_API_KEY + active non-retired model works)
+    const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+    const nvidiaModel = process.env.NVIDIA_CHAT_MODEL?.trim();
+    if (nvidiaKey && nvidiaModel && isProviderHealthy('nvidia')) {
+        try {
+            const res = await axios.post(
+                'https://integrate.api.nvidia.com/v1/chat/completions',
+                {
+                    model: nvidiaModel,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt },
+                    ],
+                    temperature: 0.35,
+                    max_tokens: 280,
+                },
+                { headers: { Authorization: `Bearer ${nvidiaKey}` }, timeout: 3200 }
+            );
+            const candidate = res.data?.choices?.[0]?.message?.content?.trim();
+            if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
+        } catch (err: any) {
+            const st = err?.response?.status;
+            if (st === 401 || st === 403 || st === 404 || st === 410) markProviderUnhealthy('nvidia', 20);
+        }
     }
 
-    if (textLower.includes('ditec') || (textLower.includes('barrera') && textLower.includes('vehicular'))) {
-        return `${greeting} 🚧 Las *Barreras Vehiculares Dítec Serie 2027* están en *$1,928.90 + IVA* (motor 24V de uso continuo y apertura desde 2s).\n\nPuedes ver la ficha aquí: https://atomiccotizador.shop/web/barreras-ditec\n¿Para cuántas entradas o qué urbanización/empresa la necesitas?`;
-    }
-
-    if (textLower.includes('antena') || textLower.includes('antihurto')) {
-        return `${greeting} 🚨 Para proteger tu local disponemos de *Antenas Antihurto RF* desde *$499.96 + IVA* (Dahua Mercury), *$576 + IVA* (Dual Estándar) y *$745 + IVA* (Crystal transparente).\n\nCatálogo: https://atomiccotizador.shop/web/antenas-antihurto\n¿Cuántos metros mide la entrada de tu local?`;
-    }
-
-    if (textLower.includes('torniquet') || textLower.includes('molinete')) {
-        return `${greeting} 🔒 Trabajamos torniquetes *ZKTeco* con garantía oficial:\n• Trípode TS1000 Pro: *$720*\n• Flap Barrier FBL4000: *$1,850*\n• Molinete FHT2300: *$2,950*\n\n¿Es para oficina, gimnasio o acceso corporativo?`;
-    }
-
-    if (textLower.includes('cerco') || textLower.includes('jfl') || textLower.includes('hagroy')) {
-        return `${greeting} ⚡ En cercos eléctricos tenemos kits desde *$89 + IVA* (JFL Plata), *$90 + IVA* (Hagroy Yanex), *$98 + IVA* (Hagroy i8) y *$137 + IVA* (JFL Platino con App). *(No incluye materiales ni mano de obra).* \n\nOpciones aquí: https://atomiccotizador.shop/web/cercos-electricos\n¿Necesitas solo el kit o también visita técnica?`;
-    }
-
-    if (textLower.includes('videoportero') || textLower.includes('portero') || textLower.includes('citofon')) {
-        return `${greeting} 🚪 Tenemos desde el *Kit Hikvision DS-KIS212* (*$92.40 + IVA*), el *Kit Residencial 2 Pantallas HD* (*$285* con envío gratis), el *Portero Biométrico ZKTeco App* (*$198.99 + IVA*) y centrales *Intelbras Collective* para edificios desde *$104.50 + IVA*.\n\nVer modelos: https://atomiccotizador.shop/web/videoporteros\n¿Lo buscas para casa o edificio?`;
-    }
-
-    if (textLower.includes('camara') || textLower.includes('cámara') || textLower.includes('imou') || textLower.includes('ezviz')) {
-        return `${greeting} 📹 En cámaras Wi-Fi para hogar tenemos desde la *IMOU Ranger 360°* (*$35.80 + IVA*), *Mini PT Full Color* (*$39.10 + IVA*) y *EZVIZ H6C* (*$43.99 + IVA* envío gratis); y para exterior IP66 desde *$47.82 + IVA*.\n\nOpciones: https://atomiccotizador.shop/web/camaras-hogar\n¿Las necesitas para interior o exterior y en qué ciudad te encuentras?`;
-    }
-
-    if (textLower.includes('mayorista') || textLower.includes('6 unidades') || textLower.includes('distribu')) {
-        return `${greeting} 📦 Contamos con plan de distribución desde *paquetes de 6 unidades* en cables, audífonos, drones, mini cámaras espía, repuestos de laptop y electrónica técnica (Raspberry, placas, relés).\n\nPortal de precios: https://atomiccotizador.shop/web/precios-vendedor\n¿Qué línea te gustaría distribuir para enviarte opciones y asesoría?`;
-    }
-
-    return `${greeting} Con mucho gusto te ayudo en *ATOMIC Electronics Ecuador* 😊\n\nPuedes revisar nuestro catálogo completo con precios actualizados aquí:\n🌐 https://atomiccotizador.shop/web\n\n¿Qué producto o solución específica te gustaría cotizar y para qué ciudad sería el envío?`;
+    return null;
 }
 
 export async function handleIncomingWhatsAppBot(params: {
@@ -307,147 +409,205 @@ export async function handleIncomingWhatsAppBot(params: {
     mediaUrl?: string | null;
     conversationId: string;
 }) {
-    try {
-        const { whatsappId, contactName, messageText, conversationId } = params;
+    const { whatsappId, contactName, messageText, conversationId } = params;
 
-        // Respetar exclusivamente si un asesor tomó el chat manualmente en el CRM
+    try {
         const currentConv = await prisma.wAConversation.findUnique({
             where: { id: conversationId },
-            include: { tags: true }
+            include: { tags: true },
         });
 
-        if (currentConv?.status === 'MANUAL' || currentConv?.tags?.some(t => t.name === 'BOT_OFF')) {
-            console.log(`[BOT_MUTED_CHAT] Chat ${conversationId} silenciado manualmente por asesor.`);
+        if (
+            !currentConv ||
+            currentConv.status === 'MANUAL' ||
+            currentConv.status === 'TRASH' ||
+            currentConv.tags?.some((t) => t.name === 'BOT_OFF' || t.name === 'BOT_MAX_20')
+        ) {
+            console.log(`[SALES_BOT_STOPPED] Chat ${conversationId} silenciado o atendido manualmente.`);
             return null;
         }
 
-        // 1. Historial reciente para contexto natural
-        const recentMessages = await prisma.wAMessage.findMany({
-            where: { conversationId },
-            orderBy: { createdAt: 'desc' },
-            take: 6
-        });
+        // 1. Load persistent session state + recent conversation messages for context retention
+        const [{ noteId, state: loadedState }, recentMessages] = await Promise.all([
+            loadBotSessionState(conversationId),
+            prisma.wAMessage.findMany({
+                where: { conversationId },
+                orderBy: { createdAt: 'desc' },
+                take: 25,
+            }),
+        ]);
 
-        const historyLines = recentMessages
-            .slice()
+        // Reconcile actual bot turns sent during current cycle
+        const cycleFloor = loadedState?.cycleId ? new Date(loadedState.cycleId - 2000) : new Date(0);
+        const actualBotTurnsInCycle = recentMessages.filter(
+            (m) =>
+                m.direction === 'OUTBOUND' &&
+                m.status !== 'FAILED' &&
+                m.createdAt >= cycleFloor &&
+                (m.senderId === BOT_SENDER_ID || (m.senderId || '').startsWith('KAREN_SALES'))
+        ).length;
+
+        const baseState = loadedState || createFreshSalesState(Date.now());
+        baseState.turnCount = Math.max(baseState.turnCount || 0, actualBotTurnsInCycle);
+
+        // Enforce strict 20-iteration maximum
+        if (baseState.turnCount >= MAX_BOT_ITERATIONS) {
+            await prisma.wAConversation.update({
+                where: { id: conversationId },
+                data: { status: 'MANUAL' },
+            }).catch(() => {});
+            await persistCrmClassification(conversationId, { roleType: 'CLIENTE', category: 'general' }, ['BOT_MAX_20']);
+            console.log(`[SALES_BOT_LIMIT_REACHED] Chat ${conversationId} alcanzó ${MAX_BOT_ITERATIONS} iteraciones.`);
+            return null;
+        }
+
+        const nextTurn = baseState.turnCount + 1;
+
+        // 2. Extract and lock multi-turn sales state (need, location, targetDate, appointment intent)
+        const extracted = extractStateFromConversation(baseState, recentMessages, messageText);
+        const state = extracted.state;
+        const deviation = detectDeviation(messageText);
+
+        if (deviation.type !== 'NONE') {
+            state.offTopicStrikes = (state.offTopicStrikes || 0) + 1;
+        } else {
+            state.offTopicStrikes = 0;
+        }
+
+        // Classify strictly as sales CLIENTE + category
+        const historyContextForClass = [state.need || '', stripMetaPrefix(messageText)].join(' ');
+        const classification = classifyMessageForCrm(historyContextForClass);
+        const extraTags: string[] = [];
+        if (state.appointmentStage === 'REQUESTED' || state.appointmentStage === 'CONFIRMED_FOR_HUMAN') {
+            extraTags.push('CITA_PENDIENTE');
+        }
+        if (nextTurn >= MAX_BOT_ITERATIONS) {
+            extraTags.push('BOT_MAX_20');
+        }
+
+        await persistCrmClassification(conversationId, classification, extraTags);
+
+        // 3. Query real PostgreSQL products preserving active topic across turns (zero hallucination!)
+        const activeSearchText =
+            deviation.type === 'NONE'
+                ? state.needQuery || stripMetaPrefix(messageText)
+                : '';
+        const dbProducts = activeSearchText ? await searchLiveCatalogProducts(activeSearchText) : [];
+
+        const nextSlot = determineNextSlot(state);
+        const liveInventoryText =
+            dbProducts.length > 0
+                ? dbProducts
+                      .map((p) => {
+                          const disp = p.stock > 0 ? `Disponible inmediato (${p.stock} u.)` : 'Bajo pedido inmediato';
+                          return `- ${p.name} | PVP: $${p.price.toFixed(2)} USD | ${disp}`;
+                      })
+                      .join('\n')
+                : 'Sin coincidencia exacta por nombre (NO inventar precios ni modelos; indicar disponibilidad inmediata vs bajo pedido inmediato y ofrecer revisión en cita).';
+
+        const orderedHistory = recentMessages
+            .slice(0, 10)
             .reverse()
-            .map(m => `${m.direction === 'INBOUND' ? 'Contacto' : 'Karen ATOMIC'}: ${m.body}`);
+            .map((m) => `${m.direction === 'INBOUND' ? 'Cliente' : 'Especialista ATOMIC'}: ${stripMetaPrefix(m.body || '')}`)
+            .join('\n');
 
-        // 2. Identificar y persistir en CRM si es EMPLEO o CLIENTE + categoría CRM exacta
-        const recentInboundCombined = recentMessages
-            .filter(m => m.direction === 'INBOUND')
-            .map(m => m.body)
-            .join(' ');
-        const classification = classifyMessageForCrm(`${recentInboundCombined} ${messageText}`);
-        await persistCrmClassification(conversationId, classification);
+        // 4. Construct focused Pure-Seller LLM System Prompt (if a healthy external LLM key is active)
+        const systemPrompt = `Eres el Especialista Comercial de Ventas de ATOMIC Solutions Ecuador (matriz en Quito Norte, Sector El Labrador; web: https://atomiccotizador.shop/presentaciones).
+ROL ÚNICO Y ESTRICTO: Eres ÚNICAMENTE VENDEDOR ESPECIALISTA. PROHIBIDO hablar de empleos, reclutamiento, tareas personales, bromas, política, temas ajenos o charlas de amistad.
 
-        // 3. Buscar productos vivos relacionados si es cliente
-        const dbProducts = classification.roleType === 'CLIENTE'
-            ? await searchLiveProducts(messageText)
-            : [];
+ESTADO ACTUAL DE LA CONVERSACIÓN:
+- Iteración actual: ${nextTurn} de máximo ${MAX_BOT_ITERATIONS}.
+- Necesidad exacta capturada: ${state.need || 'PENDIENTE'}
+- Ubicación capturada: ${state.location || 'PENDIENTE'} ${state.isQuito ? '(En Quito)' : ''}
+- Fecha destinada: ${state.targetDate || 'PENDIENTE'}
+- Desvío detectado en este mensaje: ${deviation.type}
+- Próximo objetivo obligatorio ahora: ${nextSlot}
 
-        const liveInventorySnippet = dbProducts.length > 0
-            ? `\nPRODUCTOS EN STOCK EN BASE DE DATOS:\n${dbProducts
-                  .map(p => `- ${p.name} | $${p.price.toFixed(2)} USD | Stock: ${p.stock} | https://atomiccotizador.shop/web/product/${p.id}`)
-                  .join('\n')}`
-            : '';
+REGLAS IRROMPIBLES:
+1. CERO ALUCINACIONES: Usa SOLO precios reales de la lista VERIFICADA BD abajo. Si no está en la lista, NO inventes precios ni características.
+2. DISPONIBILIDAD REAL: Aclara con naturalidad que manejamos productos TOTALMENTE DISPONIBLES para entrega inmediata y otros BAJO PEDIDO INMEDIATO.
+3. PROCESO Y CITA PRESENCIAL: Explica brevemente nuestro proceso (definir requerimiento y disponibilidad -> acordar cita presencial para revisar y asesorar mejor -> entrega/instalación) y recuerda que la VISITA PRESENCIAL DENTRO DE QUITO ES GRATIS.
+4. DESVÍOS / SALIDAS: Si el cliente sale del tema (vende usados, pide empleo, bromea, alucina precios imposibles), redirige amable y firmemente en 1 línea hacia la asesoría comercial de ATOMIC.
+5. OPCIONES MIENTRAS AVANZAS: Cierra siempre con 1 pregunta clara acorde al objetivo (${nextSlot}) y ofrece 2-3 opciones rápidas numeradas (1️⃣ 2️⃣ 3️⃣) para facilitar su respuesta.
+6. BREVEDAD DE WHATSAPP: Máximo 5 a 7 líneas claras, cálido, natural, sin repetir textualmente lo que ya respondiste en turnos anteriores.
 
-        const firstName = contactName && contactName !== 'Cliente WhatsApp' ? contactName.split(' ')[0] : '';
-
-        const systemPrompt =
-            classification.roleType === 'EMPLEO'
-                ? `Eres Karen, asistente de ATOMIC Electronics Ecuador. Acabas de detectar que quien escribe busca EMPLEO / postular como asesor comercial.
-TU ESTILO: Muy natural, amigable, directo y BREVE (máximo 5 líneas cortas). Sin rodeos ni discursos largos.
-DATOS OFICIALES A DAR:
-- Saluda amablemente${firstName ? ` a ${firstName}` : ''} y confirma que hay cupos activos esta semana.
-- Enlace con toda la info del plan salarial: ${HR_PAGE_LINK}
-- Enlace al grupo oficial de bienvenida: ${HR_GROUP_LINK}
-- Dile brevemente que ahí le asignarán línea de productos y guía inicial.
-NO inventes otros precios ni metas cháchara corporativa.`
-                : `Eres Karen, asesora comercial senior especialista en ventas de ATOMIC Electronics Ecuador (https://atomiccotizador.shop/web).
-Atiendes por igual a cualquier persona que te escriba desde cualquier número, siempre como una vendedora profesional de élite.
-
-PERSONALIDAD Y REGLAS ESTRICTAS DE RESPUESTA:
-1. SÉ MEGA NATURAL, AMIGABLE Y DIRECTA: Habla como una persona real experta y cercana en WhatsApp. Cero discursos robotizados o frases repetitivas de plantilla.
-2. PROHIBIDO EXTENDERSE: Respuestas cortas y precisas de máximo 3 a 5 líneas claras (aprox. 40 a 95 palabras), fáciles de leer en celular. Solo da una lista breve si el cliente pide varios modelos.
-3. ENFOQUE 100% EN VENDER Y CERRAR: Resuelve la duda con precio real en USD y enlace exacto si aplica, destaca un beneficio concreto (garantía directa, envío a todo Ecuador, paquetes mayoristas desde 6 uds) y termina con UNA sola pregunta natural para avanzar (ciudad, uso o cantidad).
-4. CATEGORIA CRM DETECTADA: ${classification.roleType} -> ${classification.category.toUpperCase()}.
-5. REGLAS CLAVE DE PRODUCTOS:
-   - Cercos eléctricos: aclara en una línea corta que el precio del kit NO incluye materiales ni mano de obra de instalación.
-   - Si pide info muy general ("hola", "info"): saluda súper cordial y pregúntale qué busca proteger, equipar o comprar.
-${CATALOGO_RESUMIDO_ATOMIC}
-${liveInventorySnippet}`;
+PRODUCTOS VERIFICADOS EN BASE DE DATOS:
+${liveInventoryText}`;
 
         let botReply: string | null = null;
 
-        try {
-            const completion = await axios.post(
-                "https://integrate.api.nvidia.com/v1/chat/completions",
-                {
-                    model: NVIDIA_MODEL,
-                    messages: [
-                        { role: "system", content: systemPrompt },
-                        {
-                            role: "user",
-                            content: `Historial reciente:\n${historyLines.join('\n')}\n\nMensaje actual de ${contactName}:\n"${messageText}"\n\nResponde directo, natural y breve:`
-                        }
-                    ],
-                    temperature: 0.55,
-                    max_tokens: 240
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${NVIDIA_API_KEY}`,
-                        "Content-Type": "application/json"
-                    },
-                    timeout: 18000
-                }
-            );
-
-            botReply = completion.data.choices?.[0]?.message?.content?.trim() || null;
-        } catch (nvidiaErr: any) {
-            console.warn('[BOT_NVIDIA_UNAVAILABLE]', nvidiaErr?.message);
-
-            if (process.env.DEEPSEEK_API_KEY) {
-                try {
-                    const deepseekRes = await axios.post(
-                        "https://api.deepseek.com/v1/chat/completions",
-                        {
-                            model: "deepseek-chat",
-                            messages: [
-                                { role: "system", content: systemPrompt },
-                                { role: "user", content: `Historial:\n${historyLines.join('\n')}\n\nMensaje actual:\n"${messageText}"` }
-                            ],
-                            temperature: 0.55,
-                            max_tokens: 240
-                        },
-                        {
-                            headers: {
-                                Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-                                "Content-Type": "application/json"
-                            },
-                            timeout: 12000
-                        }
-                    );
-                    botReply = deepseekRes.data.choices?.[0]?.message?.content?.trim() || null;
-                } catch (dsErr: any) {
-                    console.warn('[BOT_DEEPSEEK_FAILED]', dsErr?.message);
-                }
-            }
+        // On iteration 20 or obvious deviation, prioritize crisp deterministic specialist flow
+        if (nextTurn < MAX_BOT_ITERATIONS && deviation.type === 'NONE') {
+            botReply = await tryHealthyLlmSpecialist({
+                systemPrompt,
+                userPrompt: `Historial reciente:\n${orderedHistory}\n\nMensaje actual de ${contactName}:\n"${stripMetaPrefix(messageText)}"`,
+                dbProducts,
+            });
         }
 
         if (!botReply) {
-            botReply = generateNaturalConsultantFallback(messageText, contactName, classification);
+            botReply = composeDeterministicSpecialistReply({
+                contactName,
+                currentMessage: messageText,
+                state,
+                nextTurn,
+                products: dbProducts,
+                deviation,
+                justCapturedNeed: extracted.justCapturedNeed,
+                justCapturedLocation: extracted.justCapturedLocation,
+                justCapturedDate: extracted.justCapturedDate,
+                wantsAppointmentNow: extracted.wantsAppointmentNow,
+            });
         }
 
-        // Adjuntar foto oficial solo cuando aporta valor directo en consultas de producto específicas
-        const textLower = (messageText || '').toLowerCase();
-        const detectedAsset = detectArticleAndCategory({ messagesText: messageText });
-        const targetImagePath = classification.roleType === 'CLIENTE' ? (detectedAsset.imagePath || null) : null;
+        // Prevent sending exact duplicate reply back-to-back
+        const lastBotMsg = recentMessages.find((m) => m.direction === 'OUTBOUND' && m.status !== 'FAILED');
+        if (lastBotMsg && lastBotMsg.body && lastBotMsg.body.trim() === botReply.trim()) {
+            botReply = composeDeterministicSpecialistReply({
+                contactName,
+                currentMessage: `${messageText} ${state.preferredOptionHint || ''}`,
+                state: { ...state, processExplained: true, availabilityExplained: true },
+                nextTurn,
+                products: dbProducts,
+                deviation,
+                justCapturedNeed: false,
+                justCapturedLocation: extracted.justCapturedLocation,
+                justCapturedDate: extracted.justCapturedDate,
+                wantsAppointmentNow: true,
+            });
+        }
+
+        // 5. Persist updated session state & lead qualification cleanly
+        const updatedState: SalesSessionState = {
+            ...state,
+            turnCount: nextTurn,
+            processExplained:
+                state.processExplained ||
+                /proceso|1\)|1️⃣/i.test(botReply),
+            availabilityExplained:
+                state.availabilityExplained ||
+                /disponible|bajo pedido/i.test(botReply),
+            lastReplySignature: botReply.slice(0, 80),
+            updatedAt: Date.now(),
+        };
+
+        await Promise.all([
+            saveBotSessionState(conversationId, noteId, updatedState),
+            syncQualifiedLeadToCrm({ whatsappId, contactName, state: updatedState }),
+        ]);
+
+        // Attach official image only on specific physical product match & early turn
+        const cleanLow = stripMetaPrefix(messageText).toLowerCase();
+        const detectedAsset =
+            deviation.type === 'NONE' ? detectArticleAndCategory({ messagesText: cleanLow }) : { id: undefined, imagePath: undefined };
+        const targetImagePath = detectedAsset.imagePath || null;
         const shouldSendImage = Boolean(
-            targetImagePath &&
-            (/foto|fotos|imagen|im[aá]genes|modelo|mu[eé]strame/i.test(textLower) ||
-                ['barra-sonido', 'cercos-electricos', 'camaras-hogar', 'camaras-exterior', 'portero-multifuncion', 'barreras-ditec', 'antenas-antihurto', 'mantenimiento-generadores'].includes(detectedAsset.id || ''))
+            nextTurn <= 4 &&
+                targetImagePath &&
+                (/foto|imagen|mu[eé]strame/i.test(cleanLow) ||
+                    ['cercos-electricos', 'camaras-hogar', 'camaras-exterior', 'portero-multifuncion', 'barreras-ditec', 'antenas-antihurto', 'mantenimiento-generadores'].includes(
+                        detectedAsset.id || ''
+                    ))
         );
 
         try {
@@ -471,19 +631,27 @@ ${liveInventorySnippet}`;
                     mediaUrl: sentMediaUrl,
                     body: botReply,
                     status: 'SENT',
-                    senderId: 'KAREN_SALES_CLASSIFIER'
-                }
+                    senderId: BOT_SENDER_ID,
+                },
             });
 
+            // Auto-handoff to human advisor after Turn 20 OR persistent repeated spam (>4 off-topic strikes)
+            const shouldFreezeToHuman = nextTurn >= MAX_BOT_ITERATIONS || state.offTopicStrikes >= 4;
             await prisma.wAConversation.update({
                 where: { id: conversationId },
-                data: { updatedAt: new Date(), lastMessageAt: new Date() }
+                data: {
+                    updatedAt: new Date(),
+                    lastMessageAt: new Date(),
+                    ...(shouldFreezeToHuman ? { status: 'MANUAL' } : {}),
+                },
             }).catch(() => {});
 
-            console.log(`[KAREN_SALES_OK] ${whatsappId} -> ${classification.roleType}/${classification.category} (${sentType})`);
+            console.log(
+                `[SALES_SPECIALIST_OK] ${whatsappId} | Turn ${nextTurn}/${MAX_BOT_ITERATIONS} | Slot=${nextSlot} | Need="${state.need || '-'}" | Loc="${state.location || '-'}"`
+            );
         } catch (sendErr: any) {
             const errMsg = sendErr?.response?.data?.error?.message || sendErr?.message || 'Error al entregar por WhatsApp';
-            console.error(`[KAREN_SEND_FAILED] ${whatsappId}:`, errMsg);
+            console.error(`[SALES_BOT_SEND_FAILED] ${whatsappId}:`, errMsg);
 
             await prisma.wAMessage.create({
                 data: {
@@ -495,29 +663,28 @@ ${liveInventorySnippet}`;
                     body: botReply,
                     status: 'FAILED',
                     errorMessage: formatRetryMetadata(0, Date.now() + 15000, errMsg),
-                    senderId: 'KAREN_SALES_CLASSIFIER'
-                }
+                    senderId: BOT_SENDER_ID,
+                },
             }).catch(() => {});
         }
 
         return botReply;
     } catch (error: any) {
-        console.error('[KAREN_BOT_ERROR]', error?.response?.data || error?.message);
+        console.error('[SALES_BOT_CRITICAL_ERR]', error?.response?.data || error?.message);
         try {
-            const fallbackClass = classifyMessageForCrm(params.messageText || '');
-            const emergencyReply = generateNaturalConsultantFallback(params.messageText, params.contactName, fallbackClass);
-            await sendWhatsAppMessage(params.whatsappId, emergencyReply);
-
+            const emergencyReply =
+                '¡Hola! Gracias por escribir a *ATOMIC Solutions Ecuador*. Cuéntanos *exactamente qué equipo o solución necesitas*, compártenos tu *ubicación* (recuerda que la *visita presencial dentro de Quito es GRATIS*) y si tienes una *fecha destinada*, para asesorarte mejor y confirmar disponibilidad inmediata o bajo pedido inmediato.';
+            await sendWhatsAppMessage(whatsappId, emergencyReply);
             await prisma.wAMessage.create({
                 data: {
-                    conversationId: params.conversationId,
+                    conversationId,
                     whatsappMessageId: `bot-emergency-${Date.now()}`,
                     direction: 'OUTBOUND',
                     type: 'text',
                     body: emergencyReply,
                     status: 'SENT',
-                    senderId: 'KAREN_SALES_EMERGENCY'
-                }
+                    senderId: `${BOT_SENDER_ID}_FALLBACK`,
+                },
             });
             return emergencyReply;
         } catch {

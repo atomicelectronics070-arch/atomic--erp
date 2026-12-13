@@ -58,25 +58,35 @@ export async function POST(req: Request) {
         }
 
         // Si desactivamos el bot: status = 'MANUAL'
-        // Si activamos el bot: status = 'OPEN'
+        // Si activamos el bot: status = 'OPEN' y reiniciamos ventana de 20 iteraciones
         const nextStatus = botActive ? 'OPEN' : 'MANUAL';
+        const tagsToDisconnect = botActive
+            ? currentConv.tags.filter(t => t.name === 'BOT_OFF' || t.name === 'BOT_MAX_20').map(t => ({ id: t.id }))
+            : [];
 
         const updated = await prisma.wAConversation.update({
             where: { id: conversationId },
             data: {
                 status: nextStatus,
-                updatedAt: new Date()
+                updatedAt: new Date(),
+                ...(tagsToDisconnect.length > 0 ? { tags: { disconnect: tagsToDisconnect } } : {}),
             }
         });
 
-        console.log(`[BOT_TOGGLE] Chat ${conversationId} cambiado a Bot: ${botActive ? 'ON (Automático)' : 'OFF (Manual)'}`);
+        if (botActive) {
+            await prisma.wANote.deleteMany({
+                where: { conversationId, authorId: 'ATOMIC_SALES_BOT_STATE' }
+            }).catch(() => {});
+        }
+
+        console.log(`[BOT_TOGGLE] Chat ${conversationId} cambiado a Bot: ${botActive ? 'ON (Automático, ciclo 20 turnos reiniciado)' : 'OFF (Manual)'}`);
 
         return NextResponse.json({
             success: true,
             conversationId,
             botActive,
             status: updated.status,
-            message: botActive ? '🤖 Bot activado para este chat' : '🛑 Bot pausado: Atención 100% manual'
+            message: botActive ? '🤖 Especialista de Ventas activado (ciclo fresco de 20 iteraciones)' : '🛑 Bot pausado: Atención 100% manual'
         });
     } catch (e: any) {
         console.error('[API_TOGGLE_BOT_ERROR]', e);

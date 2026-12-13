@@ -108,23 +108,7 @@ export async function POST(req: Request) {
                                          textLower.includes('publicidad') ||
                                          textLower.includes('tiktok');
 
-                    // REGLA CRÍTICA: Solo catalogar como empleo si el usuario menciona explícitamente términos laborales
-                    const isStrictJobQuery = /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|asesor comercial|plan laboral)\b/i.test(textLower);
-
-                    if (isStrictJobQuery) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web/contrataciones',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-RECLUTAMIENTO-30D',
-                            headline: 'Convocatoria Oficial: Asesores Comerciales',
-                            body: 'Plan Laboral de 30 días con dedicación de 2h/día, sueldo $100-$450 + comisiones.',
-                            media_type: 'image',
-                            image_url: '/images/contrataciones/empleo-ingeniero-redes.jpg',
-                            thumbnail_url: '/images/contrataciones/empleo-ingeniero-redes.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (textLower.includes('torniquet') || textLower.includes('molinete') || textLower.includes('ts1000') || textLower.includes('fbl4000')) {
+                    if (textLower.includes('torniquet') || textLower.includes('molinete') || textLower.includes('ts1000') || textLower.includes('fbl4000')) {
                         referral = {
                             source_url: 'https://atomiccotizador.shop/web/torniquetes',
                             source_type: 'ad',
