@@ -105,6 +105,114 @@ function classifyProductToSubcategory(slug: PresentationSlug, p: RawProductRow):
     return "dev-ecommerce";
   }
 
+  if (slug === "smartphones-laptops-pcs") {
+    const isAccessoryOrNoise =
+      /(funda|mica|vidrio|protector|cable |cargador|adaptador|soporte|holder|aud[ií]fono|manos libres|pasta t[eé]rmica|boquilla|trampa|limpiador|t[oó]ner|tinta|teclado para laptop|bater[ií]a para laptop|flex de video|pin de carga|dc jack|ventilador para|cooler para|vc-pantalla|caja fuerte|c[aá]mara ip|reloj smartwatch|pulsera inteligente|mi box|parlante|heatsink|hot plug|tarjeta rise|for server|r360|r470|r350|r650|t160|ml370)/i.test(
+        n
+      );
+    if (isAccessoryOrNoise) return null;
+
+    if (
+      (cat === "tablets" || /\b(ipad|tablet|redmi pad|galaxy tab|surface pro|fire hd)\b/i.test(n)) &&
+      !/digitalizador wacom.*firma/i.test(n) &&
+      p.price >= 70
+    ) {
+      return "tablets";
+    }
+
+    if (
+      cat === "celulares" ||
+      (/\b(iphone|samsung galaxy (s|a|z|m|xcover)|redmi(?! pad)|xiaomi (mi|redmi|poco)|poco |honor (?!band)|tecno |infinix|google pixel|motorola|moto g|realme)\b/i.test(
+        n
+      ) &&
+        !/galaxy tab|pencil|watch|buds|band/i.test(n) &&
+        p.price >= 120)
+    ) {
+      return "smartphones";
+    }
+
+    if (
+      (cat === "laptops" ||
+        /^not\./i.test(n) ||
+        /\b(laptop|notebook|macbook|thinkbook|ideapad|vivobook|inspiron|latitude|elitebook|probook|pavilion|rog strix|chromebook|satellite pro|aspire)\b/i.test(
+          n
+        )) &&
+      !/^mbo |^mon |enclosure|ssd /i.test(n) &&
+      p.price >= 150
+    ) {
+      return "laptops";
+    }
+
+    if (
+      ((cat === "computadores" && !/^not\./i.test(n)) ||
+        /\b(all in one|aio|nuc |asus nuc|msi cubi|thinkcentre|imac |cpu desktop|computador de escritorio|computador\/|pos system sat aio)\b/i.test(
+          n
+        )) &&
+      !/(barra de sonido|soporte)/i.test(n) &&
+      p.price >= 180
+    ) {
+      return "pcs-aio";
+    }
+
+    if (
+      [
+        "monitores",
+        "procesadores",
+        "tarjetas de video",
+        "memorias ram",
+        "discos duros",
+        "motherboards",
+        "fuentes de poder",
+        "cases",
+        "componentes de pc",
+      ].includes(cat) &&
+      !/case para smart phone|funda de|so-dimm.*1gb|dimm transcend 1gb/i.test(n)
+    ) {
+      return "monitores-hardware";
+    }
+
+    return null;
+  }
+
+  if (slug === "consolas") {
+    const isConsoleNoise =
+      /(modulo joystick|mix-140|consola de guardia|hikvision|fanvil|pantalla laptop|parlante england|soporte para laptop)/i.test(
+        n
+      ) ||
+      ["componentes electrónicos", "porteros de audio y citofonía", "accesorios cctv y soportes", "telefonía lc", "repuestos de laptop"].includes(
+        cat
+      );
+    if (isConsoleNoise) return null;
+
+    if (/(racing wheel|volante|logitech g29|mayflash.*arcade)/i.test(n)) {
+      return "simracing-arcade";
+    }
+
+    if (
+      cat === "gaming & consolas" ||
+      /(aud[ií]fono|headset|silla gamer|comp\. ps5|monitor lg gaming.*ps5|estuche nintendo switch)/i.test(n)
+    ) {
+      return "setup-audio-ssd";
+    }
+
+    if (
+      cat === "controles de videojuegos" ||
+      cat === "mandos para consolas" ||
+      /(dualsense|dualshock|gamepad|control.*xbox|mando pro|8bitdo|flydigi|gamesir|wolverine|logitech g f310)/i.test(n)
+    ) {
+      return "mandos-controles";
+    }
+
+    if (
+      cat === "consolas de video juegos" ||
+      /(playstation 5|ps5 slim|playstation 4|ps4 slim|consola pandora|playstation portal|nintendo switch|xbox series)/i.test(n)
+    ) {
+      return "consolas-ps-arcade";
+    }
+
+    return null;
+  }
+
   return null;
 }
 
@@ -115,6 +223,13 @@ function formatProduct(p: RawProductRow, subId: string, subLabel: string) {
   const evMatch = image.match(/^\/ev-images\/cargador-(\d+)\.(jpeg|jpg|png)$/i);
   if (evMatch) {
     image = `/img/cargadores/ev_real_${evMatch[1]}.jpeg`;
+  } else if (image.includes("sp-ao.shortpixel.ai/client/to_webp")) {
+    const low = (p.name || "").toLowerCase();
+    if (low.includes("iphone 17")) image = "/images/iphone/iphone-17-air-white.png";
+    else if (low.includes("iphone 16 pro max")) image = "/images/iphone/iphone-16-pro-max.jpg";
+    else if (low.includes("iphone")) image = "/images/iphone/iphone-16-black.jpg";
+    else if (low.includes("samsung")) image = "/images/iphone/samsung-a16.jpg";
+    else image = sanitizeProductImage(p.name, null, p.category?.name);
   }
   let specsObj: Record<string, any> | null = null;
   if (p.specs) {

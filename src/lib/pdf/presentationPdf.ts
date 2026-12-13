@@ -89,6 +89,10 @@ function getAccentRgb(accent: PresentationConfig["accentColor"]): [number, numbe
       return [5, 150, 105];
     case "indigo":
       return [79, 70, 229];
+    case "blue":
+      return [37, 99, 235];
+    case "violet":
+      return [124, 58, 237];
     case "cyan":
     default:
       return [8, 145, 178];

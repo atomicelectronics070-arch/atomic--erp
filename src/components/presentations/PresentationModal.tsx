@@ -17,14 +17,14 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { PresentationProduct } from "@/lib/pdf/presentationPdf";
-import { PresentationSlug } from "@/lib/data/presentationsConfig";
+import { PresentationConfig, PresentationSlug } from "@/lib/data/presentationsConfig";
 import { getAccentPalette, SafeProductImg } from "./presentationTheme";
 
 interface PresentationModalProps {
   open: boolean;
   onClose: () => void;
   slug: PresentationSlug;
-  accentColor: "rose" | "amber" | "yellow" | "emerald" | "indigo" | "cyan";
+  accentColor: PresentationConfig["accentColor"];
   product: PresentationProduct | null;
   retailWholesaleMode?: boolean;
   modularPresets?: string[];

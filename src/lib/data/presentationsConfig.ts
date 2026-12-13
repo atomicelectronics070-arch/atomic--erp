@@ -4,7 +4,9 @@ export type PresentationSlug =
   | "iluminacion"
   | "hogar"
   | "importacion"
-  | "desarrollo";
+  | "desarrollo"
+  | "smartphones-laptops-pcs"
+  | "consolas";
 
 export interface PresentationSubcategoryDef {
   id: string;
@@ -36,7 +38,7 @@ export interface PresentationConfig {
   title: string;
   shortTitle: string;
   badge: string;
-  accentColor: "rose" | "amber" | "yellow" | "emerald" | "indigo" | "cyan";
+  accentColor: "rose" | "amber" | "yellow" | "emerald" | "indigo" | "cyan" | "blue" | "violet";
   heroHeadline: string;
   heroPitch: string;
   heroImage: string;
@@ -445,6 +447,99 @@ export const PRESENTATIONS_LIST: PresentationConfig[] = [
       { id: "dev-ecommerce", label: "Tiendas en Línea & Web", shortDesc: "E-Commerce autoadministrable y landings de conversión", icon: "Store" },
       { id: "dev-ia", label: "Catálogo Servicios IA (6 Tickets)", shortDesc: "Bots WhatsApp, Agendas IA, CRM, OCR SRI, RAG y Studio", icon: "Bot" },
       { id: "dev-modular", label: "ERP Modular (Empresa Asociada)", shortDesc: "Sistemas administrativos listos por giro de negocio", icon: "Blocks" },
+    ],
+  },
+
+  {
+    slug: "smartphones-laptops-pcs",
+    code: "LINEA 07",
+    title: "Smartphones, Laptops, PCs de Escritorio & Hardware Pro",
+    shortTitle: "Smartphones & PCs",
+    badge: "Movilidad, Oficina, Educación & Estaciones de Alto Desempeño",
+    accentColor: "blue",
+    heroHeadline: "Equipos Reales en Stock: Desde Smartphones 5G hasta Workstations RTX y MacBooks",
+    heroPitch:
+      "Portafolio completo con inventario verificado en Ecuador: celulares Apple iPhone, Samsung Galaxy, Xiaomi, Honor y Pixel; tablets e iPads; laptops ejecutivas y gamer; Mini-PCs ASUS NUC, All-in-One y hardware de armado profesional.",
+    heroImage: "/images/presentaciones/tech-smartphones-pcs.jpg",
+    trustHighlights: [
+      "Smartphones homologados desde gama funcional hasta iPhone 17 Pro y Galaxy S26 Ultra",
+      "Laptops, MacBooks, All-in-One y Mini-PCs ASUS NUC listas para trabajo o diseño",
+      "Monitores hasta 240Hz y componentes reales: Ryzen AM5, Intel 14Gen y GPUs RTX Serie 50",
+    ],
+    sections: [
+      {
+        id: "slp-movilidad",
+        eyebrow: "SMARTPHONES 5G & TABLETS PRODUCTIVAS",
+        title: "Conectividad diaria confiable, fotografía flagship y tabletas para campo u oficina",
+        paragraphs: [
+          "Elegir un smartphone o tableta no debería obligarte a elegir entre precio inflado o equipos sin respaldo. Cubrimos desde líneas ágiles de entrada y gama media en Ecuador —como Tecno Spark Go 3, Infinix Hot 60, Xiaomi Redmi 15C/Note y Samsung Galaxy Serie A— hasta lanzamientos tope de gama en Apple iPhone 15/16/17 Pro, Samsung Galaxy S25/S26 Ultra, Google Pixel Pro y Honor 400 Pro.",
+          "En movilidad ampliada integramos tablets accesibles para estudiantes y puntos de venta junto con líneas corporativas como Samsung Galaxy Tab S10 FE, Microsoft Surface Pro Copilot+ y Apple iPad A16 Bionic, todos con factura electrónica SRI y entrega garantizada.",
+        ],
+        referenceQueries: ["Samsung Galaxy A17", "iPhone 17 Pro", "Honor 400 5G", "IPAD APPLE A16"],
+      },
+      {
+        id: "slp-computo",
+        eyebrow: "LAPTOPS, ALL-IN-ONE, MINI-PCS & COMPONENTES",
+        title: "Cómputo real para estudiantes, empresas, arquitectura e ingeniería",
+        paragraphs: [
+          "Ya sea que necesites equipar un puesto contable ágil con un Mini-PC ASUS NUC o All-in-One HP/Acer/Dell limpio de cables en escritorio, o escalar con laptops Lenovo ThinkBook, IdeaPad, ASUS Vivobook, Dell Inspiron o Apple MacBook Air / Neo M-Series, trabajamos con especificaciones claras de procesador, RAM DDR4/DDR5 y almacenamiento NVMe.",
+          "Para estudios creativos, gaming avanzado y ensamblajes a medida disponemos directamente en stock de procesadores Intel 14ª Gen y AMD Ryzen AM5, tarjetas gráficas GeForce RTX 3050 / RTX 5050 / RTX 5060 / RTX 5070, monitores IPS hasta 240Hz, placas madre B760/B850 y fuentes certificadas 80 Plus Bronze.",
+        ],
+        referenceQueries: ["MacBook", "NUC 15 Pro ASUS", "Lenovo ThinkBook", "RTX-5060"],
+      },
+    ],
+    subcategories: [
+      { id: "smartphones", label: "Smartphones & Celulares", shortDesc: "Apple iPhone, Samsung Galaxy, Xiaomi Redmi, Honor y Pixel", icon: "Smartphone" },
+      { id: "tablets", label: "Tablets & iPads", shortDesc: "iPad A16, Galaxy Tab A11/S10 FE, Surface Pro y tablets de estudio", icon: "Tablet" },
+      { id: "laptops", label: "Laptops & MacBooks", shortDesc: "MacBook, Lenovo ThinkBook/IdeaPad, HP, Dell, Asus y Acer", icon: "Laptop" },
+      { id: "pcs-aio", label: "PCs, All-in-One & Mini-PC NUC", shortDesc: "Computadores Todo-en-Uno, ASUS NUC, Desktop Ryzen/Intel y POS", icon: "Cpu" },
+      { id: "monitores-hardware", label: "Monitores, GPUs & Componentes", shortDesc: "Monitores 100Hz–240Hz, RTX Serie 50, Ryzen, RAM y SSD NVMe", icon: "Monitor" },
+    ],
+  },
+
+  {
+    slug: "consolas",
+    code: "LINEA 08",
+    title: "Consolas de Videojuegos, Mandos Pro, SimRacing & Setup Gamer",
+    shortTitle: "Consolas",
+    badge: "Entretenimiento de Nueva Generación y Colección Certificada",
+    accentColor: "violet",
+    heroHeadline: "Consolas PlayStation, Control Pro y Ecosistema Gamer Listos para Jugar Hoy",
+    heroPitch:
+      "Desde consolas PlayStation 5 Slim (Edición Disco y Digital, Nuevas y Open Box Certificadas), PlayStation 4 Slim 1TB y PlayStation Portal, hasta mandos oficiales DualSense, Xbox Elite Series 2, Nintendo Switch Pro, volantes Logitech G29, sillas gamer y SSD PCIe 4.0 compatibles con PS5.",
+    heroImage: "/images/presentaciones/gaming-consolas.jpg",
+    trustHighlights: [
+      "Consolas PS5 Slim y PS4 Slim verificadas con entrega inmediata y garantía local",
+      "Mandos originales PlayStation DualSense, Xbox Series X|S, Switch Pro y 8BitDo/Flydigi",
+      "Volantes SimRacing con pedales, headsets inalámbricos, sillas y expansión NVMe PS5",
+    ],
+    sections: [
+      {
+        id: "con-consolas",
+        eyebrow: "CONSOLAS DE NUEVA GENERACIÓN & PORTÁTILES",
+        title: "Desde tu primera consola familiar hasta PS5 Slim y PlayStation Portal",
+        paragraphs: [
+          "Entrar al gaming en Ecuador muchas veces implica lidiar con vendedores informales sin factura ni garantía. En nuestra línea de consolas reunimos inventario transparente con equipos certificados y nuevos en caja: PlayStation 5 Slim Edición Digital o con Lector de Disco, nuestra edición PlayStation 4 Slim 1TB God of War con dos controles listos para sala, y consolas arcade Pandora con 10,000 títulos clásicos y doble palanca para disfrutar en grupo.",
+          "Y si buscas jugar tus títulos de PlayStation 5 desde cualquier ambiente de la casa sin ocupar el televisor principal, incorporamos el reproductor remoto PlayStation Portal™ oficial en acabados Blanco clásico y Midnight Black.",
+        ],
+        referenceQueries: ["PS5-SLIM-DISCO-NUEVA", "PS5-SLIM-DIGITAL", "PS4-SLIM-1TB-GOW", "PlayStation Portal"],
+      },
+      {
+        id: "con-mandos-setup",
+        eyebrow: "MANDOS ORIGINALES, SIMRACING & EXPANSIÓN DE ALTO NIVEL",
+        title: "Control competitivo, volantes con Force Feedback y accesorios dedicados",
+        paragraphs: [
+          "Un segundo mando original transforma cualquier reunión o partida competitiva. Ofrecemos mandos DualSense y DualSense Edge para PS5, DUALSHOCK 4, Xbox Series X|S, Xbox Elite Series 2, Pro Controller de Nintendo Switch y alternativas Hall Effect anti-drift de marcas como 8BitDo y Flydigi.",
+          "Para llevar el setup al siguiente nivel incluimos simulación con el volante Logitech G29 y Fightsticks Mayflash F300, monitores LG OLED UltraGear 240Hz HDMI 2.1 nativos para PS5, headsets inalámbricos Turtle Beach y Logitech, sillas ergonómicas reclinables y discos SSD M.2 PCIe Gen4 de 7000MB/s listos para ampliar el almacenamiento de tu consola.",
+        ],
+        referenceQueries: ["DualSense", "Xbox Elite Series 2", "Logitech G29", "COMP. PS5"],
+      },
+    ],
+    subcategories: [
+      { id: "consolas-ps-arcade", label: "Consolas PS5, PS4, Portal & Arcade", shortDesc: "PS5 Slim Disco/Digital, PS4 Slim, PlayStation Portal y Pandora Arcade", icon: "Gamepad2" },
+      { id: "mandos-controles", label: "Mandos & Controles Pro", shortDesc: "DualSense, DualShock 4, Xbox Series X|S, Switch Pro, 8BitDo y Edge", icon: "Joystick" },
+      { id: "simracing-arcade", label: "Volantes SimRacing & Arcade Sticks", shortDesc: "Volantes Logitech G29, Genius Speedmaster y sticks Mayflash F300", icon: "Car" },
+      { id: "setup-audio-ssd", label: "Sillas Gamer, Audio & SSD PS5", shortDesc: "Sillas reclinables, headsets inalámbricos, OLED 240Hz y M.2 Gen4", icon: "Headphones" },
     ],
   },
 ];

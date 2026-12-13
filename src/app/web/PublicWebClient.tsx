@@ -1862,7 +1862,7 @@ export default function PublicWebClient({
                   </Link>
                 </div>
 
-                {/* Presentaciones de Productos (6 Líneas Ejecutivas con PDF) */}
+                {/* Presentaciones de Productos (Líneas Ejecutivas con PDF) */}
                 <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-md">
                   <div>
                     <h4 className="text-sm font-black text-white uppercase tracking-wide flex items-center gap-2">
@@ -1881,6 +1881,8 @@ export default function PublicWebClient({
                       { label: "Iluminación", href: "/presentaciones/iluminacion" },
                       { label: "Hogar", href: "/presentaciones/hogar" },
                       { label: "Importación", href: "/presentaciones/importacion" },
+                      { label: "Smartphones & PCs", href: "/presentaciones/smartphones-laptops-pcs" },
+                      { label: "Consolas", href: "/presentaciones/consolas" },
                       { label: "Desarrollo & IA", href: "/presentaciones/desarrollo" },
                     ].map((pLink) => (
                       <Link
@@ -3490,13 +3492,15 @@ export default function PublicWebClient({
                   Abrir Hub de Presentaciones →
                 </Link>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   { name: 'Seguridad Electrónica', href: '/presentaciones/seguridad', desc: 'Cerraduras, cámaras, control de acceso y motores con referencias reales', icon: '🛡️' },
                   { name: 'Energía & Respaldo Solar', href: '/presentaciones/energia', desc: 'Generadores, paneles solares, inversores, Anker SOLIX, UPS y cargadores EV', icon: '⚡' },
                   { name: 'Iluminación Departamento & LED', href: '/presentaciones/iluminacion', desc: 'Luminarias económicas para sala/depto, focos Wi-Fi, cintas LED y solares', icon: '💡' },
                   { name: 'Hogar, Baño & Línea Blanca', href: '/presentaciones/hogar', desc: 'Lavamanos, espejos LED, fregaderos, acabados mármol y línea blanca', icon: '🏡' },
                   { name: 'Importación Dual (Repuestos & Retail)', href: '/presentaciones/importacion', desc: 'Criterio dual: 1,800+ repuestos PC activos + pre-registro lote chino retail', icon: '📦' },
+                  { name: 'Smartphones, Laptops & PCs', href: '/presentaciones/smartphones-laptops-pcs', desc: 'iPhone, Samsung, Xiaomi, MacBooks, Lenovo, ASUS NUC, All-in-One y GPUs RTX', icon: '💻' },
+                  { name: 'Consolas & Setup Gamer', href: '/presentaciones/consolas', desc: 'PS5 Slim, PS4 Slim, PlayStation Portal, mandos DualSense/Xbox/Switch y SimRacing', icon: '🎮' },
                   { name: 'Desarrollo Web, IA & ERP Modular', href: '/presentaciones/desarrollo', desc: 'Tienda en Línea, 6 Tickets IA y ERP Modular con empresa asociada + formulario de proyecto', icon: '🤖' },
                 ].map(p => (
                   <Link key={p.href} href={p.href} className="p-5 rounded-2xl bg-slate-950 text-white border border-slate-800 hover:border-cyan-400 transition-all group block shadow-md text-left">

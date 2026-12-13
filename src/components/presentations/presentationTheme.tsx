@@ -35,6 +35,14 @@ import {
   Bot,
   Blocks,
   Package,
+  Smartphone,
+  Tablet,
+  Laptop,
+  Gamepad2,
+  Joystick,
+  Headphones,
+  HardDrive,
+  Armchair,
 } from "lucide-react";
 import { PresentationConfig } from "@/lib/data/presentationsConfig";
 
@@ -110,6 +118,22 @@ export function PresentationIcon({
       return <Bot className={className} />;
     case "Blocks":
       return <Blocks className={className} />;
+    case "Smartphone":
+      return <Smartphone className={className} />;
+    case "Tablet":
+      return <Tablet className={className} />;
+    case "Laptop":
+      return <Laptop className={className} />;
+    case "Gamepad2":
+      return <Gamepad2 className={className} />;
+    case "Joystick":
+      return <Joystick className={className} />;
+    case "Headphones":
+      return <Headphones className={className} />;
+    case "HardDrive":
+      return <HardDrive className={className} />;
+    case "Armchair":
+      return <Armchair className={className} />;
     default:
       return <Package className={className} />;
   }
@@ -188,6 +212,30 @@ export function getAccentPalette(accent: PresentationConfig["accentColor"]): Acc
         activeRing: "ring-indigo-500/30",
         glow: "from-indigo-600/20 via-indigo-500/5 to-transparent",
         softPanel: "bg-indigo-950/25 border-indigo-500/25",
+      };
+    case "blue":
+      return {
+        text: "text-blue-400",
+        badgeBg: "bg-blue-500/15",
+        badgeBorder: "border-blue-500/30",
+        btnBg: "bg-blue-600",
+        btnHover: "hover:bg-blue-500",
+        activeBorder: "border-blue-500",
+        activeRing: "ring-blue-500/30",
+        glow: "from-blue-600/20 via-blue-500/5 to-transparent",
+        softPanel: "bg-blue-950/25 border-blue-500/25",
+      };
+    case "violet":
+      return {
+        text: "text-violet-400",
+        badgeBg: "bg-violet-500/15",
+        badgeBorder: "border-violet-500/30",
+        btnBg: "bg-violet-600",
+        btnHover: "hover:bg-violet-500",
+        activeBorder: "border-violet-500",
+        activeRing: "ring-violet-500/30",
+        glow: "from-violet-600/20 via-violet-500/5 to-transparent",
+        softPanel: "bg-violet-950/25 border-violet-500/25",
       };
     case "cyan":
     default:

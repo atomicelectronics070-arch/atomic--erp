@@ -14,7 +14,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { PresentationSlug } from "@/lib/data/presentationsConfig";
+import { PresentationConfig, PresentationSlug } from "@/lib/data/presentationsConfig";
 import {
   generatePresentationPDF,
   PresentationDetailPayload,
@@ -28,7 +28,7 @@ interface HubPresentationSummary {
   title: string;
   shortTitle: string;
   badge: string;
-  accentColor: "rose" | "amber" | "yellow" | "emerald" | "indigo" | "cyan";
+  accentColor: PresentationConfig["accentColor"];
   heroPitch: string;
   heroImage: string;
   totalCount: number;
@@ -146,12 +146,12 @@ export default function PresentacionesHubClient({
         </div>
       </section>
 
-      {/* 6 Independent Vertical Cards */}
+      {/* Independent Vertical Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center">
             <Loader2 className="w-9 h-9 text-cyan-400 animate-spin mb-3" />
-            <p className="text-sm text-slate-400">Calculando resúmenes reales de las 6 líneas...</p>
+            <p className="text-sm text-slate-400">Calculando resúmenes reales de todas las líneas de negocio...</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
