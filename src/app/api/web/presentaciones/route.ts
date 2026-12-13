@@ -190,7 +190,9 @@ function classifyProductToSubcategory(slug: PresentationSlug, p: RawProductRow):
 
     if (
       cat === "gaming & consolas" ||
-      /(aud[ií]fono|headset|silla gamer|comp\. ps5|monitor lg gaming.*ps5|estuche nintendo switch)/i.test(n)
+      (/(aud[ií]fono|headset|diadema)/i.test(n) &&
+        /(gamer|gaming|ps4|ps5|xbox|nintendo switch|turtle beach|logitech g|razer|hyperx|redragon|corsair)/i.test(n)) ||
+      /(silla gamer|comp\. ps5|monitor lg gaming.*ps5|estuche nintendo switch)/i.test(n)
     ) {
       return "setup-audio-ssd";
     }
