@@ -51,26 +51,69 @@ const CHAPTERS_DATA: Chapter[] = [
   },
   {
     id: 2,
-    title: "Técnicas de Retargeting y Cierre con Clientes de la Temporada",
-    subtitle: "Reactivación de prospectos previos, ofertas de temporada alta y cierre con base de datos existente.",
-    unlocked: false,
-    duration: "Próximamente",
-    date: "Próximo Módulo",
+    title: "Retargeting High-Ticket ($5,000+) y Cierre con Clientes de Temporada",
+    subtitle: "Reactivación de visitas técnicas previas, inteligencia competitiva y agenda en Zoom.",
+    unlocked: true,
+    youtubeId: "IUmjJpYEGCw",
+    duration: "15:36 min",
+    date: "30 de Noviembre de 2026",
     instructor: "Juan Pablo Guzmán (Supervisor de Ventas)",
     summary: [
-      "Filtrado estratégico de la base de datos de clientes y cotizaciones anteriores para identificar prospectos no cerrados.",
-      "Estructura del mensaje de reenganche por WhatsApp: ofertas especiales de temporada, promociones por fin de año y sentido de urgencia.",
-      "Llamadas de reactivación técnica supervisadas: cómo verificar necesidades acumuladas sin sonar insistente.",
-      "Aprovechamiento de presupuestos de cierre de año y aguinaldos para compras corporativas e individuales de seguridad y tecnología."
+      "Por qué los prospectos B2B se enfrían en WhatsApp tras recibir una visita técnica (los mensajes diarios entierran tu cotización).",
+      "La excusa ganadora para reactivar: llamar para actualizar la proforma con precios de fin de año y equipos nuevos.",
+      "Paso del guión robótico a una 'conversación pensada': objetivo único de la llamada (30 seg) es agendar reunión en Zoom.",
+      "Inteligencia competitiva en reunión: cómo solicitar amablemente propuestas de la competencia para equiparar o mejorar la oferta."
     ],
     keyTakeaways: [
-      "Un cliente que ya consultó antes tiene una probabilidad de cierre 5 veces mayor durante la temporada alta.",
-      "El retargeting disciplinado sobre la base acumulada convierte contactos fríos en ventas inmediatas sin costo publicitario."
+      "Un cliente ya visitado no perdió interés: solo necesita seguimiento estructurado para retomar la decisión.",
+      "Si consigues revisar la cotización de la competencia en la reunión, puedes ajustar la solución y quedarte con el contrato."
     ],
-    tags: ["Retargeting", "Clientes de Temporada", "Cierre Comercial", "Reactivación"]
+    tags: ["Retargeting", "High-Ticket $5K+", "Cierre Comercial", "Competencia"]
   },
   {
     id: 3,
+    title: "Masterclass B2B: Cómo Cotizar Barreras Vehiculares y Tarifados",
+    subtitle: "Los 3 pilares técnicos, rangos reales de precios (Ditec vs económica), LPR, Tags UHF y Facial.",
+    unlocked: true,
+    youtubeId: "N-19Q2K3qvw",
+    duration: "17:37 min",
+    date: "30 de Noviembre de 2026",
+    instructor: "Juan Pablo Guzmán (Supervisor de Ventas)",
+    summary: [
+      "Anatomía de todo sistema vehicular: Barrera + Fotocelda Anti-Cierre obligatoria + Tótem con método de verificación.",
+      "Métodos de apertura y rangos reales: Pulsador ($1,000 kit), Lectura de Placas LPR (+$1,000), Tags UHF (+$1,000), Facial (+$500) y Tiquetería QR (+$800 software).",
+      "Diferenciación entre barreras de gama económica ($400-$500) y barreras italianas Ditec (~$1,000).",
+      "Caso real de seguridad en conjunto residencial: cómo evitar robos combinando doble validación (Placa + Rostro en Tótem)."
+    ],
+    keyTakeaways: [
+      "Nunca cotices una barrera vehicular sin fotocelda anti-cierre: protege vehículos y personas.",
+      "Conocer los rangos de precios en campo te permite calificar proyectos de $1,000 a $5,000+ en la primera llamada."
+    ],
+    tags: ["Barreras Vehiculares", "Tarifado", "LPR Placas", "Ditec", "Cotización B2B"]
+  },
+  {
+    id: 4,
+    title: "Protocolo Línea Hogar: Contra Entrega, Orden de Compra y Descuentos",
+    subtitle: "Manejo de clientes desconfiados, escala de anticipos (13%, 6%, 5%) y guiones de Bodega.",
+    unlocked: true,
+    youtubeId: "LwZdgz3nN6M",
+    duration: "12:12 min",
+    date: "30 de Noviembre de 2026",
+    instructor: "Juan Pablo Guzmán (Supervisor de Ventas)",
+    summary: [
+      "Psicología del comprador de Línea Hogar (encimeras, hornos) y cómo neutralizar la desconfianza online.",
+      "Uso de la Orden de Compra formal con datos verificados para habilitar entregas 100% contra entrega sin exponer fletes.",
+      "Escala estratégica de descuentos: 13% por pago 100% anticipado, 6% por 50% de anticipo y 5% por 20% de anticipo.",
+      "Roleplay en vivo de llamada de confirmación desde 'Bodega ATOMIC' (garantía de 3 años) y rescate por WhatsApp si cuelgan."
+    ],
+    keyTakeaways: [
+      "No obligues al cliente desconfiado a pagar por adelantado: dale Orden de Compra o un beneficio real por anticipo.",
+      "La llamada de confirmación de Bodega sin pedir dinero en ese momento multiplica la tasa de recepción."
+    ],
+    tags: ["Línea Hogar", "Contra Entrega", "Orden de Compra", "Descuentos 13%"]
+  },
+  {
+    id: 5,
     title: "Laboratorio Telefónico en Vivo: Contacto en Frío y Agendamiento de Citas",
     subtitle: "Simulaciones reales en directo vía Zoom con feedback inmediato del supervisor.",
     unlocked: false,
@@ -89,7 +132,7 @@ const CHAPTERS_DATA: Chapter[] = [
     tags: ["Llamadas en Frío", "Speech Comercial", "Zoom en Vivo"]
   },
   {
-    id: 4,
+    id: 6,
     title: "La Postura Comercial: 'No Rogamos por Ventas' y Categorías de Valor",
     subtitle: "Diferenciación entre vender sueños y solucionar necesidades de seguridad urgentes.",
     unlocked: false,
@@ -108,7 +151,7 @@ const CHAPTERS_DATA: Chapter[] = [
     tags: ["Postura de Valor", "Seguridad B2B", "Cierre Ético"]
   },
   {
-    id: 5,
+    id: 7,
     title: "Manejo de Objeciones, Cotizaciones Formales en PDF y Cierre Técnico",
     subtitle: "Uso del Cotizador Atomic para emitir propuestas instantáneas con IVA y PVP.",
     unlocked: false,
@@ -127,7 +170,7 @@ const CHAPTERS_DATA: Chapter[] = [
     tags: ["Cotizador Atomic", "Manejo Objeciones", "Propuestas PDF"]
   },
   {
-    id: 6,
+    id: 8,
     title: "Auditoría de Bitácora Digital, Métricas y Cobro de Bonificaciones",
     subtitle: "Cómo computar tus asistencias, llamadas y verificar tu tabla salarial al final del mes.",
     unlocked: false,
@@ -229,11 +272,11 @@ export default function AreaVentasClient() {
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-300">
             <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
               <CheckCircle2 size={14} className="text-emerald-400" />
-              <span>Capítulo 1 Desbloqueado y Listo</span>
+              <span>4 Capítulos Desbloqueados y Listos</span>
             </div>
             <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
               <Lock size={14} className="text-amber-400" />
-              <span>5 Capítulos Desbloqueables en Producción</span>
+              <span>4 Capítulos Desbloqueables en Producción</span>
             </div>
             <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
               <DollarSign size={14} className="text-cyan-400" />

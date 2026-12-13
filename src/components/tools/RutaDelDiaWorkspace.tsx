@@ -1568,14 +1568,14 @@ export default function RutaDelDiaWorkspace({
                                         ACADEMIA OFICIAL 2026
                                     </span>
                                     <span className="text-[10px] font-mono text-emerald-400 font-bold">
-                                        ● Capítulo 1 Desbloqueado
+                                        ● 4 Capítulos Desbloqueados
                                     </span>
                                 </div>
                                 <h3 className="text-base font-black text-white flex items-center gap-2">
                                     <span>Serie de Capacitaciones: Puesto de Ventas y Plan Laboral</span>
                                 </h3>
                                 <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-                                    Módulos canónicos impartidos por Juan Pablo Guzmán. Aprende las condiciones de comisión vs sueldo fijo ($450), las 6 tareas obligatorias y el registro en bitácora.
+                                    Módulos canónicos impartidos por Juan Pablo Guzmán. Aprende las condiciones de comisión vs sueldo fijo ($450), retargeting B2B, cotización de barreras/tarifados y protocolo de Línea Hogar.
                                 </p>
                             </div>
 
@@ -1604,7 +1604,7 @@ export default function RutaDelDiaWorkspace({
                             <div className="p-5 bg-slate-900/60 border-t border-slate-800">
                                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                     <span className="text-xs font-mono font-bold text-cyan-400">
-                                        Capítulo 1 • 21:41 min • 18 de Noviembre de 2026
+                                        Capítulo 1 • 47:20 min • 18 de Noviembre de 2026
                                     </span>
                                     <span className="text-xs font-mono text-slate-400">
                                         Instructor: Juan Pablo Guzmán
@@ -1641,27 +1641,27 @@ export default function RutaDelDiaWorkspace({
                             </div>
                         </div>
 
-                        {/* LISTA DE CAPÍTULOS POR DESBLOQUEAR */}
+                        {/* LISTA DE CAPÍTULOS DE LA SERIE */}
                         <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800/80">
                             <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-3">
-                                Próximos Capítulos de la Serie (Bloqueados / En Producción)
+                                Capítulos de la Serie (Disponibles en el Portal Completo)
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <Link href="/web/area-ventas" target="_blank" className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-emerald-200 flex items-center justify-between hover:bg-emerald-950/50 transition-all">
+                                    <span>Cap. 2: Retargeting High-Ticket ($5K+) y Temporada</span>
+                                    <span className="text-emerald-400 text-[10px] font-mono font-bold">▶ Desbloqueado</span>
+                                </Link>
+                                <Link href="/web/area-ventas" target="_blank" className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-emerald-200 flex items-center justify-between hover:bg-emerald-950/50 transition-all">
+                                    <span>Cap. 3: Cotizar Barreras Vehiculares y Tarifados</span>
+                                    <span className="text-emerald-400 text-[10px] font-mono font-bold">▶ Desbloqueado</span>
+                                </Link>
+                                <Link href="/web/area-ventas" target="_blank" className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-emerald-200 flex items-center justify-between hover:bg-emerald-950/50 transition-all">
+                                    <span>Cap. 4: Protocolo Línea Hogar Contra Entrega</span>
+                                    <span className="text-emerald-400 text-[10px] font-mono font-bold">▶ Desbloqueado</span>
+                                </Link>
                                 <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/60 text-slate-400 flex items-center justify-between">
-                                    <span>Cap. 2: Técnicas de Publicación en Marketplace</span>
-                                    <span className="text-amber-400 text-[10px] font-mono">🔒 Bloqueado</span>
-                                </div>
-                                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/60 text-slate-400 flex items-center justify-between">
-                                    <span>Cap. 3: Llamadas en Frío en Vivo & Speech</span>
-                                    <span className="text-amber-400 text-[10px] font-mono">🔒 Bloqueado</span>
-                                </div>
-                                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/60 text-slate-400 flex items-center justify-between">
-                                    <span>Cap. 4: La Postura Comercial & Necesidad Real</span>
-                                    <span className="text-amber-400 text-[10px] font-mono">🔒 Bloqueado</span>
-                                </div>
-                                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/60 text-slate-400 flex items-center justify-between">
-                                    <span>Cap. 5: Manejo de Objeciones & Cotizador PDF</span>
-                                    <span className="text-amber-400 text-[10px] font-mono">🔒 Bloqueado</span>
+                                    <span>Cap. 5+: Llamadas en Frío & Cotizador PDF</span>
+                                    <span className="text-amber-400 text-[10px] font-mono">🔒 En Producción</span>
                                 </div>
                             </div>
                         </div>
