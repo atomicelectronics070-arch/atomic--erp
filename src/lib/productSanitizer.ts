@@ -131,8 +131,34 @@ export function sanitizeProductPrice(name: string, rawPrice: number, categoryNam
         return { price: newPrice, isSanitized: true, originalPrice: price, reason: "Panel/Sistema solar con precio no viable" }
     }
 
-    // 6. Computadores & Laptops
-    const isPC = combined.includes("laptop") || combined.includes("notebook") || combined.includes("computador")
+    // 6. Computadores & Laptops (NO aplicar a estuches, micas, teclados, repuestos ni accesorios)
+    const isPcPartOrAccessory =
+        combined.includes("estuche") ||
+        combined.includes("funda") ||
+        combined.includes("bolso") ||
+        combined.includes("mochila") ||
+        combined.includes("mica") ||
+        combined.includes("protector") ||
+        combined.includes("teclado") ||
+        combined.includes("cargador") ||
+        combined.includes("bateria") ||
+        combined.includes("cooler") ||
+        combined.includes("ventilador") ||
+        combined.includes("flex") ||
+        combined.includes("bisagra") ||
+        combined.includes("cable") ||
+        combined.includes("adaptador") ||
+        combined.includes("soporte") ||
+        combined.includes("base") ||
+        combined.includes("pantalla") ||
+        combined.includes("repuesto") ||
+        combined.includes("memoria") ||
+        combined.includes("disco") ||
+        combined.includes("mouse") ||
+        combined.includes("pad")
+    const isPC =
+        (combined.includes("laptop") || combined.includes("notebook") || combined.includes("computador") || combined.includes("macbook")) &&
+        !isPcPartOrAccessory
     if (isPC && price < 120) {
         return { price: 349.00, isSanitized: true, originalPrice: price, reason: "Equipo de computación con precio inferior a $120" }
     }

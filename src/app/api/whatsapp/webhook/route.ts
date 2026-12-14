@@ -95,91 +95,26 @@ export async function POST(req: Request) {
                         msgBody = msg.text?.body || `[Mensaje ${msgType}]`;
                 }
 
-                // 3. Detector Heurístico de Pautas / Campañas Meta
-                // Si Meta no envió el objeto referral explícito pero el mensaje o contexto proviene de un anuncio o campaña
+                // 3. Detector Heurístico Limpio de Anuncios Meta (SIN precios ni garantías hardcodeadas obsoletas)
                 if (!referral && msgBody) {
                     const textLower = msgBody.toLowerCase();
-                    const hasAdMention = textLower.includes('facebook') || 
-                                         textLower.includes('instagram') || 
-                                         textLower.includes('anuncio') || 
-                                         textLower.includes('pauta') || 
-                                         textLower.includes('vi esto') || 
-                                         textLower.includes('vi su') || 
-                                         textLower.includes('publicidad') ||
-                                         textLower.includes('tiktok');
+                    const hasAdMention =
+                        textLower.includes('facebook') ||
+                        textLower.includes('instagram') ||
+                        textLower.includes('anuncio') ||
+                        textLower.includes('pauta') ||
+                        textLower.includes('vi esto') ||
+                        textLower.includes('vi su') ||
+                        textLower.includes('publicidad') ||
+                        textLower.includes('tiktok');
 
-                    if (textLower.includes('torniquet') || textLower.includes('molinete') || textLower.includes('ts1000') || textLower.includes('fbl4000')) {
+                    if (hasAdMention) {
                         referral = {
-                            source_url: 'https://atomiccotizador.shop/web/torniquetes',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-TORNIQUETES-ZKTECO',
-                            headline: 'Campaña: Torniquetes Peatonales ZKTeco Pro',
-                            body: 'Trípodes TS1000 Pro en acero inoxidable 304, aletas flap barrier y molinetes anti-intrusión.',
-                            media_type: 'image',
-                            image_url: '/images/promociones/torniquetes-portada.jpg',
-                            thumbnail_url: '/images/promociones/torniquetes-portada.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (textLower.includes('portero') || textLower.includes('videoportero') || textLower.includes('citofon') || textLower.includes('collective')) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web/videoporteros',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-VIDEOPORTEROS-RESIDENCIAL',
-                            headline: 'Campaña: Videoportero Residencial 2 Pantallas HD ($285)',
-                            body: 'Frente exterior HD + 2 pantallas a color con envío gratis para casas y centrales Intelbras para edificios.',
-                            media_type: 'image',
-                            image_url: '/images/videoporteros/videoportero-diel-10.jpg',
-                            thumbnail_url: '/images/videoporteros/videoportero-diel-10.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (textLower.includes('biometric') || textLower.includes('biométric') || textLower.includes('senseface')) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web/cerraduras-smart',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-SENSEFACE-2A',
-                            headline: 'Campaña: Biométrico Facial ZKTeco SenseFace 2A ($175)',
-                            body: 'Reconocimiento facial ultra rápido, huella, tarjetas RFID, WiFi y videollamada a la App móvil.',
-                            media_type: 'image',
-                            image_url: '/images/promociones/senseface-portada.jpg',
-                            thumbnail_url: '/images/promociones/senseface-portada.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (textLower.includes('cerco') || textLower.includes('jfl') || textLower.includes('hagroy')) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web/cercos-electricos',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-CERCOS-PERIMETRALES',
-                            headline: 'Campaña: Cercos Eléctricos JFL / Hagroy (Desde $89)',
-                            body: 'Electrificadores perimetrales de alto voltaje con batería de respaldo y control por App móvil.',
-                            media_type: 'image',
-                            image_url: '/images/promociones/cercos-electricos-portada.jpg',
-                            thumbnail_url: '/images/promociones/cercos-electricos-portada.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (textLower.includes('camara') || textLower.includes('cámara') || textLower.includes('imou')) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web/seguridad',
-                            source_type: 'ad',
-                            source_id: 'PAUTA-CAMARAS-IMOU',
-                            headline: 'Campaña: Cámaras Robóticas IMOU 360° WiFi ($45.40)',
-                            body: 'Visión nocturna 24/7, audio bidireccional y alertas inteligentes al celular con 3 años de garantía.',
-                            media_type: 'image',
-                            image_url: '/images/camaras/camara-wifi-bateria.jpg',
-                            thumbnail_url: '/images/camaras/camara-wifi-bateria.jpg',
-                            video_url: '',
-                            ctwa_clid: ''
-                        };
-                    } else if (hasAdMention) {
-                        referral = {
-                            source_url: 'https://atomiccotizador.shop/web',
+                            source_url: 'https://atomiccotizador.shop/presentaciones',
                             source_type: 'ad',
                             source_id: 'PAUTA-META-REDES',
-                            headline: 'Lead de Anuncio Meta / Redes Sociales',
-                            body: 'Cliente interactuó con una pauta activa de ATOMIC Electronics.',
+                            headline: msgBody.slice(0, 110),
+                            body: 'Lead proveniente de campaña en redes sociales de ATOMIC Solutions Ecuador.',
                             media_type: 'image',
                             image_url: '',
                             thumbnail_url: '',
@@ -206,14 +141,18 @@ export async function POST(req: Request) {
                     referralPrefix = `[PAUTA_META:${JSON.stringify(referralData)}]\n`;
                 }
 
-                // Ensure message body is never blank, especially for pauta leads or media
+                // Ensure message body is never blank, preserving real ad body if Fanpage headline is generic
                 if (!msgBody || msgBody.trim() === '' || msgBody === '[Mensaje unsupported]') {
-                    if (referral && referral.headline && !referral.headline.includes('Lead de Anuncio Meta')) {
-                        msgBody = `Consulta originada de anuncio: ${referral.headline}`;
+                    const rawHeadline = (referral?.headline || '').trim();
+                    const isGenericAdHeadline = !rawHeadline || /^(atomic(\s+(industries|electronics|solutions|gaming))?|lead de anuncio|convocatoria)/i.test(rawHeadline);
+                    if (referral && !isGenericAdHeadline) {
+                        msgBody = `Consulta originada de anuncio: ${rawHeadline}`;
+                    } else if (referral?.body) {
+                        msgBody = `Consulta originada de anuncio: ${String(referral.body).split(/\r?\n/)[0].slice(0, 100)}`;
                     } else if (msgType === 'unsupported') {
                         msgBody = 'Hola, deseo información';
                     } else if (mediaUrl) {
-                        msgBody = msgType === 'image' ? '📷 Imagen enviada' : msgType === 'audio' ? '🎵 Audio enviado' : msgType === 'video' ? '🎬 Video enviado' : '📄 Documento';
+                        msgBody = msgType === 'image' ? '📷 Imagen enviada' : msgType === 'audio' ? '🎤 Nota de voz' : msgType === 'video' ? '🎬 Video enviado' : '📄 Documento';
                     } else {
                         msgBody = 'Hola, deseo información';
                     }
@@ -228,11 +167,11 @@ export async function POST(req: Request) {
                     create: { whatsappId: from, name: contactName }
                 });
 
-                // 5. Find or create/reopen conversation
+                // 5. Find active or MANUAL conversation without spawning duplicate threads
                 let conversation = await prisma.wAConversation.findFirst({
                     where: {
                         contactId: contact.id,
-                        status: { in: ['NEW', 'OPEN', 'PENDING', 'LEAD_PAUTA'] }
+                        status: { notIn: ['TRASH', 'CLOSED', 'ARCHIVED'] }
                     },
                     orderBy: { updatedAt: 'desc' }
                 });
@@ -245,8 +184,8 @@ export async function POST(req: Request) {
                             priority: referral ? 'HIGH' : 'MEDIUM'
                         }
                     });
-                } else if (referral) {
-                    // Actualizar estado a LEAD_PAUTA si el contacto existente interactuó desde un anuncio
+                } else if (referral && conversation.status !== 'MANUAL') {
+                    // Actualizar estado a LEAD_PAUTA solo si no está atendido en MANUAL
                     await prisma.wAConversation.update({
                         where: { id: conversation.id },
                         data: {
@@ -256,30 +195,52 @@ export async function POST(req: Request) {
                     }).catch(() => {});
                 }
 
-                // 5. Store message safely
-                try {
-                    await prisma.wAMessage.create({
-                        data: {
-                            conversationId: conversation.id,
-                            whatsappMessageId: msg.id,
-                            direction: 'INBOUND',
-                            type: msgType,
-                            body: finalBody,
-                            mediaUrl: mediaUrl,
-                            status: 'DELIVERED'
-                        }
+                // 6. Store message with strict webhook idempotency (prevents duplicate replies on Meta retries)
+                let isDuplicateWebhook = false;
+                if (msg.id) {
+                    const existing = await prisma.wAMessage.findUnique({
+                        where: { whatsappMessageId: msg.id },
+                        select: { id: true }
                     });
-                } catch (e) {
-                    // Ignore duplicate message webhook retry
+                    if (existing) isDuplicateWebhook = true;
                 }
 
-                // 6. Update conversation timestamp
+                if (!isDuplicateWebhook) {
+                    try {
+                        await prisma.wAMessage.create({
+                            data: {
+                                conversationId: conversation.id,
+                                whatsappMessageId: msg.id,
+                                direction: 'INBOUND',
+                                type: msgType,
+                                body: finalBody,
+                                mediaUrl: mediaUrl,
+                                status: 'DELIVERED'
+                            }
+                        });
+                    } catch (e: any) {
+                        // Unique constraint collision from concurrent Meta webhook delivery
+                        isDuplicateWebhook = true;
+                    }
+                }
+
+                if (isDuplicateWebhook) {
+                    console.log(`[WEBHOOK_DEDUP] Ignorando entrega duplicada de Meta para msg.id=${msg.id}`);
+                    continue;
+                }
+
+                // 7. Update conversation timestamp
                 await prisma.wAConversation.update({
                     where: { id: conversation.id },
                     data: { updatedAt: new Date(), lastMessageAt: new Date() }
                 });
 
-                // 7. Auto-respuesta Inteligente con IA (NVIDIA 90B Vision / Fallback Resiliente)
+                if (conversation.status === 'MANUAL') {
+                    console.log(`[WEBHOOK_MANUAL_SKIP] Chat ${conversation.id} en MANUAL; mensaje guardado sin activar bot.`);
+                    continue;
+                }
+
+                // 8. Auto-respuesta Inteligente Especialista de Ventas (20 iteraciones máx)
                 try {
                     await Promise.race([
                         handleIncomingWhatsAppBot({

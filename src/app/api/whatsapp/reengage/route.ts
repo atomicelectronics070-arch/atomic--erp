@@ -33,12 +33,14 @@ export async function GET(req: Request) {
         const allMessagesText = conv.messages.map(m => m.body || '').join(' ');
         
         let headline = '';
+        let adBody = '';
         if (conv.messages.some(m => m.body && m.body.includes('[PAUTA_META:'))) {
             try {
                 const match = allMessagesText.match(/\[PAUTA_META:([\s\S]*?)\]/);
                 if (match && match[1]) {
                     const parsed = JSON.parse(match[1]);
                     if (parsed.headline) headline = parsed.headline;
+                    if (parsed.body) adBody = parsed.body;
                 }
             } catch (_) {}
         }
@@ -47,6 +49,7 @@ export async function GET(req: Request) {
             clientName: conv.contact.name || '',
             phone: conv.contact.whatsappId,
             headline: headline,
+            body: adBody,
             messagesText: allMessagesText
         });
 
@@ -92,12 +95,14 @@ export async function POST(req: Request) {
         const allMessagesText = conv.messages.map(m => m.body || '').join(' ');
 
         let headline = '';
+        let adBody = '';
         if (conv.messages.some(m => m.body && m.body.includes('[PAUTA_META:'))) {
             try {
                 const match = allMessagesText.match(/\[PAUTA_META:([\s\S]*?)\]/);
                 if (match && match[1]) {
                     const parsed = JSON.parse(match[1]);
                     if (parsed.headline) headline = parsed.headline;
+                    if (parsed.body) adBody = parsed.body;
                 }
             } catch (_) {}
         }
@@ -106,6 +111,7 @@ export async function POST(req: Request) {
             clientName: conv.contact.name || '',
             phone: conv.contact.whatsappId,
             headline: headline,
+            body: adBody,
             messagesText: allMessagesText
         });
 

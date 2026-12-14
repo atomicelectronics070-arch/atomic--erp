@@ -9,6 +9,7 @@ import {
     CatalogProductHit,
     createFreshSalesState,
     stripMetaPrefix,
+    extractPautaFromMessage,
     searchLiveCatalogProducts,
     extractStateFromConversation,
     detectDeviation,
@@ -272,24 +273,34 @@ async function syncQualifiedLeadToCrm(params: {
 }
 
 function validateLlmSalesReply(reply: string, dbProducts: CatalogProductHit[]): boolean {
-    if (!reply || reply.trim().length < 18 || reply.length > 1050) return false;
+    if (!reply || reply.trim().length < 18 || reply.length > 980) return false;
     const low = reply.toLowerCase();
 
-    // Forbidden corrupted/hallucinated outputs
+    // Forbidden corrupted/hallucinated or legally risky contractual outputs
     if (
         low.includes('chat.whatsapp.com') ||
         low.includes('plan laboral') ||
         low.includes('sueldo') ||
         low.includes('como modelo de lenguaje') ||
-        low.includes('no tengo acceso a')
+        low.includes('no tengo acceso a') ||
+        low.includes('garantía de por vida') ||
+        low.includes('garantía de 10 años') ||
+        low.includes('magia instalada')
     ) {
         return false;
     }
 
-    // Check price hallucinations: if reply quotes specific $ amounts when we have NO DB products, reject
-    const dollarMatches = reply.match(/\$\s*\d+(?:[.,]\d{1,2})?/g) || [];
-    if (dollarMatches.length > 0 && dbProducts.length === 0) {
-        return false;
+    // Check price hallucinations: every $ amount quoted by LLM must match a real DB product price (or PVP*1.15)
+    const dollarMatches = reply.match(/\$\s*(\d+(?:[.,]\d{1,2})?)/g) || [];
+    if (dollarMatches.length > 0) {
+        if (dbProducts.length === 0) return false;
+        const validPrices = dbProducts.flatMap((p) => [p.price, Math.round(p.price * 1.15 * 100) / 100]);
+        for (const rawDollar of dollarMatches) {
+            const num = parseFloat(rawDollar.replace(/[^\d.]/g, '').replace(',', '.'));
+            if (isNaN(num)) continue;
+            const matched = validPrices.some((vp) => Math.abs(vp - num) <= 0.5);
+            if (!matched) return false;
+        }
     }
 
     return true;
@@ -301,10 +312,12 @@ async function tryHealthyLlmSpecialist(params: {
     dbProducts: CatalogProductHit[];
 }): Promise<string | null> {
     const { systemPrompt, userPrompt, dbProducts } = params;
+    const deadlineAt = Date.now() + 3600;
+    const remTimeout = () => Math.max(800, deadlineAt - Date.now());
 
     // 1. OpenAI (gpt-4o-mini)
     const openaiKey = process.env.OPENAI_API_KEY?.trim();
-    if (openaiKey && isProviderHealthy('openai')) {
+    if (openaiKey && isProviderHealthy('openai') && Date.now() < deadlineAt) {
         try {
             const res = await axios.post(
                 'https://api.openai.com/v1/chat/completions',
@@ -315,9 +328,9 @@ async function tryHealthyLlmSpecialist(params: {
                         { role: 'user', content: userPrompt },
                     ],
                     temperature: 0.35,
-                    max_tokens: 280,
+                    max_tokens: 260,
                 },
-                { headers: { Authorization: `Bearer ${openaiKey}` }, timeout: 3500 }
+                { headers: { Authorization: `Bearer ${openaiKey}` }, timeout: Math.min(2400, remTimeout()) }
             );
             const candidate = res.data?.choices?.[0]?.message?.content?.trim();
             if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
@@ -329,16 +342,16 @@ async function tryHealthyLlmSpecialist(params: {
 
     // 2. Google Gemini (gemini-2.5-flash)
     const geminiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY)?.trim();
-    if (geminiKey && geminiKey !== 'your_gemini_api_key_here' && isProviderHealthy('gemini')) {
+    if (geminiKey && geminiKey !== 'your_gemini_api_key_here' && isProviderHealthy('gemini') && Date.now() < deadlineAt) {
         try {
             const res = await axios.post(
                 `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
                 {
                     systemInstruction: { parts: [{ text: systemPrompt }] },
                     contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-                    generationConfig: { temperature: 0.35, maxOutputTokens: 280 },
+                    generationConfig: { temperature: 0.35, maxOutputTokens: 260 },
                 },
-                { timeout: 3500 }
+                { timeout: Math.min(2400, remTimeout()) }
             );
             const candidate = res.data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
@@ -350,7 +363,7 @@ async function tryHealthyLlmSpecialist(params: {
 
     // 3. DeepSeek
     const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
-    if (deepseekKey && isProviderHealthy('deepseek')) {
+    if (deepseekKey && isProviderHealthy('deepseek') && Date.now() < deadlineAt) {
         try {
             const res = await axios.post(
                 'https://api.deepseek.com/v1/chat/completions',
@@ -361,9 +374,9 @@ async function tryHealthyLlmSpecialist(params: {
                         { role: 'user', content: userPrompt },
                     ],
                     temperature: 0.35,
-                    max_tokens: 280,
+                    max_tokens: 260,
                 },
-                { headers: { Authorization: `Bearer ${deepseekKey}` }, timeout: 3500 }
+                { headers: { Authorization: `Bearer ${deepseekKey}` }, timeout: Math.min(2400, remTimeout()) }
             );
             const candidate = res.data?.choices?.[0]?.message?.content?.trim();
             if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
@@ -376,7 +389,7 @@ async function tryHealthyLlmSpecialist(params: {
     // 4. NVIDIA NIM (only if explicit NVIDIA_API_KEY + active non-retired model works)
     const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
     const nvidiaModel = process.env.NVIDIA_CHAT_MODEL?.trim();
-    if (nvidiaKey && nvidiaModel && isProviderHealthy('nvidia')) {
+    if (nvidiaKey && nvidiaModel && isProviderHealthy('nvidia') && Date.now() < deadlineAt) {
         try {
             const res = await axios.post(
                 'https://integrate.api.nvidia.com/v1/chat/completions',
@@ -387,9 +400,9 @@ async function tryHealthyLlmSpecialist(params: {
                         { role: 'user', content: userPrompt },
                     ],
                     temperature: 0.35,
-                    max_tokens: 280,
+                    max_tokens: 260,
                 },
-                { headers: { Authorization: `Bearer ${nvidiaKey}` }, timeout: 3200 }
+                { headers: { Authorization: `Bearer ${nvidiaKey}` }, timeout: Math.min(2200, remTimeout()) }
             );
             const candidate = res.data?.choices?.[0]?.message?.content?.trim();
             if (candidate && validateLlmSalesReply(candidate, dbProducts)) return candidate;
@@ -436,6 +449,20 @@ export async function handleIncomingWhatsAppBot(params: {
                 take: 25,
             }),
         ]);
+
+        // Prevent duplicate burst replies if concurrent webhooks land within <1.8s
+        const nowMs = Date.now();
+        const recentBurstReply = recentMessages.find(
+            (m) =>
+                m.direction === 'OUTBOUND' &&
+                m.status !== 'FAILED' &&
+                (m.senderId === BOT_SENDER_ID || (m.senderId || '').startsWith('KAREN_SALES')) &&
+                nowMs - new Date(m.createdAt).getTime() < 1800
+        );
+        if (recentBurstReply) {
+            console.log(`[SALES_BOT_BURST_GUARD] Omitiendo respuesta simultánea en chat ${conversationId}.`);
+            return null;
+        }
 
         // Reconcile actual bot turns sent during current cycle
         const cycleFloor = loadedState?.cycleId ? new Date(loadedState.cycleId - 2000) : new Date(0);
@@ -596,18 +623,27 @@ ${liveInventoryText}`;
             syncQualifiedLeadToCrm({ whatsappId, contactName, state: updatedState }),
         ]);
 
-        // Attach official image only on specific physical product match & early turn
+        // Attach official image when product/ad topic is captured or user asks for a photo, with safe text fallback
         const cleanLow = stripMetaPrefix(messageText).toLowerCase();
+        const pautaInfo = extractPautaFromMessage(messageText);
         const detectedAsset =
-            deviation.type === 'NONE' ? detectArticleAndCategory({ messagesText: cleanLow }) : { id: undefined, imagePath: undefined };
+            deviation.type === 'NONE'
+                ? detectArticleAndCategory({
+                      headline: pautaInfo?.headline,
+                      body: pautaInfo?.body,
+                      messagesText: `${cleanLow} ${extracted.justCapturedNeed ? state.need || '' : ''}`,
+                  })
+                : { id: undefined, imagePath: undefined };
         const targetImagePath = detectedAsset.imagePath || null;
+        const alreadySentImageInChat = recentMessages.some((m) => m.direction === 'OUTBOUND' && m.mediaUrl === targetImagePath);
         const shouldSendImage = Boolean(
             nextTurn <= 4 &&
                 targetImagePath &&
-                (/foto|imagen|mu[eé]strame/i.test(cleanLow) ||
-                    ['cercos-electricos', 'camaras-hogar', 'camaras-exterior', 'portero-multifuncion', 'barreras-ditec', 'antenas-antihurto', 'mantenimiento-generadores'].includes(
-                        detectedAsset.id || ''
-                    ))
+                (!alreadySentImageInChat || /foto|imagen|mu[eé]strame/i.test(cleanLow)) &&
+                (extracted.justCapturedNeed || /foto|imagen|mu[eé]strame/i.test(cleanLow)) &&
+                ['cercos-electricos', 'camaras-hogar', 'camaras-exterior', 'portero-multifuncion', 'videoporteros-citofonia', 'barreras-ditec', 'antenas-antihurto', 'consolas-gaming', 'generadores-energia', 'luminarias-iluminacion', 'mantenimiento-generadores', 'torniquetes-acceso'].includes(
+                    detectedAsset.id || ''
+                )
         );
 
         try {
@@ -615,9 +651,14 @@ ${liveInventoryText}`;
             let sentMediaUrl: string | null = null;
 
             if (shouldSendImage && targetImagePath && botReply.length <= 950) {
-                await sendWhatsAppMedia(whatsappId, targetImagePath, 'image', botReply);
-                sentType = 'image';
-                sentMediaUrl = targetImagePath;
+                try {
+                    await sendWhatsAppMedia(whatsappId, targetImagePath, 'image', botReply);
+                    sentType = 'image';
+                    sentMediaUrl = targetImagePath;
+                } catch (mediaErr: any) {
+                    console.warn('[SALES_BOT_MEDIA_FALLBACK_TO_TEXT]', mediaErr?.message || mediaErr);
+                    await sendWhatsAppMessage(whatsappId, botReply);
+                }
             } else {
                 await sendWhatsAppMessage(whatsappId, botReply);
             }
