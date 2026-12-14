@@ -37,6 +37,9 @@ export interface CrmClassificationResult {
 const CRM_TAG_META: Record<string, { color: string }> = {
     CLIENTE: { color: '#10B981' },
     CITA_PENDIENTE: { color: '#06B6D4' },
+    SOLICITA_ASESOR: { color: '#EF4444' },
+    PROFORMA_LISTA: { color: '#22C55E' },
+    CLIENTE_VIP: { color: '#8B5CF6' },
     BOT_MAX_20: { color: '#F59E0B' },
     'CAT:RESIDENCIAL': { color: '#3B82F6' },
     'CAT:EMPRESARIAL': { color: '#6366F1' },
@@ -205,12 +208,97 @@ async function saveBotSessionState(
     }
 }
 
+async function loadReturningClientProfile(whatsappId: string): Promise<{
+    isReturningClient: boolean;
+    savedCity: string | null;
+    savedCedula: string | null;
+}> {
+    try {
+        const contact = await prisma.wAContact.findUnique({
+            where: { whatsappId },
+            select: {
+                client: {
+                    select: { purchaseCount: true, city: true, cedula: true },
+                },
+            },
+        });
+        if (!contact?.client) return { isReturningClient: false, savedCity: null, savedCedula: null };
+        return {
+            isReturningClient: (contact.client.purchaseCount || 0) > 0,
+            savedCity: contact.client.city || null,
+            savedCedula: contact.client.cedula || null,
+        };
+    } catch {
+        return { isReturningClient: false, savedCity: null, savedCedula: null };
+    }
+}
+
+async function notifyTeamHotLead(params: {
+    conversationId: string;
+    contactName: string;
+    whatsappId: string;
+    reason: 'ASESOR_SOLICITADO' | 'PROFORMA_LISTA' | 'CITA_CONCRETADA';
+    state: SalesSessionState;
+}) {
+    try {
+        const cutoff = new Date(Date.now() - 45 * 60 * 1000);
+        const recentAlert = await prisma.notification.findFirst({
+            where: {
+                relatedId: params.conversationId,
+                type: 'WHATSAPP_HOT_LEAD',
+                createdAt: { gte: cutoff },
+            },
+            select: { id: true },
+        });
+        if (recentAlert) return;
+
+        const staffUsers = await prisma.user.findMany({
+            where: {
+                isActive: true,
+                role: { in: ['ADMIN', 'MANAGEMENT', 'COORDINATOR', 'SALESPERSON'] },
+            },
+            take: 8,
+            select: { id: true },
+        });
+        if (staffUsers.length === 0) return;
+
+        const titleMap = {
+            ASESOR_SOLICITADO: '🔴 Cliente WhatsApp pide Asesor',
+            PROFORMA_LISTA: '🧾 Datos SRI listos para Proforma',
+            CITA_CONCRETADA: '📅 Cita / Lead Caliente WhatsApp',
+        };
+        const msg = [
+            `${params.contactName || params.whatsappId}`,
+            params.state.need ? `Busca: ${params.state.need.slice(0, 75)}` : null,
+            params.state.location ? `Ubic: ${params.state.location}` : null,
+            params.state.targetDate ? `Fecha: ${params.state.targetDate}` : null,
+            params.state.cedulaRuc ? `RUC/CI: ${params.state.cedulaRuc}` : null,
+        ]
+            .filter(Boolean)
+            .join(' · ');
+
+        await prisma.notification.createMany({
+            data: staffUsers.map((u) => ({
+                userId: u.id,
+                title: titleMap[params.reason],
+                message: msg.slice(0, 240),
+                type: 'WHATSAPP_HOT_LEAD',
+                relatedId: params.conversationId,
+                isRead: false,
+            })),
+        });
+    } catch {
+        // Non-blocking alert
+    }
+}
+
 async function syncQualifiedLeadToCrm(params: {
     whatsappId: string;
     contactName: string;
     state: SalesSessionState;
 }) {
-    if (!params.state.need || (!params.state.location && !params.state.targetDate)) return;
+    if (!params.state.need && !params.state.cedulaRuc) return;
+    if (!params.state.location && !params.state.targetDate && !params.state.cedulaRuc && !params.state.humanHandoffRequested) return;
     try {
         const contact = await prisma.wAContact.findUnique({
             where: { whatsappId: params.whatsappId },
@@ -220,7 +308,8 @@ async function syncQualifiedLeadToCrm(params: {
 
         const cleanPhone = sanitizeToE164(params.whatsappId);
         const reqSummary = [
-            `[BOT VENTAS] Interés: ${params.state.need}`,
+            `[BOT VENTAS] Interés: ${params.state.need || 'Por confirmar'}`,
+            params.state.quantityHint ? `Cantidad: ${params.state.quantityHint} u.` : null,
             params.state.location ? `Ubicación: ${params.state.location}` : null,
             params.state.targetDate ? `Fecha destinada: ${params.state.targetDate}` : null,
             params.state.appointmentStage !== 'NONE'
@@ -229,6 +318,20 @@ async function syncQualifiedLeadToCrm(params: {
         ]
             .filter(Boolean)
             .join(' | ');
+
+        const pendingAction = params.state.humanHandoffRequested
+            ? 'Atender solicitud directa de asesor humano'
+            : params.state.cedulaRuc
+            ? `Emitir proforma SRI (CI/RUC: ${params.state.cedulaRuc})`
+            : params.state.appointmentStage === 'CONFIRMED_FOR_HUMAN'
+            ? 'Confirmar horario de cita presencial / envío'
+            : undefined;
+
+        const nextClientStatus = params.state.cedulaRuc
+            ? 'COTIZANDO'
+            : params.state.appointmentStage === 'CONFIRMED_FOR_HUMAN'
+            ? 'CITA_PENDIENTE'
+            : 'PROSPECTO';
 
         const existingClient = await prisma.client.findUnique({
             where: { waContactId: contact.id },
@@ -240,8 +343,13 @@ async function syncQualifiedLeadToCrm(params: {
                 where: { id: existingClient.id },
                 data: {
                     city: params.state.location || undefined,
+                    cedula: params.state.cedulaRuc || undefined,
+                    email: params.state.email || undefined,
+                    lat: params.state.gpsLat ?? undefined,
+                    lng: params.state.gpsLng ?? undefined,
+                    pendientes: pendingAction,
                     requirement: reqSummary.slice(0, 480),
-                    status: params.state.appointmentStage === 'CONFIRMED_FOR_HUMAN' ? 'CITA_PENDIENTE' : 'PROSPECTO',
+                    status: nextClientStatus,
                     lastContact: new Date(),
                 },
             });
@@ -259,8 +367,13 @@ async function syncQualifiedLeadToCrm(params: {
                 name: params.contactName && params.contactName !== 'Cliente WhatsApp' ? params.contactName : `WhatsApp ${cleanPhone}`,
                 phone: cleanPhone,
                 city: params.state.location || 'Ecuador',
+                cedula: params.state.cedulaRuc || undefined,
+                email: params.state.email || undefined,
+                lat: params.state.gpsLat ?? undefined,
+                lng: params.state.gpsLng ?? undefined,
+                pendientes: pendingAction,
                 requirement: reqSummary.slice(0, 480),
-                status: 'PROSPECTO',
+                status: nextClientStatus,
                 source: 'WHATSAPP_BOT_ESPECIALISTA',
                 category: (params.state.presentationSlug || 'GENERAL').toUpperCase(),
                 waContactId: contact.id,
@@ -440,14 +553,15 @@ export async function handleIncomingWhatsAppBot(params: {
             return null;
         }
 
-        // 1. Load persistent session state + recent conversation messages for context retention
-        const [{ noteId, state: loadedState }, recentMessages] = await Promise.all([
+        // 1. Load persistent session state, recent conversation messages & returning client history
+        const [{ noteId, state: loadedState }, recentMessages, returningProfile] = await Promise.all([
             loadBotSessionState(conversationId),
             prisma.wAMessage.findMany({
                 where: { conversationId },
                 orderBy: { createdAt: 'desc' },
                 take: 25,
             }),
+            loadReturningClientProfile(whatsappId),
         ]);
 
         // Prevent duplicate burst replies if concurrent webhooks land within <1.8s
@@ -475,6 +589,9 @@ export async function handleIncomingWhatsAppBot(params: {
         ).length;
 
         const baseState = loadedState || createFreshSalesState(Date.now());
+        if (!baseState.cedulaRuc && returningProfile.savedCedula) {
+            baseState.cedulaRuc = returningProfile.savedCedula;
+        }
         baseState.turnCount = Math.max(baseState.turnCount || 0, actualBotTurnsInCycle);
 
         // Enforce strict 20-iteration maximum
@@ -490,7 +607,7 @@ export async function handleIncomingWhatsAppBot(params: {
 
         const nextTurn = baseState.turnCount + 1;
 
-        // 2. Extract and lock multi-turn sales state (need, location, targetDate, appointment intent)
+        // 2. Extract and lock multi-turn sales state (need, location, targetDate, billing, handoff)
         const extracted = extractStateFromConversation(baseState, recentMessages, messageText);
         const state = extracted.state;
         const deviation = detectDeviation(messageText);
@@ -508,6 +625,15 @@ export async function handleIncomingWhatsAppBot(params: {
         if (state.appointmentStage === 'REQUESTED' || state.appointmentStage === 'CONFIRMED_FOR_HUMAN') {
             extraTags.push('CITA_PENDIENTE');
         }
+        if (state.humanHandoffRequested) {
+            extraTags.push('SOLICITA_ASESOR');
+        }
+        if (state.cedulaRuc) {
+            extraTags.push('PROFORMA_LISTA');
+        }
+        if (returningProfile.isReturningClient) {
+            extraTags.push('CLIENTE_VIP');
+        }
         if (nextTurn >= MAX_BOT_ITERATIONS) {
             extraTags.push('BOT_MAX_20');
         }
@@ -519,7 +645,9 @@ export async function handleIncomingWhatsAppBot(params: {
             deviation.type === 'NONE'
                 ? state.needQuery || stripMetaPrefix(messageText)
                 : '';
-        const dbProducts = activeSearchText ? await searchLiveCatalogProducts(activeSearchText) : [];
+        const dbProducts = activeSearchText
+            ? await searchLiveCatalogProducts(activeSearchText, { preferCheapest: extracted.wantsCheaperOptions })
+            : [];
 
         const nextSlot = determineNextSlot(state);
         const liveInventoryText =
@@ -563,8 +691,14 @@ ${liveInventoryText}`;
 
         let botReply: string | null = null;
 
-        // On iteration 20 or obvious deviation, prioritize crisp deterministic specialist flow
-        if (nextTurn < MAX_BOT_ITERATIONS && deviation.type === 'NONE') {
+        // Prioritize crisp deterministic specialist flow on turn 20, deviations, explicit human handoff, billing data, or negative closing
+        if (
+            nextTurn < MAX_BOT_ITERATIONS &&
+            deviation.type === 'NONE' &&
+            !extracted.humanHandoffNow &&
+            !extracted.isClosingNegative &&
+            !extracted.justCapturedBilling
+        ) {
             botReply = await tryHealthyLlmSpecialist({
                 systemPrompt,
                 userPrompt: `Historial reciente:\n${orderedHistory}\n\nMensaje actual de ${contactName}:\n"${stripMetaPrefix(messageText)}"`,
@@ -584,6 +718,11 @@ ${liveInventoryText}`;
                 justCapturedLocation: extracted.justCapturedLocation,
                 justCapturedDate: extracted.justCapturedDate,
                 wantsAppointmentNow: extracted.wantsAppointmentNow,
+                justCapturedBilling: extracted.justCapturedBilling,
+                humanHandoffNow: extracted.humanHandoffNow,
+                isClosingNegative: extracted.isClosingNegative,
+                wantsCheaperOptions: extracted.wantsCheaperOptions,
+                isReturningClient: returningProfile.isReturningClient,
             });
         }
 
@@ -601,10 +740,15 @@ ${liveInventoryText}`;
                 justCapturedLocation: extracted.justCapturedLocation,
                 justCapturedDate: extracted.justCapturedDate,
                 wantsAppointmentNow: true,
+                justCapturedBilling: extracted.justCapturedBilling,
+                humanHandoffNow: extracted.humanHandoffNow,
+                isClosingNegative: extracted.isClosingNegative,
+                wantsCheaperOptions: extracted.wantsCheaperOptions,
+                isReturningClient: returningProfile.isReturningClient,
             });
         }
 
-        // 5. Persist updated session state & lead qualification cleanly
+        // 5. Persist updated session state, CRM lead profile & real dashboard hot-lead alerts
         const updatedState: SalesSessionState = {
             ...state,
             turnCount: nextTurn,
@@ -618,9 +762,29 @@ ${liveInventoryText}`;
             updatedAt: Date.now(),
         };
 
+        const alertReason: 'ASESOR_SOLICITADO' | 'PROFORMA_LISTA' | 'CITA_CONCRETADA' | null =
+            state.humanHandoffRequested
+                ? 'ASESOR_SOLICITADO'
+                : extracted.justCapturedBilling && state.cedulaRuc
+                ? 'PROFORMA_LISTA'
+                : state.appointmentStage === 'CONFIRMED_FOR_HUMAN'
+                ? 'CITA_CONCRETADA'
+                : null;
+
         await Promise.all([
             saveBotSessionState(conversationId, noteId, updatedState),
             syncQualifiedLeadToCrm({ whatsappId, contactName, state: updatedState }),
+            ...(alertReason
+                ? [
+                      notifyTeamHotLead({
+                          conversationId,
+                          contactName,
+                          whatsappId,
+                          reason: alertReason,
+                          state: updatedState,
+                      }),
+                  ]
+                : []),
         ]);
 
         // Attach official image when product/ad topic is captured or user asks for a photo, with safe text fallback
@@ -641,9 +805,25 @@ ${liveInventoryText}`;
                 targetImagePath &&
                 (!alreadySentImageInChat || /foto|imagen|mu[eé]strame/i.test(cleanLow)) &&
                 (extracted.justCapturedNeed || /foto|imagen|mu[eé]strame/i.test(cleanLow)) &&
-                ['cercos-electricos', 'camaras-hogar', 'camaras-exterior', 'portero-multifuncion', 'videoporteros-citofonia', 'barreras-ditec', 'antenas-antihurto', 'consolas-gaming', 'generadores-energia', 'luminarias-iluminacion', 'mantenimiento-generadores', 'torniquetes-acceso'].includes(
-                    detectedAsset.id || ''
-                )
+                [
+                    'cercos-electricos',
+                    'camaras-hogar',
+                    'camaras-exterior',
+                    'portero-multifuncion',
+                    'videoporteros-citofonia',
+                    'barreras-ditec',
+                    'antenas-antihurto',
+                    'consolas-gaming',
+                    'smartphones-computacion',
+                    'generadores-energia',
+                    'luminarias-iluminacion',
+                    'cargadores-wallbox-ev',
+                    'scooters-electricos',
+                    'mantenimiento-generadores',
+                    'torniquetes-acceso',
+                    'importacion-repuestos',
+                    'desarrollo-sistemas-ia',
+                ].includes(detectedAsset.id || '')
         );
 
         try {
@@ -676,8 +856,12 @@ ${liveInventoryText}`;
                 },
             });
 
-            // Auto-handoff to human advisor after Turn 20 OR persistent repeated spam (>4 off-topic strikes)
-            const shouldFreezeToHuman = nextTurn >= MAX_BOT_ITERATIONS || state.offTopicStrikes >= 4;
+            // Auto-handoff to human advisor after Turn 20, explicit advisor request (with need), ready SRI billing data, or >4 spam strikes
+            const shouldFreezeToHuman =
+                nextTurn >= MAX_BOT_ITERATIONS ||
+                state.offTopicStrikes >= 4 ||
+                state.humanHandoffRequested ||
+                Boolean(extracted.justCapturedBilling && state.cedulaRuc && state.need && state.location);
             await prisma.wAConversation.update({
                 where: { id: conversationId },
                 data: {

@@ -21,6 +21,12 @@ export interface SalesSessionState {
   location: string | null;
   isQuito: boolean | null;
   targetDate: string | null;
+  quantityHint: number | null;
+  cedulaRuc: string | null;
+  email: string | null;
+  gpsLat: number | null;
+  gpsLng: number | null;
+  humanHandoffRequested: boolean;
   processExplained: boolean;
   availabilityExplained: boolean;
   appointmentStage: "NONE" | "PROPOSED" | "REQUESTED" | "CONFIRMED_FOR_HUMAN";
@@ -64,6 +70,12 @@ export function createFreshSalesState(cycleId = Date.now()): SalesSessionState {
     location: null,
     isQuito: null,
     targetDate: null,
+    quantityHint: null,
+    cedulaRuc: null,
+    email: null,
+    gpsLat: null,
+    gpsLng: null,
+    humanHandoffRequested: false,
     processExplained: false,
     availabilityExplained: false,
     appointmentStage: "NONE",
@@ -163,6 +175,9 @@ const STOP_WORDS = new Set([
   "alumbrado", "interesado", "interesada", "comprar", "cotizando",
   "pro", "max", "plus", "ultra", "lite", "mini", "slim", "neo", "air", "new",
   "dos", "tres", "cuatro", "cinco", "seis", "cuesta", "modelo", "modelos",
+  "pulgadas", "smart", "gsm", "personal", "asistencia", "negocio",
+  "economico", "economica", "barato", "barata", "caro", "cara", "contraentrega",
+  "portatil", "sucursal", "alguien", "persona", "real", "llamenme", "llamame",
 ]);
 
 const SYNONYMS: Record<string, string[]> = {
@@ -171,9 +186,11 @@ const SYNONYMS: Record<string, string[]> = {
   citofono: ["citofono", "collective", "kocom"],
   cerco: ["cerco", "jfl", "hagroy", "electrificador"],
   cerradura: ["cerradura", "yale", "tuya", "smart"],
+  alarma: ["alarma", "dsc", "sirena", "gsm"],
   biometrico: ["senseface", "zkteco", "biometrico", "facial"],
   torniquete: ["torniquete", "ts1000", "fbl4000", "fht2300"],
   barrera: ["barrera", "ditec", "talanquera"],
+  motor: ["motor", "corredizo", "batiente"],
   antena: ["antena", "antihurto", "mercury"],
   antihurto: ["antihurto", "mercury"],
   generador: ["generador", "solix", "anker"],
@@ -185,6 +202,8 @@ const SYNONYMS: Record<string, string[]> = {
   ps5: ["playstation", "ps5"],
   playstation: ["playstation", "ps4", "ps5"],
   consola: ["playstation", "ps5", "ps4", "pandora"],
+  ssd: ["ssd", "nvme", "disco"],
+  impresora: ["impresora", "ecotank", "epson"],
   software: ["ecommerce", "ia-", "modular", "tienda en linea", "dev-"],
   tienda: ["DEV-ECOMMERCE", "tienda en linea"],
   bot: ["IA-BOT-WHATSAPP", "agente"],
@@ -195,10 +214,10 @@ const SYNONYMS: Record<string, string[]> = {
 const PRESENTATION_SLUG_RULES: Array<{ slug: string; regex: RegExp }> = [
   { slug: "hogar", regex: /(lavamanos|espejo|fregadero|encimera|campana|lavadora|microondas|m[aá]rmol|wpc|ranurado|plancha\s+pvc|calefactor|ducha|inodoro)/i },
   { slug: "iluminacion", regex: /(l[aá]mpara|luminaria|foco\s*(led|solar)?|cinta led|reflector|iluminaci[oó]n|oraya|zafira|solena)/i },
-  { slug: "seguridad", regex: /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|jfl|hagroy|cerradura|biom[eé]tric|zkteco|torniquete|barrera|ditec|antihurto|antena|alarma)/i },
+  { slug: "seguridad", regex: /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|jfl|hagroy|cerradura|biom[eé]tric|zkteco|torniquete|barrera|ditec|antihurto|antena|alarma|motor.*port[oó]n|corredizo|batiente)/i },
   { slug: "consolas", regex: /(playstation|ps4|ps5|xbox|nintendo|switch|consola|dualsense|dualshock|logitech g29|silla gamer|pandora)/i },
   { slug: "importacion", regex: /(repuesto|teclado.*laptop|pantalla.*laptop|flex|pin de carga|cooler|mayorista|importaci[oó]n|lote chino)/i },
-  { slug: "smartphones-laptops-pcs", regex: /(iphone|samsung|xiaomi|poco\b|redmi|honor|pixel|tecno|infinix|ipad|tablet|laptop|macbook|notebook|nuc\b|all in one|aio|monitor|rtx|ryzen|procesador|celular|smartphone)/i },
+  { slug: "smartphones-laptops-pcs", regex: /(iphone|samsung|xiaomi|poco\b|redmi|honor|pixel|tecno|infinix|ipad|tablet|laptop|macbook|notebook|nuc\b|all in one|aio|monitor|televisor|smart tv|proyector|impresora|rtx|gtx|radeon|ryzen|procesador|disco duro|ssd|nvme|memoria ram|celular|smartphone)/i },
   { slug: "energia", regex: /(generador|planta el[eé]ctrica|panel solar|paneles solares|solar|inversor|anker|solix|ups\b|regulador|cargador ev|wallbox|transformador)/i },
   { slug: "desarrollo", regex: /(tienda en l[ií]nea|e-?commerce|software|sistema modular|erp|inteligencia artificial|agente ia|chatbot|p[aá]gina web|crm)/i },
 ];
@@ -292,6 +311,7 @@ function escapeRegExp(str: string): string {
 const SECONDARY_ACCESSORY_WORDS = new Set([
   "control", "mando", "cable", "soporte", "bateria", "cargador", "adaptador", "base", "estuche",
   "panel", "solar", "fuente", "pvc", "gamer", "corporativa", "zkteco",
+  "wifi", "tv", "video", "4k", "usb", "rgb", "hd", "full",
 ]);
 
 function cleanNeedForDisplay(raw: string): string {
@@ -304,7 +324,10 @@ function cleanNeedForDisplay(raw: string): string {
   );
 }
 
-export async function searchLiveCatalogProducts(queryText: string): Promise<CatalogProductHit[]> {
+export async function searchLiveCatalogProducts(
+  queryText: string,
+  opts?: { preferCheapest?: boolean }
+): Promise<CatalogProductHit[]> {
   const normQuery = stripMetaPrefix(queryText)
     .toLowerCase()
     .normalize("NFD")
@@ -319,13 +342,23 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
   const isFullLaptopOrPcQuery =
     /\b(laptop|notebook|computador|pc|macbook)\b/i.test(normQuery) &&
     !/\b(repuesto|estuche|funda|mica|teclado|pantalla|cargador|flex|bateria|pad|mouse)\b/i.test(normQuery);
+  const isMonitorQuery = /\bmonitor\b/i.test(normQuery) && !/\b(soporte|cable)\b/i.test(normQuery);
+  const isTvQuery = /\b(televisor|smart\s*tv)\b/i.test(normQuery) && !/\b(tv box|box|control|soporte)\b/i.test(normQuery);
+  const isPrinterQuery = /\bimpresora\b/i.test(normQuery) && !/\b(tinta|toner|cinta|repuesto|transistor|almohadilla)\b/i.test(normQuery);
+  const isGpuQuery = /\b(tarjeta\s+de\s+video|rtx|gtx|radeon|gpu)\b/i.test(normQuery);
+
+  let minPrice = 1;
+  if (isFullLaptopOrPcQuery || isTvQuery) minPrice = 120;
+  else if (isPrinterQuery) minPrice = 90;
+  else if (isGpuQuery) minPrice = 80;
+  else if (isMonitorQuery) minPrice = 45;
 
   try {
     const candidates = await prisma.product.findMany({
       where: {
         isDeleted: false,
         isActive: true,
-        price: isFullLaptopOrPcQuery ? { gte: 120 } : { gt: 1 },
+        price: minPrice > 1 ? { gte: minPrice } : { gt: 1 },
         AND: [
           { NOT: { name: { contains: "PRUEBA", mode: "insensitive" as const } } },
           { NOT: { name: { contains: "TEST ", mode: "insensitive" as const } } },
@@ -350,7 +383,6 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
 
     if (candidates.length === 0) return [];
 
-    // Extract key clean phrase words to give strong boost to exact model matches
     const rawTokens = normQuery.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
     const twoWordPhrase = rawTokens.length >= 2 ? `${rawTokens[0]} ${rawTokens[1]}` : "";
 
@@ -369,7 +401,7 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
         // 1. Global anti-stowaway hygiene filter
         if (
           querySlug !== "hogar" &&
-          /\b(rizador|pestanas|brochas|maquillaje|cafetera|hervidor|bandeja.*huevos|flexometro|manguera flexible|sifon|inodoro|abrazadera)\b/i.test(
+          /\b(rizador|pestanas|brochas|maquillaje|cafetera|hervidor|bandeja.*huevos|flexometro|manguera flexible|sifon|inodoro|abrazadera|dado encastre|llaves allen)\b/i.test(
             nameNorm
           )
         ) {
@@ -398,6 +430,27 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
         if (/\bcerco\b/i.test(normQuery) && !/\bbateria\b/i.test(normQuery) && /\bbateria\b/i.test(nameNorm)) {
           return null;
         }
+        if (/\balarma\b/i.test(normQuery) && !/\bcerradura\b/i.test(normQuery) && /\b(cerradura|chapa|pomo)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (isMonitorQuery && /\b(dado|encastre|llave allen|soporte|cable|adaptador)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (isTvQuery && /\b(tv box|mxq|transformador|adaptador|control remoto)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (isPrinterQuery && /\b(transistor|cinta para impresora|tinta|toner|cartucho|almohadilla)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (isGpuQuery && /\b(balun|camara|cctv|utp|bnc)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (/\b(disco duro|ssd|nvme)\b/i.test(normQuery) && !/\b(caddy|enclosure|adaptador|case)\b/i.test(normQuery) && /\b(caddy|enclosure|lector para segundo disco)\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (/\b(nintendo switch|xbox series|xbox)\b/i.test(normQuery) && !/\b(estuche|protector|mando|control|headset|audifonos)\b/i.test(normQuery) && /\b(estuche|protector)\b/i.test(nameNorm)) {
+          return null;
+        }
         if (/\bantihurto\b/i.test(normQuery) && !/\b(etiqueta|tag|desactivador|separador)\b/i.test(normQuery)) {
           if (/\b(desactivador|etiquetas|separador)\b/i.test(nameNorm)) return null;
           if (/antena.*antihurto|pareja de antenas/i.test(nameNorm) && item.price < 180) return null;
@@ -408,14 +461,8 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
         if (/\b(wpc|marmol|ranurado)\b/i.test(normQuery) && (/\bpanel solar\b/i.test(nameNorm) || /\b(llave de agua|tubo|codo|pegamento)\b/i.test(nameNorm))) {
           return null;
         }
-        if (
-          /\b(laptop|notebook|computador|pc|macbook)\b/i.test(normQuery) &&
-          !/\b(repuesto|estuche|funda|mica|teclado|pantalla|cargador|flex|bateria|pad|mouse)\b/i.test(normQuery)
-        ) {
+        if (isFullLaptopOrPcQuery) {
           if (/\b(estuche|funda|mica|protector|teclado|cargador|flex|soporte|bolso|mochila|bisagra|cable|pad\s*mouse|mouse\s*pad|alfombrilla)\b/i.test(nameNorm)) {
-            return null;
-          }
-          if (item.price < 120) {
             return null;
           }
         }
@@ -439,7 +486,7 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
         }
         if (primaryTerms.length > 0 && primaryMatches === 0) return null;
 
-        // Exact model / multi-word bonus
+        // Exact model / category relevance bonuses
         if (twoWordPhrase && nameNorm.includes(twoWordPhrase)) boundaryScore += 10;
         if (rawTokens.length >= 3 && rawTokens.filter((t) => nameNorm.includes(t)).length >= 3) {
           boundaryScore += 6;
@@ -452,6 +499,21 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
         }
         if (/\bcamara/i.test(normQuery) && /\bcamaras de seguridad\b/i.test(catNorm)) {
           boundaryScore += 4;
+        }
+        if (/\balarma\b/i.test(normQuery) && /\balarmas\b/i.test(catNorm)) {
+          boundaryScore += 6;
+        }
+        if (/\b(disco duro|ssd|nvme)\b/i.test(normQuery) && /\b(discos duros|ssd|nvme)\b/i.test(hay)) {
+          boundaryScore += 5;
+        }
+        if (isMonitorQuery && /\bmonitores\b/i.test(catNorm)) {
+          boundaryScore += 6;
+        }
+        if (isTvQuery && /\btelevisores\b/i.test(catNorm)) {
+          boundaryScore += 6;
+        }
+        if (isPrinterQuery && /\bimpresoras\b/i.test(catNorm)) {
+          boundaryScore += 6;
         }
 
         const sanitized = sanitizeProductPrice(item.name, item.price, item.category?.name);
@@ -472,11 +534,76 @@ export async function searchLiveCatalogProducts(queryText: string): Promise<Cata
       })
       .filter((entry): entry is CatalogProductHit & { score: number } => Boolean(entry && entry.score >= 2));
 
-    scored.sort((a, b) => b.score - a.score || b.stock - a.stock || a.price - b.price);
+    if (opts?.preferCheapest) {
+      scored.sort((a, b) => a.price - b.price || b.score - a.score || b.stock - a.stock);
+    } else {
+      scored.sort((a, b) => b.score - a.score || b.stock - a.stock || a.price - b.price);
+    }
     return scored.slice(0, 4).map(({ score: _s, ...rest }) => rest);
   } catch {
     return [];
   }
+}
+
+export function extractCustomerBillingAndGps(rawText: string): {
+  cedulaRuc: string | null;
+  email: string | null;
+  gpsLat: number | null;
+  gpsLng: number | null;
+  quantityHint: number | null;
+} {
+  const clean = stripMetaPrefix(rawText);
+
+  // Ecuadorian Cedula (10 digits, province 01-24 or 30) or RUC (13 digits ending in 001), ignoring phone numbers (09.../593...)
+  let cedulaRuc: string | null = null;
+  const taxCandidates = clean.match(/\b(\d{10}(?:001)?)\b/g) || [];
+  for (const digits of taxCandidates) {
+    if (digits.startsWith("09") && digits.length === 10) continue; // Ecuador mobile phone, not Cedula
+    if (digits.startsWith("593")) continue;
+    const prov = parseInt(digits.slice(0, 2), 10);
+    if ((prov >= 1 && prov <= 24) || prov === 30) {
+      cedulaRuc = digits;
+      break;
+    }
+  }
+
+  const emailMatch = clean.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const email = emailMatch ? emailMatch[0].toLowerCase() : null;
+
+  let gpsLat: number | null = null;
+  let gpsLng: number | null = null;
+  const gpsMatch = clean.match(/\((-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})\)/);
+  if (gpsMatch) {
+    const la = parseFloat(gpsMatch[1]);
+    const ln = parseFloat(gpsMatch[2]);
+    if (!isNaN(la) && !isNaN(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) {
+      gpsLat = la;
+      gpsLng = ln;
+    }
+  }
+
+  let quantityHint: number | null = null;
+  const qtyMatch = clean.match(/\b(\d{1,3})\s+(c[aá]maras?|cerraduras?|barreras?|planchas?|paneles?|laptops?|equipos?|unidades?|entradas?|controles?|monitores?|celulares?|kits?)\b/i);
+  if (qtyMatch && qtyMatch[1]) {
+    const q = parseInt(qtyMatch[1], 10);
+    if (q >= 2 && q <= 500) quantityHint = q;
+  }
+
+  return { cedulaRuc, email, gpsLat, gpsLng, quantityHint };
+}
+
+export function detectClosingOrRejection(rawText: string): boolean {
+  const clean = stripMetaPrefix(rawText).toLowerCase().trim();
+  return /\b(ya compr[eé]|ya adquir[ií]|no gracias|no me interesa|cancelar cita|dejarlo ah[ií]|despu[eé]s les aviso|por ahora no|ya consegu[ií])\b/i.test(
+    clean
+  );
+}
+
+export function wantsExplicitHumanAdvisor(rawText: string): boolean {
+  const clean = stripMetaPrefix(rawText).toLowerCase().trim();
+  return /\b(hablar con (?:un |el |una )?asesor|asesor humano|persona real|un humano|alguien real|p[aá]same con|comun[ií]came|ll[aá]mame|ll[aá]menme)\b/i.test(
+    clean
+  );
 }
 
 export function extractLocationFromText(rawText: string): { location: string; isQuito: boolean } | null {
@@ -601,7 +728,7 @@ export function detectDeviation(rawText: string): { type: DeviationType; hint?: 
 
   // 5. Completely off-topic text with zero product/location/date/sales signals when long
   const hasSalesOrContextSignal =
-    /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|cerradura|biom[eé]tric|torniquete|barrera|antihurto|antena|generador|solar|panel|inversor|ups|l[aá]mpara|luminaria|foco|led|lavamanos|espejo|cocina|encimera|m[aá]rmol|wpc|celular|tel[eé]fono|iphone|samsung|xiaomi|poco|redmi|honor|laptop|macbook|pc|computador|monitor|rtx|ryzen|consola|ps4|ps5|xbox|nintendo|mando|control|repuesto|teclado|bater[ií]a|cargador|tienda|software|sistema|erp|bot|ia\b|precio|costo|cotiz|cita|visita|ubicaci[oó]n|quito|guayaquil|cuenca|ambato|santo domingo|stock|disponible|pedido|env[ií]o|hola|buenas|info|gracias|si|s[ií]|no|1|2|3|ma[ñn]ana|hoy|semana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|descuento|t[eé]cnico|instalador|entradas|asesor|imagen|audio|nota de voz|documento)/i.test(
+    /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|cerradura|biom[eé]tric|torniquete|barrera|antihurto|antena|generador|solar|panel|inversor|ups|l[aá]mpara|luminaria|foco|led|lavamanos|espejo|cocina|encimera|m[aá]rmol|wpc|celular|tel[eé]fono|iphone|samsung|xiaomi|poco|redmi|honor|laptop|macbook|pc|computador|monitor|televisor|impresora|disco duro|ssd|rtx|ryzen|consola|ps4|ps5|xbox|nintendo|mando|control|repuesto|teclado|bater[ií]a|cargador|tienda|software|sistema|erp|bot|ia\b|precio|costo|cotiz|cita|visita|ubicaci[oó]n|quito|guayaquil|cuenca|ambato|santo domingo|stock|disponible|pedido|env[ií]o|contraentrega|hola|buenas|info|gracias|si|s[ií]|no|1|2|3|ma[ñn]ana|hoy|semana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|descuento|t[eé]cnico|instalador|entradas|asesor|imagen|audio|nota de voz|documento|c[eé]dula|ruc|proforma|compr[eé]|cancelar|caro|econ[oó]mico|\d{10})/i.test(
       low
     );
 
@@ -621,8 +748,12 @@ export function extractStateFromConversation(
   justCapturedNeed: boolean;
   justCapturedLocation: boolean;
   justCapturedDate: boolean;
+  justCapturedBilling: boolean;
   wantsAppointmentNow: boolean;
   switchedAdTopic: boolean;
+  humanHandoffNow: boolean;
+  isClosingNegative: boolean;
+  wantsCheaperOptions: boolean;
 } {
   const state: SalesSessionState = existingState
     ? { ...createFreshSalesState(existingState.cycleId), ...existingState }
@@ -634,8 +765,15 @@ export function extractStateFromConversation(
   let justCapturedNeed = false;
   let justCapturedLocation = false;
   let justCapturedDate = false;
+  let justCapturedBilling = false;
   let wantsAppointmentNow = false;
   let switchedAdTopic = false;
+
+  const isClosingNegative = detectClosingOrRejection(cleanCurrent);
+  const humanHandoffNow = wantsExplicitHumanAdvisor(cleanCurrent);
+  const wantsCheaperOptions = /\b(muy caro|est[aá] caro|algo m[aá]s econ[oó]mico|m[aá]s econ[oó]mic[oa]|m[aá]s barato|menor precio|opci[oó]n econ[oó]mica|otro m[aá]s barato)\b/i.test(
+    lowCurrent
+  );
 
   const inboundBodies = [
     ...historyMessages.filter((m) => m.direction === "INBOUND").map((m) => stripMetaPrefix(m.body || "")),
@@ -658,6 +796,31 @@ export function extractStateFromConversation(
         if (txt === cleanCurrent) justCapturedDate = true;
       }
     }
+    const billHist = extractCustomerBillingAndGps(txt);
+    if (!state.cedulaRuc && billHist.cedulaRuc) state.cedulaRuc = billHist.cedulaRuc;
+    if (!state.email && billHist.email) state.email = billHist.email;
+    if (state.gpsLat === null && billHist.gpsLat !== null) {
+      state.gpsLat = billHist.gpsLat;
+      state.gpsLng = billHist.gpsLng;
+    }
+    if (!state.quantityHint && billHist.quantityHint) state.quantityHint = billHist.quantityHint;
+  }
+
+  const curBilling = extractCustomerBillingAndGps(cleanCurrent);
+  if (curBilling.cedulaRuc) {
+    state.cedulaRuc = curBilling.cedulaRuc;
+    justCapturedBilling = true;
+  }
+  if (curBilling.email) {
+    state.email = curBilling.email;
+    justCapturedBilling = true;
+  }
+  if (curBilling.gpsLat !== null) {
+    state.gpsLat = curBilling.gpsLat;
+    state.gpsLng = curBilling.gpsLng;
+  }
+  if (curBilling.quantityHint) {
+    state.quantityHint = curBilling.quantityHint;
   }
 
   const curLoc = extractLocationFromText(cleanCurrent);
@@ -673,7 +836,6 @@ export function extractStateFromConversation(
     justCapturedDate = true;
   }
 
-  // Extract Meta Ad referral payload (handles Fanpage generic headlines like "atomic industries")
   const pauta = extractPautaFromMessage(currentMessage);
   const pautaCombinedText = pauta ? `${pauta.effectiveTopic || ""} ${pauta.body} ${pauta.sourceUrl}`.trim() : "";
 
@@ -691,12 +853,17 @@ export function extractStateFromConversation(
       lowCurrent
     );
 
-  const isMediaOnlyPlaceholder = /^(🎤|🎵|📷|🎬|📄|🏷️|\?|ok|listo|dale|si|s[ií]|no|hablar con asesor)$/i.test(lowCurrent) ||
+  const isMediaOnlyPlaceholder =
+    /^(🎤|🎵|📷|🎬|📄|🏷️|\?|ok|listo|dale|si|s[ií]|no|hablar con asesor)$/i.test(lowCurrent) ||
     /^(📷 Imagen enviada|🎤 Nota de voz|🎵 Audio enviado|🎬 Video enviado|📄 Documento)/i.test(cleanCurrent);
 
   const isPureChoiceOrMeta =
     /^[123]$/.test(lowCurrent) ||
     isMediaOnlyPlaceholder ||
+    isClosingNegative ||
+    humanHandoffNow ||
+    wantsCheaperOptions ||
+    (justCapturedBilling && curWords.length <= 2) ||
     Boolean(curLoc && curWords.length === 0) ||
     Boolean(curDate && curWords.length === 0) ||
     asksAddressOrTimeOrAppointment;
@@ -708,7 +875,6 @@ export function extractStateFromConversation(
       hasExplicitProductSwitch ||
       (Boolean(curSlug) && curSlug !== state.presentationSlug && !curLoc && !curDate));
 
-  // If user clicked a real Meta Ad referral (or a DIFFERENT ad in an existing chat), capture/switch topic cleanly!
   if (pauta?.effectiveTopic) {
     const prevLow = (state.need || "").toLowerCase();
     const newLow = pauta.effectiveTopic.toLowerCase();
@@ -766,13 +932,29 @@ export function extractStateFromConversation(
     state.appointmentStage = state.location && state.targetDate ? "CONFIRMED_FOR_HUMAN" : "REQUESTED";
   }
 
+  if (humanHandoffNow && Boolean(state.need)) {
+    state.humanHandoffRequested = true;
+    state.appointmentStage = "CONFIRMED_FOR_HUMAN";
+  }
+
   if (lowCurrent === "1") state.preferredOptionHint = "OPTION_1";
   else if (lowCurrent === "2") state.preferredOptionHint = "OPTION_2";
   else if (lowCurrent === "3") state.preferredOptionHint = "OPTION_3";
   else state.preferredOptionHint = null;
 
   state.updatedAt = Date.now();
-  return { state, justCapturedNeed, justCapturedLocation, justCapturedDate, wantsAppointmentNow, switchedAdTopic };
+  return {
+    state,
+    justCapturedNeed,
+    justCapturedLocation,
+    justCapturedDate,
+    justCapturedBilling,
+    wantsAppointmentNow,
+    switchedAdTopic,
+    humanHandoffNow,
+    isClosingNegative,
+    wantsCheaperOptions,
+  };
 }
 
 export function determineNextSlot(state: SalesSessionState): NextSlotTarget {
@@ -794,6 +976,11 @@ export function composeDeterministicSpecialistReply(params: {
   justCapturedLocation: boolean;
   justCapturedDate: boolean;
   wantsAppointmentNow: boolean;
+  justCapturedBilling?: boolean;
+  humanHandoffNow?: boolean;
+  isClosingNegative?: boolean;
+  wantsCheaperOptions?: boolean;
+  isReturningClient?: boolean;
 }): string {
   const {
     contactName,
@@ -805,6 +992,11 @@ export function composeDeterministicSpecialistReply(params: {
     justCapturedLocation,
     justCapturedDate,
     wantsAppointmentNow,
+    justCapturedBilling = false,
+    humanHandoffNow = false,
+    isClosingNegative = false,
+    wantsCheaperOptions = false,
+    isReturningClient = false,
   } = params;
 
   const firstName =
@@ -825,11 +1017,36 @@ export function composeDeterministicSpecialistReply(params: {
     return (
       `${firstName ? `${firstName}, ` : ""}completamos nuestro registro de asesoría automatizada (${MAX_BOT_ITERATIONS}/${MAX_BOT_ITERATIONS}) para que un especialista humano cierre tu caso sin demoras:\n\n` +
       `📋 *Resumen:*\n` +
-      `• *Necesidad:* ${state.need || "Por confirmar"}\n` +
+      `• *Necesidad:* ${state.need || "Por confirmar"}${state.quantityHint ? ` (${state.quantityHint} u.)` : ""}\n` +
       `• *Ubicación:* ${state.location || "Por confirmar"}\n` +
       `• *Fecha estimada:* ${state.targetDate || "Por definir"}\n` +
+      (state.cedulaRuc ? `• *RUC/Cédula:* ${state.cedulaRuc}\n` : "") +
       `• *Modalidad:* ${state.isQuito ? "Cita presencial / visita técnica GRATIS en Quito (o matriz Sector El Labrador)" : "Asesoría en vivo + envío asegurado nacional"}\n\n` +
       `Un asesor comercial toma este chat desde este momento.`
+    );
+  }
+
+  // ═══ CASE 0B: GRACEFUL NEGATIVE CLOSING (ANTI-SPAM) ═══
+  if (isClosingNegative) {
+    return (
+      `${saludo} ¡Gracias por avisarnos! Quedamos a tu entera disposición en *ATOMIC Solutions Ecuador* para cualquier futuro requerimiento de tecnología, seguridad, energía o soporte técnico. ¡Que tengas un excelente día! 🤝`
+    );
+  }
+
+  // ═══ CASE 0C: EXPLICIT HUMAN ADVISOR ESCALATION ═══
+  if (humanHandoffNow) {
+    if (state.need) {
+      return (
+        `${saludo} Con mucho gusto te comunico de inmediato con un *asesor comercial especialista* (tu chat ya quedó priorizado con tu resumen):\n\n` +
+        `📋 *Requerimiento:* ${state.need}${state.quantityHint ? ` (${state.quantityHint} u.)` : ""}\n` +
+        `• *Ubicación:* ${state.location || "Por confirmar"}\n` +
+        `• *Fecha:* ${state.targetDate || "Por confirmar"}\n` +
+        (state.cedulaRuc ? `• *Cédula/RUC:* ${state.cedulaRuc}\n` : "") +
+        `\nUn asesor humano te responde por este mismo medio en minutos. Mientras tanto, si deseas agregar horario de cita o tu Cédula/RUC, escríbelo aquí.`
+      );
+    }
+    return (
+      `${saludo} Con gusto te transfiero con un *asesor comercial humano*. Solo indícame brevemente *qué equipo o solución estabas buscando* y tu *ubicación* (la visita técnica dentro de Quito es *GRATIS*) para que el especialista indicado te atienda directo.`
     );
   }
 
@@ -874,9 +1091,10 @@ export function composeDeterministicSpecialistReply(params: {
 
   // ═══ CONTRACTUAL PRODUCT SNIPPET (ALIGNED WITH PVP IVA INC. IN /presentaciones) ═══
   const isDevSlug = state.presentationSlug === "desarrollo";
+  const orderedProducts = wantsCheaperOptions ? [...products].sort((a, b) => a.price - b.price) : products;
   const productLines =
-    products.length > 0
-      ? products
+    orderedProducts.length > 0
+      ? orderedProducts
           .slice(0, 3)
           .map((p) => {
             const avail = p.stock > 0 ? `Disponible inmediato (${p.stock} u.)` : "Bajo pedido inmediato";
@@ -886,11 +1104,35 @@ export function composeDeterministicSpecialistReply(params: {
           .join("\n")
       : "";
 
+  const qtyEstimateLine =
+    state.quantityHint && state.quantityHint >= 2 && orderedProducts[0] && !isDevSlug
+      ? `\n🧮 _Estimado referencial x ${state.quantityHint} u. (${orderedProducts[0].name.slice(0, 32)}...): $${(
+          orderedProducts[0].price * state.quantityHint
+        ).toFixed(2)} — sujeto a revisión de escala en proforma SRI._`
+      : "";
+
   const asksOurAddress = /\b(d[oó]nde est[aá]n|donde estan|d[oó]nde quedan|donde quedan|direcci[oó]n|su ubicaci[oó]n|tienda f[ií]sica|oficina|probarla|probar)\b/i.test(
     cleanCurrent
   );
   const addressPrefix = asksOurAddress
     ? `📍 Nuestra matriz está en *Quito Norte, Sector El Labrador* (atención con cita previa; puedes probar equipos en oficina o solicitar *visita técnica GRATIS dentro de Quito* y hacemos envíos asegurados a todo el país).\n\n`
+    : "";
+
+  const asksContraentregaOrBranch = /\b(contraentrega|contra entrega|pago al recibir|pagar al recibir|sucursal.*(?:guayaquil|cuenca|manta|ambato)|tienen local en)\b/i.test(
+    lowMsg
+  );
+  const deliveryPolicyBanner = asksContraentregaOrBranch
+    ? `🚚 *Modalidad nacional y pagos:* Nuestra sede física está en *Quito Norte (Sector El Labrador)* (pago presencial al probar o retirar en Quito). Para envíos asegurados a *${state.location || "otra ciudad"}*, realizamos videollamada mostrando equipo y factura electrónica SRI previa al despacho por Servientrega/transporte.\n\n`
+    : "";
+
+  const priceObjectionBanner = wantsCheaperOptions
+    ? `💡 *Opciones ajustadas a presupuesto:* Te muestro las alternativas más accesibles en catálogo (también aceptamos tarjeta de crédito o escalas especiales por cantidad en proforma).\n\n`
+    : "";
+
+  const billingConfirmedBanner = justCapturedBilling && (state.cedulaRuc || state.email)
+    ? `🧾 *¡Datos de proforma registrados!*${state.cedulaRuc ? ` Cédula/RUC: *${state.cedulaRuc}*` : ""}${
+        state.email ? ` · Correo: *${state.email}*` : ""
+      }. Nuestro asesor comercial emite tu proforma oficial con factura SRI y coordina la entrega.\n\n`
     : "";
 
   const mentionsB2BVolume = /\b(t[eé]cnico|instalador|integrador|distribuidor|mayorista|descuento|por mayor|4 entradas|\d+\s+entradas|\d+\s+unidades)\b/i.test(
@@ -917,7 +1159,7 @@ export function composeDeterministicSpecialistReply(params: {
 
   const needAck =
     state.turnCount === 0
-      ? `${saludo} Bienvenido a *ATOMIC Solutions Ecuador*. `
+      ? `${saludo} ${isReturningClient ? "¡Qué gusto saludarte nuevamente en *ATOMIC Solutions Ecuador*! " : "Bienvenido a *ATOMIC Solutions Ecuador*. "}`
       : justCapturedLocation && state.location
       ? `¡Gracias${firstName ? ` ${firstName}` : ""}! Registrado tu sector/ciudad: *${state.location}*. `
       : justCapturedDate && state.targetDate
@@ -928,10 +1170,12 @@ export function composeDeterministicSpecialistReply(params: {
       ? `¡Perfecto ${firstName}! `
       : "";
 
+  const commonPrefixes = `${mediaPrefix}${addressPrefix}${deliveryPolicyBanner}${priceObjectionBanner}${billingConfirmedBanner}${b2bBanner}${consoleComplianceNote}`;
+
   // ═══ CASE 2: MISSING `NEED` ═══
   if (nextSlot === "NEED") {
     return (
-      `${mediaPrefix}${addressPrefix}${saludo} Soy el especialista comercial de *ATOMIC Solutions Ecuador*.\n\n` +
+      `${commonPrefixes}${saludo} Soy el especialista comercial de *ATOMIC Solutions Ecuador*.\n\n` +
       `Cuéntanos *exactamente qué equipo o proyecto necesitabas* (algunos artículos están *totalmente disponibles* y otros *bajo pedido inmediato*), además la *visita presencial dentro de Quito es GRATIS*.\n\n` +
       `Elige una categoría o escribe lo que buscas:\n` +
       `1️⃣ Seguridad (cámaras, cercos, cerraduras, videoporteros)\n` +
@@ -945,10 +1189,10 @@ export function composeDeterministicSpecialistReply(params: {
   if (nextSlot === "LOCATION") {
     const slugLine = state.presentationSlug ? `\n🌐 Presentación completa: ${presLink}` : "";
     const prodBlock =
-      state.turnCount > 0 && !params.justCapturedNeed && !asksOurAddress
+      state.turnCount > 0 && !params.justCapturedNeed && !asksOurAddress && !wantsCheaperOptions
         ? `Seguimos con tu requerimiento de *${state.need}*${slugLine}\n\n`
         : productLines
-        ? `Revisé nuestro inventario real para *${state.need}*:\n${productLines}\n_(Algunos modelos están totalmente disponibles en stock y otros bajo pedido inmediato)_${slugLine}\n\n`
+        ? `Revisé nuestro inventario real para *${state.need}*:\n${productLines}${qtyEstimateLine}\n_(Algunos modelos están totalmente disponibles en stock y otros bajo pedido inmediato)_${slugLine}\n\n`
         : `Sobre *${state.need}*: contamos con soluciones *totalmente disponibles* y configuraciones *bajo pedido inmediato* con factura SRI y garantía oficial (ver línea: ${presLink}).\n\n`;
 
     const procLine = !state.processExplained
@@ -956,7 +1200,7 @@ export function composeDeterministicSpecialistReply(params: {
       : "";
 
     return (
-      `${mediaPrefix}${addressPrefix}${b2bBanner}${consoleComplianceNote}${needAck}${prodBlock}${procLine}` +
+      `${commonPrefixes}${needAck}${prodBlock}${procLine}` +
       `📍 *Por favor compártenos tu ubicación* (sector de Quito o ciudad) para confirmar cobertura y opciones:\n` +
       `1️⃣ Confirmar disponibilidad exacta y proforma SRI\n` +
       `2️⃣ Acordar cita presencial (visita GRATIS en Quito)\n` +
@@ -976,10 +1220,10 @@ export function composeDeterministicSpecialistReply(params: {
       ? `\n\nEste requerimiento específico (*${state.need}*) se gestiona *bajo pedido inmediato* o según medición en cita (otros modelos están disponibles hoy mismo).`
       : `\n\n_(Algunos modelos están totalmente disponibles en stock y otros bajo pedido inmediato)_`;
 
-    const prodMini = productLines ? `\n\nReferencias de catálogo:\n${productLines}` : "";
+    const prodMini = productLines ? `\n\nReferencias de catálogo:\n${productLines}${qtyEstimateLine}` : "";
 
     return (
-      `${mediaPrefix}${addressPrefix}${b2bBanner}${consoleComplianceNote}${needAck}${coverageNote}${availNote}${prodMini}\n\n` +
+      `${commonPrefixes}${needAck}${coverageNote}${availNote}${prodMini}\n\n` +
       `📅 *¿Tienes una fecha destinada* o estimada para la compra, entrega o visita? Elige o escríbela:\n` +
       `1️⃣ Esta semana (entrega o cita pronta)\n` +
       `2️⃣ Acordar cita presencial para revisar y asesorarte mejor\n` +
@@ -999,10 +1243,21 @@ export function composeDeterministicSpecialistReply(params: {
     ? `\n\n*Proceso:* revisamos detalles técnicos juntos, confirmamos qué parte está *disponible de inmediato* o *bajo pedido inmediato* y emitimos proforma SRI.`
     : "";
 
+  if (justCapturedBilling && state.cedulaRuc) {
+    return (
+      `${billingConfirmedBanner}📋 *Resumen listo para facturación y entrega:*\n` +
+      `• *Producto/Proyecto:* ${state.need}${state.quantityHint ? ` (${state.quantityHint} u.)` : ""}\n` +
+      `• *Ubicación:* ${state.location}\n` +
+      `• *Fecha:* ${state.targetDate}\n` +
+      `• *RUC/Cédula:* ${state.cedulaRuc}\n\n` +
+      `Un asesor comercial toma este chat para enviarte tu proforma formal o confirmar retiro/cita en *Sector El Labrador*.`
+    );
+  }
+
   if (hasTimeSlot) {
     return (
-      `${addressPrefix}¡Anotado${firstName ? ` ${firstName}` : ""}! 🎯 Registré tu solicitud de *cita y revisión personalizada*:\n\n` +
-      `• *Requerimiento:* ${state.need}\n` +
+      `${commonPrefixes}¡Anotado${firstName ? ` ${firstName}` : ""}! 🎯 Registré tu solicitud de *cita y revisión personalizada*:\n\n` +
+      `• *Requerimiento:* ${state.need}${state.quantityHint ? ` (${state.quantityHint} u.)` : ""}\n` +
       `• *Ubicación:* ${state.location}${state.isQuito ? " (Visita técnica GRATIS en Quito)" : ""}\n` +
       `• *Fecha / Horario:* ${state.targetDate} (${cleanCurrent.slice(0, 60)})\n\n` +
       `Nuestro asesor te confirma el horario por este medio. Mientras tanto, indícame:\n` +
@@ -1013,8 +1268,8 @@ export function composeDeterministicSpecialistReply(params: {
 
   if (pickedOption1 || pickedOption2 || pickedOption3) {
     return (
-      `${addressPrefix}${b2bBanner}${saludo} Perfecto, avanzamos con *${state.need}* (*${state.location}*, fecha: *${state.targetDate}*).${
-        productLines ? `\n\nDetalle de catálogo:\n${productLines}` : ""
+      `${commonPrefixes}${saludo} Perfecto, avanzamos con *${state.need}* (*${state.location}*, fecha: *${state.targetDate}*).${
+        productLines ? `\n\nDetalle de catálogo:\n${productLines}${qtyEstimateLine}` : ""
       }\n\n` +
       (pickedOption3
         ? `Indícanos exactamente qué *modelo, cantidad o nueva fecha* deseas ajustar para actualizar tu proforma.`
@@ -1053,8 +1308,8 @@ export function composeDeterministicSpecialistReply(params: {
 
   const leadBlock =
     faqSnippets.length > 0
-      ? `${mediaPrefix}${addressPrefix}${b2bBanner}${consoleComplianceNote}${faqSnippets.join("\n")}`
-      : `${mediaPrefix}${addressPrefix}${b2bBanner}${consoleComplianceNote}${
+      ? `${commonPrefixes}${faqSnippets.join("\n")}`
+      : `${commonPrefixes}${
           wantsAppointmentNow || state.appointmentStage === "CONFIRMED_FOR_HUMAN" || state.appointmentStage === "REQUESTED"
             ? `✅ Avance registrado: *${state.need}* · *${state.location}* · Fecha: *${state.targetDate}*. `
             : `${needAck}`
@@ -1067,5 +1322,5 @@ export function composeDeterministicSpecialistReply(params: {
     `3️⃣ *Ajustar modelo, cantidad o fecha*\n\n` +
     `Indícame tu horario ideal o responde 1, 2 o 3.`;
 
-  return `${leadBlock}${productLines ? `\n\nOpciones de catálogo:\n${productLines}` : ""}\n\n${closingOptions}`.trim();
+  return `${leadBlock}${productLines ? `\n\nOpciones de catálogo:\n${productLines}${qtyEstimateLine}` : ""}\n\n${closingOptions}`.trim();
 }

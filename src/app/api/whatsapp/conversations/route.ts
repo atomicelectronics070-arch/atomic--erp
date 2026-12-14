@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseRetryMetadata } from '@/lib/whatsapp/auto-retry';
+import { extractPautaFromMessage, MAX_BOT_ITERATIONS, SalesSessionState } from '@/lib/whatsapp/salesSpecialist';
 
 export async function GET(req: Request) {
     try {
@@ -33,6 +34,12 @@ export async function GET(req: Request) {
                 include: {
                     contact: true,
                     owner: { select: { name: true, id: true } },
+                    tags: true,
+                    notes: {
+                        where: { authorId: 'ATOMIC_SALES_BOT_STATE' },
+                        take: 1,
+                        orderBy: { createdAt: 'desc' },
+                    },
                     messages: {
                         take: 50,
                         orderBy: { createdAt: 'desc' }
@@ -54,12 +61,31 @@ export async function GET(req: Request) {
             })
         ]);
 
-        // Server-side cleanup of legacy / empty message bodies and metadata extraction
+        // Server-side cleanup of legacy / empty message bodies, ad headlines & specialist bot summaries
         const sanitized = conversations.map(conv => {
             const rawMessages = conv.messages || [];
             let isFromAd = conv.status === 'LEAD_PAUTA';
             let adHeadline = '';
             let failedMessage: any = null;
+
+            let botSummary = '';
+            let botTurnCount = 0;
+            const stateNote = (conv as any).notes?.[0];
+            if (stateNote?.content) {
+                try {
+                    const parsedState = JSON.parse(stateNote.content) as Partial<SalesSessionState>;
+                    botTurnCount = parsedState.turnCount || 0;
+                    const parts = [
+                        parsedState.need ? `Busca: ${parsedState.need}` : null,
+                        parsedState.quantityHint ? `Cant: ${parsedState.quantityHint}` : null,
+                        parsedState.location ? `Ubic: ${parsedState.location}${parsedState.isQuito ? ' (Visita GRATIS)' : ''}` : null,
+                        parsedState.targetDate ? `Fecha: ${parsedState.targetDate}` : null,
+                        parsedState.cedulaRuc ? `CI/RUC: ${parsedState.cedulaRuc}` : null,
+                        `Turno ${botTurnCount}/${MAX_BOT_ITERATIONS}`,
+                    ].filter(Boolean);
+                    botSummary = parts.join(' · ');
+                } catch (_) {}
+            }
 
             const cleanedMessages = rawMessages.map(m => {
                 let cleanBody = m.body || '';
@@ -91,13 +117,10 @@ export async function GET(req: Request) {
 
                 if (cleanBody.includes('[PAUTA_META:')) {
                     isFromAd = true;
-                    try {
-                        const match = cleanBody.match(/\[PAUTA_META:([\s\S]*?)\]/);
-                        if (match && match[1]) {
-                            const parsed = JSON.parse(match[1]);
-                            if (parsed.headline && !adHeadline) adHeadline = parsed.headline;
-                        }
-                    } catch (_) {}
+                    const extractedPauta = extractPautaFromMessage(cleanBody);
+                    if (!adHeadline) {
+                        adHeadline = extractedPauta?.effectiveTopic || extractedPauta?.headline || '';
+                    }
                 }
 
                 if (cleanBody === '[Mensaje unsupported]' || cleanType === 'unsupported') {
@@ -117,12 +140,14 @@ export async function GET(req: Request) {
                 };
             });
 
-            const isBotActive = conv.status !== 'MANUAL' && conv.status !== 'TRASH';
+            const isBotActive = conv.status !== 'MANUAL' && conv.status !== 'TRASH' && botTurnCount < MAX_BOT_ITERATIONS;
 
             return {
                 ...conv,
                 isFromAd,
                 adHeadline,
+                botSummary,
+                botTurnCount,
                 isBotActive,
                 hasFailedMessage: Boolean(failedMessage),
                 failedMessage,
