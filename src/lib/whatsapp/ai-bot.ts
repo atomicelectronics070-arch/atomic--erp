@@ -697,7 +697,8 @@ ${liveInventoryText}`;
             deviation.type === 'NONE' &&
             !extracted.humanHandoffNow &&
             !extracted.isClosingNegative &&
-            !extracted.justCapturedBilling
+            !extracted.justCapturedBilling &&
+            !(state.need || '').toLowerCase().startsWith('afiliación técnicos')
         ) {
             botReply = await tryHealthyLlmSpecialist({
                 systemPrompt,

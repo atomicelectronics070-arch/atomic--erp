@@ -198,8 +198,8 @@ const SYNONYMS: Record<string, string[]> = {
   lampara: ["lampara", "oraya", "zafira", "solena"],
   plancha: ["plancha", "pvc", "marmol", "wpc"],
   wpc: ["wpc", "ranurado", "marmol"],
-  ps4: ["playstation", "ps4"],
-  ps5: ["playstation", "ps5"],
+  ps4: ["playstation 4", "ps4"],
+  ps5: ["playstation 5", "ps5"],
   playstation: ["playstation", "ps4", "ps5"],
   consola: ["playstation", "ps5", "ps4", "pandora"],
   ssd: ["ssd", "nvme", "disco"],
@@ -238,6 +238,7 @@ export function extractPautaFromMessage(rawMessage: string): ExtractedPautaMeta 
     const sourceUrl = String(parsed.sourceUrl || "").trim();
     const sourceType = String(parsed.sourceType || "").trim();
     const sourceId = String(parsed.sourceId || "").trim();
+    const combined = `${headline}\n${body}`;
 
     const isGenericHeadline =
       !headline ||
@@ -246,7 +247,25 @@ export function extractPautaFromMessage(rawMessage: string): ExtractedPautaMeta 
       );
 
     let effectiveTopic: string | null = null;
-    if (!isGenericHeadline) {
+    if (
+      sourceId === "120252087314920639" ||
+      /buscamos personal t[eé]cnico afiliado|forma parte de atomic industries y recibe trabajos/i.test(combined)
+    ) {
+      effectiveTopic = "Afiliación Técnicos ATOMIC (Instaladores y Precios de Integrador)";
+    } else if (
+      sourceId === "120252905341670639" ||
+      sourceId === "120252890222580639" ||
+      /barreras?\s+(?:autom[aá]ticas?|vehicular(?:es)?)/i.test(combined)
+    ) {
+      effectiveTopic = "Barreras Vehiculares Automáticas (Highteck, Hikvision, ZKTeco, Ditec)";
+    } else if (
+      sourceId === "120252890221310639" ||
+      /portero.*biom[eé]trico|control de acceso smart para edificios/i.test(combined)
+    ) {
+      effectiveTopic = "Portero Eléctrico Biométrico para Edificios (ATOMIC / ZKTeco)";
+    } else if (sourceId === "120251926972160639" || /\bps4\s+slim|playstation\s*4/i.test(combined)) {
+      effectiveTopic = "Consola PlayStation 4 Slim 1TB Open Box";
+    } else if (!isGenericHeadline) {
       effectiveTopic = headline.replace(/^Campa[ñn]a:\s*/i, "").trim().slice(0, 140);
     } else if (body && !/cliente interactu[oó] con una pauta activa/i.test(body)) {
       const cleanBodyLine = body
@@ -332,6 +351,9 @@ export async function searchLiveCatalogProducts(
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+  if (/\bafiliaci[oó]n t[eé]cnico|personal t[eé]cnico afiliado|forma parte de atomic/i.test(normQuery)) {
+    return [];
+  }
   const keywords = normalizeQueryWords(queryText);
   if (keywords.length === 0) return [];
 
@@ -424,6 +446,19 @@ export async function searchLiveCatalogProducts(
         if (/\bportero\b/i.test(normQuery) && !/\breloj\b/i.test(normQuery) && /\breloj biometrico.*asistencia\b/i.test(nameNorm)) {
           return null;
         }
+        if (
+          /\b(portero|videoportero|citofono)\b/i.test(normQuery) &&
+          !/\b(cable|solo teclado|teclado numerico|idprox)\b/i.test(normQuery) &&
+          (/\b(cable tipo microfono|teclado numerico|idprox)\b/i.test(nameNorm) || (item.price < 40 && !/\b(portero|intercomunicador)\b/i.test(nameNorm)))
+        ) {
+          return null;
+        }
+        if (/\bbarrera/i.test(normQuery) && !/\banti\s*p[aá]nico\b/i.test(normQuery) && /\banti\s*p[aá]nico\b/i.test(nameNorm)) {
+          return null;
+        }
+        if (/\b(ps4|playstation\s*4)\b/i.test(normQuery) && /\b(ps5|playstation\s*5)\b/i.test(nameNorm)) {
+          return null;
+        }
         if (/\bgenerador\b/i.test(normQuery) && !/\b(tonos|tester|lan|red|cable)\b/i.test(normQuery) && /\b(generador de tonos|tester|cable de red|cat 5)\b/i.test(nameNorm)) {
           return null;
         }
@@ -501,6 +536,12 @@ export async function searchLiveCatalogProducts(
           boundaryScore += 4;
         }
         if (/\balarma\b/i.test(normQuery) && /\balarmas\b/i.test(catNorm)) {
+          boundaryScore += 6;
+        }
+        if (/\bbarrera/i.test(normQuery) && /\b(vehicular|ditec|highteck|hikvision|zkteco|dahua|garen)\b/i.test(nameNorm)) {
+          boundaryScore += 6;
+        }
+        if (/\b(portero|videoportero|citofono)\b/i.test(normQuery) && /\b(videoportero|portero|citofono)\b/i.test(nameNorm)) {
           boundaryScore += 6;
         }
         if (/\b(disco duro|ssd|nvme)\b/i.test(normQuery) && /\b(discos duros|ssd|nvme)\b/i.test(hay)) {
@@ -882,8 +923,22 @@ export function extractStateFromConversation(
     if (!state.need || isDifferentAd) {
       if (isDifferentAd) switchedAdTopic = true;
       state.need = cleanNeedForDisplay(pauta.effectiveTopic);
-      state.needQuery = pautaCombinedText || pauta.effectiveTopic;
-      state.presentationSlug = detectPresentationSlug(pautaCombinedText) || curSlug;
+      if (newLow.startsWith("afiliación técnicos")) {
+        state.needQuery = "afiliacion tecnico atomic";
+        state.presentationSlug = "seguridad";
+      } else if (newLow.startsWith("barreras vehiculares")) {
+        state.needQuery = "barrera vehicular ditec highteck hikvision zkteco";
+        state.presentationSlug = "seguridad";
+      } else if (newLow.startsWith("portero eléctrico biométrico")) {
+        state.needQuery = "videoportero portero kocom diel hikvision";
+        state.presentationSlug = "seguridad";
+      } else if (newLow.includes("playstation 4") || newLow.includes("ps4")) {
+        state.needQuery = "playstation 4 ps4 consola";
+        state.presentationSlug = "consolas";
+      } else {
+        state.needQuery = pautaCombinedText || pauta.effectiveTopic;
+        state.presentationSlug = detectPresentationSlug(pautaCombinedText) || curSlug;
+      }
       justCapturedNeed = true;
     }
   } else if (/^[123]$/.test(lowCurrent) && !state.need) {
@@ -1182,6 +1237,24 @@ export function composeDeterministicSpecialistReply(params: {
       `2️⃣ Smartphones, Laptops, PCs o Consolas\n` +
       `3️⃣ Energía solar/generadores, Iluminación, Hogar o Sistemas\n\n` +
       `🌐 Ver presentaciones: https://atomiccotizador.shop/presentaciones`
+    );
+  }
+
+  // ═══ CASE 2B: TECHNICIAN AFFILIATE PROGRAM AD (4-QUESTION QUALIFIER) ═══
+  if ((state.need || "").toLowerCase().startsWith("afiliación técnicos")) {
+    if (state.turnCount === 0 || params.justCapturedNeed) {
+      return (
+        `${saludo} Gracias por tu interés en la red de *Técnicos Afiliados ATOMIC Industries* ⚡👷‍♂️.\n\n` +
+        `Para enviarte órdenes de instalación y darte acceso a *precios de integrador / distribuidor*, respóndenos estos 4 datos:\n` +
+        `1️⃣ *Nombre completo y ciudad/sector* donde trabajas\n` +
+        `2️⃣ *Especialidad principal* (cámaras CCTV, barreras/motores, porteros/biométricos, cercos o electricidad)\n` +
+        `3️⃣ *¿Cuentas con herramienta propia y movilidad?*\n` +
+        `4️⃣ *¿Emites factura / nota de venta o trabajas por obra?*`
+      );
+    }
+    return (
+      `${saludo} ¡Excelente! Ya registramos tus datos en el área de *Técnicos Afiliados ATOMIC* (${cleanCurrent.slice(0, 80)}). ` +
+      `Nuestro coordinador técnico revisa tu perfil para asignarte trabajos y precios preferenciales de distribuidor. Si tienes RUC o especialidad adicional, compártela aquí.`
     );
   }
 
