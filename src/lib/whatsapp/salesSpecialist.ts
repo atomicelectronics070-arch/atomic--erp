@@ -1190,11 +1190,17 @@ export function composeDeterministicSpecialistReply(params: {
       }. Nuestro asesor comercial emite tu proforma oficial con factura SRI y coordina la entrega.\n\n`
     : "";
 
-  const mentionsB2BVolume = /\b(t[eé]cnico|instalador|integrador|distribuidor|mayorista|descuento|por mayor|4 entradas|\d+\s+entradas|\d+\s+unidades)\b/i.test(
+  const TECNICOS_ECUADOR_GROUP_URL = "https://chat.whatsapp.com/Dfw6rRRXRReFbJHf2BW9lr?s=cl&p=a&iam=2";
+  const mentionsTechnicianRole = /\b(t[eé]cnico|instalador|integrador)\b/i.test(lowMsg);
+  const mentionsB2BVolume = mentionsTechnicianRole || /\b(distribuidor|mayorista|descuento|por mayor|4 entradas|\d+\s+entradas|\d+\s+unidades)\b/i.test(
     lowMsg
   );
   const b2bBanner = mentionsB2BVolume
-    ? `🤝 *Proyectos y Técnicos:* Manejamos precios escalonados por volumen y tarifas de integrador bajo proforma formal con RUC.\n\n`
+    ? `🤝 *Proyectos y Técnicos:* Manejamos precios escalonados por volumen y tarifas de integrador bajo proforma formal con RUC.${
+        mentionsTechnicianRole
+          ? `\n👷‍♂️ Únete directo al grupo oficial *Técnicos Ecuador ATOMIC*: ${TECNICOS_ECUADOR_GROUP_URL}`
+          : ""
+      }\n\n`
     : "";
 
   const mediaPrefix = isAudioMsg
@@ -1240,21 +1246,23 @@ export function composeDeterministicSpecialistReply(params: {
     );
   }
 
-  // ═══ CASE 2B: TECHNICIAN AFFILIATE PROGRAM AD (4-QUESTION QUALIFIER) ═══
+  // ═══ CASE 2B: TECHNICIAN AFFILIATE PROGRAM AD (4-QUESTION QUALIFIER + GROUP LINK) ═══
   if ((state.need || "").toLowerCase().startsWith("afiliación técnicos")) {
     if (state.turnCount === 0 || params.justCapturedNeed) {
       return (
         `${saludo} Gracias por tu interés en la red de *Técnicos Afiliados ATOMIC Industries* ⚡👷‍♂️.\n\n` +
-        `Para enviarte órdenes de instalación y darte acceso a *precios de integrador / distribuidor*, respóndenos estos 4 datos:\n` +
-        `1️⃣ *Nombre completo y ciudad/sector* donde trabajas\n` +
-        `2️⃣ *Especialidad principal* (cámaras CCTV, barreras/motores, porteros/biométricos, cercos o electricidad)\n` +
-        `3️⃣ *¿Cuentas con herramienta propia y movilidad?*\n` +
-        `4️⃣ *¿Emites factura / nota de venta o trabajas por obra?*`
+        `1️⃣ *Ingresa ya al grupo oficial de Técnicos Ecuador* para recibir órdenes de trabajo, soporte y precios de integrador:\n${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
+        `2️⃣ Y respóndenos por aquí estos 4 datos para activarte:\n` +
+        `• *Nombre completo y ciudad/sector* donde trabajas\n` +
+        `• *Especialidad principal* (cámaras CCTV, barreras/motores, porteros/biométricos, cercos o electricidad)\n` +
+        `• *¿Cuentas con herramienta propia y movilidad?*\n` +
+        `• *¿Emites factura / nota de venta o trabajas por obra?*`
       );
     }
     return (
       `${saludo} ¡Excelente! Ya registramos tus datos en el área de *Técnicos Afiliados ATOMIC* (${cleanCurrent.slice(0, 80)}). ` +
-      `Nuestro coordinador técnico revisa tu perfil para asignarte trabajos y precios preferenciales de distribuidor. Si tienes RUC o especialidad adicional, compártela aquí.`
+      `Si aún no entras, súmate aquí al grupo oficial *Técnicos Ecuador*: ${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
+      `Nuestro coordinador técnico revisa tu perfil para asignarte trabajos y precios preferenciales de distribuidor.`
     );
   }
 
