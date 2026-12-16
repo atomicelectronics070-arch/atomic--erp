@@ -259,10 +259,16 @@ export function extractPautaFromMessage(rawMessage: string): ExtractedPautaMeta 
     ) {
       effectiveTopic = "Barreras Vehiculares Automáticas (Highteck, Hikvision, ZKTeco, Ditec)";
     } else if (
+      sourceId === "120252938391860639" ||
       sourceId === "120252890221310639" ||
-      /portero.*biom[eé]trico|control de acceso smart para edificios/i.test(combined)
+      /videoporter[ií]a ip multi-departamento|portero.*biom[eé]trico|control de acceso smart para edificios/i.test(combined)
     ) {
-      effectiveTopic = "Portero Eléctrico Biométrico para Edificios (ATOMIC / ZKTeco)";
+      effectiveTopic = "Portería Eléctrica / Videoportería IP para Edificios y Conjuntos";
+    } else if (
+      sourceId === "120252938390920639" ||
+      /proyectos?\s+integral(?:es)?\s+de\s+videovigilancia|8,\s*16,\s*32\s*y\s*64\s*canales|deepinmind/i.test(combined)
+    ) {
+      effectiveTopic = "Proyecto Integral de Cámaras CCTV / NVR (8 a 64+ canales)";
     } else if (sourceId === "120251926972160639" || /\bps4\s+slim|playstation\s*4/i.test(combined)) {
       effectiveTopic = "Consola PlayStation 4 Slim 1TB Open Box";
     } else if (!isGenericHeadline) {
@@ -368,9 +374,15 @@ export async function searchLiveCatalogProducts(
   const isTvQuery = /\b(televisor|smart\s*tv)\b/i.test(normQuery) && !/\b(tv box|box|control|soporte)\b/i.test(normQuery);
   const isPrinterQuery = /\bimpresora\b/i.test(normQuery) && !/\b(tinta|toner|cinta|repuesto|transistor|almohadilla)\b/i.test(normQuery);
   const isGpuQuery = /\b(tarjeta\s+de\s+video|rtx|gtx|radeon|gpu)\b/i.test(normQuery);
+  const isBigCctvProject = /\b(proyecto.*cctv|videovigilancia|deepinmind|acusense|multi.?punto|16ch|32ch|64ch)\b/i.test(normQuery);
+  const isBuildingIntercomProject =
+    /\b(edificio|edificios|multi.?departamento|conjunto|proyectos?)\b/i.test(normQuery) &&
+    /\b(portero|videoportero|citofono)\b/i.test(normQuery);
 
   let minPrice = 1;
-  if (isFullLaptopOrPcQuery || isTvQuery) minPrice = 120;
+  if (isBigCctvProject) minPrice = 450;
+  else if (isBuildingIntercomProject) minPrice = 250;
+  else if (isFullLaptopOrPcQuery || isTvQuery) minPrice = 120;
   else if (isPrinterQuery) minPrice = 90;
   else if (isGpuQuery) minPrice = 80;
   else if (isMonitorQuery) minPrice = 45;
@@ -450,6 +462,19 @@ export async function searchLiveCatalogProducts(
           /\b(portero|videoportero|citofono)\b/i.test(normQuery) &&
           !/\b(cable|solo teclado|teclado numerico|idprox)\b/i.test(normQuery) &&
           (/\b(cable tipo microfono|teclado numerico|idprox)\b/i.test(nameNorm) || (item.price < 40 && !/\b(portero|intercomunicador)\b/i.test(nameNorm)))
+        ) {
+          return null;
+        }
+        if (
+          /\b(edificio|edificios|multi.?departamento|conjunto|proyectos?)\b/i.test(normQuery) &&
+          /\b(portero|videoportero|citofono)\b/i.test(normQuery) &&
+          (item.price < 250 || /\bopen box\b/i.test(nameNorm))
+        ) {
+          return null;
+        }
+        if (
+          /\b(proyecto.*cctv|videovigilancia|deepinmind|acusense|multi.?punto|16ch|32ch|64ch)\b/i.test(normQuery) &&
+          (item.price < 450 || /\b(insta\s*360|ezviz|ranger|mini pt|open box)\b/i.test(nameNorm))
         ) {
           return null;
         }
@@ -534,6 +559,9 @@ export async function searchLiveCatalogProducts(
         }
         if (/\bcamara/i.test(normQuery) && /\bcamaras de seguridad\b/i.test(catNorm)) {
           boundaryScore += 4;
+        }
+        if (/\b(proyecto.*cctv|videovigilancia|nvr|deepinmind|16ch|32ch)\b/i.test(normQuery) && /\b(kit completo de videovigilancia|kit cctv profesional 16|nvr.*16ch|nvr.*32ch|deepinmind)\b/i.test(nameNorm)) {
+          boundaryScore += 8;
         }
         if (/\balarma\b/i.test(normQuery) && /\balarmas\b/i.test(catNorm)) {
           boundaryScore += 6;
@@ -929,8 +957,11 @@ export function extractStateFromConversation(
       } else if (newLow.startsWith("barreras vehiculares")) {
         state.needQuery = "barrera vehicular ditec highteck hikvision zkteco";
         state.presentationSlug = "seguridad";
-      } else if (newLow.startsWith("portero eléctrico biométrico")) {
-        state.needQuery = "videoportero portero kocom diel hikvision";
+      } else if (newLow.startsWith("portería eléctrica") || newLow.startsWith("portero eléctrico")) {
+        state.needQuery = "video portero edificios ip kocom fanvil hikvision";
+        state.presentationSlug = "seguridad";
+      } else if (newLow.startsWith("proyecto integral de cámaras")) {
+        state.needQuery = "proyecto cctv videovigilancia nvr 16ch 32ch deepinmind";
         state.presentationSlug = "seguridad";
       } else if (newLow.includes("playstation 4") || newLow.includes("ps4")) {
         state.needQuery = "playstation 4 ps4 consola";
@@ -1191,7 +1222,7 @@ export function composeDeterministicSpecialistReply(params: {
     : "";
 
   const TECNICOS_ECUADOR_GROUP_URL = "https://chat.whatsapp.com/Dfw6rRRXRReFbJHf2BW9lr?s=cl&p=a&iam=2";
-  const mentionsTechnicianRole = /\b(t[eé]cnico|instalador|integrador)\b/i.test(lowMsg);
+  const mentionsTechnicianRole = /\b(instalador|integrador|soy t[eé]cnico|como t[eé]cnico|precios? de t[eé]cnico|distribuidor o t[eé]cnico|o t[eé]cnico\b|t[eé]cnico afiliado)\b/i.test(lowMsg);
   const mentionsB2BVolume = mentionsTechnicianRole || /\b(distribuidor|mayorista|descuento|por mayor|4 entradas|\d+\s+entradas|\d+\s+unidades)\b/i.test(
     lowMsg
   );
