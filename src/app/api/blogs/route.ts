@@ -95,6 +95,19 @@ export async function GET(req: Request) {
                 author: { name: 'Laboratorio Seguridad ATOMIC' }
             },
             {
+                id: 'blog-generador-anker-solix-c300',
+                slug: 'generador-portatil-anker-solix-c300',
+                category: 'Energía Portátil',
+                title: '⚡ Por Qué un Generador Eléctrico Silencioso LiFePO4 (Anker SOLIX C300) Cambió el Respaldo en Ecuador',
+                excerpt: '288Wh, 300W AC Onda Pura (600W SurgePad), 3,000+ ciclos LiFePO4, UPS <10ms y carga 0–80% en 50 min explicados sin humo técnico.',
+                content: 'Análisis completo del Anker SOLIX C300 (A1722) frente a plantas ruidosas a gasolina y UPS básicos de plomo.',
+                imageUrl: '/images/anker-solix-c300/09-ksp-overview-grid.png',
+                published: true,
+                contentType: 'article',
+                createdAt: new Date().toISOString(),
+                author: { name: 'División ATOMIC Energía' }
+            },
+            {
                 id: 'blog-arquitectura-seguridad-vecinal',
                 slug: 'arquitectura-seguridad-vecinal-sin-obras',
                 category: 'Seguridad Solar',

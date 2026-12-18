@@ -236,6 +236,11 @@ export default function DirectoryLinksPage() {
           desc: 'Versión navideña enfocada en feriados, regalos útiles sin cables y protección de casas y condominios.',
         },
         {
+          title: '⚡ Generador Eléctrico Portátil Anker SOLIX C300 (A1722 · Video Real + Catálogo Oficial)',
+          url: '/web/anker-solix-c300',
+          desc: '288Wh LiFePO4 (3,000+ ciclos), 300W AC Onda Pura (600W SurgePad), 8 salidas, UPS <10ms, Solar 100W MPPT y video de unidad física.',
+        },
+        {
           title: '⌚ Smartwatch Kalobee Watch 4 PRO (Navidad $42 + 3 Correas)',
           url: '/web/kalobee-watch-4-pro',
           desc: 'Super AMOLED Curva, batería larga duración, Bluetooth, Asistente IA, calculadora, cámara, 2 videos reales y visualizador 3 correas.',
@@ -243,8 +248,18 @@ export default function DirectoryLinksPage() {
       ],
     },
     {
-      category: '📰 #BLOG & #NEWSLETTER — SEGURIDAD SOLAR EN CONJUNTOS',
+      category: '📰 #BLOG & #NEWSLETTER — ENERGÍA PORTÁTIL & SEGURIDAD SOLAR',
       items: [
+        {
+          title: '#BLOG Energía: Por Qué el Generador Silencioso LiFePO4 (Anker SOLIX C300) Reemplazó a los UPS y Plantas Ruidosas',
+          url: '/web/blogs/generador-portatil-anker-solix-c300',
+          desc: 'Qué significan 288Wh, 300W/600W SurgePad™, UPS <10ms y 3,000+ ciclos LiFePO4 aplicados a hogares, routers, laptops y CPAP.',
+        },
+        {
+          title: '#NEWSLETTER Ed. #45: Generadores Portátiles LiFePO4 — Autonomía Sin Combustible',
+          url: '/web/newsletter/anker-solix-c300-autonomia',
+          desc: 'Boletín ejecutivo de 90s comparando estaciones silenciosas Anker SOLIX C300 frente a plantas a gasolina y UPS plomo-ácido.',
+        },
         {
           title: '#BLOG Principal: Cámaras Solares en Conjuntos y Edificios (Técnico → Coloquial)',
           url: '/web/blogs/camaras-solares-conjuntos-edificios',

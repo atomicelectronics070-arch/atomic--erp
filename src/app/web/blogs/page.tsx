@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { NewsletterCard } from "@/components/blog/NewsletterCard"
 import { SOLAR_BLOG_ARTICLES } from "@/lib/data/solarCamerasContent"
+import { ANKER_C300_BLOG_ARTICLE } from "@/lib/data/ankerSolixC300Content"
 import { prisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"
@@ -46,6 +47,13 @@ export default async function BlogsGallery() {
 
           {/* Floating Gallery */}
           <div className="flex items-center gap-4 overflow-x-auto pb-4 mb-12 scrollbar-hide">
+            <Link href="/web/blogs/generador-portatil-anker-solix-c300" className="px-6 py-2 rounded-full border border-cyan-500/60 bg-cyan-500/15 text-cyan-300 hover:text-white hover:bg-cyan-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              <span>Anker SOLIX C300 (Energía)</span>
+            </Link>
+            <Link href="/web/anker-solix-c300" className="px-6 py-2 rounded-full border border-cyan-400/50 bg-cyan-500/10 text-cyan-200 hover:text-white text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all">
+              Landing SOLIX C300
+            </Link>
             <Link href="/web/blogs/camaras-solares-conjuntos-edificios" className="px-6 py-2 rounded-full border border-emerald-500/60 bg-emerald-500/15 text-emerald-300 hover:text-white hover:bg-emerald-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Cámaras Solares Conjuntos</span>
@@ -82,6 +90,46 @@ export default async function BlogsGallery() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 mb-32">
+              {/* Featured Anker SOLIX C300 Energy Article */}
+              <Link
+                  href={`/web/blogs/${ANKER_C300_BLOG_ARTICLE.slug}`}
+                  className="group relative flex flex-col h-[520px] overflow-hidden bg-slate-900/60 backdrop-blur-xl border-2 border-cyan-500/45 hover:border-cyan-400 transition-all duration-500 hover:shadow-[0_0_50px_rgba(6,182,212,0.24)] rounded-2xl"
+              >
+                  <div className="relative w-full h-[55%] overflow-hidden bg-neutral-900 border-b border-white/10 shrink-0">
+                      <img
+                          src={ANKER_C300_BLOG_ARTICLE.image}
+                          alt={ANKER_C300_BLOG_ARTICLE.title}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#030712] to-transparent pointer-events-none" />
+                      <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/80 backdrop-blur-md border border-cyan-500/50 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-cyan-300 shadow-lg">
+                          <Sparkles size={12} className="text-cyan-400" />
+                          <span>{ANKER_C300_BLOG_ARTICLE.badge}</span>
+                      </div>
+                  </div>
+                  <div className="relative p-7 flex-1 flex flex-col bg-[#030712] group-hover:bg-[#030712]/90 transition-colors">
+                      <div className="flex items-center space-x-3 mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-cyan-400">
+                          <div className="flex items-center space-x-1 border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 rounded">
+                              <Clock size={10} />
+                              <span>{ANKER_C300_BLOG_ARTICLE.readTime}</span>
+                          </div>
+                          <div className="flex items-center space-x-1 text-white/40 truncate">
+                              <User size={10} />
+                              <span>{ANKER_C300_BLOG_ARTICLE.author}</span>
+                          </div>
+                      </div>
+                      <h2 className="text-xl md:text-2xl font-black text-white leading-tight mb-2 group-hover:text-cyan-200 transition-all line-clamp-2">
+                          {ANKER_C300_BLOG_ARTICLE.title}
+                      </h2>
+                      <p className="text-xs text-white/60 line-clamp-3 mb-4 font-normal">
+                          {ANKER_C300_BLOG_ARTICLE.excerpt}
+                      </p>
+                      <div className="mt-auto flex items-center text-[11px] font-black uppercase tracking-wider text-cyan-400">
+                          Leer Artículo Completo <ChevronRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                  </div>
+              </Link>
+
               {/* Featured Solar Cameras Articles (Principal + 2 Complementarias) */}
               {SOLAR_BLOG_ARTICLES.map((art) => (
                   <Link

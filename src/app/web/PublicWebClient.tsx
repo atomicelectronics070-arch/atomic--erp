@@ -20,8 +20,16 @@ import { calculateDiscountedPrice } from "@/lib/utils/pricing"
 import FuturisticParallaxSection from "@/components/web/FuturisticParallaxSection"
 import SectorParallaxShowcase from "@/components/web/SectorParallaxShowcase"
 import { SOLAR_BLOG_ARTICLES, SOLAR_NEWSLETTER_EDITIONS } from "@/lib/data/solarCamerasContent"
+import { ANKER_C300_BLOG_ARTICLE, ANKER_C300_NEWSLETTER_EDITION } from "@/lib/data/ankerSolixC300Content"
 
 const OFERTAS_COVERFLOW_SLIDES = [
+  { 
+    image: { src: "/images/anker-solix-c300/01-studio-front-c300.png", alt: "Generador Eléctrico Portátil Anker SOLIX C300 288Wh 300W LiFePO4" },
+    title: "GENERADOR ELÉCTRICO ANKER SOLIX C300 (A1722)\n288Wh LiFePO4 · 3× AC Onda Pura 300W (600W SurgePad) · UPS <10ms · 8 Salidas", 
+    badge: "ENERGÍA • A1722", 
+    src: "/images/anker-solix-c300/01-studio-front-c300.png", 
+    link: "/web/anker-solix-c300" 
+  },
   { 
     image: { src: "/images/kalobee-watch-4-pro/kalobee-navidad-regalo-42.jpg", alt: "Smartwatch Kalobee Watch 4 PRO Promoción Navideña $42" },
     title: "SMARTWATCH KALOBEE WATCH 4 PRO (SK38 · CÓD ZF-1319)\nSuper AMOLED Curva + 3 Correas + Batería Larga Duración • $42 IVA Inc.", 
@@ -593,6 +601,9 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   const qClean = q.toLowerCase().trim()
   if (!qClean) return null
 
+  if (/anker|solix|c300|a1722|generador\s*port[aá]til|estaci[oó]n\s*(de\s*)?energ|lifepo4/i.test(qClean)) {
+    return { name: "Generador Anker SOLIX C300 (A1722)", subtitle: "288Wh LiFePO4 • 300W AC (600W SurgePad) • UPS <10ms + Video", href: "/web/anker-solix-c300", icon: "⚡" }
+  }
   if (/kalobee|smartwatch|watch\s*4|sk38|zf-?1319|reloj/i.test(qClean)) {
     return { name: "Smartwatch Kalobee Watch 4 PRO ($42)", subtitle: "Super AMOLED Curva + 3 Correas + Alta Duración (Navidad)", href: "/web/kalobee-watch-4-pro", icon: "⌚" }
   }
@@ -1969,6 +1980,7 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-amber-300">
                       {[
+                        { name: "Generador Eléctrico Anker SOLIX C300 (A1722 + Video)", href: "/web/anker-solix-c300", badge: "ENERGÍA" },
                         { name: "Smartwatch Kalobee Watch 4 PRO ($42 + 3 Correas)", href: "/web/kalobee-watch-4-pro", badge: "NAVIDAD" },
                         { name: "Apple Store (Mac, iPhone, iPad, Watch)", href: "/web/apple", badge: "APPLE" },
                         { name: "Acabados Tipo Mármol & Paneles WPC", href: "/web/paneles-ranurados", badge: "$27.00" },
@@ -2783,10 +2795,11 @@ export default function PublicWebClient({
 
                     <div className="space-y-3.5">
                       {[
-                        { num: '01', title: 'Cámaras Solares en Conjuntos y Edificios (Del Técnico al Día a Día)', href: '/web/blogs/camaras-solares-conjuntos-edificios', tag: 'Seguridad Solar' },
-                        { num: '02', title: 'Reseña en Clips: Las 48 Leyes del Poder (Robert Greene) en 1–2h', href: '/web/blogs/resena-48-leyes-del-poder', tag: 'Reseña & Clips' },
-                        { num: '03', title: '12 Prompts de IA para Fotografía Hiperrealista & VFX', href: '/prompts', tag: 'IA & Creatividad' },
-                        { num: '04', title: 'Cómo un Bot de WhatsApp con Facturación SRI Triplica Ventas', href: '/web/software', tag: 'Software Empresarial' },
+                        { num: '01', title: 'Generador Silencioso LiFePO4 Anker SOLIX C300 en Ecuador', href: '/web/blogs/generador-portatil-anker-solix-c300', tag: 'Energía Portátil' },
+                        { num: '02', title: 'Cámaras Solares en Conjuntos y Edificios (Del Técnico al Día a Día)', href: '/web/blogs/camaras-solares-conjuntos-edificios', tag: 'Seguridad Solar' },
+                        { num: '03', title: 'Reseña en Clips: Las 48 Leyes del Poder (Robert Greene) en 1–2h', href: '/web/blogs/resena-48-leyes-del-poder', tag: 'Reseña & Clips' },
+                        { num: '04', title: '12 Prompts de IA para Fotografía Hiperrealista & VFX', href: '/prompts', tag: 'IA & Creatividad' },
+                        { num: '05', title: 'Cómo un Bot de WhatsApp con Facturación SRI Triplica Ventas', href: '/web/software', tag: 'Software Empresarial' },
                       ].map((item) => (
                         <Link
                           key={item.num}
@@ -2832,6 +2845,19 @@ export default function PublicWebClient({
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {[
+                  {
+                    id: ANKER_C300_BLOG_ARTICLE.id,
+                    category: ANKER_C300_BLOG_ARTICLE.category,
+                    tag: ANKER_C300_BLOG_ARTICLE.tag,
+                    readTime: ANKER_C300_BLOG_ARTICLE.readTime,
+                    date: ANKER_C300_BLOG_ARTICLE.date,
+                    author: ANKER_C300_BLOG_ARTICLE.author,
+                    image: ANKER_C300_BLOG_ARTICLE.image,
+                    title: ANKER_C300_BLOG_ARTICLE.title,
+                    desc: ANKER_C300_BLOG_ARTICLE.excerpt,
+                    href: `/web/blogs/${ANKER_C300_BLOG_ARTICLE.slug}`,
+                    ctaText: ANKER_C300_BLOG_ARTICLE.ctaText,
+                  },
                   ...SOLAR_BLOG_ARTICLES.map((art) => ({
                     id: art.id,
                     category: art.category,
@@ -3211,6 +3237,95 @@ export default function PublicWebClient({
                 </div>
               )}
 
+              {/* ── SECCIÓN 0B: ENERGÍA PORTÁTIL SILENCIOSA (ANKER SOLIX C300) // #NEWSLETTER ── */}
+              {(newsletterFilter === 'todos' || newsletterFilter === 'tecnologia') && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div className="flex items-center gap-2">
+                      <Zap className="text-cyan-600" size={20} />
+                      <h3 className="text-xl sm:text-2xl font-black font-heading uppercase text-slate-950">
+                        Sección Energía Portátil &amp; Generadores LiFePO4 // #NEWSLETTER
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/web/anker-solix-c300"
+                        className="px-3 py-1.5 rounded-full bg-slate-950 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-cyan-700 transition-colors"
+                      >
+                        Landing SOLIX C300 + Video
+                      </Link>
+                      <Link
+                        href="/web/blogs/generador-portatil-anker-solix-c300"
+                        className="px-3 py-1.5 rounded-full bg-cyan-600 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-cyan-700 transition-colors"
+                      >
+                        Artículo #BLOG →
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+                    <div className="bg-white rounded-3xl border-2 border-cyan-500/35 p-6 sm:p-7 shadow-md hover:border-cyan-500 hover:shadow-xl transition-all flex flex-col justify-between text-left">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">
+                            {ANKER_C300_NEWSLETTER_EDITION.tag}
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-slate-500">
+                            {ANKER_C300_NEWSLETTER_EDITION.issueNumber}
+                          </span>
+                        </div>
+                        <h4 className="text-lg font-black text-slate-900 font-heading mb-2 leading-snug">
+                          {ANKER_C300_NEWSLETTER_EDITION.title}
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                          {ANKER_C300_NEWSLETTER_EDITION.summary}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
+                        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
+                          <p className="line-clamp-3">{ANKER_C300_NEWSLETTER_EDITION.whatsappDispatchCopy}</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <Link
+                            href={`/web/newsletter/${ANKER_C300_NEWSLETTER_EDITION.slug}`}
+                            className="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-cyan-700 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors flex items-center justify-center"
+                          >
+                            Leer Boletín →
+                          </Link>
+                          <button
+                            onClick={() =>
+                              copyCtaText(
+                                ANKER_C300_NEWSLETTER_EDITION.id,
+                                ANKER_C300_NEWSLETTER_EDITION.whatsappDispatchCopy
+                              )
+                            }
+                            className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
+                              copiedCtaId === ANKER_C300_NEWSLETTER_EDITION.id
+                                ? 'bg-cyan-600 text-white border-cyan-600'
+                                : 'bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border-cyan-200'
+                            }`}
+                          >
+                            {copiedCtaId === ANKER_C300_NEWSLETTER_EDITION.id ? (
+                              <>
+                                <Check size={12} />
+                                <span>¡Copiado!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={12} />
+                                <span>Copiar CTA</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* ── SECCIÓN 1: EDUCACIÓN (CON RECURSOS TOP EDUCATIVOS) ── */}
               {(newsletterFilter === 'todos' || newsletterFilter === 'educacion') && (
                 <div>
@@ -3586,6 +3701,7 @@ export default function PublicWebClient({
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Generador Eléctrico Portátil Anker SOLIX C300 (A1722)', href: '/web/anker-solix-c300', desc: '288Wh LiFePO4 (3,000+ ciclos), 300W AC (600W SurgePad), 8 salidas, UPS <10ms, Solar 100W y video real', icon: '🔋' },
                 { name: 'Smartwatch Kalobee Watch 4 PRO ($42 · Navidad)', href: '/web/kalobee-watch-4-pro', desc: 'Super AMOLED Curva + 3 correas (Acero/Cuero/Silicona), batería alta duración, IA, Bluetooth y 2 videos reales', icon: '⌚' },
                 { name: 'Cámaras Solares Wi-Fi & 4G (Conjuntos)', href: '/web/camaras-solares', desc: 'Tapo Solar ($105), Tapo C610 2K 360° ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA)', icon: '☀️' },
                 { name: 'Cámaras Solares — Edición Navidad 🎄', href: '/web/camaras-solares-navidad', desc: 'Regala seguridad sin cables eléctricos esta Navidad. Visita gratis en Quito y envíos nacionales', icon: '🎄' },

@@ -195,7 +195,7 @@ export const PRESENTATIONS_LIST: PresentationConfig[] = [
     heroHeadline: "Que Tu Hogar o Negocio Nunca Se Detenga por un Corte Eléctrico",
     heroPitch:
       "Portafolio verificado de generadores eléctricos a gasolina y diésel, estaciones de energía portátiles LiFePO4, paneles e inversores solares, UPS de respaldo, cargadores EV y fuentes reguladas.",
-    heroImage: "/images/anker-solix/anker-solix-c300-hero-hogar.jpg",
+    heroImage: "/images/anker-solix-c300/08-banner-lifestyle.png",
     trustHighlights: [
       "Respaldo desde 288Wh portátiles hasta generadores diésel de alto kW",
       "Paneles solares monocristalinos LONGi, inversores Off-Grid y baterías LiFePO4",
@@ -232,6 +232,36 @@ export const PRESENTATIONS_LIST: PresentationConfig[] = [
       { id: "movilidad-ev", label: "Cargadores EV & Arrancadores", shortDesc: "Wallbox 7.4kW–22kW y saltadores de batería", icon: "PlugZap" },
       { id: "transformadores", label: "Transformadores & Fuentes DC", shortDesc: "Fuentes 12V/24V/9V/5V/16.5V para proyectos", icon: "Cable" },
     ],
+    featuredEcosystem: {
+      eyebrow: "ESPECIAL ANKER SOLIX C300 (A1722) // LANDING, #BLOG & #NEWSLETTER",
+      heading: "Generador Eléctrico Portátil Silencioso: 288Wh LiFePO4 & 8 Salidas",
+      cards: [
+        {
+          badge: "LANDING EXCLUSIVA + VIDEO",
+          title: "Anker SOLIX C300 — 300W AC (600W SurgePad) + Video Físico",
+          desc: "3× tomas AC onda pura, dual 140W USB-C, UPS <10ms, carga 0–80% en 50 min y 100W Solar XT60.",
+          href: "/web/anker-solix-c300",
+          ctaLabel: "Abrir Landing C300 →",
+          kind: "landing",
+        },
+        {
+          badge: "#BLOG // GUÍA DE INGENIERÍA",
+          title: "Por Qué LiFePO4 Reemplazó a Plantas Ruidosas & UPS Plomo",
+          desc: "Explicación clara de 3,000+ ciclos, onda pura, consumo de routers/laptops/CPAP y autonomía en Ecuador.",
+          href: "/web/blogs/generador-portatil-anker-solix-c300",
+          ctaLabel: "Leer Artículo #BLOG →",
+          kind: "blog",
+        },
+        {
+          badge: "#NEWSLETTER // EDICIÓN #45",
+          title: "Despacho Express: Generadores Portátiles en Hogares y Pymes",
+          desc: "Lectura rápida de 90 segundos con comparativa objetiva frente a gasolina y UPS tradicionales.",
+          href: "/web/newsletter/anker-solix-c300-autonomia",
+          ctaLabel: "Abrir #NEWSLETTER #45 →",
+          kind: "newsletter",
+        },
+      ],
+    },
   },
 
   {

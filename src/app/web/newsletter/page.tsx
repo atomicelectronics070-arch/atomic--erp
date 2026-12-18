@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Mail, Clock, ArrowRight, Gift, ShieldCheck } from "lucide-react";
+import { Mail, Clock, ArrowRight, Gift, ShieldCheck, ArrowLeft, Zap } from "lucide-react";
 import { SOLAR_NEWSLETTER_EDITIONS } from "@/lib/data/solarCamerasContent";
+import { ANKER_C300_NEWSLETTER_EDITION } from "@/lib/data/ankerSolixC300Content";
 import { NewsletterCard } from "@/components/blog/NewsletterCard";
 
 export const metadata: Metadata = {
-  title: "The ATOMIC Gazette — #NEWSLETTER Oficial | Seguridad Solar & Tecnología",
+  title: "The ATOMIC Gazette — #NEWSLETTER Oficial | Energía, Seguridad Solar & Tecnología",
   description:
-    "Boletines ejecutivos y guías express de ATOMIC Solutions Ecuador sobre videovigilancia solar, comparativas Wi-Fi vs 4G LTE y checklist para conjuntos y edificios.",
+    "Boletines ejecutivos y guías express de ATOMIC Solutions Ecuador sobre generadores eléctricos LiFePO4, respaldo de energía, videovigilancia solar y comparativas Wi-Fi vs 4G LTE.",
 };
 
 export default function NewsletterHubPage() {
+  const allEditions = [ANKER_C300_NEWSLETTER_EDITION, ...SOLAR_NEWSLETTER_EDITIONS];
+
   return (
     <div className="min-h-screen bg-[#050810] text-slate-100 pb-24">
       <header className="border-b border-slate-800 bg-[#050810]/90 backdrop-blur-xl px-4 sm:px-6 py-4 sticky top-0 z-50">
@@ -24,19 +27,32 @@ export default function NewsletterHubPage() {
               Volver a Tienda
             </Link>
             <Link
+              href="/presentaciones/energia"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Presentación Energía
+            </Link>
+            <Link
               href="/presentaciones/seguridad"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-bold text-rose-300 transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              Presentación Seguridad
+              Seguridad
             </Link>
           </div>
           <div className="flex items-center gap-2">
             <Link
+              href="/web/anker-solix-c300"
+              className="px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black transition-colors"
+            >
+              Anker SOLIX C300
+            </Link>
+            <Link
               href="/web/camaras-solares"
               className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-colors"
             >
-              Landing Cámaras Solares
+              Cámaras Solares
             </Link>
             <Link
               href="/web/camaras-solares-navidad"
@@ -63,8 +79,8 @@ export default function NewsletterHubPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {SOLAR_NEWSLETTER_EDITIONS.map((ed) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+          {allEditions.map((ed) => (
             <Link
               key={ed.slug}
               href={`/web/newsletter/${ed.slug}`}
