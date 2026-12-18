@@ -84,7 +84,8 @@ export async function GET(req: Request) {
         let p = allProducts.filter(x => {
             const name = x.name.toLowerCase()
             const category = (x.category?.name || '').toLowerCase()
-            
+
+            if (name.includes('kalobee') || name.includes('watch 4 pro')) return true
             if (BANNED_KEYWORDS.some(kw => name.includes(kw) || name === kw)) return false
             
             const isTablet = name.includes('tablet') || name.includes('ipad') || 

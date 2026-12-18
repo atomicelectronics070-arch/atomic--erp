@@ -23,6 +23,13 @@ import { SOLAR_BLOG_ARTICLES, SOLAR_NEWSLETTER_EDITIONS } from "@/lib/data/solar
 
 const OFERTAS_COVERFLOW_SLIDES = [
   { 
+    image: { src: "/images/kalobee-watch-4-pro/kalobee-navidad-regalo-42.jpg", alt: "Smartwatch Kalobee Watch 4 PRO Promoción Navideña $42" },
+    title: "SMARTWATCH KALOBEE WATCH 4 PRO (SK38 · CÓD ZF-1319)\nSuper AMOLED Curva + 3 Correas + Batería Larga Duración • $42 IVA Inc.", 
+    badge: "NAVIDAD • $42", 
+    src: "/images/kalobee-watch-4-pro/kalobee-navidad-regalo-42.jpg", 
+    link: "/web/kalobee-watch-4-pro" 
+  },
+  { 
     image: { src: "/images/promociones/repuestos-computadoras-portada.jpg", alt: "Línea de Repuestos para Computadoras y Laptops" },
     title: "LÍNEA DE REPUESTOS PARA COMPUTADORAS\nBaterías, Cargadores, RAM, CPUs, Cases & Fuentes", 
     badge: "REPUESTOS ORIGINALES", 
@@ -586,6 +593,9 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   const qClean = q.toLowerCase().trim()
   if (!qClean) return null
 
+  if (/kalobee|smartwatch|watch\s*4|sk38|zf-?1319|reloj/i.test(qClean)) {
+    return { name: "Smartwatch Kalobee Watch 4 PRO ($42)", subtitle: "Super AMOLED Curva + 3 Correas + Alta Duración (Navidad)", href: "/web/kalobee-watch-4-pro", icon: "⌚" }
+  }
   if (/m[aá]rmol|ranurado|remodelaci|pvc/i.test(qClean)) {
     return { name: "Acabados Tipo Mármol & WPC", subtitle: "Planchas PVC desde $27.00 • Paneles WPC $9.09", href: "/web/paneles-ranurados", icon: "🏛️" }
   }
@@ -1959,6 +1969,7 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-amber-300">
                       {[
+                        { name: "Smartwatch Kalobee Watch 4 PRO ($42 + 3 Correas)", href: "/web/kalobee-watch-4-pro", badge: "NAVIDAD" },
                         { name: "Apple Store (Mac, iPhone, iPad, Watch)", href: "/web/apple", badge: "APPLE" },
                         { name: "Acabados Tipo Mármol & Paneles WPC", href: "/web/paneles-ranurados", badge: "$27.00" },
                         { name: "Barreras Vehiculares Automáticas", href: "/web/barreras-vehiculares", badge: "2026" },
@@ -3575,6 +3586,7 @@ export default function PublicWebClient({
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Smartwatch Kalobee Watch 4 PRO ($42 · Navidad)', href: '/web/kalobee-watch-4-pro', desc: 'Super AMOLED Curva + 3 correas (Acero/Cuero/Silicona), batería alta duración, IA, Bluetooth y 2 videos reales', icon: '⌚' },
                 { name: 'Cámaras Solares Wi-Fi & 4G (Conjuntos)', href: '/web/camaras-solares', desc: 'Tapo Solar ($105), Tapo C610 2K 360° ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA)', icon: '☀️' },
                 { name: 'Cámaras Solares — Edición Navidad 🎄', href: '/web/camaras-solares-navidad', desc: 'Regala seguridad sin cables eléctricos esta Navidad. Visita gratis en Quito y envíos nacionales', icon: '🎄' },
                 { name: 'ZKTeco SenseFace 2A', href: '/senseface-2a', desc: 'Lectora Facial Biometría Visible Light 2A, Huella & RFID', icon: '🔐' },

@@ -208,6 +208,9 @@ const SYNONYMS: Record<string, string[]> = {
   tienda: ["DEV-ECOMMERCE", "tienda en linea"],
   bot: ["IA-BOT-WHATSAPP", "agente"],
   agente: ["IA-BOT", "IA-"],
+  smartwatch: ["kalobee", "zf-1319", "watch 4 pro", "reloj inteligente"],
+  kalobee: ["kalobee", "zf-1319", "watch 4 pro"],
+  reloj: ["kalobee", "zf-1319", "smartwatch"],
 };
 
 // IMPORTANT ORDER: hogar (WPC/Marmol 'Panel') and iluminacion ('Luminaria Solar') BEFORE energia ('panel'/'solar')

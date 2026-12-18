@@ -16,6 +16,19 @@ export interface PautaDefinition {
 
 export const PAUTA_CATALOG_REGISTRY: PautaDefinition[] = [
     {
+        id: 'kalobee-watch-4-pro',
+        keywords: ['kalobee', 'watch 4 pro', 'watch4pro', 'sk38', 'zf-1319', 'reloj inteligente', 'smartwatch', '3 correas', '42 dolares', 'amoled', '0969043453'],
+        category: 'Smartwatches & Vestibles',
+        productName: 'Smartwatch Kalobee Watch 4 PRO (SK38 · Cód. ZF-1319) + 3 Pares de Correas',
+        imagePath: '/images/kalobee-watch-4-pro/kalobee-navidad-regalo-42.jpg',
+        defaultPrice: '$42.00 IVA incluido (Promoción Navideña)',
+        bulletPoints: [
+            'Pantalla curva Super AMOLED Always-On + cuerpo metálico y batería de larga duración',
+            'Incluye 3 correas intercambiables (Acero, Cuero, Silicona) + cargador magnético inalámbrico + 2 años de garantía',
+            'Llamadas Bluetooth, asistente IA, recordatorios, alarmas, cámara remota, calculadora y NFC'
+        ]
+    },
+    {
         id: 'portero-multifuncion',
         keywords: ['portero multifuncion', 'portero eléctrico multifunción', 'portero zkteco', 'zkbio', 'zlink', 'portero inteligente', 'portero facial', '198,99', '198.99', 'atomic industries'],
         category: 'Control de Acceso & Citofonía',

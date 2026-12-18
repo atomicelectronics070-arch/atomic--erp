@@ -235,6 +235,11 @@ export default function DirectoryLinksPage() {
           url: '/web/camaras-solares-navidad',
           desc: 'Versión navideña enfocada en feriados, regalos útiles sin cables y protección de casas y condominios.',
         },
+        {
+          title: '⌚ Smartwatch Kalobee Watch 4 PRO (Navidad $42 + 3 Correas)',
+          url: '/web/kalobee-watch-4-pro',
+          desc: 'Super AMOLED Curva, batería larga duración, Bluetooth, Asistente IA, calculadora, cámara, 2 videos reales y visualizador 3 correas.',
+        },
       ],
     },
     {

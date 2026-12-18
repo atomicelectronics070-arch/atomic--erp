@@ -134,6 +134,11 @@ export default function MobileBlogPage() {
                     const n = x.name.toLowerCase()
                     return n.includes("iphone") || n.includes("ipad")
                 })
+            } else if (selectedCategoryFilter === "SMARTWATCH") {
+                p = p.filter(x => {
+                    const n = x.name.toLowerCase()
+                    return n.includes("kalobee") || n.includes("watch") || n.includes("smartwatch") || n.includes("reloj")
+                })
             } else {
                 const catQ = selectedCategoryFilter.toLowerCase()
                 p = p.filter(x => x.name.toLowerCase().includes(catQ) || x.category?.name?.toLowerCase().includes(catQ))
@@ -215,7 +220,7 @@ export default function MobileBlogPage() {
 
                     {/* CATEGORY SELECTOR BADGES */}
                     <div className="flex flex-wrap gap-2 pt-2">
-                        {["TODOS", "CELULARES", "SAMSUNG", "HONOR", "HUAWEI", "XIAOMI", "INFINIX", "IPHONE", "TABLETS", "KIDS"].map((cat) => (
+                        {["TODOS", "SMARTWATCH", "CELULARES", "SAMSUNG", "HONOR", "HUAWEI", "XIAOMI", "INFINIX", "IPHONE", "TABLETS", "KIDS"].map((cat) => (
                             <button
                                 key={cat}
                                 onClick={() => setSelectedCategoryFilter(cat)}
