@@ -186,6 +186,21 @@ export default function DirectoryLinksPage() {
           desc: 'Página de presentación de smartphones Honor Magic 7.',
         },
         {
+          title: '🚧 Barreras Vehiculares Automáticas & Talanqueras',
+          url: '/web/barreras-vehiculares',
+          desc: 'Catálogo de 15 barreras Ditec, ZKTeco, Hikvision y Highteck con bloque integrado de parqueaderos inteligentes.',
+        },
+        {
+          title: '🅿️ Asesoría para Integración de Parqueaderos Inteligentes (Tótems a Medida + App)',
+          url: '/web/asesoria-parqueaderos',
+          desc: 'Landing exclusiva: automatización vehicular, tótems a medida (QR, Facial, TAG UHF, Palma, Huella, RFID, LPR) e integración con barreras.',
+        },
+        {
+          title: '📦 Producto Independiente: Asesoría Integración Parqueaderos ($65 Diagnóstico)',
+          url: '/web/product/cmxspwh6k00013od1imexlrhb',
+          desc: 'Ficha independiente en tienda ATOMIC para agregar diagnóstico de obra y proforma SRI.',
+        },
+        {
           title: 'Barreras Antipánico Industrial',
           url: '/web/barreras-antipanico',
           desc: 'Landing page de barreras de seguridad y control de acceso.',

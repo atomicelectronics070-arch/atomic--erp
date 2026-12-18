@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react"
 import Link from "next/link"
 import { useCart } from "@/context/CartContext"
+import ParqueaderosLandingBlock from "@/components/landings/ParqueaderosLandingBlock"
 import {
   Shield,
   Zap,
@@ -749,6 +750,12 @@ export default function BarrerasVehicularesClient() {
           {/* Quick Links, Cart & WhatsApp CTA */}
           <div className="flex items-center gap-3">
             <Link
+              href="/web/asesoria-parqueaderos"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs text-cyan-300 hover:text-white font-mono px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/40 hover:border-cyan-400 transition-colors font-bold"
+            >
+              <span>🅿️ Asesoría Parqueaderos</span>
+            </Link>
+            <Link
               href="/web/cerraduras-smart"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white font-mono px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors"
             >
@@ -850,6 +857,12 @@ export default function BarrerasVehicularesClient() {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
+                href="#asesoria-parqueaderos"
+                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 font-bold text-sm uppercase tracking-wider font-heading transition-all flex items-center justify-center gap-2"
+              >
+                <span>🅿️ Asesoría Parqueaderos &amp; Tótems</span>
+              </a>
+              <a
                 href="https://wa.me/593963226319?text=Hola%20ATOMIC,%20deseo%20una%20cotizacion%20tecnica%20de%20barreras%20vehiculares%20para%20mi%20proyecto."
                 target="_blank"
                 rel="noopener noreferrer"
@@ -862,6 +875,13 @@ export default function BarrerasVehicularesClient() {
           </div>
         </div>
       </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          LANDING BLOCK INTEGRADO: ASESORÍA PARA INTEGRACIÓN DE PARQUEADEROS
+      ══════════════════════════════════════════════════════════════════════ */}
+      <div className="bg-[#070b14] border-b border-white/10">
+        <ParqueaderosLandingBlock hideBarrerasLink={true} />
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
           EDUCATIONAL SECTION: ¿POR QUÉ SON INDISPENSABLES?

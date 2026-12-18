@@ -234,8 +234,10 @@ export const PRESENTATIONS_LIST: PresentationConfig[] = [
     ],
     featuredEcosystem: {
       eyebrow: "ESPECIAL ANKER SOLIX C300 (A1722) // LANDING, #BLOG & #NEWSLETTER",
-      heading: "Generador Eléctrico Portátil Silencioso: 288Wh LiFePO4 & 8 Salidas",
-      cards: [
+      title: "Generador Eléctrico Portátil Silencioso: 288Wh LiFePO4 & 8 Salidas",
+      subtitle:
+        "Funda técnica completa del respaldo portátil LiFePO4 con video real, guía de consumo e informe ejecutivo para hogares y empresas.",
+      items: [
         {
           badge: "LANDING EXCLUSIVA + VIDEO",
           title: "Anker SOLIX C300 — 300W AC (600W SurgePad) + Video Físico",

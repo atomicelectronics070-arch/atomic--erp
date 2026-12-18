@@ -93,6 +93,13 @@ const OFERTAS_COVERFLOW_SLIDES = [
     src: "/images/barreras/barreras-portada-promociones.jpg", 
     link: "/web/barreras-vehiculares" 
   },
+  { 
+    image: { src: "/images/parqueaderos/01-automatizacion-parqueaderos.jpg", alt: "Asesoría para Integración de Parqueaderos Inteligentes y Tótems a Medida" },
+    title: "ASESORÍA PARA INTEGRACIÓN DE PARQUEADEROS INTELIGENTES\nTótems a Medida • QR / Facial / TAG UHF / Palma / Huella / LPR & App", 
+    badge: "PARQUEADEROS", 
+    src: "/images/parqueaderos/01-automatizacion-parqueaderos.jpg", 
+    link: "/web/asesoria-parqueaderos" 
+  },
 ]
 
 const PROMO_COVERFLOW_SLIDES = [
@@ -631,8 +638,11 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   if (/c[aá]mara|cctv|vigilancia|ezviz|imou/i.test(qClean)) {
     return { name: "Cámaras de Seguridad 4K", subtitle: "Ezviz, Imou, Hikvision con 2 años de garantía", href: "/web/camaras-hogar", icon: "📷" }
   }
+  if (/parqueadero|estacionamiento|t[oó]tem|tag\s*uhf|lpr|anpr/i.test(qClean)) {
+    return { name: "Asesoría para Integración de Parqueaderos", subtitle: "Tótems a Medida • QR / Facial / Tag / LPR + Barreras Vehiculares", href: "/web/asesoria-parqueaderos", icon: "🅿️" }
+  }
   if (/barrera|vehicular/i.test(qClean)) {
-    return { name: "Barreras Vehiculares Automáticas", subtitle: "Ditec y sistemas de control de acceso vehicular", href: "/web/barreras-vehiculares", icon: "🚧" }
+    return { name: "Barreras Vehiculares Automáticas", subtitle: "Ditec, ZKTeco, Hikvision y Asesoría Parqueaderos", href: "/web/barreras-vehiculares", icon: "🚧" }
   }
   if (/torniquete|peatonal/i.test(qClean)) {
     return { name: "Torniquetes & Control Peatonal", subtitle: "Sistemas bidireccionales de acceso con torniquete", href: "/web/torniquetes", icon: "🚶" }
@@ -1985,6 +1995,7 @@ export default function PublicWebClient({
                         { name: "Apple Store (Mac, iPhone, iPad, Watch)", href: "/web/apple", badge: "APPLE" },
                         { name: "Acabados Tipo Mármol & Paneles WPC", href: "/web/paneles-ranurados", badge: "$27.00" },
                         { name: "Barreras Vehiculares Automáticas", href: "/web/barreras-vehiculares", badge: "2026" },
+                        { name: "Asesoría Integración Parqueaderos + Tótems", href: "/web/asesoria-parqueaderos", badge: "NUEVO" },
                         { name: "Cámaras Solares Wi-Fi & 4G (Conjuntos)", href: "/web/camaras-solares", badge: "SOLAR" },
                         { name: "Cámaras Solares — Edición Navidad", href: "/web/camaras-solares-navidad", badge: "NAVIDAD" },
                         { name: "Cámaras Hogar 4K (2 Años Garantía)", href: "/web/camaras-hogar", badge: "2 AÑOS" },
@@ -3705,6 +3716,7 @@ export default function PublicWebClient({
                 { name: 'Smartwatch Kalobee Watch 4 PRO ($42 · Navidad)', href: '/web/kalobee-watch-4-pro', desc: 'Super AMOLED Curva + 3 correas (Acero/Cuero/Silicona), batería alta duración, IA, Bluetooth y 2 videos reales', icon: '⌚' },
                 { name: 'Cámaras Solares Wi-Fi & 4G (Conjuntos)', href: '/web/camaras-solares', desc: 'Tapo Solar ($105), Tapo C610 2K 360° ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA)', icon: '☀️' },
                 { name: 'Cámaras Solares — Edición Navidad 🎄', href: '/web/camaras-solares-navidad', desc: 'Regala seguridad sin cables eléctricos esta Navidad. Visita gratis en Quito y envíos nacionales', icon: '🎄' },
+                { name: 'Asesoría Integración de Parqueaderos + Tótems', href: '/web/asesoria-parqueaderos', desc: 'Automatización vehicular, tótems a medida (QR/Facial/TAG/Huella/Palma/App), LPR y barreras Brushless', icon: '🅿️' },
                 { name: 'ZKTeco SenseFace 2A', href: '/senseface-2a', desc: 'Lectora Facial Biometría Visible Light 2A, Huella & RFID', icon: '🔐' },
                 { name: 'EZVIZ H6c 2K / 4MP', href: '/h6c', desc: 'Cámara Panorámica 360° Wi-Fi con Detección IA', icon: '📹' },
                 { name: 'Cámara Doble Lente PIP', href: '/aurora-pro', desc: 'Vigila tu hogar seguramente: Doble lente 360°, Full Color y resistencia al agua', icon: '📹' },
@@ -5929,18 +5941,18 @@ export default function PublicWebClient({
                   Integración de barreras automáticas brushless para alto tráfico, lectores vehiculares RFID de largo alcance y barras antipánico de seguridad.
                 </p>
               </div>
-              <div className="pt-2 flex items-center gap-2">
+              <div className="pt-2 flex flex-wrap items-center gap-2">
                 <Link
                   href="/web/barreras-vehiculares"
-                  className="flex-1 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
+                  className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs border border-slate-200 text-center flex items-center justify-center gap-1.5 transition-all"
                 >
-                  <span>Ficha Técnica</span>
+                  <span>Barreras</span>
                 </Link>
                 <Link
-                  href="/web/barreras-vehiculares"
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-all"
+                  href="/web/asesoria-parqueaderos"
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white font-bold text-xs transition-all"
                 >
-                  Barreras
+                  Parqueaderos 🅿️
                 </Link>
               </div>
             </div>
