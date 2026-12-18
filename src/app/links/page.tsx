@@ -225,6 +225,56 @@ export default function DirectoryLinksPage() {
           url: '/web/intercomunicacion',
           desc: 'Página de soluciones de intercomunicación y voz.',
         },
+        {
+          title: '☀️ Cámaras Solares Wi-Fi & 4G (Landing Estándar)',
+          url: '/web/camaras-solares',
+          desc: 'Landing optimizada para vender Tapo Solar ($105), Tapo C610 ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA) para conjuntos y edificios.',
+        },
+        {
+          title: '🎄 Cámaras Solares — Edición Navidad ("Regala Seguridad")',
+          url: '/web/camaras-solares-navidad',
+          desc: 'Versión navideña enfocada en feriados, regalos útiles sin cables y protección de casas y condominios.',
+        },
+      ],
+    },
+    {
+      category: '📰 #BLOG & #NEWSLETTER — SEGURIDAD SOLAR EN CONJUNTOS',
+      items: [
+        {
+          title: '#BLOG Principal: Cámaras Solares en Conjuntos y Edificios (Técnico → Coloquial)',
+          url: '/web/blogs/camaras-solares-conjuntos-edificios',
+          desc: 'Guía completa explicando IP65, 2K 3MP, 4x18650 vs 6700 mAh y 4G + GPS en lenguaje sencillo.',
+        },
+        {
+          title: '#BLOG #2: El Mito del "Sin Luz ni Wi-Fi": Panel Solar, Baterías y 4G LTE',
+          url: '/web/blogs/wifi-vs-4g-gps-bateria-solar',
+          desc: 'Cómo operan en días nublados, disuasión nocturna y cuándo elegir EZVIZ EB8 4G.',
+        },
+        {
+          title: '#BLOG #3: Arquitectura Vecinal Sin Romper Paredes en Condominios (48h)',
+          url: '/web/blogs/arquitectura-seguridad-vecinal-sin-obras',
+          desc: 'Plano por capas para cubrir portones, parqueaderos, terrazas y cuartos de bombas.',
+        },
+        {
+          title: '#NEWSLETTER Hub Oficial & Suscripción VIP',
+          url: '/web/newsletter',
+          desc: 'Todas las ediciones ejecutivas de The ATOMIC Gazette y registro directo.',
+        },
+        {
+          title: '#NEWSLETTER Ed. #42: 4 Cámaras Solares Autónomas (Comparativa Express)',
+          url: '/web/newsletter/camaras-solares-autonomas',
+          desc: 'Resumen de 90 segundos de los 4 modelos desde $105 hasta $255 + IVA.',
+        },
+        {
+          title: '#NEWSLETTER Ed. #43: Administradores — ¿Wi-Fi Solar o 4G + GPS?',
+          url: '/web/newsletter/wifi-vs-4g-administradores',
+          desc: 'Matriz rápida de decisión para comités y directivas de condominios.',
+        },
+        {
+          title: '#NEWSLETTER Ed. #44: Checklist Navidad & Feriados en Conjuntos',
+          url: '/web/newsletter/checklist-navidad-feriados-conjuntos',
+          desc: 'Cómo proteger paquetes, entradas y viviendas en viajes de diciembre en 48h.',
+        },
       ],
     },
     {

@@ -67,6 +67,45 @@ export async function GET(req: Request) {
                 videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
                 createdAt: new Date().toISOString(),
                 author: { name: 'Soporte Técnico' }
+            },
+            {
+                id: 'blog-camaras-solares-conjuntos',
+                slug: 'camaras-solares-conjuntos-edificios',
+                category: 'Seguridad Solar',
+                title: '☀️ Cámaras Solares en Conjuntos y Edificios de Ecuador: Del Lenguaje Técnico al Día a Día',
+                excerpt: 'Cómo elegir entre Tapo Solar ($105), Tapo C610 2K ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G ($255 + IVA) explicando IP65, baterías 18650/6700 mAh y 4G + GPS.',
+                content: 'Guía práctica en español claro sobre cámaras solares autónomas para conjuntos habitacionales, edificios y hogares.',
+                imageUrl: '/images/camaras-solares/hero-conjuntos-solar.jpg',
+                published: true,
+                contentType: 'article',
+                createdAt: new Date().toISOString(),
+                author: { name: 'Equipo Ingeniería ATOMIC' }
+            },
+            {
+                id: 'blog-wifi-vs-4g-gps-solar',
+                slug: 'wifi-vs-4g-gps-bateria-solar',
+                category: 'Seguridad Solar',
+                title: '🔋 El Mito del "Me Quedé Sin Luz ni Wi-Fi": Panel Solar, Baterías 18650/6700 mAh y Red 4G + GPS',
+                excerpt: 'Cómo aguantan días nublados en la Sierra, ahorro energético nocturno y cuándo vale pasar a conectividad 4G LTE.',
+                content: 'Análisis claro del sistema de energía solar, baterías recargables y transmisión 4G LTE sin router.',
+                imageUrl: '/images/camaras-solares/blog-solar-bateria-4g.jpg',
+                published: true,
+                contentType: 'article',
+                createdAt: new Date().toISOString(),
+                author: { name: 'Laboratorio Seguridad ATOMIC' }
+            },
+            {
+                id: 'blog-arquitectura-seguridad-vecinal',
+                slug: 'arquitectura-seguridad-vecinal-sin-obras',
+                category: 'Seguridad Solar',
+                title: '🏢 Arquitectura Vecinal sin Romper Paredes: Anillo de Seguridad en Condominios en 48 Horas',
+                excerpt: 'Cómo combinar cámaras fijas ($105), 360° ($110-$135) y 4G LTE ($255+IVA) en portones, parqueaderos y terrazas sin obra civil.',
+                content: 'Plano por capas para directivas, administradores y vecinos en Quito y Ecuador.',
+                imageUrl: '/images/camaras-solares/blog-arquitectura-conjuntos.jpg',
+                published: true,
+                contentType: 'article',
+                createdAt: new Date().toISOString(),
+                author: { name: 'Consultoría B2B ATOMIC' }
             }
         ]
 

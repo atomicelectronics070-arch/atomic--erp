@@ -19,6 +19,7 @@ import dynamic from "next/dynamic"
 import { calculateDiscountedPrice } from "@/lib/utils/pricing"
 import FuturisticParallaxSection from "@/components/web/FuturisticParallaxSection"
 import SectorParallaxShowcase from "@/components/web/SectorParallaxShowcase"
+import { SOLAR_BLOG_ARTICLES, SOLAR_NEWSLETTER_EDITIONS } from "@/lib/data/solarCamerasContent"
 
 const OFERTAS_COVERFLOW_SLIDES = [
   { 
@@ -1279,7 +1280,7 @@ export default function PublicWebClient({
   }
   const [ofertasFilter, setOfertasFilter] = useState<'todos' | 'blackfriday' | 'remate'>('todos')
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null)
-  const [newsletterFilter, setNewsletterFilter] = useState<'todos' | 'educacion' | 'tecnologia'>('todos')
+  const [newsletterFilter, setNewsletterFilter] = useState<'todos' | 'seguridad' | 'educacion' | 'tecnologia'>('todos')
   const [blogFilter, setBlogFilter] = useState<string>('todos')
   const [copiedCtaId, setCopiedCtaId] = useState<string | null>(null)
 
@@ -1961,6 +1962,8 @@ export default function PublicWebClient({
                         { name: "Apple Store (Mac, iPhone, iPad, Watch)", href: "/web/apple", badge: "APPLE" },
                         { name: "Acabados Tipo Mármol & Paneles WPC", href: "/web/paneles-ranurados", badge: "$27.00" },
                         { name: "Barreras Vehiculares Automáticas", href: "/web/barreras-vehiculares", badge: "2026" },
+                        { name: "Cámaras Solares Wi-Fi & 4G (Conjuntos)", href: "/web/camaras-solares", badge: "SOLAR" },
+                        { name: "Cámaras Solares — Edición Navidad", href: "/web/camaras-solares-navidad", badge: "NAVIDAD" },
                         { name: "Cámaras Hogar 4K (2 Años Garantía)", href: "/web/camaras-hogar", badge: "2 AÑOS" },
                         { name: "Cerraduras Smart + Instalación", href: "/web/cerraduras-smart", badge: "KITS" },
                         { name: "Transformadores & Fuentes 12V–24V", href: "/web/transformadores", badge: "10 VAR." },
@@ -2769,10 +2772,10 @@ export default function PublicWebClient({
 
                     <div className="space-y-3.5">
                       {[
-                        { num: '01', title: 'Reseña en Clips: Las 48 Leyes del Poder (Robert Greene) en 1–2h', href: '/web/blogs/resena-48-leyes-del-poder', tag: 'Reseña & Clips' },
-                        { num: '02', title: '12 Prompts de IA para Fotografía Hiperrealista & VFX', href: '/prompts', tag: 'IA & Creatividad' },
-                        { num: '03', title: 'Cómo un Bot de WhatsApp con Facturación SRI Triplica Ventas', href: '/web/software', tag: 'Software Empresarial' },
-                        { num: '04', title: 'Cursos Gratuitos con MIT, Harvard & Stanford', href: '/recursos', tag: 'Educación Élite' },
+                        { num: '01', title: 'Cámaras Solares en Conjuntos y Edificios (Del Técnico al Día a Día)', href: '/web/blogs/camaras-solares-conjuntos-edificios', tag: 'Seguridad Solar' },
+                        { num: '02', title: 'Reseña en Clips: Las 48 Leyes del Poder (Robert Greene) en 1–2h', href: '/web/blogs/resena-48-leyes-del-poder', tag: 'Reseña & Clips' },
+                        { num: '03', title: '12 Prompts de IA para Fotografía Hiperrealista & VFX', href: '/prompts', tag: 'IA & Creatividad' },
+                        { num: '04', title: 'Cómo un Bot de WhatsApp con Facturación SRI Triplica Ventas', href: '/web/software', tag: 'Software Empresarial' },
                       ].map((item) => (
                         <Link
                           key={item.num}
@@ -2818,6 +2821,19 @@ export default function PublicWebClient({
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {[
+                  ...SOLAR_BLOG_ARTICLES.map((art) => ({
+                    id: art.id,
+                    category: art.category,
+                    tag: art.tag,
+                    readTime: art.readTime,
+                    date: art.date,
+                    author: art.author,
+                    image: art.image,
+                    title: art.title,
+                    desc: art.excerpt,
+                    href: `/web/blogs/${art.slug}`,
+                    ctaText: art.ctaText,
+                  })),
                   {
                     id: 'blog-resena-48-leyes',
                     category: 'recursos',
@@ -3067,29 +3083,122 @@ export default function PublicWebClient({
               </div>
 
               {/* Subtabs Filter #NEWSLETTER */}
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shrink-0 self-start md:self-auto shadow-inner">
-                {[
-                  { id: 'todos', label: '🔥 Todo el #NEWSLETTER' },
-                  { id: 'educacion', label: '🎓 Educación' },
-                  { id: 'tecnologia', label: '⚡ Actualidad Tecnológica & Software' },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setNewsletterFilter(f.id as any)}
-                    className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer whitespace-nowrap ${
-                      newsletterFilter === f.id
-                        ? 'bg-slate-950 text-white shadow-md scale-102'
-                        : 'text-slate-600 hover:text-slate-950 hover:bg-white'
-                    }`}
-                  >
-                    <span>{f.label}</span>
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-auto">
+                <div className="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner overflow-x-auto max-w-full">
+                  {[
+                    { id: 'todos', label: '🔥 Todo el #NEWSLETTER' },
+                    { id: 'seguridad', label: '☀️ Seguridad Solar' },
+                    { id: 'educacion', label: '🎓 Educación' },
+                    { id: 'tecnologia', label: '⚡ Actualidad Tecnológica & Software' },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      onClick={() => setNewsletterFilter(f.id as any)}
+                      className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer whitespace-nowrap ${
+                        newsletterFilter === f.id
+                          ? 'bg-slate-950 text-white shadow-md scale-102'
+                          : 'text-slate-600 hover:text-slate-950 hover:bg-white'
+                      }`}
+                    >
+                      <span>{f.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <Link
+                  href="/web/newsletter"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider transition-colors whitespace-nowrap"
+                >
+                  Hub Boletines →
+                </Link>
               </div>
             </div>
 
             {/* Newsletter Gazette Stream */}
             <div className="space-y-10">
+
+              {/* ── SECCIÓN 0: SEGURIDAD SOLAR AUTÓNOMA EN CONJUNTOS & EDIFICIOS ── */}
+              {(newsletterFilter === 'todos' || newsletterFilter === 'seguridad') && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="text-emerald-600" size={20} />
+                      <h3 className="text-xl sm:text-2xl font-black font-heading uppercase text-slate-950">
+                        Sección Seguridad Solar (Wi-Fi &amp; 4G LTE) // #NEWSLETTER
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href="/web/camaras-solares"
+                        className="px-3 py-1.5 rounded-full bg-slate-950 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-700 transition-colors"
+                      >
+                        Landing Venta
+                      </Link>
+                      <Link
+                        href="/web/camaras-solares-navidad"
+                        className="px-3 py-1.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-red-700 transition-colors"
+                      >
+                        Edición Navidad 🎄
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {SOLAR_NEWSLETTER_EDITIONS.map((ed) => (
+                      <div key={ed.id} className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm hover:border-emerald-500/50 hover:shadow-xl transition-all flex flex-col justify-between text-left">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                              {ed.tag}
+                            </span>
+                            <span className="text-[11px] font-mono font-bold text-slate-500">{ed.issueNumber}</span>
+                          </div>
+                          <h4 className="text-lg font-black text-slate-900 font-heading mb-2 leading-snug">
+                            {ed.title}
+                          </h4>
+                          <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                            {ed.summary}
+                          </p>
+                        </div>
+
+                        <div className="pt-4 border-t border-slate-100 mt-auto space-y-3">
+                          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 font-mono leading-relaxed">
+                            <p className="line-clamp-3">{ed.whatsappDispatchCopy}</p>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <Link
+                              href={`/web/newsletter/${ed.slug}`}
+                              className="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-[10px] uppercase tracking-wider text-center transition-colors flex items-center justify-center"
+                            >
+                              Leer Boletín →
+                            </Link>
+                            <button
+                              onClick={() => copyCtaText(ed.id, ed.whatsappDispatchCopy)}
+                              className={`py-2.5 px-3 rounded-xl font-bold text-[10px] uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1 border cursor-pointer ${
+                                copiedCtaId === ed.id
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                              }`}
+                            >
+                              {copiedCtaId === ed.id ? (
+                                <>
+                                  <Check size={12} />
+                                  <span>¡Copiado!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={12} />
+                                  <span>Copiar CTA</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* ── SECCIÓN 1: EDUCACIÓN (CON RECURSOS TOP EDUCATIVOS) ── */}
               {(newsletterFilter === 'todos' || newsletterFilter === 'educacion') && (
@@ -3464,8 +3573,10 @@ export default function PublicWebClient({
               </button>
               <h2 className="text-3xl font-black uppercase tracking-tight text-slate-950 font-heading">Landings de Productos Especializados 🚀</h2>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Cámaras Solares Wi-Fi & 4G (Conjuntos)', href: '/web/camaras-solares', desc: 'Tapo Solar ($105), Tapo C610 2K 360° ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA)', icon: '☀️' },
+                { name: 'Cámaras Solares — Edición Navidad 🎄', href: '/web/camaras-solares-navidad', desc: 'Regala seguridad sin cables eléctricos esta Navidad. Visita gratis en Quito y envíos nacionales', icon: '🎄' },
                 { name: 'ZKTeco SenseFace 2A', href: '/senseface-2a', desc: 'Lectora Facial Biometría Visible Light 2A, Huella & RFID', icon: '🔐' },
                 { name: 'EZVIZ H6c 2K / 4MP', href: '/h6c', desc: 'Cámara Panorámica 360° Wi-Fi con Detección IA', icon: '📹' },
                 { name: 'Cámara Doble Lente PIP', href: '/aurora-pro', desc: 'Vigila tu hogar seguramente: Doble lente 360°, Full Color y resistencia al agua', icon: '📹' },

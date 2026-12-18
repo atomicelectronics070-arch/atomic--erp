@@ -78,6 +78,20 @@ export interface PresentationConfig {
     partnerNoteBody: string;
     modularCatalog: string[];
   };
+  /** Optional curated landing/blog/newsletter highlights tied to this category */
+  featuredEcosystem?: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: {
+      badge: string;
+      title: string;
+      desc: string;
+      href: string;
+      ctaLabel: string;
+      kind: "landing" | "christmas" | "blog" | "newsletter";
+    }[];
+  };
 }
 
 export const PRESENTATIONS_LIST: PresentationConfig[] = [
@@ -129,6 +143,46 @@ export const PRESENTATIONS_LIST: PresentationConfig[] = [
       { id: "motores-barreras", label: "Motores & Barreras Vehiculares", shortDesc: "Automatización de garajes, pistones y talanqueras", icon: "Car" },
       { id: "alarmas", label: "Alarmas, Cercos & Fuentes", shortDesc: "Paneles, sensores, sirenas y transformadores 12V", icon: "ShieldAlert" },
     ],
+    featuredEcosystem: {
+      eyebrow: "LANDINGS, GUÍAS TÉCNICAS & BOLETÍN INDEXADO",
+      title: "Cámaras Solares Autónomas Wi-Fi & 4G para Conjuntos, Edificios y Hogares",
+      subtitle:
+        "Explora nuestras páginas especializadas de venta (Versión Estándar y Edición Navidad), artículos educativos en español cotidiano en el Blog y despachos ejecutivos del Newsletter.",
+      items: [
+        {
+          badge: "LANDING OFICIAL DE COMPRA",
+          title: "Cámaras Solares Wi-Fi & 4G (De $105 a $255 + IVA)",
+          desc: "Tapo Solar Fija ($105), Tapo C610 2K 360° ($110 · Cód. 10141), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA). Incluye guía para conjuntos y edificios.",
+          href: "/web/camaras-solares",
+          ctaLabel: "Abrir Landing Estándar →",
+          kind: "landing",
+        },
+        {
+          badge: "EDICIÓN NAVIDAD 🎄",
+          title: "¡Regala Seguridad Esta Navidad! — Cámaras Solares",
+          desc: "Ofertas navideñas listas para regalar o blindar casas y conjuntos antes de feriados con visita técnica gratis dentro de Quito.",
+          href: "/web/camaras-solares-navidad",
+          ctaLabel: "Abrir Versión Navidad →",
+          kind: "christmas",
+        },
+        {
+          badge: "#BLOG // GUÍA CONJUNTOS & EDIFICIOS",
+          title: "Del Lenguaje Técnico al Día a Día + Arquitectura Sin Obras",
+          desc: "Qué significan IP65, 2K 3MP, baterías 18650 vs 6700 mAh y 4G LTE + GPS explicados en español claro con casos en conjuntos.",
+          href: "/web/blogs/camaras-solares-conjuntos-edificios",
+          ctaLabel: "Leer Blog Principal →",
+          kind: "blog",
+        },
+        {
+          badge: "#NEWSLETTER // EDICIÓN ESPECIAL",
+          title: "Boletín Express: 4 Cámaras Solares & Decisión Wi-Fi vs 4G",
+          desc: "Lectura rápida de 90 segundos para presidentes de condominio, administradores e instaladores en Ecuador.",
+          href: "/web/newsletter/camaras-solares-autonomas",
+          ctaLabel: "Ver Newsletter →",
+          kind: "newsletter",
+        },
+      ],
+    },
   },
 
   {

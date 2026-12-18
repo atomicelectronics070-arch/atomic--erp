@@ -732,6 +732,60 @@ export default function PresentationDetailClient({
             </div>
           </div>
         )}
+
+        {/* ═══ FEATURED ECOSYSTEM: INDEXED LANDINGS, CHRISTMAS EDITION, BLOG & NEWSLETTER ═══ */}
+        {cfg.featuredEcosystem && (
+          <div className="rounded-3xl bg-gradient-to-br from-rose-950/35 via-[#0c111d] to-emerald-950/30 border border-rose-500/30 p-6 sm:p-8 lg:p-10 shadow-2xl space-y-6">
+            <div className="space-y-2 max-w-3xl">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-400">
+                <Sparkles className="w-4 h-4" />
+                {cfg.featuredEcosystem.eyebrow}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+                {cfg.featuredEcosystem.title}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                {cfg.featuredEcosystem.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {cfg.featuredEcosystem.items.map((item) => {
+                const badgeStyle =
+                  item.kind === "christmas"
+                    ? "bg-red-500/20 border-amber-400/50 text-amber-200"
+                    : item.kind === "landing"
+                    ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-300"
+                    : item.kind === "blog"
+                    ? "bg-blue-500/20 border-blue-400/40 text-blue-300"
+                    : "bg-cyan-500/20 border-cyan-400/40 text-cyan-300";
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="group rounded-2xl bg-slate-950/85 border border-slate-800 hover:border-rose-400/60 p-5 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 shadow-lg"
+                  >
+                    <div className="space-y-2.5">
+                      <span
+                        className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${badgeStyle}`}
+                      >
+                        {item.badge}
+                      </span>
+                      <h3 className="text-base font-bold text-white leading-snug group-hover:text-rose-200 transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-rose-300 group-hover:text-white transition-colors pt-2 border-t border-slate-800/80">
+                      {item.ctaLabel}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ═══ ACTO 2: TARJETAS HORIZONTALES DE SUBCATEGORÍAS (ENTRE INTROS Y CATÁLOGO FINAL) ═══ */}

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { NewsletterCard } from "@/components/blog/NewsletterCard"
+import { SOLAR_BLOG_ARTICLES } from "@/lib/data/solarCamerasContent"
 import { prisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"
@@ -45,6 +46,19 @@ export default async function BlogsGallery() {
 
           {/* Floating Gallery */}
           <div className="flex items-center gap-4 overflow-x-auto pb-4 mb-12 scrollbar-hide">
+            <Link href="/web/blogs/camaras-solares-conjuntos-edificios" className="px-6 py-2 rounded-full border border-emerald-500/60 bg-emerald-500/15 text-emerald-300 hover:text-white hover:bg-emerald-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Cámaras Solares Conjuntos</span>
+            </Link>
+            <Link href="/web/camaras-solares" className="px-6 py-2 rounded-full border border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:text-white text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all">
+              Landing Solares
+            </Link>
+            <Link href="/web/camaras-solares-navidad" className="px-6 py-2 rounded-full border border-red-500/60 bg-red-500/15 text-amber-200 hover:text-white text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all">
+              Edición Navidad 🎄
+            </Link>
+            <Link href="/web/newsletter" className="px-6 py-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:text-white text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all">
+              #Newsletter
+            </Link>
             <Link href="/web/blogs/resena-48-leyes-del-poder" className="px-6 py-2 rounded-full border border-amber-500/60 bg-amber-500/15 text-amber-300 hover:text-white hover:bg-amber-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               <span>Reseña 48 Leyes (Clips 1–2h)</span>
@@ -68,6 +82,51 @@ export default async function BlogsGallery() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 mb-32">
+              {/* Featured Solar Cameras Articles (Principal + 2 Complementarias) */}
+              {SOLAR_BLOG_ARTICLES.map((art) => (
+                  <Link
+                      key={art.id}
+                      href={`/web/blogs/${art.slug}`}
+                      className="group relative flex flex-col h-[520px] overflow-hidden bg-slate-900/60 backdrop-blur-xl border-2 border-emerald-500/40 hover:border-emerald-400 transition-all duration-500 hover:shadow-[0_0_50px_rgba(16,185,129,0.22)] rounded-2xl"
+                  >
+                      <div className="relative w-full h-[55%] overflow-hidden bg-neutral-900 border-b border-white/10 shrink-0">
+                          <img
+                              src={art.image}
+                              alt={art.title}
+                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#030712] to-transparent pointer-events-none" />
+                          <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/80 backdrop-blur-md border border-emerald-500/50 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-emerald-300 shadow-lg">
+                              <Sparkles size={12} className="text-emerald-400" />
+                              <span>{art.badge}</span>
+                          </div>
+                      </div>
+
+                      <div className="relative p-7 flex-1 flex flex-col bg-[#030712] group-hover:bg-[#030712]/90 transition-colors">
+                          <div className="flex items-center space-x-3 mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-400">
+                              <div className="flex items-center space-x-1 border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 rounded">
+                                  <Clock size={10} />
+                                  <span>{art.readTime}</span>
+                              </div>
+                              <div className="flex items-center space-x-1 text-white/40 truncate">
+                                  <User size={10} />
+                                  <span>{art.author}</span>
+                              </div>
+                          </div>
+                          <h2 className="text-xl md:text-2xl font-black text-white leading-tight mb-2 group-hover:text-emerald-200 transition-all line-clamp-2">
+                              {art.title}
+                          </h2>
+                          <p className="text-xs text-white/60 line-clamp-2 mb-4 font-normal">
+                              {art.excerpt}
+                          </p>
+                          <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-emerald-400 group-hover:text-emerald-300 transition-colors">
+                              <span>Leer Guía Completa</span>
+                              <ChevronRight size={14} />
+                          </div>
+                      </div>
+                  </Link>
+              ))}
+
               {/* Featured 48 Laws Review in Clips */}
               <Link
                   href="/web/blogs/resena-48-leyes-del-poder"
@@ -230,6 +289,28 @@ export default async function BlogsGallery() {
               </div>
 
               <div className="space-y-4">
+                  {SOLAR_BLOG_ARTICLES.map((art) => (
+                      <Link
+                          key={`hist-${art.id}`}
+                          href={`/web/blogs/${art.slug}`}
+                          className="group flex items-center justify-between p-6 bg-slate-900/50 backdrop-blur-xl border border-emerald-500/20 hover:border-emerald-400/50 transition-all rounded-xl"
+                      >
+                          <div className="flex items-center space-x-6">
+                              <div className="text-[10px] font-black text-emerald-400 uppercase w-24">
+                                  Seguridad
+                              </div>
+                              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                              <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors uppercase tracking-tight">
+                                  {art.title}
+                              </h3>
+                          </div>
+                          <div className="flex items-center space-x-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">Abrir Guía</span>
+                              <ArrowLeft size={14} className="rotate-180 text-emerald-400" />
+                          </div>
+                      </Link>
+                  ))}
+
                   {/* Featured prompt entry */}
                   <Link 
                       href="/prompts"
