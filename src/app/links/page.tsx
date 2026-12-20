@@ -331,9 +331,19 @@ export default function DirectoryLinksPage() {
           desc: 'Catálogo especializado de laptops y blogs técnicos.',
         },
         {
-          title: 'Catálogo General de Repuestos',
+          title: '📦 Distribución Dual ATOMIC (E-Commerce + Computación MultiTecnología)',
+          url: '/web/distribucion',
+          desc: 'Portal en tonos claros (blanco, gris y celeste) separando E-Commerce (320 productos) y Computación MultiTecnología.',
+        },
+        {
+          title: '🛍️ Catálogo E-Commerce ATOMIC (320 Productos Organizados)',
+          url: '/web/ecommerce',
+          desc: 'Hogar, cocina, tecnología, juguetes, belleza, mochilas y herramientas con precio unidad y por mayor (3+ uds).',
+        },
+        {
+          title: 'Catálogo General de Repuestos & Computación MultiTecnología V&V',
           url: '/web/repuestos',
-          desc: 'Inventario de repuestos y accesorios.',
+          desc: 'Cargadores, ventiladores, pantallas LED, teclados, baterías, flex, pines de carga, RAM y SSD en tonos claros.',
         },
         {
           title: 'Campanas Extractoras de Cocina de Alta Gama (Isla, Pared, Retráctil)',

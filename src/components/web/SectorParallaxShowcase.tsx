@@ -80,76 +80,81 @@ export default function SectorParallaxShowcase() {
       `}</style>
 
       <div className="sector-parallax-root border-y border-white/10 shadow-2xl">
-        {/* ═══ 1. DISTRIBUCIÓN PARA NEGOCIOS Y MEDIANOS EMPRENDEDORES ═══ */}
+        {/* ═══ 1. DISTRIBUCIÓN PARA NEGOCIOS Y MEDIANOS EMPRENDEDORES (TONOS CLAROS: BLANCO, GRIS Y CELESTE) ═══ */}
         <section className="sector-parallax-band sector-parallax-bg-distribucion" id="parallax-distribucion">
-          <div className="absolute inset-0 bg-gradient-to-r from-[#050814]/92 via-[#070b1a]/82 to-[#0b1730]/78 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC]/95 via-white/90 to-sky-100/90 pointer-events-none" />
           <div className="relative z-10 w-full max-w-[1720px] mx-auto px-2 sm:px-6 lg:px-10">
-            <div className="rounded-[32px] bg-[#080b16]/82 border border-amber-400/35 backdrop-blur-md shadow-[0_30px_80px_rgba(2,6,23,0.85)] p-6 sm:p-10 lg:p-12 space-y-6">
+            <div className="rounded-[32px] bg-white/95 border-2 border-sky-300 backdrop-blur-md shadow-[0_24px_70px_rgba(14,165,233,0.16)] p-6 sm:p-10 lg:p-12 space-y-6 text-slate-900">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div className="space-y-3 max-w-4xl">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold uppercase tracking-widest">
-                    <Package size={14} className="text-amber-300" />
-                    <span>Plan de Distribución • Paquetes desde 6 Unidades</span>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100 border border-sky-300 text-sky-800 text-xs font-mono font-bold uppercase tracking-widest">
+                    <Package size={14} className="text-sky-600" />
+                    <span>Distribución Dual • E-Commerce (320 Productos) & Computación MultiTecnología</span>
                   </div>
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white uppercase tracking-tight font-heading leading-tight">
-                    Distribución de Productos para Negocios y Medianos Emprendedores
+                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase tracking-tight font-heading leading-tight">
+                    Distribución en 2 Líneas: <span className="text-sky-600">E-Commerce & Computación</span>
                   </h2>
-                  <p className="text-xs sm:text-base text-slate-200 leading-relaxed max-w-3xl">
-                    Impulsa o escala tu local comercial con nuestro <strong className="text-amber-300">plan de distribución en paquetes de 6 unidades</strong> y <strong className="text-white">asesoría personalizada en cada compra</strong>. Cubrimos desde electrónica económica de consumo masivo hasta repuestos técnicos especializados.
+                  <p className="text-xs sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+                    Entra directo a nuestras dos divisiones independientes sobre interfaz clara (blanco, gris y celeste): <strong className="text-sky-700">1) Catálogo E-Commerce con 320 productos organizados por mayor</strong> y <strong className="text-slate-900">2) Computación & Repuestos MultiTecnología V&V</strong> (cargadores, ventiladores, pantallas, teclados, baterías y más).
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <Link
-                    href="/web/repuestos"
-                    className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:brightness-105 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-amber-500/25 flex items-center gap-2"
+                    href="/web/ecommerce"
+                    className="px-5 py-3 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md shadow-sky-600/20 flex items-center gap-2"
                   >
-                    <span>Ver Repuestos & Periféricos</span>
+                    <span>1. E-Commerce (320)</span>
                     <ArrowRight size={14} />
                   </Link>
-                  <a
-                    href={`https://wa.me/593963226319?text=${encodeURIComponent("Hola ATOMIC! Deseo asesoría para comprar paquetes de distribución desde 6 unidades para mi negocio/emprendimiento.")}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/20 transition-all"
+                  <Link
+                    href="/web/repuestos"
+                    className="px-5 py-3 rounded-full bg-slate-100 hover:bg-sky-50 border border-sky-300 text-sky-900 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2"
                   >
-                    Asesoría de Compra (6+ Uds)
-                  </a>
+                    <span>2. Computación MultiTecnología</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                  <Link
+                    href="/web/distribucion"
+                    className="px-5 py-3 rounded-full bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs uppercase tracking-wider border border-slate-300 transition-all"
+                  >
+                    Hub Distribución
+                  </Link>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-2">
-                <div className="p-5 rounded-2xl bg-white/[0.05] border border-white/10 hover:border-amber-400/45 transition-all space-y-2">
-                  <span className="text-amber-300 font-mono text-[11px] font-bold uppercase tracking-wider block">Consumo Masivo</span>
-                  <h4 className="text-white font-bold text-sm sm:text-base font-heading">Electrónica Económica & Vitrina</h4>
-                  <p className="text-slate-300 text-xs leading-relaxed">
-                    Línea de distribución de cables, audífonos, drones, mini cámaras espía y electrónica económica chica de alta rotación diaria.
+                <Link href="/web/ecommerce" className="p-5 rounded-2xl bg-sky-50/80 border-2 border-sky-200 hover:border-sky-400 transition-all space-y-2 block group">
+                  <span className="text-sky-700 font-mono text-[11px] font-bold uppercase tracking-wider block">División 1 · E-Commerce</span>
+                  <h4 className="text-slate-900 group-hover:text-sky-700 font-bold text-sm sm:text-base font-heading">320 Productos Hogar, Gadgets & Moda</h4>
+                  <p className="text-slate-600 text-xs leading-relaxed">
+                    Catálogo visual completo organizado en 7 categorías con precio unidad y por mayor (desde 3 uds).
                   </p>
-                </div>
+                </Link>
 
-                <div className="p-5 rounded-2xl bg-white/[0.05] border border-white/10 hover:border-blue-400/45 transition-all space-y-2">
-                  <span className="text-blue-300 font-mono text-[11px] font-bold uppercase tracking-wider block">Servicio Técnico</span>
-                  <h4 className="text-white font-bold text-sm sm:text-base font-heading">Repuestos de Laptops & Pantallas</h4>
-                  <p className="text-slate-300 text-xs leading-relaxed">
-                    Pantallas LED, teclados, baterías, cargadores, discos y memoria para talleres y distribuidores de computación.
+                <Link href="/web/repuestos?cat=cargadores" className="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 transition-all space-y-2 block group">
+                  <span className="text-sky-700 font-mono text-[11px] font-bold uppercase tracking-wider block">División 2 · MultiTecnología</span>
+                  <h4 className="text-slate-900 group-hover:text-sky-700 font-bold text-sm sm:text-base font-heading">Cargadores, Ventiladores & Pantallas</h4>
+                  <p className="text-slate-600 text-xs leading-relaxed">
+                    Stock MultiTecnología V&V: cargadores 19V/20V/USB-C, coolers, pantallas LED, teclados, baterías y flex.
                   </p>
-                </div>
+                </Link>
 
-                <div className="p-5 rounded-2xl bg-white/[0.05] border border-white/10 hover:border-cyan-400/45 transition-all space-y-2">
-                  <span className="text-cyan-300 font-mono text-[11px] font-bold uppercase tracking-wider block">Electrónica Técnica</span>
-                  <h4 className="text-white font-bold text-sm sm:text-base font-heading">Raspberry, Placas Lógicas & Relés</h4>
-                  <p className="text-slate-300 text-xs leading-relaxed">
-                    Amplia gama de dispositivos periféricos electrónicos, placas lógicas, módulos de control, sensores y relés para proyectos.
+                <Link href="/web/repuestos?cat=ram" className="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 transition-all space-y-2 block group">
+                  <span className="text-sky-700 font-mono text-[11px] font-bold uppercase tracking-wider block">Ensamble & Servicio TI</span>
+                  <h4 className="text-slate-900 group-hover:text-sky-700 font-bold text-sm sm:text-base font-heading">RAM, Discos SSD, Pines & Fuentes</h4>
+                  <p className="text-slate-600 text-xs leading-relaxed">
+                    Memorias DDR4/DDR5, discos NVMe M.2, pines de carga DC jack, fuentes 80 Plus y repuestos Epson.
                   </p>
-                </div>
+                </Link>
 
-                <div className="p-5 rounded-2xl bg-white/[0.05] border border-white/10 hover:border-emerald-400/45 transition-all space-y-2">
-                  <span className="text-emerald-300 font-mono text-[11px] font-bold uppercase tracking-wider block">Respaldo Comercial</span>
-                  <h4 className="text-white font-bold text-sm sm:text-base font-heading">Paquetes de 6 + Asesoría</h4>
-                  <p className="text-slate-300 text-xs leading-relaxed">
-                    Arma tus combos surtidos desde 6 unidades con guía real sobre qué productos dejan mayor margen en tu zona.
+                <Link href="/web/distribucion" className="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 transition-all space-y-2 block group">
+                  <span className="text-sky-700 font-mono text-[11px] font-bold uppercase tracking-wider block">Respaldo Mayorista</span>
+                  <h4 className="text-slate-900 group-hover:text-sky-700 font-bold text-sm sm:text-base font-heading">Paquetes 3+ / 6+ Uds & Asesoría</h4>
+                  <p className="text-slate-600 text-xs leading-relaxed">
+                    Arma tus lotes surtidos de E-Commerce o repuestos técnicos con envío nacional y factura SRI.
                   </p>
-                </div>
+                </Link>
               </div>
             </div>
           </div>

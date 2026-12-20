@@ -38,9 +38,16 @@ const OFERTAS_COVERFLOW_SLIDES = [
     link: "/web/kalobee-watch-4-pro" 
   },
   { 
-    image: { src: "/images/promociones/repuestos-computadoras-portada.jpg", alt: "Línea de Repuestos para Computadoras y Laptops" },
-    title: "LÍNEA DE REPUESTOS PARA COMPUTADORAS\nBaterías, Cargadores, RAM, CPUs, Cases & Fuentes", 
-    badge: "REPUESTOS ORIGINALES", 
+    image: { src: "/images/ecommerce-catalogo/ecom-046.jpg", alt: "Distribución E-Commerce ATOMIC 320 Productos" },
+    title: "DISTRIBUCIÓN E-COMMERCE (320 PRODUCTOS)\nHogar, Tecnología, Juguetes, Belleza, Mochilas y Herramientas (Unidad & 3+)", 
+    badge: "E-COMMERCE • 320", 
+    src: "/images/ecommerce-catalogo/ecom-046.jpg", 
+    link: "/web/ecommerce" 
+  },
+  { 
+    image: { src: "/images/promociones/repuestos-computadoras-portada.jpg", alt: "Línea de Repuestos para Computadoras y Laptops MultiTecnología" },
+    title: "DISTRIBUCIÓN COMPUTACIÓN · MULTITECNOLOGÍA\nCargadores, Ventiladores, Pantallas, Teclados, Baterías, RAM & SSD", 
+    badge: "MULTITECNOLOGÍA", 
     src: "/images/promociones/repuestos-computadoras-portada.jpg", 
     link: "/web/repuestos" 
   },
@@ -613,6 +620,15 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   }
   if (/kalobee|smartwatch|watch\s*4|sk38|zf-?1319|reloj/i.test(qClean)) {
     return { name: "Smartwatch Kalobee Watch 4 PRO ($42)", subtitle: "Super AMOLED Curva + 3 Correas + Alta Duración (Navidad)", href: "/web/kalobee-watch-4-pro", icon: "⌚" }
+  }
+  if (/distribuc/i.test(qClean)) {
+    return { name: "Distribución Dual (E-Commerce + Computación)", subtitle: "2 Categorías: 320 Productos E-Commerce & MultiTecnología V&V", href: "/web/distribucion", icon: "📦" }
+  }
+  if (/e-?commerce|novedades|por\s*mayor|hogar\s*viral/i.test(qClean)) {
+    return { name: "Catálogo E-Commerce (320 Productos)", subtitle: "Precios por unidad y por mayor desde 3 unidades", href: "/web/ecommerce", icon: "🛍️" }
+  }
+  if (/repuesto|ventilador|cooler|multitecnolog|teclado|pin\s*de\s*carga/i.test(qClean)) {
+    return { name: "Computación & Repuestos MultiTecnología", subtitle: "Cargadores, ventiladores, pantallas LED, teclados y baterías", href: "/web/repuestos", icon: "🔧" }
   }
   if (/m[aá]rmol|ranurado|remodelaci|pvc/i.test(qClean)) {
     return { name: "Acabados Tipo Mármol & WPC", subtitle: "Planchas PVC desde $27.00 • Paneles WPC $9.09", href: "/web/paneles-ranurados", icon: "🏛️" }
@@ -1441,7 +1457,7 @@ export default function PublicWebClient({
     { id: "automatizacion", label: "Automatización & Accesos", icon: "🚧", keywords: ["torniquete", "barrera", "acceso", "ditec", "antipanico", "cerco"] },
     { id: "camaras", label: "Cámaras & Videovigilancia", icon: "📷", keywords: ["camara", "cctv", "ezviz", "imou", "dvr", "nvr", "videoportero", "seguridad"] },
     { id: "laptops", label: "Laptops & Computación", icon: "💻", keywords: ["laptop", "dell", "hp", "lenovo", "portatil", "computadora", "aio", "cpu"] },
-    { id: "repuestos", label: "Repuestos de Laptop", icon: "🔧", keywords: ["repuesto", "teclado", "bateria", "pantalla", "cargador", "flex"] }
+    { id: "repuestos", label: "Repuestos & MultiTecnología", icon: "🔧", keywords: ["repuesto", "teclado", "bateria", "pantalla", "cargador", "flex", "ventilador", "cooler", "multitecnologia"] }
   ], [])
 
   const displayedProducts = useMemo(() => {
@@ -1908,11 +1924,14 @@ export default function PublicWebClient({
                   <div className="flex flex-wrap items-center gap-1.5">
                     {[
                       { label: "Hub General", href: "/presentaciones" },
+                      { label: "Distribución (E-Com + PC)", href: "/web/distribucion" },
+                      { label: "E-Commerce (320)", href: "/web/ecommerce" },
+                      { label: "MultiTecnología PC", href: "/web/repuestos" },
                       { label: "Seguridad", href: "/presentaciones/seguridad" },
                       { label: "Energía", href: "/presentaciones/energia" },
                       { label: "Iluminación", href: "/presentaciones/iluminacion" },
                       { label: "Hogar", href: "/presentaciones/hogar" },
-                      { label: "Importación", href: "/presentaciones/importacion" },
+                      { label: "Presentación Distribución", href: "/presentaciones/importacion" },
                       { label: "Smartphones & PCs", href: "/presentaciones/smartphones-laptops-pcs" },
                       { label: "Consolas", href: "/presentaciones/consolas" },
                       { label: "Desarrollo & IA", href: "/presentaciones/desarrollo" },
@@ -1990,6 +2009,9 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-amber-300">
                       {[
+                        { name: "Distribución Dual (E-Commerce + PC)", href: "/web/distribucion", badge: "DISTRIBUCIÓN" },
+                        { name: "Catálogo E-Commerce (320 Productos)", href: "/web/ecommerce", badge: "E-COMMERCE" },
+                        { name: "Computación & Repuestos MultiTecnología", href: "/web/repuestos", badge: "1,790 SKUs" },
                         { name: "Generador Eléctrico Anker SOLIX C300 (A1722 + Video)", href: "/web/anker-solix-c300", badge: "ENERGÍA" },
                         { name: "Smartwatch Kalobee Watch 4 PRO ($42 + 3 Correas)", href: "/web/kalobee-watch-4-pro", badge: "NAVIDAD" },
                         { name: "Apple Store (Mac, iPhone, iPad, Watch)", href: "/web/apple", badge: "APPLE" },
@@ -3712,6 +3734,9 @@ export default function PublicWebClient({
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Distribución Dual: E-Commerce & Computación', href: '/web/distribucion', desc: 'Portal claro (blanco y celeste) con las 2 divisiones: E-Commerce (320) y MultiTecnología V&V', icon: '📦' },
+                { name: 'Catálogo E-Commerce (320 Productos Listos)', href: '/web/ecommerce', desc: 'Hogar, cocina, gadgets, juguetes, belleza, mochilas y herramientas con precio unidad y 3+ mayorista', icon: '🛍️' },
+                { name: 'Computación & Repuestos MultiTecnología V&V', href: '/web/repuestos', desc: 'Cargadores, ventiladores/coolers, pantallas LED, teclados, baterías, pines de carga, RAM y SSD', icon: '🔧' },
                 { name: 'Generador Eléctrico Portátil Anker SOLIX C300 (A1722)', href: '/web/anker-solix-c300', desc: '288Wh LiFePO4 (3,000+ ciclos), 300W AC (600W SurgePad), 8 salidas, UPS <10ms, Solar 100W y video real', icon: '🔋' },
                 { name: 'Smartwatch Kalobee Watch 4 PRO ($42 · Navidad)', href: '/web/kalobee-watch-4-pro', desc: 'Super AMOLED Curva + 3 correas (Acero/Cuero/Silicona), batería alta duración, IA, Bluetooth y 2 videos reales', icon: '⌚' },
                 { name: 'Cámaras Solares Wi-Fi & 4G (Conjuntos)', href: '/web/camaras-solares', desc: 'Tapo Solar ($105), Tapo C610 2K 360° ($110), Kit Tuya 30m ($135) y EZVIZ EB8 4G + GPS ($255+IVA)', icon: '☀️' },
@@ -3749,7 +3774,7 @@ export default function PublicWebClient({
                   { name: 'Energía & Respaldo Solar', href: '/presentaciones/energia', desc: 'Generadores, paneles solares, inversores, Anker SOLIX, UPS y cargadores EV', icon: '⚡' },
                   { name: 'Iluminación Departamento & LED', href: '/presentaciones/iluminacion', desc: 'Luminarias económicas para sala/depto, focos Wi-Fi, cintas LED y solares', icon: '💡' },
                   { name: 'Hogar, Baño & Línea Blanca', href: '/presentaciones/hogar', desc: 'Lavamanos, espejos LED, fregaderos, acabados mármol y línea blanca', icon: '🏡' },
-                  { name: 'Importación Dual (Repuestos & Retail)', href: '/presentaciones/importacion', desc: 'Criterio dual: 1,800+ repuestos PC activos + pre-registro lote chino retail', icon: '📦' },
+                  { name: 'Distribución Dual (E-Commerce & Computación)', href: '/presentaciones/importacion', desc: 'Interfaz clara (blanco/celeste): 320 productos E-Commerce + 1,790 repuestos MultiTecnología', icon: '📦' },
                   { name: 'Smartphones, Laptops & PCs', href: '/presentaciones/smartphones-laptops-pcs', desc: 'iPhone, Samsung, Xiaomi, MacBooks, Lenovo, ASUS NUC, All-in-One y GPUs RTX', icon: '💻' },
                   { name: 'Consolas & Setup Gamer', href: '/presentaciones/consolas', desc: 'PS5 Slim, PS4 Slim, PlayStation Portal, mandos DualSense/Xbox/Switch y SimRacing', icon: '🎮' },
                   { name: 'Desarrollo Web, IA & ERP Modular', href: '/presentaciones/desarrollo', desc: 'Tienda en Línea, 6 Tickets IA y ERP Modular con empresa asociada + formulario de proyecto', icon: '🤖' },

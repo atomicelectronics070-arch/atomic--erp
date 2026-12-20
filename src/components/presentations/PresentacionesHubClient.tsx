@@ -158,63 +158,132 @@ export default function PresentacionesHubClient({
             {summaries.map((item) => {
               const palette = getAccentPalette(item.accentColor);
               const isDownloading = downloadingSlug === item.slug;
+              const isLightCard = item.slug === "importacion";
 
               return (
                 <article
                   key={item.slug}
-                  className="group rounded-3xl bg-[#0c111d] border border-slate-800 hover:border-slate-600 overflow-hidden flex flex-col justify-between shadow-xl transition-all hover:-translate-y-1"
+                  className={
+                    isLightCard
+                      ? "group rounded-3xl bg-white border-2 border-sky-300 hover:border-sky-500 overflow-hidden flex flex-col justify-between shadow-xl transition-all hover:-translate-y-1 text-slate-900"
+                      : "group rounded-3xl bg-[#0c111d] border border-slate-800 hover:border-slate-600 overflow-hidden flex flex-col justify-between shadow-xl transition-all hover:-translate-y-1"
+                  }
                 >
                   <div>
                     {/* Visual Header */}
-                    <Link href={`${basePath}/${item.slug}`} className="block relative h-48 overflow-hidden bg-slate-900">
+                    <Link
+                      href={`${basePath}/${item.slug}`}
+                      className={`block relative h-48 overflow-hidden ${isLightCard ? "bg-sky-50" : "bg-slate-900"}`}
+                    >
                       <img
                         src={item.heroImage}
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0c111d] via-[#0c111d]/30 to-transparent" />
+                      <div
+                        className={
+                          isLightCard
+                            ? "absolute inset-0 bg-gradient-to-t from-white via-white/35 to-transparent"
+                            : "absolute inset-0 bg-gradient-to-t from-[#0c111d] via-[#0c111d]/30 to-transparent"
+                        }
+                      />
                       <span
-                        className={`absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border backdrop-blur-md ${palette.badgeBg} ${palette.badgeBorder} ${palette.text}`}
+                        className={
+                          isLightCard
+                            ? "absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border backdrop-blur-md bg-white/95 border-sky-300 text-sky-700"
+                            : `absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border backdrop-blur-md ${palette.badgeBg} ${palette.badgeBorder} ${palette.text}`
+                        }
                       >
                         {item.code} · {item.shortTitle}
                       </span>
-                      <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-slate-950/85 border border-slate-700 text-[11px] font-bold text-white">
-                        {item.totalCount} refs.
+                      <span
+                        className={
+                          isLightCard
+                            ? "absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-sky-600 text-[11px] font-bold text-white shadow-xs"
+                            : "absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-slate-950/85 border border-slate-700 text-[11px] font-bold text-white"
+                        }
+                      >
+                        {item.totalCount} + 320 E-Com
                       </span>
                     </Link>
 
                     {/* Content */}
                     <div className="p-5 space-y-3">
                       <div>
-                        <p className={`text-[11px] font-bold uppercase tracking-wider ${palette.text}`}>
+                        <p
+                          className={`text-[11px] font-bold uppercase tracking-wider ${
+                            isLightCard ? "text-sky-700" : palette.text
+                          }`}
+                        >
                           {item.badge}
                         </p>
                         <Link href={`${basePath}/${item.slug}`}>
-                          <h2 className="text-lg font-extrabold text-white mt-1 leading-snug group-hover:text-cyan-300 transition-colors">
+                          <h2
+                            className={`text-lg font-extrabold mt-1 leading-snug transition-colors ${
+                              isLightCard
+                                ? "text-slate-900 group-hover:text-sky-700"
+                                : "text-white group-hover:text-cyan-300"
+                            }`}
+                          >
                             {item.title}
                           </h2>
                         </Link>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed">
+                      <p
+                        className={`text-xs sm:text-sm line-clamp-3 leading-relaxed ${
+                          isLightCard ? "text-slate-600" : "text-slate-400"
+                        }`}
+                      >
                         {item.heroPitch}
                       </p>
 
+                      {isLightCard && (
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <Link
+                            href="/web/ecommerce"
+                            className="px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[11px] font-bold text-center transition-colors"
+                          >
+                            1. E-Commerce (320) →
+                          </Link>
+                          <Link
+                            href="/web/repuestos"
+                            className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200 text-slate-800 text-[11px] font-bold text-center transition-colors"
+                          >
+                            2. Computación PC →
+                          </Link>
+                        </div>
+                      )}
+
                       {/* Real Range + Subcategory count */}
                       <div className="grid grid-cols-2 gap-2 pt-1">
-                        <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
+                        <div
+                          className={
+                            isLightCard
+                              ? "rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"
+                              : "rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2"
+                          }
+                        >
                           <span className="text-[10px] uppercase tracking-wider text-slate-500 block">
                             Subcategorías
                           </span>
-                          <span className="text-xs font-bold text-white">
+                          <span
+                            className={`text-xs font-bold ${isLightCard ? "text-slate-900" : "text-white"}`}
+                          >
                             {item.subcategoryCount} líneas activas
                           </span>
                         </div>
-                        <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
+                        <div
+                          className={
+                            isLightCard
+                              ? "rounded-xl bg-sky-50 border border-sky-200 px-3 py-2"
+                              : "rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2"
+                          }
+                        >
                           <span className="text-[10px] uppercase tracking-wider text-slate-500 block">
                             Rango PVP Real
                           </span>
-                          <span className={`text-xs font-bold ${palette.text}`}>
+                          <span className={`text-xs font-bold ${isLightCard ? "text-sky-700" : palette.text}`}>
                             {item.totalCount > 0
                               ? `$${item.priceMin.toFixed(0)} – $${item.priceMax.toFixed(0)}`
                               : "Bajo proyecto"}
@@ -233,7 +302,7 @@ export default function PresentacionesHubClient({
                               <Link
                                 key={pv.id}
                                 href={`${basePath}/${item.slug}`}
-                                className="rounded-xl bg-white p-1.5 border border-slate-200 flex flex-col items-center justify-between hover:border-cyan-400 transition-colors"
+                                className="rounded-xl bg-white p-1.5 border border-slate-200 flex flex-col items-center justify-between hover:border-sky-400 transition-colors"
                               >
                                 <SafeProductImg
                                   src={pv.image}
@@ -252,10 +321,18 @@ export default function PresentacionesHubClient({
                   </div>
 
                   {/* Card Footer Actions */}
-                  <div className="px-5 pb-5 pt-3 border-t border-slate-800/80 flex items-center gap-2.5">
+                  <div
+                    className={`px-5 pb-5 pt-3 border-t flex items-center gap-2.5 ${
+                      isLightCard ? "border-slate-100" : "border-slate-800/80"
+                    }`}
+                  >
                     <Link
                       href={`${basePath}/${item.slug}`}
-                      className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md ${palette.btnBg} ${palette.btnHover}`}
+                      className={
+                        isLightCard
+                          ? "flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-sm bg-sky-600 hover:bg-sky-700"
+                          : `flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md ${palette.btnBg} ${palette.btnHover}`
+                      }
                     >
                       <span>Abrir Presentación</span>
                       <ArrowRight className="w-4 h-4" />
@@ -266,12 +343,16 @@ export default function PresentacionesHubClient({
                       onClick={() => handleInstantPdf(item.slug)}
                       disabled={isDownloading}
                       title="Descargar Presentación en PDF"
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors disabled:opacity-60"
+                      className={
+                        isLightCard
+                          ? "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition-colors disabled:opacity-60"
+                          : "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors disabled:opacity-60"
+                      }
                     >
                       {isDownloading ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
+                        <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
                       ) : (
-                        <FileDown className="w-4 h-4 text-rose-400" />
+                        <FileDown className="w-4 h-4 text-rose-500" />
                       )}
                       <span>PDF</span>
                     </button>

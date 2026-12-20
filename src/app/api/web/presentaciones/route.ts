@@ -80,19 +80,28 @@ function classifyProductToSubcategory(slug: PresentationSlug, p: RawProductRow):
   }
 
   if (slug === "importacion") {
+    if (
+      /^(rojo|azul|blanco|negro|gris|verde|amarillo|rosado|morado|celeste|naranja)$/i.test(n.trim()) ||
+      n.includes("distribuidores de soluciones tecnol")
+    ) {
+      return null;
+    }
     const isTechnicalSupply =
       prov.includes("multitecnologia") ||
       cat === "repuestos de laptop" ||
       cat === "repuestos laptops" ||
-      cat === "componentes de pc";
+      cat === "componentes de pc" ||
+      cat === "fuentes de poder" ||
+      cat === "memorias ram" ||
+      cat === "discos duros";
     if (!isTechnicalSupply) return null;
+    if (/ventilador|cooler|\bfan\b|disipador|base gamer.*ventilador/.test(n)) return "ventiladores";
+    if (/pin de carga|dc jack|puerto de carga/.test(n)) return "pines";
+    if (/flex|cable de video|bisagra/.test(n)) return "flex";
     if (/teclado/.test(n)) return "teclados";
-    if (/pantalla|display/.test(n)) return "pantallas";
-    if (/bater[ií]a/.test(n)) return "baterias";
-    if (/cargador|fuente de poder|adaptador.*(19v|20v|12v)/.test(n)) return "cargadores";
-    if (/ventilador|cooler|fan|disipador/.test(n)) return "ventiladores";
-    if (/flex|cable de video/.test(n)) return "flex";
-    if (/pin de carga|dc jack/.test(n)) return "pines";
+    if (/pantalla|display/.test(n) && !/soporte/.test(n)) return "pantallas";
+    if (/bater[ií]a|banco de carga|power bank/.test(n)) return "baterias";
+    if (/cargador|fuente de poder|adaptador.*(19v|20v|12v|tipo c)|estaci[oó]n de carga|regulador|\bups\b/.test(n)) return "cargadores";
     return "accesorios-tec";
   }
 

@@ -347,17 +347,29 @@ export default function FuturisticParallaxSection() {
 
                             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                                 <Link
-                                    href="/web/bajo-pedido"
-                                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-600/30 inline-flex items-center gap-2"
+                                    href="/web/distribucion"
+                                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-cyan-500 hover:brightness-105 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-sky-500/30 inline-flex items-center gap-2"
                                 >
-                                    <span>Línea de Importación e Industria</span>
+                                    <span>Distribución Dual (E-Com + PC)</span>
                                     <ArrowRight size={14} />
                                 </Link>
                                 <Link
-                                    href="/web/guia-proveedores"
+                                    href="/web/ecommerce"
+                                    className="px-5 py-2.5 rounded-full bg-white hover:bg-sky-50 text-sky-800 font-bold text-xs uppercase tracking-wider border border-sky-200 transition-all"
+                                >
+                                    E-Commerce (320 Productos)
+                                </Link>
+                                <Link
+                                    href="/web/repuestos"
                                     className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all"
                                 >
-                                    Red de Proveedores
+                                    Computación MultiTecnología
+                                </Link>
+                                <Link
+                                    href="/web/bajo-pedido"
+                                    className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all"
+                                >
+                                    Importación e Industria
                                 </Link>
                             </div>
                         </div>
