@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import {
+  PRIMARY_WHATSAPP_E164,
   PRIMARY_WHATSAPP_DISPLAY,
   buildWhatsAppUrl,
 } from "@/lib/contacts";
@@ -149,7 +150,7 @@ export default function DjiLandingClient({
         maximumFractionDigits: 2,
       })} USD\n` +
       `Por favor confirmar disponibilidad inmediata, proforma SRI y envío.`;
-    window.open(buildWhatsAppUrl(text), "_blank");
+    window.open(buildWhatsAppUrl(PRIMARY_WHATSAPP_E164, text), "_blank");
   };
 
   const jumpToModel = (modelName: string) => {
@@ -196,6 +197,7 @@ export default function DjiLandingClient({
           <div className="flex items-center gap-2.5 shrink-0">
             <a
               href={buildWhatsAppUrl(
+                PRIMARY_WHATSAPP_E164,
                 "Hola ATOMIC Ecuador, necesito asesoría para elegir un dron DJI (Neo / Flip / Mini / Air 3S / Avata 2 / Mavic Pro)."
               )}
               target="_blank"
@@ -840,6 +842,7 @@ export default function DjiLandingClient({
                 </button>
                 <a
                   href={buildWhatsAppUrl(
+                    PRIMARY_WHATSAPP_E164,
                     "Hola ATOMIC, quiero cotizar el kit DJI Avata 2 + DJI Goggles 3 + RC Motion 3 (1 o 3 baterías)."
                   )}
                   target="_blank"
@@ -893,6 +896,7 @@ export default function DjiLandingClient({
             </div>
             <a
               href={buildWhatsAppUrl(
+                PRIMARY_WHATSAPP_E164,
                 "Hola ATOMIC, busco proforma corporativa / RUC para Trabajo Profesional con DJI Mavic 3 Pro o DJI Mavic 4 Pro."
               )}
               target="_blank"
@@ -1017,6 +1021,7 @@ export default function DjiLandingClient({
           <div className="flex flex-wrap gap-3">
             <a
               href={buildWhatsAppUrl(
+                PRIMARY_WHATSAPP_E164,
                 "Hola ATOMIC Ecuador, deseo recibir cotización oficial de equipos DJI con facturación y garantía local."
               )}
               target="_blank"
