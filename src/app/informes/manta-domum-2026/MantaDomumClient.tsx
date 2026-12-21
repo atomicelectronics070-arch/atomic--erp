@@ -6,6 +6,7 @@ import {
     Download,
     ExternalLink,
     ShieldCheck,
+    Briefcase,
     CheckCircle2,
     Copy,
     Printer,
@@ -63,24 +64,23 @@ const ALL_DOCS: DocSpec[] = [
         ],
         visible: true,
     },
-    // Oculto temporalmente hasta habilitación expresa para el cliente:
     {
         id: "propuesta",
         code: "PROP-MANTA-SERVICIOS-2026",
         badge: "Documento 3",
-        title: "Propuesta de Trabajos, Albañilería y Veeduría",
-        shortTitle: "3. Propuesta de Trabajos",
-        subtitle: "Cierre TMIT-00056, albañilería profesional (muros y tapas), veeduría delegada en sitio y expansión IP/UHF.",
+        title: "Propuesta y Servicios Adicionales",
+        shortTitle: "3. Propuesta y Servicios",
+        subtitle: "Actividades de cierre TMIT-00056, área de albañilería profesional (muros, enlucidos y tapas), veeduría técnica delegada en Manta y ampliación IP/UHF.",
         pages: "2 páginas",
         pdfUrl: "/documentos/manta/03_PROPUESTA_TRABAJOS_MANTA_2026.pdf",
         htmlUrl: "/documentos/manta/03_PROPUESTA_TRABAJOS_MANTA_2026.html",
         pdfName: "03_PROPUESTA_TRABAJOS_MANTA_2026.pdf",
         highlights: [
-            "Albañilería profesional: muros rotos, enlucidos y tapas de camión",
-            "Veedores delegados / recepción formal de obra para inmobiliaria",
-            "Conectividad IP (App/Videoportero), UHF, UPS y alianza operativa",
+            "Albañilería profesional: muros rotos, enlucidos y tapas para camión",
+            "Veeduría y recepción técnica delegada de obras en Manta",
+            "Conectividad IP (App/Videoportero), antenas UHF, UPS y alianza",
         ],
-        visible: false,
+        visible: true,
     },
 ]
 
@@ -196,15 +196,15 @@ export default function MantaDomumClient() {
                         Centro de Documentos — Proyecto Acceso Vehicular Manta
                     </h1>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-                        Repositorio oficial con el Informe Técnico de Entrega Operativa y el Documento de Garantía y Coberturas del sistema de control de acceso vehicular instalado en sitio. Puede consultar cada documento en pantalla o descargarlo en formato PDF.
+                        Repositorio oficial con el Informe Técnico de Entrega Operativa, el Documento de Garantía y Coberturas, y el documento de Propuesta y Servicios Adicionales en Manta. Puede consultar cada documento en pantalla o descargarlo en formato PDF.
                     </p>
                 </section>
 
                 {/* Tarjetas de los documentos visibles */}
-                <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {DOCS.map((doc) => {
                         const isActive = doc.id === activeId
-                        const Icon = doc.id === "informe" ? FileText : ShieldCheck
+                        const Icon = doc.id === "informe" ? FileText : doc.id === "garantia" ? ShieldCheck : Briefcase
                         return (
                             <div
                                 key={doc.id}
