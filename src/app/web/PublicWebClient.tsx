@@ -24,6 +24,13 @@ import { ANKER_C300_BLOG_ARTICLE, ANKER_C300_NEWSLETTER_EDITION } from "@/lib/da
 
 const OFERTAS_COVERFLOW_SLIDES = [
   { 
+    image: { src: "/images/dji/mavic-4-pro.png", alt: "Drones DJI Oficiales Ecuador Neo Flip Mini 4 Pro Air 3S Avata 2 Mavic 4 Pro" },
+    title: "DRONES DJI OFICIAL ECUADOR\nNeo · Flip · Mini 4 Pro · Air 3S · Avata 2 c/ Goggles 3 · Mavic 3 & 4 Pro", 
+    badge: "DJI OFICIAL • 2026", 
+    src: "/images/dji/mavic-4-pro.png", 
+    link: "/web/dji" 
+  },
+  { 
     image: { src: "/images/anker-solix-c300/01-studio-front-c300.png", alt: "Generador Eléctrico Portátil Anker SOLIX C300 288Wh 300W LiFePO4" },
     title: "GENERADOR ELÉCTRICO ANKER SOLIX C300 (A1722)\n288Wh LiFePO4 · 3× AC Onda Pura 300W (600W SurgePad) · UPS <10ms · 8 Salidas", 
     badge: "ENERGÍA • A1722", 
@@ -577,6 +584,7 @@ function getCategoryTargetHref(name: string, slug?: string): string {
   const n = (name || '').toLowerCase()
   const s = (slug || '').toLowerCase()
 
+  if (/dji|drone/i.test(n) || /drones-dji|dji/i.test(s)) return '/web/dji'
   if (/m[aá]rmol|ranurado|remodelaci|pvc/i.test(n) || /marmol|ranurado|wpc|remodelacion/i.test(s)) return '/web/paneles-ranurados'
   if (/celular|samsung|galaxy|iphone|tel[eé]fono|smartphone|tablet|ipad/i.test(n) || /celular|telefonia|tablet/i.test(s)) return '/web/phones'
   if (/computaci|laptop|port[aá]til|cpu|servidor/i.test(n) || /laptop|computacion|cpu/i.test(s)) return '/web/laptops'
@@ -615,6 +623,9 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   const qClean = q.toLowerCase().trim()
   if (!qClean) return null
 
+  if (/dji|drone?|mavic|avata|goggles\s*3|mini\s*4|air\s*3s|dji\s*flip|dji\s*neo/i.test(qClean)) {
+    return { name: "Drones DJI Oficial Ecuador (Catálogo Completo)", subtitle: "Neo, Flip, Mini 4 Pro, Air 3S, Avata 2 + Goggles 3 & Mavic 3/4 Pro", href: "/web/dji", icon: "🚁" }
+  }
   if (/anker|solix|c300|a1722|generador\s*port[aá]til|estaci[oó]n\s*(de\s*)?energ|lifepo4/i.test(qClean)) {
     return { name: "Generador Anker SOLIX C300 (A1722)", subtitle: "288Wh LiFePO4 • 300W AC (600W SurgePad) • UPS <10ms + Video", href: "/web/anker-solix-c300", icon: "⚡" }
   }
@@ -2059,6 +2070,7 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-amber-300">
                       {[
+                        { name: "Drones DJI Oficial (Neo, Flip, Mini, Air 3S, Avata 2, Mavic)", href: "/web/dji", badge: "DJI 2026" },
                         { name: "Distribución Dual (E-Commerce + PC)", href: "/web/distribucion", badge: "DISTRIBUCIÓN" },
                         { name: "Catálogo E-Commerce (320 Productos)", href: "/web/ecommerce", badge: "E-COMMERCE" },
                         { name: "Computación & Repuestos MultiTecnología", href: "/web/repuestos", badge: "1,790 SKUs" },
@@ -3784,6 +3796,7 @@ export default function PublicWebClient({
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Drones DJI Oficial Ecuador (Neo, Flip, Mini 4 Pro, Air 3S, Avata 2 + Goggles 3 & Mavic 4 Pro)', href: '/web/dji', desc: 'Catálogo oficial con specs dji.com, precios de mercado + margen ATOMIC, FPV Goggles 3 y Trabajo Profesional Hasselblad 100MP', icon: '🚁' },
                 { name: 'Distribución Dual: E-Commerce & Computación', href: '/web/distribucion', desc: 'Portal claro (blanco y celeste) con las 2 divisiones: E-Commerce (320) y MultiTecnología V&V', icon: '📦' },
                 { name: 'Catálogo E-Commerce (320 Productos Listos)', href: '/web/ecommerce', desc: 'Hogar, cocina, gadgets, juguetes, belleza, mochilas y herramientas con precio unidad y 3+ mayorista', icon: '🛍️' },
                 { name: 'Computación & Repuestos MultiTecnología V&V', href: '/web/repuestos', desc: 'Cargadores, ventiladores/coolers, pantallas LED, teclados, baterías, pines de carga, RAM y SSD', icon: '🔧' },

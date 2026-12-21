@@ -251,6 +251,11 @@ export default function DirectoryLinksPage() {
           desc: 'Versión navideña enfocada en feriados, regalos útiles sin cables y protección de casas y condominios.',
         },
         {
+          title: '🚁 Drones DJI Oficial Ecuador (Neo, Flip, Mini 4 Pro, Air 3S, Avata 2 + Goggles 3 & Mavic 4 Pro)',
+          url: '/web/dji',
+          desc: 'Catálogo verificado con especificaciones oficiales DJI, combos Fly More, FPV con Goggles 3 y Trabajo Profesional Hasselblad 100MP.',
+        },
+        {
           title: '⚡ Generador Eléctrico Portátil Anker SOLIX C300 (A1722 · Video Real + Catálogo Oficial)',
           url: '/web/anker-solix-c300',
           desc: '288Wh LiFePO4 (3,000+ ciclos), 300W AC Onda Pura (600W SurgePad), 8 salidas, UPS <10ms, Solar 100W MPPT y video de unidad física.',
