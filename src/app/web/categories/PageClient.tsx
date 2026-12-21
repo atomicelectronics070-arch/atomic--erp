@@ -65,19 +65,56 @@ export default function CategoriesPage() {
     return (
         <div className="min-h-screen bg-[#F8FAFC] text-slate-900" style={{ fontFamily: "'IBM Plex Sans', ui-sans-serif, system-ui" }}>
 
-            {/* Hero */}
-            <header className="border-b border-slate-200 py-14 px-6 bg-slate-900/50 backdrop-blur-xl border-slate-700/50">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex items-center gap-3 text-[#1E3A8A] mb-4">
-                        <Grid3X3 size={16} />
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.3em]">Todas las Especialidades</span>
+            {/* Hero Claro (Blanco, Gris Suave & Celeste) */}
+            <header className="border-b border-slate-200 py-12 px-6 bg-gradient-to-b from-white via-sky-50/60 to-[#F8FAFC]">
+                <div className="max-w-7xl mx-auto space-y-6">
+                    <div>
+                        <div className="flex items-center gap-2 text-sky-700 mb-3">
+                            <Grid3X3 size={16} />
+                            <span className="text-[11px] font-bold uppercase tracking-[0.25em]">Todas las Especialidades ATOMIC</span>
+                        </div>
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tight mb-3">
+                            NUESTRAS <span className="text-sky-600">CATEGORÍAS</span>
+                        </h1>
+                        <p className="text-slate-600 text-sm sm:text-base font-normal max-w-2xl">
+                            Tecnología y distribución organizada en tonos claros para distinguir cada equipo, repuesto y producto comercial con total claridad.
+                        </p>
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-light text-[#1E3A8A] uppercase tracking-tight mb-3">
-                        NUESTRAS <span className="font-bold text-blue-600">CATEGORÍAS</span>
-                    </h1>
-                    <p className="text-slate-400 text-sm font-normal max-w-xl">
-                        Tecnología organizada por especialidad. Encuentra exactamente lo que necesitas para tu hogar o empresa.
-                    </p>
+
+                    {/* Destacado Distribución Dual: E-Commerce vs Computación */}
+                    <div className="rounded-3xl bg-white border-2 border-sky-300 p-5 sm:p-6 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                        <div className="lg:col-span-6 space-y-1.5">
+                            <span className="inline-block px-3 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-sky-800 text-[10px] font-bold uppercase tracking-wider">
+                                DIVISIÓN DISTRIBUCIÓN DUAL
+                            </span>
+                            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                                2 Categorías en Distribución: E-Commerce y Computación
+                            </h2>
+                            <p className="text-xs sm:text-sm text-slate-600">
+                                Accede directo al catálogo E-Commerce (320 productos por unidad y 3+ mayorista) o a Computación & Repuestos MultiTecnología V&V.
+                            </p>
+                        </div>
+                        <div className="lg:col-span-6 flex flex-wrap lg:justify-end gap-2.5">
+                            <Link
+                                href="/web/ecommerce"
+                                className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors"
+                            >
+                                1. Catálogo E-Commerce (320) →
+                            </Link>
+                            <Link
+                                href="/web/repuestos"
+                                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-sky-300 text-sky-900 text-xs font-bold transition-colors"
+                            >
+                                2. Computación MultiTecnología →
+                            </Link>
+                            <Link
+                                href="/web/distribucion"
+                                className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition-colors"
+                            >
+                                Ver Hub Distribución
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -95,34 +132,32 @@ export default function CategoriesPage() {
                             >
                                 <Link
                                     href={`/web/category/${cat.slug}`}
-                                    className="group flex flex-col h-full bg-slate-900/50 backdrop-blur-xl border-slate-700/50 border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-xl transition-all duration-300"
+                                    className="group flex flex-col h-full bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-sky-400 hover:shadow-lg transition-all duration-300 shadow-xs"
                                 >
-                                    {/* Image area — silhouette mode */}
-                                    <div className="relative h-44 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100">
+                                    {/* Image area — clean white & soft sky */}
+                                    <div className="relative h-44 bg-gradient-to-b from-slate-50 to-sky-50/40 flex items-center justify-center overflow-hidden border-b border-slate-100">
                                         {cat.image ? (
                                             <Image
                                                 src={cat.image}
                                                 alt={cat.name}
                                                 fill
-                                                className="object-contain p-10 opacity-10 group-hover:opacity-30 group-hover:scale-110 transition-all duration-500 saturate-0"
+                                                className="object-contain p-6 opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
                                             />
                                         ) : (
-                                            <Hexagon className="w-16 h-16 text-slate-100 group-hover:text-blue-50 transition-colors" strokeWidth={0.8} />
+                                            <Hexagon className="w-16 h-16 text-sky-200 group-hover:text-sky-400 transition-colors" strokeWidth={1.2} />
                                         )}
-                                        {/* Blue glow on hover */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                     </div>
 
                                     {/* Content */}
                                     <div className="p-5 flex flex-col flex-1">
-                                        <h2 className="text-sm font-semibold text-[#1E3A8A] uppercase tracking-tight mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+                                        <h2 className="text-sm font-bold text-slate-900 uppercase tracking-tight mb-2 group-hover:text-sky-700 transition-colors line-clamp-2">
                                             {cat.name}
                                         </h2>
-                                        <p className="text-slate-400 text-[11px] font-normal leading-relaxed flex-1 line-clamp-3">
+                                        <p className="text-slate-600 text-xs font-normal leading-relaxed flex-1 line-clamp-3">
                                             {intro}
                                         </p>
-                                        <div className="mt-4 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-300 group-hover:text-blue-600 transition-colors">
-                                            Ver productos <ArrowRight size={11} className="group-hover:translate-x-0.5 transition-transform" />
+                                        <div className="mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-700 group-hover:text-sky-800 transition-colors">
+                                            Ver productos <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                                         </div>
                                     </div>
                                 </Link>

@@ -896,6 +896,56 @@ const REMATE_STOCK_DATA = {
 
 const SPECIALIZED_AREAS = [
   {
+    id: "distribucion",
+    name: "Distribución Dual: E-Commerce & Computación",
+    shortName: "Distribución Dual",
+    icon: "📦",
+    tagline: "Dos categorías en tonos claros: 1) Catálogo E-Commerce (320 productos por unidad y 3+) y 2) Computación MultiTecnología V&V (cargadores, ventiladores, pantallas, teclados).",
+    heroImg: "/images/ecommerce-catalogo/ecom-046.jpg",
+    showroomHref: "/web/distribucion",
+    showroomLabel: "Abrir Portal Distribución Dual (E-Com + PC)",
+    intro: {
+      headline: "E-Commerce de Alta Rotación y Computación MultiTecnología V&V en un Solo Lugar",
+      description: "Separamos explícitamente nuestras dos divisiones de distribución sobre una interfaz clara (blanco, gris suave y celeste) para distinguir cada producto y repuesto sin zonas oscuras. Explora los 320 artículos organizados de E-Commerce o busca entre más de 2,500 repuestos técnicos y MultiTecnología.",
+      pillars: [
+        { title: "1. E-Commerce (320 Productos)", desc: "Hogar, cocina, audio, gadgets, juguetes, belleza y mochilas listos con precio unidad y por mayor (3+ u.)." },
+        { title: "2. MultiTecnología V&V", desc: "Cargadores, ventiladores/coolers, pantallas LED, teclados, baterías, pines DC jack, flex, RAM y SSD." },
+        { title: "Paleta Clara de Alta Visibilidad", desc: "Fondos blancos, grises suaves y acentos celestes para distinguir perfectamente conectores y afiches." }
+      ]
+    },
+    blogHighlights: [
+      {
+        title: "División 1: Catálogo E-Commerce Completo (320 Artículos)",
+        summary: "Mochilas Labubu, máquinas de donas/empanadas, audífonos TWS, taladros, herramientas, aros LED y juguetes con precio unitario y precio por mayor desde 3 unidades.",
+        tag: "E-COMMERCE • 320",
+        readTime: "Catálogo activo",
+        featuredProduct: {
+          name: "Smartwatch A58 Plus Set + Audífonos & Correas",
+          specs: "Categoría E-Commerce • Precio Unidad $12.99 • Por Mayor (3+ u.) $12.34 + IVA",
+          price: "$12.34",
+          regularPrice: "$12.99",
+          img: "/images/ecommerce-catalogo/ecom-046.jpg",
+          href: "/web/ecommerce"
+        }
+      },
+      {
+        title: "División 2: Repuestos MultiTecnología V&V & Computación",
+        summary: "Abastecimiento especializado para talleres y locales técnicos: cargadores HP/Dell/Lenovo/Asus, ventiladores internos, pantallas slim y teclados en español.",
+        tag: "MULTITECNOLOGÍA",
+        readTime: "2,500 refs.",
+        featuredProduct: {
+          name: "Cargadores, Ventiladores, Pantallas & Repuestos Laptop",
+          specs: "MultiTecnología V&V • Cargadores (+230) • Ventiladores (+70) • Pantallas (+100) • Teclados (+250)",
+          price: "Precio Distribuidor",
+          regularPrice: "Desde 6+ Unidades",
+          img: "/images/promociones/repuestos-computadoras-portada.jpg",
+          href: "/web/repuestos"
+        }
+      }
+    ],
+    catalogKeywords: ["cargador", "ventilador", "pantalla", "teclado", "bateria", "flex", "pin de carga", "ram", "ssd"]
+  },
+  {
     id: "seguridad",
     name: "Seguridad & Control de Acceso",
     shortName: "Seguridad & Accesos",
@@ -5295,6 +5345,16 @@ export default function PublicWebClient({
                 href: '/web/consolas',
               },
               {
+                id: 'cat-distribucion',
+                title: 'DISTRIBUCIÓN: E-COMMERCE & PC',
+                subtitle: '320 E-COMMERCE + MULTITECNOLOGÍA V&V',
+                description: 'Dos líneas claras (blanco, gris y celeste): 1) Catálogo E-Commerce con 320 productos por unidad y 3+ mayorista; 2) Repuestos MultiTecnología (cargadores, ventiladores, pantallas).',
+                image: '/images/ecommerce-catalogo/ecom-185.jpg',
+                badge: 'DISTRIBUCIÓN DUAL',
+                query: 'distribucion',
+                href: '/web/distribucion',
+              },
+              {
                 id: 'cat-computacion',
                 title: 'COMPUTACIÓN & LAPTOPS',
                 subtitle: 'LAPTOPS, PCS & PROCESADORES',
@@ -5455,6 +5515,41 @@ export default function PublicWebClient({
               </Link>
             </div>
 
+          </div>
+
+          {/* Banner Claro de Distribución Dual (Blanco, Gris Suave & Celeste) */}
+          <div className="mt-6 rounded-3xl bg-gradient-to-r from-white via-sky-50/75 to-slate-100 border-2 border-sky-200 p-7 sm:p-9 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 border border-sky-200 text-sky-800 text-[11px] font-bold uppercase tracking-wider">
+                📦 DIVISIÓN DISTRIBUCIÓN ATOMIC • TONOS CLAROS
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                Distribución en 2 Categorías: <span className="text-sky-600">E-Commerce</span> y <span className="text-slate-900">Computación MultiTecnología</span>
+              </h3>
+              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-2xl">
+                Elige directo: <strong>1) E-Commerce (320 productos organizados con precio por unidad y 3+ mayorista)</strong> o <strong>2) Computación &amp; Repuestos MultiTecnología V&amp;V</strong> (cargadores, ventiladores, pantallas LED, teclados, baterías, pines de carga y SSD) sobre fondo claro para máxima visibilidad.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-2.5">
+              <Link
+                href="/web/ecommerce"
+                className="px-5 py-3 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-colors"
+              >
+                1. E-Commerce (320) →
+              </Link>
+              <Link
+                href="/web/repuestos"
+                className="px-5 py-3 rounded-full bg-white hover:bg-sky-50 border border-sky-300 text-sky-900 font-bold text-xs uppercase tracking-wider transition-colors"
+              >
+                2. Computación MultiTecnología →
+              </Link>
+              <Link
+                href="/web/distribucion"
+                className="px-4 py-3 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider transition-colors"
+              >
+                Hub Distribución
+              </Link>
+            </div>
           </div>
         </section>
       )}

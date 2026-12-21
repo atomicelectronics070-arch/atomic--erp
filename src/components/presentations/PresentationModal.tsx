@@ -41,6 +41,7 @@ export default function PresentationModal({
 }: PresentationModalProps) {
   const { addToCart } = useCart();
   const palette = getAccentPalette(accentColor);
+  const isLight = slug === "importacion";
 
   const isIntakeMode = slug === "desarrollo" || retailWholesaleMode;
 
@@ -118,7 +119,7 @@ export default function PresentationModal({
 
   const buildWhatsappText = () => {
     if (retailWholesaleMode) {
-      return `Hola ATOMIC! Deseo pre-registrarme para el LOTE RETAIL CHINO (Consumo Masivo).\n• Nombre/Negocio: ${name || "Sin especificar"}\n• Ciudad: ${city}\n• Líneas de interés / Proyecto: ${projectExplanation || "Bisutería, hogar económico, juguetes y gadgets"}`;
+      return `Hola ATOMIC! Deseo cotización mayorista en Distribución E-Commerce / MultiTecnología.\n• Nombre/Negocio: ${name || "Sin especificar"}\n• Ciudad: ${city}\n• Líneas de interés / Proyecto: ${projectExplanation || "Hogar, tecnología, mochilas, juguetes o repuestos MultiTecnología"}`;
     }
     if (slug === "desarrollo" && product) {
       return `Hola ATOMIC! Me interesa el ticket ${product.sku} (${product.name} - Ref $${product.price.toFixed(2)}).\n• Empresa/Contacto: ${name || "Cliente Web"}\n• Giro de negocio: ${businessType || "Comercial"}\n• Módulos seleccionados: ${selectedModules.join(", ") || "Por definir"}\n• Explicación del proyecto: ${projectExplanation || "Solicito asesoría técnica"}`;
@@ -193,26 +194,42 @@ export default function PresentationModal({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5 overflow-y-auto"
+      className={`fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 overflow-y-auto ${
+        isLight ? "bg-slate-900/45 backdrop-blur-xs" : "bg-black/80 backdrop-blur-md"
+      }`}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl rounded-3xl bg-[#0c111d] border border-slate-700/80 shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col"
+        className={`relative w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col border ${
+          isLight
+            ? "bg-white border-sky-200 text-slate-900"
+            : "bg-[#0c111d] border-slate-700/80 text-white"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-800 bg-slate-950/70">
+        <div
+          className={`flex items-center justify-between px-5 sm:px-7 py-4 border-b ${
+            isLight
+              ? "border-slate-200 bg-sky-50/70"
+              : "border-slate-800 bg-slate-950/70"
+          }`}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${palette.badgeBg} ${palette.badgeBorder} ${palette.text}`}
+              className={
+                isLight
+                  ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border bg-white border-sky-200 text-sky-800"
+                  : `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${palette.badgeBg} ${palette.badgeBorder} ${palette.text}`
+              }
             >
               {isIntakeMode ? <Sparkles className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
               {retailWholesaleMode
-                ? "Pre-Registro Mayorista · Consumo Chino"
+                ? "Distribución Mayorista · E-Commerce & PC"
                 : product?.subcategoryLabel || "Detalle Verificado"}
             </span>
             {product?.sku && (
-              <span className="hidden sm:inline text-xs font-mono text-slate-400 truncate">
+              <span className={`hidden sm:inline text-xs font-mono truncate ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                 SKU: {product.sku}
               </span>
             )}
@@ -220,7 +237,11 @@ export default function PresentationModal({
           <button
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+            className={
+              isLight
+                ? "p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors"
+                : "p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+            }
           >
             <X className="w-4 h-4" />
           </button>
@@ -231,7 +252,7 @@ export default function PresentationModal({
           {!isIntakeMode && product ? (
             /* ═══ MODE A: PHYSICAL PRODUCT INSPECT MODAL ═══ */
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-              <div className="md:col-span-5 bg-white rounded-2xl p-4 flex items-center justify-center border border-slate-200 min-h-[260px]">
+              <div className="md:col-span-5 bg-slate-50 rounded-2xl p-4 flex items-center justify-center border border-slate-200 min-h-[260px]">
                 <SafeProductImg
                   src={product.image}
                   alt={product.name}
@@ -241,20 +262,26 @@ export default function PresentationModal({
 
               <div className="md:col-span-7 space-y-4">
                 <div>
-                  <p className="text-xs font-mono text-slate-400 uppercase tracking-wider">
+                  <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">
                     {product.categoryName} · {product.provider}
                   </p>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug mt-1">
+                  <h3 className={`text-xl sm:text-2xl font-bold leading-snug mt-1 ${isLight ? "text-slate-900" : "text-white"}`}>
                     {product.name}
                   </h3>
                 </div>
 
-                <div className="flex flex-wrap items-baseline gap-4 py-3 px-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+                <div
+                  className={
+                    isLight
+                      ? "flex flex-wrap items-baseline gap-4 py-3 px-4 rounded-2xl bg-sky-50 border border-sky-200"
+                      : "flex flex-wrap items-baseline gap-4 py-3 px-4 rounded-2xl bg-slate-900/90 border border-slate-800"
+                  }
+                >
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] uppercase tracking-wider text-slate-500 block">
                       PVP Oficial (IVA 15% Incluido)
                     </span>
-                    <span className={`text-3xl font-black ${palette.text}`}>
+                    <span className={`text-3xl font-black ${isLight ? "text-sky-700" : palette.text}`}>
                       ${product.price.toFixed(2)}
                     </span>
                   </div>
@@ -262,7 +289,11 @@ export default function PresentationModal({
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                         product.stock > 0
-                          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                          ? isLight
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                          : isLight
+                          ? "bg-sky-100 text-sky-800 border border-sky-300"
                           : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
                       }`}
                     >
@@ -273,38 +304,61 @@ export default function PresentationModal({
                 </div>
 
                 {product.description && (
-                  <p className="text-sm text-slate-300 leading-relaxed">{product.description}</p>
+                  <p className={`text-sm leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+                    {product.description}
+                  </p>
                 )}
 
                 {specRows.length > 0 && (
-                  <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-3.5 space-y-1.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  <div
+                    className={
+                      isLight
+                        ? "rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5"
+                        : "rounded-2xl bg-slate-900/60 border border-slate-800 p-3.5 space-y-1.5"
+                    }
+                  >
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
                       Ficha & Especificaciones Técnicas
                     </p>
                     {specRows.map((row) => (
-                      <div key={row.label} className="flex justify-between gap-3 text-xs border-b border-slate-800/70 pb-1 last:border-b-0 last:pb-0">
-                        <span className="text-slate-400 capitalize">{row.label}:</span>
-                        <span className="text-slate-200 font-medium text-right">{row.value}</span>
+                      <div
+                        key={row.label}
+                        className={`flex justify-between gap-3 text-xs border-b pb-1 last:border-b-0 last:pb-0 ${
+                          isLight ? "border-slate-200" : "border-slate-800/70"
+                        }`}
+                      >
+                        <span className="text-slate-500 capitalize">{row.label}:</span>
+                        <span className={`font-medium text-right ${isLight ? "text-slate-800" : "text-slate-200"}`}>
+                          {row.value}
+                        </span>
                       </div>
                     ))}
                   </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <div className="flex items-center rounded-xl bg-slate-900 border border-slate-700">
+                  <div
+                    className={
+                      isLight
+                        ? "flex items-center rounded-xl bg-slate-100 border border-slate-200"
+                        : "flex items-center rounded-xl bg-slate-900 border border-slate-700"
+                    }
+                  >
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="p-2.5 text-slate-300 hover:text-white"
+                      className={`p-2.5 ${isLight ? "text-slate-700 hover:text-slate-900" : "text-slate-300 hover:text-white"}`}
                       aria-label="Disminuir cantidad"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="px-3 text-sm font-bold text-white min-w-[2rem] text-center">{qty}</span>
+                    <span className={`px-3 text-sm font-bold min-w-[2rem] text-center ${isLight ? "text-slate-900" : "text-white"}`}>
+                      {qty}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setQty((q) => q + 1)}
-                      className="p-2.5 text-slate-300 hover:text-white"
+                      className={`p-2.5 ${isLight ? "text-slate-700 hover:text-slate-900" : "text-slate-300 hover:text-white"}`}
                       aria-label="Aumentar cantidad"
                     >
                       <Plus className="w-4 h-4" />
@@ -314,7 +368,11 @@ export default function PresentationModal({
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className={`flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all shadow-lg ${palette.btnBg} ${palette.btnHover}`}
+                    className={
+                      isLight
+                        ? "flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all shadow-sm bg-sky-600 hover:bg-sky-700"
+                        : `flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all shadow-lg ${palette.btnBg} ${palette.btnHover}`
+                    }
                   >
                     {addedFeedback ? (
                       <>
@@ -340,8 +398,8 @@ export default function PresentationModal({
                   </a>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-400 pt-1">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
+                  <ShieldCheck className={`w-4 h-4 shrink-0 ${isLight ? "text-sky-600" : "text-emerald-400"}`} />
                   <span>Factura electrónica SRI · Envíos Servientrega a las 24 provincias desde Quito.</span>
                 </div>
               </div>
@@ -351,27 +409,39 @@ export default function PresentationModal({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left: Solution Landing Pitch */}
               <div className="lg:col-span-5 space-y-4">
-                <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900">
+                <div
+                  className={
+                    isLight
+                      ? "relative rounded-2xl overflow-hidden border border-sky-200 bg-white shadow-xs"
+                      : "relative rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900"
+                  }
+                >
                   <img
-                    src={heroImage}
-                    alt={product?.name || "Lote Comercial de Importación"}
+                    src={retailWholesaleMode ? "/images/ecommerce-catalogo/ecom-046.jpg" : heroImage}
+                    alt={product?.name || "Lote Comercial de Distribución"}
                     className="w-full h-48 object-cover"
                   />
-                  <div className="p-4 bg-gradient-to-t from-slate-950 via-slate-950/90 to-slate-900">
-                    <p className={`text-[11px] font-bold uppercase tracking-wider ${palette.text}`}>
+                  <div
+                    className={
+                      isLight
+                        ? "p-4 bg-sky-50 border-t border-sky-100"
+                        : "p-4 bg-gradient-to-t from-slate-950 via-slate-950/90 to-slate-900"
+                    }
+                  >
+                    <p className={`text-[11px] font-bold uppercase tracking-wider ${isLight ? "text-sky-700" : palette.text}`}>
                       {retailWholesaleMode
-                        ? "RAMA RETAIL · IMPORTACIÓN DIRECTA CHINA"
+                        ? "DISTRIBUCIÓN MAYORISTA · E-COMMERCE & PC"
                         : `TICKET EN PRODUCCIÓN · ${product?.sku}`}
                     </p>
-                    <h3 className="text-lg font-bold text-white mt-1 leading-snug">
+                    <h3 className={`text-lg font-bold mt-1 leading-snug ${isLight ? "text-slate-900" : "text-white"}`}>
                       {retailWholesaleMode
-                        ? "Catálogo Mayorista de Consumo Masivo (Próximo Lote)"
+                        ? "Cotización por Lote Especial (E-Commerce 320 + MultiTecnología)"
                         : product?.name}
                     </h3>
                     {product && !retailWholesaleMode && (
                       <div className="mt-3 flex items-baseline gap-2">
-                        <span className="text-xs text-slate-400">Inversión base desde:</span>
-                        <span className={`text-2xl font-black ${palette.text}`}>
+                        <span className="text-xs text-slate-500">Inversión base desde:</span>
+                        <span className={`text-2xl font-black ${isLight ? "text-sky-700" : palette.text}`}>
                           ${product.price.toFixed(2)}
                         </span>
                       </div>
@@ -386,14 +456,20 @@ export default function PresentationModal({
                 )}
 
                 {retailWholesaleMode ? (
-                  <div className="rounded-2xl bg-amber-950/25 border border-amber-500/30 p-4 space-y-2 text-xs text-amber-100/90">
-                    <p className="font-bold text-amber-300 uppercase tracking-wider">
-                      Transparencia de Inventario
+                  <div
+                    className={
+                      isLight
+                        ? "rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2 text-xs text-slate-700"
+                        : "rounded-2xl bg-amber-950/25 border border-amber-500/30 p-4 space-y-2 text-xs text-amber-100/90"
+                    }
+                  >
+                    <p className={`font-bold uppercase tracking-wider ${isLight ? "text-sky-800" : "text-amber-300"}`}>
+                      Catálogo Activo en Tonos Claros
                     </p>
                     <p>
-                      Aún no publicamos precios ficticios ni SKUs sin confirmar para el lote retail chino
-                      (dispensadores, bisutería, peluches, hidrogel, mini consolas, trípodes, audífonos económicos).
-                      Registra tu negocio para recibir primero el catálogo real y tabla de márgenes cuando arribe la importación.
+                      Ya puedes ver los 320 productos de E-Commerce con precio unidad y por mayor (3+ u.) en{" "}
+                      <strong>/web/ecommerce</strong> y todos los repuestos MultiTecnología V&amp;V en <strong>/web/repuestos</strong>.
+                      Usa este formulario si deseas proforma formal o lote mixto especial.
                     </p>
                   </div>
                 ) : (
@@ -431,16 +507,22 @@ export default function PresentationModal({
               </div>
 
               {/* Right: Landing Form with Cuadro Explicativo del Proyecto */}
-              <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6">
+              <div
+                className={
+                  isLight
+                    ? "lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6"
+                    : "lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6"
+                }
+              >
                 {submittedOk ? (
                   <div className="py-6 text-center space-y-4">
-                    <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-500">
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h4 className="text-xl font-bold text-white">
+                    <h4 className={`text-xl font-bold ${isLight ? "text-slate-900" : "text-white"}`}>
                       ¡Proyecto Registrado en ATOMIC Solutions!
                     </h4>
-                    <p className="text-sm text-slate-300 max-w-md mx-auto">
+                    <p className={`text-sm max-w-md mx-auto ${isLight ? "text-slate-600" : "text-slate-300"}`}>
                       Hemos guardado tu requerimiento con tu explicación del proyecto. Un asesor de ingeniería / importaciones se pondrá en contacto contigo.
                     </p>
                     <div className="pt-2 flex flex-wrap justify-center gap-3">
@@ -456,7 +538,11 @@ export default function PresentationModal({
                       <button
                         type="button"
                         onClick={onClose}
-                        className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold"
+                        className={
+                          isLight
+                            ? "px-5 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-sm font-semibold"
+                            : "px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold"
+                        }
                       >
                         Volver a la Presentación
                       </button>
@@ -465,19 +551,19 @@ export default function PresentationModal({
                 ) : (
                   <form onSubmit={handleIntakeSubmit} className="space-y-4">
                     <div>
-                      <h4 className="text-lg font-bold text-white">
+                      <h4 className={`text-lg font-bold ${isLight ? "text-slate-900" : "text-white"}`}>
                         {retailWholesaleMode
                           ? "Solicitar Cupo & Lista de Precios Mayoristas"
                           : "Landing de Levantamiento: Cuéntanos tu Proyecto"}
                       </h4>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        Completa tus datos y explica en el cuadro cómo opera tu negocio para prepararte una propuesta real.
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Completa tus datos y explica cómo opera tu negocio para prepararte una proforma real.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                           Nombre / Empresa *
                         </label>
                         <input
@@ -486,12 +572,16 @@ export default function PresentationModal({
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Ej. Ferretería Los Andes / Carlos Pérez"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          className={
+                            isLight
+                              ? "w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+                              : "w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          }
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                           WhatsApp / Celular *
                         </label>
                         <input
@@ -500,12 +590,16 @@ export default function PresentationModal({
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="Ej. 0991234567"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          className={
+                            isLight
+                              ? "w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+                              : "w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          }
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                           Correo Electrónico *
                         </label>
                         <input
@@ -514,12 +608,16 @@ export default function PresentationModal({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="correo@tuempresa.com"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          className={
+                            isLight
+                              ? "w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+                              : "w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          }
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                           Ciudad & Giro de Negocio
                         </label>
                         <input
@@ -536,7 +634,11 @@ export default function PresentationModal({
                             }
                           }}
                           placeholder="Quito - Comercial / Tienda / Clínica"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          className={
+                            isLight
+                              ? "w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
+                              : "w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                          }
                         />
                       </div>
                     </div>
@@ -572,9 +674,9 @@ export default function PresentationModal({
 
                     {/* EXPLICIT CUADRO DE EXPLICACIÓN DEL PROYECTO */}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
+                      <label className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${isLight ? "text-sky-700" : "text-cyan-300"}`}>
                         {retailWholesaleMode
-                          ? "Cuéntanos qué líneas de retail o monto de compra buscas *"
+                          ? "Cuéntanos qué líneas de E-Commerce o repuestos buscas *"
                           : "Explica aquí sobre tu proyecto y cómo opera tu negocio *"}
                       </label>
                       <textarea
@@ -584,10 +686,14 @@ export default function PresentationModal({
                         onChange={(e) => setProjectExplanation(e.target.value)}
                         placeholder={
                           retailWholesaleMode
-                            ? "Ej. Tengo bazar / tienda en línea en Guayaquil y me interesan combos de hogar económico, pistolas de hidrogel, trípodes y audífonos económicos..."
+                            ? "Ej. Tengo tienda online / taller técnico y busco combos E-Commerce de hogar, gadgets o repuestos MultiTecnología (cargadores, ventiladores, pantallas)..."
                             : "Ej. Vendemos repuestos y accesorios, queremos una tienda en línea conectada con WhatsApp, control de stock en 2 bodegas y facturación SRI..."
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-y"
+                        className={
+                          isLight
+                            ? "w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 resize-y"
+                            : "w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-y"
+                        }
                       />
                     </div>
 
@@ -601,10 +707,14 @@ export default function PresentationModal({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className={`flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-60 ${palette.btnBg} ${palette.btnHover}`}
+                        className={
+                          isLight
+                            ? "flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-60 bg-sky-600 hover:bg-sky-700"
+                            : `flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-60 ${palette.btnBg} ${palette.btnHover}`
+                        }
                       >
                         <Send className="w-4 h-4" />
-                        {submitting ? "Registrando Requerimiento..." : "Enviar Proyecto y Solicitar Propuesta"}
+                        {submitting ? "Registrando Requerimiento..." : "Enviar y Solicitar Propuesta"}
                       </button>
 
                       <a

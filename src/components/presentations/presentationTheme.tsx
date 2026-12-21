@@ -253,6 +253,35 @@ export function getAccentPalette(accent: PresentationConfig["accentColor"]): Acc
   }
 }
 
+function getSmartPartVisual(alt: string) {
+  const n = (alt || "").toLowerCase();
+  if (/ventilador|cooler|\bfan\b|disipador/.test(n)) {
+    return { icon: <Fan className="w-6 h-6 text-sky-600" />, label: "VENTILADOR / COOLER" };
+  }
+  if (/cargador|adaptador|fuente/.test(n)) {
+    return { icon: <Zap className="w-6 h-6 text-sky-600" />, label: "CARGADOR / FUENTE" };
+  }
+  if (/pantalla|display/.test(n)) {
+    return { icon: <Monitor className="w-6 h-6 text-sky-600" />, label: "PANTALLA / DISPLAY" };
+  }
+  if (/teclado/.test(n)) {
+    return { icon: <Keyboard className="w-6 h-6 text-sky-600" />, label: "TECLADO LAPTOP" };
+  }
+  if (/bater[ií]a|banco de carga|power bank/.test(n)) {
+    return { icon: <Battery className="w-6 h-6 text-sky-600" />, label: "BATERÍA LAPTOP" };
+  }
+  if (/pin de carga|dc jack/.test(n)) {
+    return { icon: <Cpu className="w-6 h-6 text-sky-600" />, label: "PIN DE CARGA / DC" };
+  }
+  if (/flex|bisagra|cable/.test(n)) {
+    return { icon: <Cable className="w-6 h-6 text-sky-600" />, label: "CABLE FLEX / CONECTOR" };
+  }
+  if (/ssd|nvme|ram|ddr|disco/.test(n)) {
+    return { icon: <HardDrive className="w-6 h-6 text-sky-600" />, label: "MEMORIA / DISCO" };
+  }
+  return { icon: <Package className="w-6 h-6 text-sky-600" />, label: "MULTITECNOLOGÍA" };
+}
+
 export function SafeProductImg({
   src,
   alt,
@@ -264,22 +293,44 @@ export function SafeProductImg({
   className?: string;
   loading?: "lazy" | "eager";
 }) {
-  const [imgSrc, setImgSrc] = React.useState(src || "/icon-192.png");
+  const isDeadHost = Boolean(
+    !src ||
+      src.toLowerCase().includes("multitecnologiavyv.com") ||
+      src.toLowerCase().includes("placehold.co")
+  );
+  const [failed, setFailed] = React.useState(isDeadHost);
 
   React.useEffect(() => {
-    setImgSrc(src || "/icon-192.png");
+    const dead = Boolean(
+      !src ||
+        src.toLowerCase().includes("multitecnologiavyv.com") ||
+        src.toLowerCase().includes("placehold.co")
+    );
+    setFailed(dead);
   }, [src]);
+
+  if (failed) {
+    const visual = getSmartPartVisual(alt);
+    return (
+      <div className="w-full h-full min-h-[42px] flex flex-col items-center justify-center bg-gradient-to-b from-white via-sky-50/70 to-slate-100 rounded-lg p-1.5 text-center select-none">
+        <div className="w-10 h-10 rounded-xl bg-white border border-sky-200 shadow-xs flex items-center justify-center">
+          {visual.icon}
+        </div>
+        <span className="mt-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[8px] font-black uppercase tracking-wider leading-none truncate max-w-full">
+          {visual.label}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <img
-      src={imgSrc}
+      src={src}
       alt={alt}
       loading={loading}
       className={className}
       onError={() => {
-        if (imgSrc !== "/icon-192.png") {
-          setImgSrc("/icon-192.png");
-        }
+        setFailed(true);
       }}
     />
   );
