@@ -10,6 +10,8 @@ import {
     createFreshSalesState,
     stripMetaPrefix,
     extractPautaFromMessage,
+    isTechnicianApplicationIntent,
+    isSalesEmploymentIntent,
     searchLiveCatalogProducts,
     extractStateFromConversation,
     detectDeviation,
@@ -27,15 +29,19 @@ export type CrmCategoryKey =
     | 'soporte'
     | 'sin_especificar'
     | 'envios'
+    | 'tecnicos'
+    | 'empleo'
     | 'general';
 
 export interface CrmClassificationResult {
-    roleType: 'CLIENTE';
+    roleType: 'CLIENTE' | 'TECNICO_AFILIADO' | 'EMPLEO';
     category: CrmCategoryKey;
 }
 
 const CRM_TAG_META: Record<string, { color: string }> = {
     CLIENTE: { color: '#10B981' },
+    TECNICO_AFILIADO: { color: '#F97316' },
+    EMPLEO: { color: '#EC4899' },
     CITA_PENDIENTE: { color: '#06B6D4' },
     SOLICITA_ASESOR: { color: '#EF4444' },
     PROFORMA_LISTA: { color: '#22C55E' },
@@ -47,6 +53,8 @@ const CRM_TAG_META: Record<string, { color: string }> = {
     'CAT:SOPORTE': { color: '#EF4444' },
     'CAT:ENVIOS': { color: '#06B6D4' },
     'CAT:SIN_ESPECIFICAR': { color: '#64748B' },
+    'CAT:TECNICOS': { color: '#F97316' },
+    'CAT:EMPLEO': { color: '#EC4899' },
     'CAT:GENERAL': { color: '#0EA5E9' },
 };
 
@@ -63,10 +71,28 @@ function markProviderUnhealthy(name: string, minutes = 15) {
 }
 
 /**
- * Clasificación estrictamente comercial para CRM (100% Enfoque Ventas ATOMIC)
+ * Clasificación para CRM (Ventas ATOMIC + Técnicos Afiliados + Reclutamiento/Empleo)
  */
 export function classifyMessageForCrm(fullText: string): CrmClassificationResult {
+    const pauta = extractPautaFromMessage(fullText);
+    const topicLow = (pauta?.effectiveTopic || '').toLowerCase();
     const cleanText = stripMetaPrefix(fullText).toLowerCase().trim();
+
+    if (
+        topicLow.startsWith('afiliación técnicos') ||
+        cleanText.includes('afiliación técnicos') ||
+        isTechnicianApplicationIntent(fullText)
+    ) {
+        return { roleType: 'TECNICO_AFILIADO', category: 'tecnicos' };
+    }
+
+    if (
+        topicLow.startsWith('empleo y reclutamiento') ||
+        cleanText.includes('empleo y reclutamiento') ||
+        isSalesEmploymentIntent(fullText)
+    ) {
+        return { roleType: 'EMPLEO', category: 'empleo' };
+    }
 
     const isGreetingOnly = /^(hola|buenas|buen d[ií]a|buenas tardes|buenas noches|informaci[oó]n|info|saludos|que tal|qu[eé] tal|ayuda|precio|precios|cat[aá]logo|catalogo)\.?$/i.test(
         cleanText
@@ -109,7 +135,7 @@ async function persistCrmClassification(
 ) {
     try {
         const categoryTagName = `CAT:${classification.category.toUpperCase()}`;
-        const desiredTagNames = Array.from(new Set(['CLIENTE', categoryTagName, ...extraTags]));
+        const desiredTagNames = Array.from(new Set([classification.roleType, categoryTagName, ...extraTags]));
 
         const existingConv = await prisma.wAConversation.findUnique({
             where: { id: conversationId },
@@ -117,11 +143,13 @@ async function persistCrmClassification(
         });
         if (!existingConv) return;
 
-        // Disconnect legacy EMPLEO / POSTULANTE / stale CAT:* tags cleanly
+        // Disconnect stale role/category tags cleanly
         const staleTagIds = existingConv.tags
             .filter(
                 (t) =>
-                    (t.name === 'EMPLEO' ||
+                    (t.name === 'CLIENTE' ||
+                        t.name === 'TECNICO_AFILIADO' ||
+                        t.name === 'EMPLEO' ||
                         t.name === 'CAT:POSTULANTE' ||
                         t.name.startsWith('CAT:')) &&
                     !desiredTagNames.includes(t.name)
@@ -640,9 +668,18 @@ export async function handleIncomingWhatsAppBot(params: {
 
         await persistCrmClassification(conversationId, classification, extraTags);
 
+        const needLow = (state.need || '').toLowerCase();
+        const isRecruitmentFlow =
+            needLow.startsWith('afiliación técnicos') ||
+            needLow.startsWith('empleo y reclutamiento');
+        const effectiveDeviation =
+            isRecruitmentFlow && (deviation.type === 'EMPLOYMENT' || deviation.type === 'OFF_TOPIC')
+                ? { type: 'NONE' as const }
+                : deviation;
+
         // 3. Query real PostgreSQL products preserving active topic across turns (zero hallucination!)
         const activeSearchText =
-            deviation.type === 'NONE'
+            !isRecruitmentFlow && effectiveDeviation.type === 'NONE'
                 ? state.needQuery || stripMetaPrefix(messageText)
                 : '';
         const dbProducts = activeSearchText
@@ -675,7 +712,7 @@ ESTADO ACTUAL DE LA CONVERSACIÓN:
 - Necesidad exacta capturada: ${state.need || 'PENDIENTE'}
 - Ubicación capturada: ${state.location || 'PENDIENTE'} ${state.isQuito ? '(En Quito)' : ''}
 - Fecha destinada: ${state.targetDate || 'PENDIENTE'}
-- Desvío detectado en este mensaje: ${deviation.type}
+- Desvío detectado en este mensaje: ${effectiveDeviation.type}
 - Próximo objetivo obligatorio ahora: ${nextSlot}
 
 REGLAS IRROMPIBLES:
@@ -691,14 +728,14 @@ ${liveInventoryText}`;
 
         let botReply: string | null = null;
 
-        // Prioritize crisp deterministic specialist flow on turn 20, deviations, explicit human handoff, billing data, or negative closing
+        // Prioritize crisp deterministic specialist flow on turn 20, deviations, explicit human handoff, billing data, negative closing, or recruitment
         if (
             nextTurn < MAX_BOT_ITERATIONS &&
-            deviation.type === 'NONE' &&
+            effectiveDeviation.type === 'NONE' &&
             !extracted.humanHandoffNow &&
             !extracted.isClosingNegative &&
             !extracted.justCapturedBilling &&
-            !(state.need || '').toLowerCase().startsWith('afiliación técnicos')
+            !isRecruitmentFlow
         ) {
             botReply = await tryHealthyLlmSpecialist({
                 systemPrompt,
@@ -714,7 +751,7 @@ ${liveInventoryText}`;
                 state,
                 nextTurn,
                 products: dbProducts,
-                deviation,
+                deviation: effectiveDeviation,
                 justCapturedNeed: extracted.justCapturedNeed,
                 justCapturedLocation: extracted.justCapturedLocation,
                 justCapturedDate: extracted.justCapturedDate,
@@ -736,11 +773,11 @@ ${liveInventoryText}`;
                 state: { ...state, processExplained: true, availabilityExplained: true },
                 nextTurn,
                 products: dbProducts,
-                deviation,
+                deviation: effectiveDeviation,
                 justCapturedNeed: false,
                 justCapturedLocation: extracted.justCapturedLocation,
                 justCapturedDate: extracted.justCapturedDate,
-                wantsAppointmentNow: true,
+                wantsAppointmentNow: !isRecruitmentFlow,
                 justCapturedBilling: extracted.justCapturedBilling,
                 humanHandoffNow: extracted.humanHandoffNow,
                 isClosingNegative: extracted.isClosingNegative,
@@ -792,7 +829,7 @@ ${liveInventoryText}`;
         const cleanLow = stripMetaPrefix(messageText).toLowerCase();
         const pautaInfo = extractPautaFromMessage(messageText);
         const detectedAsset =
-            deviation.type === 'NONE'
+            !isRecruitmentFlow && effectiveDeviation.type === 'NONE'
                 ? detectArticleAndCategory({
                       headline: pautaInfo?.headline,
                       body: pautaInfo?.body,

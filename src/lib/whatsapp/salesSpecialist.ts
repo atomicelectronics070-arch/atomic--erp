@@ -225,6 +225,29 @@ const PRESENTATION_SLUG_RULES: Array<{ slug: string; regex: RegExp }> = [
   { slug: "desarrollo", regex: /(tienda en l[ií]nea|e-?commerce|software|sistema modular|erp|inteligencia artificial|agente ia|chatbot|p[aá]gina web|crm)/i },
 ];
 
+export const TECNICOS_ECUADOR_GROUP_URL = "https://chat.whatsapp.com/Dfw6rRRXRReFbJHf2BW9lr?s=cl&p=a&iam=2";
+export const HR_VENDEDORES_GROUP_URL = "https://chat.whatsapp.com/EYwCyfg0mF99nmNEhBPCFt";
+export const HR_CONTRATACIONES_URL = "https://atomiccotizador.shop/web/contrataciones";
+
+export function isTechnicianApplicationIntent(rawText: string): boolean {
+  const clean = stripMetaPrefix(rawText).toLowerCase().trim();
+  if (!clean) return false;
+  if (/\b(estudio t[eé]cnico|visita t[eé]cnica|levantamiento t[eé]cnico|cotizar|proforma)\b/i.test(clean)) {
+    return false;
+  }
+  return /\b(empleo de t[eé]cnico|trabajo (?:de|como|para) t[eé]cnico|trabajar como t[eé]cnico|busco trabajo.*t[eé]cnico|soy t[eé]cnico.*(?:afiliar|trabajo|empleo|disponibilidad|instal|orden)|t[eé]cnico afiliado|personal t[eé]cnico afiliado|instalador afiliado|afiliaci[oó]n.*t[eé]cnico|grupo de t[eé]cnicos|postular.*t[eé]cnico)\b/i.test(
+    clean
+  );
+}
+
+export function isSalesEmploymentIntent(rawText: string): boolean {
+  const clean = stripMetaPrefix(rawText).toLowerCase().trim();
+  if (!clean || isTechnicianApplicationIntent(clean)) return false;
+  return /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|busco trabajo|quiero trabajar|puesto de trabajo|plan laboral|asesor comercial.*sueldo|vendedor remoto|vendedor con experiencia|trabajo.*remoto|oportunidad laboral|oportunidad de trabajo|generar ingresos desde casa|trabajar en ventas|medio tiempo.*225)\b/i.test(
+    clean
+  );
+}
+
 export function stripMetaPrefix(text: string): string {
   return (text || "")
     .replace(/\[PAUTA_META:[\s\S]*?\]\s*/g, "")
@@ -252,9 +275,22 @@ export function extractPautaFromMessage(rawMessage: string): ExtractedPautaMeta 
     let effectiveTopic: string | null = null;
     if (
       sourceId === "120252087314920639" ||
-      /buscamos personal t[eé]cnico afiliado|forma parte de atomic industries y recibe trabajos/i.test(combined)
+      /buscamos personal t[eé]cnico afiliado|personal t[eé]cnico afiliado|forma parte de atomic industries y recibe trabajos|red de t[eé]cnicos afiliados|t[eé]cnicos en:.*(?:iluminaci[oó]n|electromec[aá]nicos|telecomunicaciones)/i.test(
+        combined
+      )
     ) {
       effectiveTopic = "Afiliación Técnicos ATOMIC (Instaladores y Precios de Integrador)";
+    } else if (
+      sourceId === "120252087324160639" ||
+      sourceId === "120251700192890639" ||
+      sourceId === "120251179918190639" ||
+      sourceId === "120251216968230639" ||
+      sourceId === "PAUTA-RECLUTAMIENTO-30D" ||
+      /oportunidad de trabajo.*vendedor|trabajo 100% remoto.*vendedor|generar ingresos desde casa|convocatoria oficial.*asesores|postulaci[oó]n directa a empleo/i.test(
+        combined
+      )
+    ) {
+      effectiveTopic = "Empleo y Reclutamiento Vendedores ATOMIC (Trabajo Remoto)";
     } else if (
       sourceId === "120252905341670639" ||
       sourceId === "120252890222580639" ||
@@ -772,12 +808,8 @@ export function detectDeviation(rawText: string): { type: DeviationType; hint?: 
     return { type: "SELLING_TO_US" };
   }
 
-  // 2. Employment / HR requests
-  if (
-    /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|busco trabajo|quiero trabajar|puesto de trabajo|plan laboral|asesor comercial.*sueldo)\b/i.test(
-      low
-    )
-  ) {
+  // 2. Employment / HR requests (skip if technician role application so CASE 2B handles it)
+  if (!isTechnicianApplicationIntent(clean) && isSalesEmploymentIntent(clean)) {
     return { type: "EMPLOYMENT" };
   }
 
@@ -957,6 +989,9 @@ export function extractStateFromConversation(
       if (newLow.startsWith("afiliación técnicos")) {
         state.needQuery = "afiliacion tecnico atomic";
         state.presentationSlug = "seguridad";
+      } else if (newLow.startsWith("empleo y reclutamiento")) {
+        state.needQuery = "empleo vendedor atomic";
+        state.presentationSlug = null;
       } else if (newLow.startsWith("barreras vehiculares")) {
         state.needQuery = "barrera vehicular ditec highteck hikvision zkteco";
         state.presentationSlug = "seguridad";
@@ -975,6 +1010,16 @@ export function extractStateFromConversation(
       }
       justCapturedNeed = true;
     }
+  } else if (isTechnicianApplicationIntent(cleanCurrent) && (!state.need || (state.need || "").toLowerCase().startsWith("empleo"))) {
+    state.need = "Afiliación Técnicos ATOMIC (Instaladores y Precios de Integrador)";
+    state.needQuery = "afiliacion tecnico atomic";
+    state.presentationSlug = "seguridad";
+    justCapturedNeed = true;
+  } else if (isSalesEmploymentIntent(cleanCurrent) && !state.need) {
+    state.need = "Empleo y Reclutamiento Vendedores ATOMIC (Trabajo Remoto)";
+    state.needQuery = "empleo vendedor atomic";
+    state.presentationSlug = null;
+    justCapturedNeed = true;
   } else if (/^[123]$/.test(lowCurrent) && !state.need) {
     if (lowCurrent === "1") {
       state.need = "Seguridad (cámaras, cercos, cerraduras o videoporteros)";
@@ -1011,11 +1056,16 @@ export function extractStateFromConversation(
     }
   }
 
+  const isRecruitmentNeed =
+    (state.need || "").toLowerCase().startsWith("afiliación técnicos") ||
+    (state.need || "").toLowerCase().startsWith("empleo y reclutamiento");
+
   if (
-    /\b(cita|visita|agendar|agenda|t[eé]cnico|revisi[oó]n presencial|ir a su oficina|el labrador|oficina|probarla|probar|acordar cita|hablar con asesor)\b/i.test(
+    !isRecruitmentNeed &&
+    (/\b(cita|visita|agendar|agenda|t[eé]cnico|revisi[oó]n presencial|ir a su oficina|el labrador|oficina|probarla|probar|acordar cita|hablar con asesor)\b/i.test(
       lowCurrent
     ) ||
-    (Boolean(state.need) && !justCapturedNeed && (lowCurrent === "2" || (Boolean(state.targetDate) && lowCurrent === "1")))
+      (Boolean(state.need) && !justCapturedNeed && (lowCurrent === "2" || (Boolean(state.targetDate) && lowCurrent === "1"))))
   ) {
     wantsAppointmentNow = true;
     state.appointmentStage = state.location && state.targetDate ? "CONFIRMED_FOR_HUMAN" : "REQUESTED";
@@ -1139,17 +1189,64 @@ export function composeDeterministicSpecialistReply(params: {
     );
   }
 
+  // ═══ CASE 2B: TECHNICIAN AFFILIATE PROGRAM AD (4-QUESTION QUALIFIER + GROUP LINK) ═══
+  if ((state.need || "").toLowerCase().startsWith("afiliación técnicos")) {
+    if (state.turnCount === 0 || params.justCapturedNeed) {
+      return (
+        `${saludo} Gracias por tu interés en la red de *Técnicos Afiliados ATOMIC Industries* ⚡👷‍♂️.\n\n` +
+        `1️⃣ *Ingresa ya al grupo oficial de Técnicos Ecuador* para recibir órdenes de trabajo, soporte y precios de integrador:\n${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
+        `2️⃣ Y respóndenos por aquí estos 4 datos para activarte:\n` +
+        `• *Nombre completo y ciudad/sector* donde trabajas\n` +
+        `• *Especialidad principal* (cámaras CCTV, barreras/motores, porteros/biométricos, cercos o electricidad)\n` +
+        `• *¿Cuentas con herramienta propia y movilidad?*\n` +
+        `• *¿Emites factura / nota de venta o trabajas por obra?*`
+      );
+    }
+    return (
+      `${saludo} ¡Excelente! Ya registramos tus datos en el área de *Técnicos Afiliados ATOMIC* (${cleanCurrent.slice(0, 80)}). ` +
+      `Si aún no entras, súmate aquí al grupo oficial *Técnicos Ecuador*: ${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
+      `Nuestro coordinador técnico revisa tu perfil para asignarte trabajos y precios preferenciales de distribuidor.`
+    );
+  }
+
+  // ═══ CASE 2C: SALES / REMOTE EMPLOYMENT RECRUITMENT (GROUP LINK + PORTAL + SCREENING) ═══
+  if ((state.need || "").toLowerCase().startsWith("empleo y reclutamiento")) {
+    if (state.turnCount === 0 || params.justCapturedNeed) {
+      return (
+        `${saludo} Gracias por postularte al equipo comercial de *ATOMIC Solutions / ATOMIC Electronics* 💼🚀.\n\n` +
+        `1️⃣ *Únete ahora al grupo oficial de Reclutamiento y Vendedores* para recibir instrucciones y cupos disponibles:\n${HR_VENDEDORES_GROUP_URL}\n\n` +
+        `2️⃣ Revisa los detalles y registra tu postulación en nuestro portal:\n🌐 ${HR_CONTRATACIONES_URL}\n\n` +
+        `3️⃣ Respóndenos por aquí brevemente:\n` +
+        `• *Nombre completo y ciudad*\n` +
+        `• *Experiencia en ventas (llamadas/WhatsApp)*\n` +
+        `• *Disponibilidad de horario y si cuentas con internet/celular o PC*`
+      );
+    }
+    return (
+      `${saludo} ¡Perfecto! Anotamos tu postulación en *ATOMIC Reclutamiento* (${cleanCurrent.slice(0, 80)}). ` +
+      `Si aún no te unes, ingresa directo al grupo oficial de postulantes aquí:\n${HR_VENDEDORES_GROUP_URL}\n\n` +
+      `Y recuerda completar tu ficha en ${HR_CONTRATACIONES_URL} para avanzar con Recursos Humanos.`
+    );
+  }
+
   // ═══ CASE 1: OFF-TOPIC / CORRUPTED / HALLUCINATED QUERY REDIRECTION ═══
   if (deviation.type !== "NONE") {
     let leadFix = "";
     if (deviation.type === "SELLING_TO_US") {
       leadFix = `${saludo} Gracias por escribirnos. En *ATOMIC Solutions Ecuador* vendemos exclusivamente equipos nuevos o certificados con garantía escrita y factura SRI (no compramos artículos usados de particulares).`;
     } else if (deviation.type === "EMPLOYMENT") {
-      leadFix = `${saludo} Este WhatsApp es exclusivamente comercial para ventas y asesoría técnica de *ATOMIC Solutions Ecuador* (no gestionamos postulaciones aquí; para vacantes visita https://atomiccotizador.shop/web/contrataciones).`;
+      leadFix =
+        `${saludo} Para postular a nuestras vacantes de *Vendedores / Asesores Comerciales en ATOMIC* 💼:\n\n` +
+        `1️⃣ Únete directo al grupo oficial de *Reclutamiento ATOMIC*:\n${HR_VENDEDORES_GROUP_URL}\n\n` +
+        `2️⃣ Y registra tu perfil en nuestro portal:\n🌐 ${HR_CONTRATACIONES_URL}`;
     } else if (deviation.type === "UNREALISTIC_DEMAND_OR_HALLUCINATION") {
       leadFix = `${saludo} Trabajamos únicamente con precios oficiales de catálogo, factura electrónica SRI y cobertura verificada (*la visita técnica presencial es GRATIS exclusivamente dentro de Quito*).`;
     } else {
       leadFix = `${saludo} Mi función en este canal es exclusivamente asesorarte en compras, cotizaciones y proyectos de *ATOMIC Solutions Ecuador* (Seguridad, Energía, Iluminación, Hogar, Cómputo, Consolas, Repuestos y Sistemas).`;
+    }
+
+    if (deviation.type === "EMPLOYMENT") {
+      return `${leadFix}\n\nSi también eres técnico instalador (cámaras, cercos, barreras, porteros), únete al grupo de *Técnicos Ecuador*: ${TECNICOS_ECUADOR_GROUP_URL}`;
     }
 
     const followUp = !state.need
@@ -1224,7 +1321,6 @@ export function composeDeterministicSpecialistReply(params: {
       }. Nuestro asesor comercial emite tu proforma oficial con factura SRI y coordina la entrega.\n\n`
     : "";
 
-  const TECNICOS_ECUADOR_GROUP_URL = "https://chat.whatsapp.com/Dfw6rRRXRReFbJHf2BW9lr?s=cl&p=a&iam=2";
   const mentionsTechnicianRole = /\b(instalador|integrador|soy t[eé]cnico|como t[eé]cnico|precios? de t[eé]cnico|distribuidor o t[eé]cnico|o t[eé]cnico\b|t[eé]cnico afiliado)\b/i.test(lowMsg);
   const mentionsB2BVolume = mentionsTechnicianRole || /\b(distribuidor|mayorista|descuento|por mayor|4 entradas|\d+\s+entradas|\d+\s+unidades)\b/i.test(
     lowMsg
@@ -1277,26 +1373,6 @@ export function composeDeterministicSpecialistReply(params: {
       `2️⃣ Smartphones, Laptops, PCs o Consolas\n` +
       `3️⃣ Energía solar/generadores, Iluminación, Hogar o Sistemas\n\n` +
       `🌐 Ver presentaciones: https://atomiccotizador.shop/presentaciones`
-    );
-  }
-
-  // ═══ CASE 2B: TECHNICIAN AFFILIATE PROGRAM AD (4-QUESTION QUALIFIER + GROUP LINK) ═══
-  if ((state.need || "").toLowerCase().startsWith("afiliación técnicos")) {
-    if (state.turnCount === 0 || params.justCapturedNeed) {
-      return (
-        `${saludo} Gracias por tu interés en la red de *Técnicos Afiliados ATOMIC Industries* ⚡👷‍♂️.\n\n` +
-        `1️⃣ *Ingresa ya al grupo oficial de Técnicos Ecuador* para recibir órdenes de trabajo, soporte y precios de integrador:\n${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
-        `2️⃣ Y respóndenos por aquí estos 4 datos para activarte:\n` +
-        `• *Nombre completo y ciudad/sector* donde trabajas\n` +
-        `• *Especialidad principal* (cámaras CCTV, barreras/motores, porteros/biométricos, cercos o electricidad)\n` +
-        `• *¿Cuentas con herramienta propia y movilidad?*\n` +
-        `• *¿Emites factura / nota de venta o trabajas por obra?*`
-      );
-    }
-    return (
-      `${saludo} ¡Excelente! Ya registramos tus datos en el área de *Técnicos Afiliados ATOMIC* (${cleanCurrent.slice(0, 80)}). ` +
-      `Si aún no entras, súmate aquí al grupo oficial *Técnicos Ecuador*: ${TECNICOS_ECUADOR_GROUP_URL}\n\n` +
-      `Nuestro coordinador técnico revisa tu perfil para asignarte trabajos y precios preferenciales de distribuidor.`
     );
   }
 
