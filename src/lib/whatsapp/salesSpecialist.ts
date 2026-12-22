@@ -235,7 +235,7 @@ export function isTechnicianApplicationIntent(rawText: string): boolean {
   if (/\b(estudio t[eé]cnico|visita t[eé]cnica|levantamiento t[eé]cnico|cotizar|proforma)\b/i.test(clean)) {
     return false;
   }
-  return /\b(empleo de t[eé]cnico|trabajo (?:de|como|para) t[eé]cnico|trabajar como t[eé]cnico|busco trabajo.*t[eé]cnico|soy t[eé]cnico.*(?:afiliar|trabajo|empleo|disponibilidad|instal|orden)|t[eé]cnico afiliado|personal t[eé]cnico afiliado|instalador afiliado|afiliaci[oó]n.*t[eé]cnico|grupo de t[eé]cnicos|postular.*t[eé]cnico)\b/i.test(
+  return /\b(empleo de t[eé]cnico|trabajo (?:de|como|para) t[eé]cnico|trabajar como t[eé]cnico|busco trabajo.*t[eé]cnico|soy t[eé]cnico.*(?:afiliar|trabajo|empleo|disponibilidad|instal|orden)|t[eé]cnico afiliado|personal t[eé]cnico|instalador afiliado|afiliaci[oó]n.*t[eé]cnico|grupo de t[eé]cnicos|postular.*t[eé]cnico|necesitan.*t[eé]cnico|necesitando.*t[eé]cnico|buscan t[eé]cnicos|herramientas? propias?.*movil|herramientas y movilidad|trabajo por obra|t[eé]gnolo.*el[eé]ctric|abrir(?:se|ce) caminos? en el [aá]rea el[eé]ctrica)\b/i.test(
     clean
   );
 }
@@ -243,7 +243,7 @@ export function isTechnicianApplicationIntent(rawText: string): boolean {
 export function isSalesEmploymentIntent(rawText: string): boolean {
   const clean = stripMetaPrefix(rawText).toLowerCase().trim();
   if (!clean || isTechnicianApplicationIntent(clean)) return false;
-  return /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|busco trabajo|quiero trabajar|puesto de trabajo|plan laboral|asesor comercial.*sueldo|vendedor remoto|vendedor con experiencia|trabajo.*remoto|oportunidad laboral|oportunidad de trabajo|generar ingresos desde casa|trabajar en ventas|medio tiempo.*225)\b/i.test(
+  return /\b(empleo|vacante|postular|postulacion|postulación|hoja de vida|curriculum|cv|trabajar con ustedes|busco trabajo|quiero trabajar|puesto de trabajo|plan laboral|asesor comercial.*sueldo|vendedor remoto|vendedor con experiencia|trabajo.*remoto|oportunidad laboral|oportunidad de trabajo|generar ingresos desde casa|trabajar en ventas|medio tiempo.*225|por lo del trabajo|sobre el trabajo|lo del trabajo|c[oó]mo trabajar|trabajar con esa carrera)\b/i.test(
     clean
   );
 }
@@ -759,7 +759,7 @@ export function extractLocationFromText(rawText: string): { location: string; is
   const sectorMatch = clean.match(/(?:estoy en|me encuentro en|soy de|sector|ciudad|para enviar a|env[ií]o a)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ0-9\s]{3,35})/i);
   if (sectorMatch && sectorMatch[1]) {
     const loc = sectorMatch[1].trim().replace(/[.,;!?]+$/, "");
-    if (loc.length >= 3 && !/^(aqui|aca|donde|usted|suyo)/i.test(loc)) {
+    if (loc.length >= 3 && !/^(aqui|aca|donde|usted|suyo|mi ciudad|tu ciudad|otra ciudad|cualquier ciudad)/i.test(loc)) {
       return { location: loc, isQuito: /quito|labrador|norte|sur|centro|valle/i.test(loc) };
     }
   }
@@ -832,7 +832,7 @@ export function detectDeviation(rawText: string): { type: DeviationType; hint?: 
 
   // 5. Completely off-topic text with zero product/location/date/sales signals when long
   const hasSalesOrContextSignal =
-    /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|cerradura|biom[eé]tric|torniquete|barrera|antihurto|antena|generador|solar|panel|inversor|ups|l[aá]mpara|luminaria|foco|led|lavamanos|espejo|cocina|encimera|m[aá]rmol|wpc|celular|tel[eé]fono|iphone|samsung|xiaomi|poco|redmi|honor|laptop|macbook|pc|computador|monitor|televisor|impresora|disco duro|ssd|rtx|ryzen|consola|ps4|ps5|xbox|nintendo|mando|control|repuesto|teclado|bater[ií]a|cargador|tienda|software|sistema|erp|bot|ia\b|precio|costo|cotiz|cita|visita|ubicaci[oó]n|quito|guayaquil|cuenca|ambato|santo domingo|stock|disponible|pedido|env[ií]o|contraentrega|hola|buenas|info|gracias|si|s[ií]|no|1|2|3|ma[ñn]ana|hoy|semana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|descuento|t[eé]cnico|instalador|entradas|asesor|imagen|audio|nota de voz|documento|c[eé]dula|ruc|proforma|compr[eé]|cancelar|caro|econ[oó]mico|\d{10})/i.test(
+    /(c[aá]mara|camarta|videoportero|portero|cit[oó]fono|cerco|cerradura|biom[eé]tric|torniquete|barrera|antihurto|antena|generador|solar|panel|inversor|ups|l[aá]mpara|luminaria|foco|led|lavamanos|espejo|cocina|encimera|m[aá]rmol|wpc|celular|tel[eé]fono|iphone|samsung|xiaomi|poco|redmi|honor|laptop|macbook|pc|computador|monitor|televisor|impresora|disco duro|ssd|rtx|ryzen|consola|ps4|ps5|xbox|nintendo|mando|control|repuesto|teclado|bater[ií]a|cargador|tienda|software|sistema|erp|bot|ia\b|precio|costo|cotiz|cita|visita|ubicaci[oó]n|quito|guayaquil|cuenca|ambato|santo domingo|stock|disponible|pedido|env[ií]o|contraentrega|hola|buenas|info|gracias|si|s[ií]|no|1|2|3|ma[ñn]ana|hoy|semana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|descuento|t[eé]cnico|instalador|entradas|asesor|imagen|audio|nota de voz|documento|c[eé]dula|ruc|proforma|compr[eé]|cancelar|caro|econ[oó]mico|casa|oficina|departamento|bodega|local|conjunto|edificio|instalaci[oó]n|equipo|equipos|doble lente|lente|resoluci[oó]n|alcance|interior|exterior|puerta|garita|vehicular|parqueadero|ciudad|\d{10})/i.test(
       low
     );
 
