@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -941,8 +941,425 @@
     }
     .app-toast.show { display: block; }
 
+    /* Mini Gadget Web de Clima — Atacames */
+    .weather-gadget {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 14px;
+    }
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .weather-now {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .weather-icon-big { font-size: 1.55rem; line-height: 1; }
+    .weather-now strong { display: block; font-size: 0.92rem; color: var(--abyss); line-height: 1.2; }
+    .weather-now span { font-size: 0.75rem; color: #0369a1; font-weight: 600; }
+    .weather-visit-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fff;
+      color: #075985;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+    .weather-days {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .w-day {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(2, 132, 199, 0.16);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .w-day:hover, .w-day.selected {
+      background: var(--abyss);
+      color: #fff;
+      border-color: var(--abyss);
+      transform: translateY(-1px);
+    }
+    .w-day small { display: block; font-size: 0.66rem; opacity: 0.8; font-weight: 700; }
+    .w-day .w-ico { font-size: 1rem; display: block; margin: 2px 0; }
+    .w-day strong { display: block; font-size: 0.74rem; }
+    .weather-tip {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #0c4a6e;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Simulador Torniquete QR */
+    .turnstile-status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .turnstile-status.granted {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    /* AquaBot Conversational Widget */
+    .aquabot-launcher {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #041c2c 0%, #0077b6 100%);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 1.5px solid rgba(0, 212, 255, 0.55);
+      box-shadow: 0 16px 38px rgba(4, 28, 44, 0.38);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .aquabot-launcher:hover { transform: translateY(-3px); box-shadow: 0 20px 44px rgba(0, 150, 199, 0.45); }
+    .aquabot-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #25d366;
+      box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.25);
+    }
+    .aquabot-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 82px;
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      height: 540px;
+      max-height: calc(100vh - 110px);
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid rgba(4, 28, 44, 0.14);
+      box-shadow: 0 28px 75px rgba(4, 28, 44, 0.35);
+      z-index: 155;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .aquabot-panel.open { display: flex; }
+    .aquabot-head {
+      background: linear-gradient(135deg, #041c2c 0%, #0077b6 100%);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .aquabot-id { display: flex; align-items: center; gap: 10px; }
+    .aquabot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(0, 212, 255, 0.2);
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .aquabot-id strong { display: block; font-size: 0.94rem; line-height: 1.15; }
+    .aquabot-id span { font-size: 0.72rem; color: #a5f3fc; }
+    .aquabot-head-actions { display: flex; gap: 6px; }
+    .aquabot-icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .aquabot-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      background: #f4f9fc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bot-msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .bot-msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #dbeafe;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 3px 10px rgba(4, 28, 44, 0.05);
+    }
+    .bot-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--lagoon), #0077b6);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .bot-msg strong { color: var(--abyss); }
+    .bot-msg.user strong { color: #fff; }
+    .bot-options {
+      padding: 10px 12px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 138px;
+      overflow-y: auto;
+    }
+    .bot-chip {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .bot-chip:hover { background: var(--abyss); color: #fff; border-color: var(--abyss); }
+    .bot-chip.wa-bridge {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .bot-chip.wa-bridge:hover { background: #16a34a; color: #fff; }
+    .bot-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+    .bot-input-row input {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .bot-input-row input:focus { border-color: var(--lagoon); }
+    .bot-send-btn {
+      background: var(--abyss);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* Mapa de Ecuador, Viajes (Trivago) y Rutas en Bus */
+    .travel-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .ec-map-card {
+      position: relative;
+      background: linear-gradient(155deg, #041c2c 0%, #07334e 100%);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .ec-map-stage {
+      position: relative;
+      background: radial-gradient(circle at 35% 28%, rgba(0, 212, 255, 0.16), rgba(4, 28, 44, 0.65));
+      border: 1px solid rgba(0, 212, 255, 0.22);
+      border-radius: 20px;
+      padding: 14px;
+      margin: 14px 0;
+      display: grid;
+      place-items: center;
+      min-height: 330px;
+    }
+    .ec-map-svg {
+      width: 100%;
+      max-width: 335px;
+      height: auto;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.4));
+    }
+    .ec-pin-btn {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .ec-pin-btn:hover { transform: scale(1.1); }
+    @keyframes ecPulse {
+      0% { r: 7; opacity: 0.85; }
+      100% { r: 22; opacity: 0; }
+    }
+    .ec-pin-pulse { animation: ecPulse 1.8s infinite ease-out; }
+    .pin-menu {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 320px;
+      background: rgba(255, 255, 255, 0.98);
+      color: var(--abyss);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid var(--cyan);
+      display: none;
+      z-index: 15;
+    }
+    .pin-menu.open { display: block; }
+    .pin-menu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+    .pin-actions {
+      display: grid;
+      gap: 7px;
+    }
+    .pin-act-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--abyss);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .pin-act-btn:hover { background: var(--lagoon); color: #fff; border-color: var(--lagoon); }
+    .pin-act-btn.primary { background: linear-gradient(135deg, var(--sun), var(--coral)); border-color: transparent; color: var(--abyss); }
+
+    .travel-stack {
+      display: grid;
+      gap: 20px;
+    }
+    .travel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .provider-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .provider-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      border: 1.5px solid #dbeafe;
+      background: #f8fbff;
+      color: var(--abyss);
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+    .provider-btn small { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+    .provider-btn:hover { border-color: var(--lagoon); background: #eff6ff; transform: translateY(-2px); }
+
+    .bus-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .bus-tab {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--deep);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bus-tab.active { background: var(--abyss); color: #fff; border-color: var(--abyss); }
+    .bus-detail {
+      background: #f4f9fc;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.84rem;
+      color: var(--ink);
+      display: grid;
+      gap: 6px;
+    }
+
     @media (max-width: 1024px) {
-      .hero-inner, .qr-section, .cms-showcase { grid-template-columns: 1fr; }
+      .hero-inner, .qr-section, .cms-showcase, .travel-grid { grid-template-columns: 1fr; }
       .cms-feature-list { grid-template-columns: 1fr; }
       .rooms-grid { grid-template-columns: repeat(2, 1fr); }
       .gastro-grid { grid-template-columns: repeat(2, 1fr); }
@@ -964,10 +1381,11 @@
         border-bottom: 1px solid var(--border);
         box-shadow: var(--shadow-md);
       }
-      .rooms-grid, .gastro-grid, .qr-steps, .gallery-grid, .footer-grid { grid-template-columns: 1fr; }
+      .rooms-grid, .gastro-grid, .qr-steps, .gallery-grid, .footer-grid, .provider-row { grid-template-columns: 1fr; }
       .qr-section { padding: 28px; }
       .form-grid { grid-template-columns: 1fr; }
       .form-field.full { grid-column: span 1; }
+      .weather-days { gap: 4px; }
     }
   </style>
 </head>
@@ -977,9 +1395,10 @@
   <div class="concept-bar">
     <div class="tag">
       <span class="dot"></span>
-      <span>PROTOTIPO 2027 · Web de Ventas + Gestor Modular desde App Móvil</span>
+      <span>PROTOTIPO 2027 · Web de Ventas + Bot Previo + Clima + Mapa &amp; Viajes + App Móvil</span>
     </div>
     <div class="actions">
+      <button class="concept-btn" style="cursor:pointer;" onclick="openAquaBot()">🤖 Probar Bot Previo</button>
       <button class="concept-btn" style="cursor:pointer;" onclick="toggleAppDrawer()">📱 Probar App Móvil Gestora</button>
       <a class="concept-btn" href="/propuestas/desarrollo/bocetos/aquapark/propuesta">Ver Propuesta &amp; Precios →</a>
     </div>
@@ -996,6 +1415,7 @@
         <li><a href="#experiencias">Parque</a></li>
         <li><a href="#hospedaje">Hospedaje</a></li>
         <li><a href="#gastronomia">Gastronomía</a></li>
+        <li><a href="#como-llegar">Cómo Llegar</a></li>
         <li><a href="#gestor-movil">App Móvil</a></li>
         <li><a href="#acceso-qr">Acceso QR</a></li>
       </ul>
@@ -1038,7 +1458,7 @@
         </div>
       </div>
 
-      <!-- Widget Rápido de Conversión (Reemplaza el antiguo popup sin pasarela) -->
+      <!-- Widget Rápido de Conversión + Clima Atacames (Reemplaza el antiguo popup sin pasarela) -->
       <div class="booking-card">
         <div class="booking-card-head">
           <h3>Reserva o Cotiza en 30s</h3>
@@ -1049,7 +1469,27 @@
           <button class="booking-tab" onclick="setBookingMode(this, 'Hospedaje + Parque')">Hospedaje</button>
           <button class="booking-tab" onclick="setBookingMode(this, 'Grupos y Eventos')">Grupos / Colegios</button>
         </div>
-        <form onsubmit="event.preventDefault(); openDemoModal(document.getElementById('bookingModeLabel').value);">
+
+        <!-- Mini Gadget Web de Clima en Vivo (Atacames) -->
+        <div class="weather-gadget" id="weatherGadget">
+          <div class="weather-top">
+            <div class="weather-now">
+              <span class="weather-icon-big" id="wCurrentIcon">☀️</span>
+              <div>
+                <strong id="wCurrentTemp">Atacames · 29°C</strong>
+                <span id="wCurrentDesc">Cargando pronóstico en vivo...</span>
+              </div>
+            </div>
+            <span class="weather-visit-badge" id="wVisitBadge">Visita: Hoy</span>
+          </div>
+          <div class="weather-days" id="wDaysStrip"></div>
+          <div class="weather-tip">
+            <span id="wVisitAdvice">☀️ Toca un día para ver el clima y fijar tu visita</span>
+            <span style="opacity:0.7;">Open-Meteo</span>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); openDemoModal(document.getElementById('bookingModeLabel').value + ' · ' + (document.getElementById('visitDate').value || 'Próxima visita'));">
           <input type="hidden" id="bookingModeLabel" value="Pasadía Parque" />
           <div class="form-grid">
             <div class="form-field full">
@@ -1058,7 +1498,7 @@
             </div>
             <div class="form-field">
               <label>Fecha de visita</label>
-              <input type="date" id="visitDate" />
+              <input type="date" id="visitDate" onchange="onVisitDateChange(this.value)" />
             </div>
             <div class="form-field">
               <label>Visitantes</label>
@@ -1071,7 +1511,7 @@
             </div>
             <div class="form-field full">
               <label>WhatsApp o Correo para recibir Pase / Cotización</label>
-              <input type="text" placeholder="Ej: 099 123 4567 o correo@ejemplo.com" />
+              <input type="text" id="bookingContactInput" placeholder="Ej: 099 123 4567 o correo@ejemplo.com" />
             </div>
           </div>
           <button type="submit" class="btn btn-lagoon" style="width: 100%;">Generar Pre-Reserva &amp; Vista de Pase QR →</button>
@@ -1419,6 +1859,12 @@
           <span><strong>Tipo:</strong> Pasadía Familiar</span>
           <span><strong>Puerta:</strong> Torniquete Principal</span>
         </div>
+        <div class="turnstile-status" id="turnstileStatus">
+          🟡 Lector QR Listo · Raspberry Pi En Línea (Caché Offline OK)
+        </div>
+        <button type="button" class="btn btn-lagoon" style="width:100%; margin-top:12px; padding:10px 14px; font-size:0.84rem;" onclick="simulateTurnstileScan()">
+          📲 Simular Escaneo en Torniquete Pi →
+        </button>
       </div>
     </div>
   </section>
@@ -1441,6 +1887,155 @@
       <img src="/propuestas/desarrollo/bocetos/aquapark/assets/parque-acuatico-055.jpg" alt="Instalaciones Aqua Park El Surillal" />
       <img src="/propuestas/desarrollo/bocetos/aquapark/assets/slide-home04.jpg" alt="Zonas familiares" />
       <img src="/propuestas/desarrollo/bocetos/aquapark/assets/slide-home11.jpg" alt="Complejo turístico Atacames" />
+    </div>
+  </section>
+
+  <!-- Mapa Interactivo de Ecuador, Viajes (Trivago) y Transporte en Bus -->
+  <section class="section" id="como-llegar" style="padding-top: 10px;">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Ubicación &amp; Planificador de Viaje</span>
+        <h2>Mapa en Ecuador, viajes disponibles y cómo llegar en bus</h2>
+      </div>
+      <p>Toca el pin del parque en el mapa de Ecuador para abrir Google Maps, copiar o compartir la ubicación exacta, o planifica tu traslado desde tu ciudad.</p>
+    </div>
+
+    <div class="travel-grid">
+      <!-- Mapa de Ecuador con Pin Interactivo (3 Opciones) -->
+      <div class="ec-map-card">
+        <div>
+          <span class="eyebrow" style="color: var(--cyan); margin-bottom: 4px;">Atacames · Esmeraldas, Ecuador</span>
+          <h3 style="font-size: 1.4rem; margin-bottom: 4px;">Pin Interactivo de Ubicación</h3>
+          <p style="font-size: 0.85rem; color: rgba(255,255,255,0.78);">
+            Paso lateral, Vía La Unión Km 5 · Coordenadas: <code>0.8690° N, 79.8442° W</code>
+          </p>
+        </div>
+
+        <div class="ec-map-stage">
+          <svg class="ec-map-svg" viewBox="0 0 360 350" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa interactivo de Ecuador con pin en Aqua Park El Surillal">
+            <!-- Mar Pacífico -->
+            <path d="M0 0 H110 C95 65 55 125 64 190 C72 245 78 290 66 350 H0 Z" fill="rgba(0, 150, 199, 0.14)" />
+            <!-- Silueta Continental de Ecuador -->
+            <path d="M108 38 L142 35 L182 32 L212 46 L252 72 L294 94 L322 132 L305 178 L270 218 L228 248 L194 282 L166 322 L134 328 L108 302 L86 276 L92 252 L74 234 L60 198 L58 158 L70 118 L86 78 Z" fill="rgba(14, 116, 144, 0.38)" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Islas Galápagos (recuadro referencial) -->
+            <g opacity="0.72">
+              <rect x="10" y="18" width="54" height="40" rx="8" fill="rgba(4, 28, 44, 0.6)" stroke="rgba(56, 189, 248, 0.35)" stroke-dasharray="3 3" />
+              <circle cx="28" cy="36" r="4" fill="#7dd3fc" />
+              <circle cx="42" cy="40" r="3" fill="#7dd3fc" />
+              <circle cx="48" cy="30" r="2.5" fill="#7dd3fc" />
+              <text x="15" y="54" fill="#bae6fd" font-size="7" font-family="Plus Jakarta Sans, sans-serif">Galápagos</text>
+            </g>
+            <!-- Rutas terrestres punteadas hacia Atacames -->
+            <path d="M168 92 Q138 74 102 52" stroke="#ffb703" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85" />
+            <path d="M126 108 Q112 82 102 52" stroke="#2ec4b6" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85" />
+            <path d="M100 228 Q84 150 102 52" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.75" />
+
+            <!-- Ciudades de referencia -->
+            <circle cx="168" cy="92" r="4.5" fill="#e2e8f0" />
+            <text x="176" y="95" fill="#f8fafc" font-size="10.5" font-weight="700" font-family="Outfit, sans-serif">Quito (~5h)</text>
+
+            <circle cx="126" cy="108" r="3.8" fill="#cbd5e1" />
+            <text x="133" y="114" fill="#cbd5e1" font-size="9" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Sto. Domingo (~3h)</text>
+
+            <circle cx="166" cy="148" r="3.5" fill="#cbd5e1" />
+            <text x="173" y="151" fill="#cbd5e1" font-size="9" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Ambato</text>
+
+            <circle cx="100" cy="228" r="4.5" fill="#e2e8f0" />
+            <text x="108" y="232" fill="#f8fafc" font-size="10.5" font-weight="700" font-family="Outfit, sans-serif">Guayaquil (~6.5h)</text>
+
+            <circle cx="146" cy="264" r="3.5" fill="#cbd5e1" />
+            <text x="153" y="267" fill="#cbd5e1" font-size="9" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Cuenca</text>
+
+            <!-- PIN AQUA PARK EL SURILLAL (ATACAMES) -->
+            <g class="ec-pin-btn" onclick="togglePinMenu()" role="button" tabindex="0" aria-label="Abrir opciones de ubicación en Atacames">
+              <circle class="ec-pin-pulse" cx="102" cy="52" r="10" fill="#ffb703" />
+              <circle cx="102" cy="52" r="15" fill="rgba(255, 183, 3, 0.22)" stroke="#ffb703" stroke-width="1.5" />
+              <path d="M102 25 C93.5 25 87 31.5 87 39.5 C87 49.5 102 60 102 60 C102 60 117 49.5 117 39.5 C117 31.5 110.5 25 102 25 Z" fill="#ffb703" stroke="#041c2c" stroke-width="2" />
+              <circle cx="102" cy="39" r="5" fill="#041c2c" />
+              <rect x="121" y="34" width="136" height="24" rx="12" fill="#ffb703" />
+              <text x="131" y="50" fill="#041c2c" font-size="10" font-weight="800" font-family="Outfit, sans-serif">📍 Aqua Park · Atacames</text>
+            </g>
+          </svg>
+
+          <!-- Popover con las 3 Opciones al dar click en el Pin -->
+          <div class="pin-menu" id="pinMenu">
+            <div class="pin-menu-head">
+              <strong>📍 Aqua Park El Surillal</strong>
+              <button type="button" onclick="togglePinMenu()" style="border:none; background:#e2e8f0; width:24px; height:24px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
+            </div>
+            <div class="pin-actions">
+              <a class="pin-act-btn primary" href="https://www.google.com/maps/search/?api=1&query=Aqua+Park+El+Surillal+Atacames+Ecuador" target="_blank" rel="noopener">
+                <span>🗺️ Ir a Google Maps (Ruta GPS)</span>
+                <span>→</span>
+              </a>
+              <button type="button" class="pin-act-btn" onclick="copyParkLocation()">
+                <span>🔗 Copiar link de ubicación</span>
+                <span>📋</span>
+              </button>
+              <button type="button" class="pin-act-btn" onclick="shareParkLocation()">
+                <span>📤 Compartir ubicación</span>
+                <span>💬</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="togglePinMenu()">
+          📍 Tocar Pin: Abrir Maps, Copiar o Compartir Link
+        </button>
+      </div>
+
+      <!-- Columna Derecha: Viajes Disponibles (Trivago/Booking) + Rutas en Bus -->
+      <div class="travel-stack">
+        <!-- Bloque 1: Proveedores de Viaje / Estadías -->
+        <div class="travel-card">
+          <span class="eyebrow" style="margin-bottom: 4px;">Comparador &amp; Estadías en Atacames</span>
+          <h3 style="font-size: 1.3rem; color: var(--abyss); margin-bottom: 6px;">Consulta viajes y precios disponibles</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">
+            Revisa disponibilidad en plataformas de viaje para tu fecha seleccionada o <strong>reserva directo con la Hostería para evitar recargos de intermediarios</strong>.
+          </p>
+
+          <div class="provider-row">
+            <a class="provider-btn" id="linkTrivago" href="https://www.trivago.com/es-EC/srl/hoteles-atacames-ecuador" target="_blank" rel="noopener">
+              <span>🔍 Trivago</span>
+              <small>Comparar Atacames</small>
+            </a>
+            <a class="provider-btn" id="linkBooking" href="https://www.booking.com/city/ec/atacames.es.html" target="_blank" rel="noopener">
+              <span>🏨 Booking</span>
+              <small>Ver disponibilidad</small>
+            </a>
+            <a class="provider-btn" id="linkFlights" href="https://www.google.com/travel/flights?q=Vuelos%20a%20Esmeraldas%20Ecuador" target="_blank" rel="noopener">
+              <span>✈️ Google Travel</span>
+              <small>Vuelos a Esmeraldas</small>
+            </a>
+          </div>
+
+          <button type="button" class="btn btn-lagoon" style="width: 100%;" onclick="openDemoModal('Reserva Directa Hostería (Mejor Tarifa Garantizada)')">
+            ⭐ Reservar Directo en Aqua Park (Sin Comisiones OTA) →
+          </button>
+        </div>
+
+        <!-- Bloque 2: Sugerencias de Transporte en Bus -->
+        <div class="travel-card">
+          <span class="eyebrow" style="margin-bottom: 4px;">Guía para Viajeros Terrestres</span>
+          <h3 style="font-size: 1.3rem; color: var(--abyss); margin-bottom: 4px;">Sugerencias de transporte en bus</h3>
+          <p style="font-size: 0.84rem; color: var(--muted);">Selecciona tu ciudad de salida para ver rutas, terminales y parada recomendada:</p>
+
+          <div class="bus-tabs">
+            <button type="button" class="bus-tab active" onclick="selectBusRoute(this, 'quito')">Quito</button>
+            <button type="button" class="bus-tab" onclick="selectBusRoute(this, 'guayaquil')">Guayaquil</button>
+            <button type="button" class="bus-tab" onclick="selectBusRoute(this, 'santodomingo')">Sto. Domingo</button>
+            <button type="button" class="bus-tab" onclick="selectBusRoute(this, 'ambato')">Ambato / Sierra</button>
+          </div>
+
+          <div class="bus-detail" id="busRouteBox">
+            <div><strong>🚌 Cooperativas sugeridas:</strong> Trans Esmeraldas, Occidental, Reina del Camino</div>
+            <div><strong>📍 Salida:</strong> Terminal Quitumbe o Terminal Carcelén (ruta Calacalí–La Independencia)</div>
+            <div><strong>⏱️ Duración estimada:</strong> ~5 horas a 5 h 30 min · Salidas cada 30–45 min</div>
+            <div><strong>🏁 Dónde bajarte:</strong> Terminal de Atacames o desvío <em>Paso Lateral Vía La Unión Km 5</em> (taxi 5 min directo al parque).</div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1487,10 +2082,33 @@
     </div>
   </footer>
 
-  <!-- WhatsApp Limpio 2027 -->
-  <a class="wa-float" href="https://api.whatsapp.com/send?phone=593984843189&text=Hola%20Aqua%20Park%20El%20Surillal,%20deseo%20informaci%C3%B3n%20sobre%20entradas%20y%20hospedaje" target="_blank" rel="noopener">
-    <span>💬</span> Chat WhatsApp Directo
-  </a>
+  <!-- Asistente Previo Conversacional 2027 (AquaBot + Puente a WhatsApp) -->
+  <button type="button" class="aquabot-launcher" id="aquabotLauncher" onclick="toggleAquaBot()" aria-label="Abrir Asistente Virtual Aqua Park">
+    <span class="aquabot-pulse"></span>
+    <span>🤖 Asistente 24/7 · Cotiza o Consulta</span>
+  </button>
+
+  <section class="aquabot-panel" id="aquabotPanel" aria-label="Asistente Conversacional Aqua Park El Surillal">
+    <div class="aquabot-head">
+      <div class="aquabot-id">
+        <div class="aquabot-avatar">🌴</div>
+        <div>
+          <strong>AquaBot · El Surillal 2027</strong>
+          <span>Asistente previo · Respuesta &lt; 1s</span>
+        </div>
+      </div>
+      <div class="aquabot-head-actions">
+        <button type="button" class="aquabot-icon-btn" onclick="resetAquaBot()" title="Reiniciar conversación">↺</button>
+        <button type="button" class="aquabot-icon-btn" onclick="toggleAquaBot()" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="aquabot-messages" id="aquabotMessages"></div>
+    <div class="bot-options" id="aquabotOptions"></div>
+    <form class="bot-input-row" onsubmit="event.preventDefault(); sendBotFreeText();">
+      <input type="text" id="aquabotInput" placeholder="Escribe tu duda (ej. clima, jacuzzi, grupos)..." autocomplete="off" />
+      <button type="submit" class="bot-send-btn">Enviar</button>
+    </form>
+  </section>
 
   <!-- Modal Simulación de Flujo 2027 -->
   <div class="modal-backdrop" id="demoModal">
@@ -1507,7 +2125,7 @@
         <li><strong>Emisión automática de Pase QR</strong> por correo y WhatsApp listo para el torniquete.</li>
       </ul>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="https://api.whatsapp.com/send?phone=593984843189&text=Hola,%20deseo%20reservar" target="_blank" rel="noopener" class="btn btn-lagoon" style="flex: 1;">Probar Contacto WhatsApp</a>
+        <a href="https://api.whatsapp.com/send?phone=593984843189&text=Hola%20Aqua%20Park%20El%20Surillal,%20deseo%20reservar" target="_blank" rel="noopener" class="btn btn-lagoon" style="flex: 1;">Probar Contacto WhatsApp</a>
         <a href="/propuestas/desarrollo/bocetos/aquapark/propuesta" class="btn btn-primary" style="flex: 1;">Ver Propuesta &amp; Precios</a>
       </div>
     </div>
@@ -1561,9 +2179,19 @@
       </div>
 
       <div class="app-ctrl" style="background: rgba(0, 212, 255, 0.08); border-color: rgba(0, 212, 255, 0.3);">
-        <label>5. Monitor Torniquete Raspberry Pi (Demo)</label>
-        <span style="font-size: 0.78rem; color: #d8f3ff;">
-          En producción muestra pases QR validados hoy y alertas de conexión offline/online en tiempo real.
+        <label>5. Monitor Torniquete Raspberry Pi (En Vivo)</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;">
+          <div style="background:rgba(255,255,255,0.06); padding:8px; border-radius:8px; text-align:center;">
+            <span style="font-size:0.68rem; color:#8ce2ff; display:block;">Pases QR Hoy</span>
+            <strong id="appQrCount" style="font-size:1.1rem; color:#fff;">142</strong>
+          </div>
+          <div style="background:rgba(255,255,255,0.06); padding:8px; border-radius:8px; text-align:center;">
+            <span style="font-size:0.68rem; color:#8ce2ff; display:block;">Aforo Parque</span>
+            <strong id="appAforoCount" style="font-size:1.1rem; color:#7bf1e6;">318</strong>
+          </div>
+        </div>
+        <span style="font-size: 0.75rem; color: #d8f3ff;">
+          Enlazado al nodo Raspberry Pi con caché offline y validación en milisegundos.
         </span>
       </div>
     </div>
@@ -1584,7 +2212,7 @@
 
     function filterRooms(btn, cat) {
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.querySelectorAll('#roomsGrid .room-card').forEach(card => {
         card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
       });
@@ -1650,6 +2278,436 @@
       showAppToast('✓ Disponibilidad de ' + label + ' actualizada');
       document.getElementById('hospedaje').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+
+    // --- Simulador de Escaneo QR en Torniquete Pi ---
+    let qrValidatedCount = 142;
+    let aforoCount = 318;
+    function simulateTurnstileScan() {
+      qrValidatedCount += 1;
+      aforoCount += 1;
+      const qrEl = document.getElementById('appQrCount');
+      const aforoEl = document.getElementById('appAforoCount');
+      if (qrEl) qrEl.textContent = qrValidatedCount;
+      if (aforoEl) aforoEl.textContent = aforoCount;
+      const st = document.getElementById('turnstileStatus');
+      st.classList.add('granted');
+      st.textContent = '🟢 ACCESO AUTORIZADO · Torniquete Abierto (95 ms) · Pase #' + (20270840 + qrValidatedCount) + ' OK';
+      showAppToast('🎟️ Pase QR validado en Torniquete Pi · Aforo: ' + aforoCount);
+      setTimeout(() => {
+        st.classList.remove('granted');
+        st.textContent = '🟡 Lector QR Listo · Raspberry Pi En Línea (' + qrValidatedCount + ' pases validados hoy)';
+      }, 4200);
+    }
+
+    // --- Mini Gadget Web de Clima en Vivo (Atacames: 0.869, -79.8442) ---
+    let weatherDaysCache = [];
+    const WMO_MAP = {
+      0: ['☀️', 'Despejado'],
+      1: ['🌤️', 'Mayormente soleado'],
+      2: ['⛅', 'Parcialmente nublado'],
+      3: ['☁️', 'Nublado cálido'],
+      45: ['🌫️', 'Bruma costera'],
+      51: ['🌦️', 'Llovizna leve'],
+      53: ['🌦️', 'Llovizna tropical'],
+      61: ['🌧️', 'Lluvia ligera'],
+      63: ['🌧️', 'Lluvia moderada'],
+      80: ['🌦️', 'Chubasco pasajero'],
+      81: ['⛈️', 'Lluvia fuerte'],
+      95: ['⛈️', 'Tormenta aislada']
+    };
+    function decodeWmo(code) {
+      return WMO_MAP[code] || (code >= 60 ? ['🌦️', 'Posible lluvia tropical'] : ['🌤️', 'Clima cálido costero']);
+    }
+    function formatDayLabel(iso, idx) {
+      if (idx === 0) return 'Hoy';
+      if (idx === 1) return 'Mañana';
+      const d = new Date(iso + 'T12:00:00');
+      const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      return dias[d.getDay()] + ' ' + d.getDate();
+    }
+    function adviceForForecast(rainProb, tMax) {
+      if (rainProb <= 30) return '☀️ Día ideal de sol (' + tMax + '°C) para toboganes y piscinas';
+      if (rainProb <= 60) return '⛅ Cálido tropical (' + tMax + '°C · ' + rainProb + '% prob. brisa/lluvia)';
+      return '🌦️ Probabilidad de lluvia (' + rainProb + '%) · Ideal combinar con Hostería';
+    }
+    function renderWeatherDays(selectedIso) {
+      const strip = document.getElementById('wDaysStrip');
+      if (!strip || !weatherDaysCache.length) return;
+      strip.innerHTML = weatherDaysCache.slice(0, 5).map((d, idx) => {
+        const isSel = d.date === selectedIso;
+        return '<button type="button" class="w-day' + (isSel ? ' selected' : '') + '" onclick="selectWeatherDay(\'' + d.date + '\')">' +
+          '<small>' + formatDayLabel(d.date, idx) + '</small>' +
+          '<span class="w-ico">' + d.icon + '</span>' +
+          '<strong>' + d.max + '°/' + d.min + '°</strong>' +
+          '</button>';
+      }).join('');
+    }
+    function selectWeatherDay(isoDate) {
+      const dateInput = document.getElementById('visitDate');
+      if (dateInput) dateInput.value = isoDate;
+      onVisitDateChange(isoDate);
+    }
+    function onVisitDateChange(isoDate) {
+      if (!isoDate) return;
+      renderWeatherDays(isoDate);
+      const found = weatherDaysCache.find(d => d.date === isoDate);
+      const badge = document.getElementById('wVisitBadge');
+      const advice = document.getElementById('wVisitAdvice');
+      if (found) {
+        const idx = weatherDaysCache.indexOf(found);
+        badge.textContent = found.icon + ' ' + formatDayLabel(isoDate, idx) + ': ' + found.max + '°C';
+        advice.textContent = adviceForForecast(found.rain, found.max);
+      } else {
+        badge.textContent = '📅 ' + isoDate;
+        advice.textContent = '🌴 Clima típico Atacames: 27°–30°C cálido todo el año';
+      }
+    }
+    function loadFallbackWeather() {
+      const base = new Date();
+      const icons = [['☀️','Despejado',29,23,15], ['🌤️','Soleado',30,24,20], ['⛅','Nubes y sol',28,23,25], ['☀️','Soleado',30,24,10], ['🌤️','Brisa cálida',29,23,20]];
+      weatherDaysCache = icons.map((item, idx) => {
+        const d = new Date(base.getTime() + idx * 86400000);
+        const iso = d.toISOString().slice(0, 10);
+        return { date: iso, icon: item[0], desc: item[1], max: item[2], min: item[3], rain: item[4] };
+      });
+      document.getElementById('wCurrentIcon').textContent = '☀️';
+      document.getElementById('wCurrentTemp').textContent = 'Atacames · 29°C';
+      document.getElementById('wCurrentDesc').textContent = 'Clima cálido costero · Promedio estacional';
+      selectWeatherDay(weatherDaysCache[0].date);
+    }
+    async function initAtacamesWeather() {
+      const dateInput = document.getElementById('visitDate');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (dateInput && !dateInput.value) dateInput.value = todayIso;
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=0.869&longitude=-79.8442&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FGuayaquil&forecast_days=14';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('weather-http');
+        const data = await res.json();
+        const curT = Math.round(data.current.temperature_2m);
+        const curInfo = decodeWmo(data.current.weather_code);
+        document.getElementById('wCurrentIcon').textContent = curInfo[0];
+        document.getElementById('wCurrentTemp').textContent = 'Atacames · ' + curT + '°C';
+        document.getElementById('wCurrentDesc').textContent = curInfo[1] + ' ahora mismo';
+        weatherDaysCache = data.daily.time.map((dt, i) => {
+          const info = decodeWmo(data.daily.weather_code[i]);
+          return {
+            date: dt,
+            icon: info[0],
+            desc: info[1],
+            max: Math.round(data.daily.temperature_2m_max[i]),
+            min: Math.round(data.daily.temperature_2m_min[i]),
+            rain: data.daily.precipitation_probability_max[i] ?? 20
+          };
+        });
+        onVisitDateChange(dateInput ? dateInput.value : weatherDaysCache[0].date);
+      } catch (e) {
+        loadFallbackWeather();
+      }
+    }
+
+    // --- AquaBot 2027: Bot Conversacional Multi-Opción + Puente Inteligente a WhatsApp ---
+    const botState = { initialized: false, topic: 'General', visitors: '', eventType: '', date: '' };
+    function buildWaLink() {
+      const visitDate = botState.date || (document.getElementById('visitDate') && document.getElementById('visitDate').value) || 'por definir';
+      const parts = [
+        'Hola Aqua Park El Surillal, vengo del Asistente Web 2027.',
+        '• Interés: ' + botState.topic,
+        botState.visitors ? '• Visitantes: ' + botState.visitors : '',
+        botState.eventType ? '• Evento: ' + botState.eventType : '',
+        '• Fecha estimada: ' + visitDate
+      ].filter(Boolean).join('\n');
+      return 'https://api.whatsapp.com/send?phone=593984843189&text=' + encodeURIComponent(parts);
+    }
+    function appendBotBubble(html, who) {
+      const box = document.getElementById('aquabotMessages');
+      const div = document.createElement('div');
+      div.className = 'bot-msg ' + who;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    function setBotOptions(opts) {
+      const wrap = document.getElementById('aquabotOptions');
+      wrap.innerHTML = '';
+      opts.forEach(o => {
+        if (o.type === 'wa') {
+          const a = document.createElement('a');
+          a.className = 'bot-chip wa-bridge';
+          a.href = buildWaLink();
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = o.label;
+          wrap.appendChild(a);
+        } else {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bot-chip';
+          b.textContent = o.label;
+          b.onclick = () => o.action();
+          wrap.appendChild(b);
+        }
+      });
+    }
+    function botReply(html, opts) {
+      setTimeout(() => {
+        appendBotBubble(html, 'bot');
+        setBotOptions(opts);
+      }, 220);
+    }
+    function showRootMenu(firstTime) {
+      const msg = firstTime
+        ? '¡Hola! Soy <strong>AquaBot</strong> de <strong>Aqua Park El Surillal</strong> 🌴💦.<br>¿En qué te ayudo hoy antes de pasar con un asesor o generar tu Pase QR?'
+        : '¿Qué más deseas consultar sobre el parque o la hostería?';
+      botReply(msg, [
+        { label: '🎟️ Pasadías y Horarios', action: () => flowPasadia('start') },
+        { label: '🛏️ Habitaciones y Hostería', action: () => flowHabitaciones('start') },
+        { label: '🎂 Cumpleaños / Colegios / Grupos', action: () => flowGrupos('start') },
+        { label: '☀️ Clima Días de Visita', action: () => flowClima() },
+        { label: '🍽️ Restaurante & Cómo Llegar', action: () => flowInfo() },
+        { label: '🔐 Demo Gerencia: Torniquete & App', action: () => flowGerencia() }
+      ]);
+    }
+    function flowPasadia(step, choice) {
+      if (step === 'start') {
+        botState.topic = 'Pasadía Parque Acuático';
+        appendBotBubble('🎟️ Pasadías y Horarios', 'user');
+        botReply(
+          '<strong>Pasadías Aqua Park El Surillal:</strong><br>• Incluye toboganes de gran altura, piscinas, río lento, hidromasajes y escenarios temáticos.<br>• ¿Para quiénes planeas la visita?',
+          [
+            { label: '👫 Pareja / 1–2 personas', action: () => flowPasadia('size', '1 a 2 personas') },
+            { label: '👨‍👩‍👧‍👦 Familia con niños', action: () => flowPasadia('size', 'Familia (con niños)') },
+            { label: '🚌 Grupo / Excursión (+10)', action: () => flowPasadia('size', 'Grupo +10 personas') },
+            { label: '⬅️ Menú Principal', action: () => showRootMenu(false) }
+          ]
+        );
+      } else if (step === 'size') {
+        botState.visitors = choice;
+        appendBotBubble(choice, 'user');
+        const dateVal = (document.getElementById('visitDate') && document.getElementById('visitDate').value) || 'Hoy';
+        botReply(
+          'Perfecto, anotado <strong>' + choice + '</strong> (fecha en calendario: <strong>' + dateVal + '</strong>).<br>En la versión final aquí el cliente paga en línea y recibe su <strong>Pase QR directo al torniquete</strong>.',
+          [
+            { label: '📲 Simular Pase QR ahora', action: () => { toggleAquaBot(); openDemoModal('Pasadía · ' + choice); } },
+            { label: '☀️ Revisar Clima de esa fecha', action: () => flowClima() },
+            { type: 'wa', label: '💬 Cotizar en WhatsApp con estos datos' },
+            { label: '⬅️ Menú', action: () => showRootMenu(false) }
+          ]
+        );
+      }
+    }
+    function flowHabitaciones(step, choice) {
+      if (step === 'start') {
+        botState.topic = 'Hospedaje + Acceso Parque';
+        appendBotBubble('🛏️ Habitaciones y Hostería', 'user');
+        botReply(
+          'Contamos con <strong>6 categorías de habitaciones</strong> (con baño privado, A/C, DirecTV, Wi-Fi y acceso al parque). ¿Para cuántas personas buscan?',
+          [
+            { label: '👤 1–2 Pers. (Ind. / Matrimonial)', action: () => flowHabitaciones('pick', 'pareja') },
+            { label: '👨‍👩‍👧‍👦 4–7 Pers. (Doble/Triple/Cuádruple)', action: () => flowHabitaciones('pick', 'familia') },
+            { label: '✨ Suite Panorámica con Jacuzzi', action: () => flowHabitaciones('pick', 'vip') },
+            { label: '⬅️ Menú', action: () => showRootMenu(false) }
+          ]
+        );
+      } else if (step === 'pick') {
+        const desc = {
+          pareja: '<strong>Individual / Matrimonial:</strong> 1 a 2 personas, cama de 2 o 2½ plazas y toallas para piscina.',
+          familia: '<strong>Doble (4), Triple (6) y Cuádruple (7):</strong> configuraciones amplias para familias completas y grupos.',
+          vip: '<strong>Suite Panorámica:</strong> cama Queen, sofá cama, <strong>jacuzzi privado</strong>, mini bar y vista al parque.'
+        }[choice];
+        botState.visitors = choice.toUpperCase();
+        appendBotBubble('Opción: ' + choice, 'user');
+        botReply(
+          desc + '<br>¿Quieres filtrar esas habitaciones en la página o consultar tarifas por WhatsApp?',
+          [
+            { label: '👀 Ver estas habitaciones en pantalla', action: () => {
+              filterRooms(null, choice);
+              document.getElementById('hospedaje').scrollIntoView({ behavior: 'smooth' });
+            }},
+            { type: 'wa', label: '💬 Consultar tarifa y fechas en WhatsApp' },
+            { label: '⬅️ Menú', action: () => showRootMenu(false) }
+          ]
+        );
+      }
+    }
+    function flowGrupos(step, choice) {
+      if (step === 'start') {
+        botState.topic = 'Grupos / Eventos / Colegios';
+        appendBotBubble('🎂 Cumpleaños / Colegios / Grupos', 'user');
+        botReply(
+          'Manejamos paquetes especiales todo el año con zona gastronómica y acceso al parque. ¿Qué evento organizan?',
+          [
+            { label: '🎂 Cumpleaños Familiar', action: () => flowGrupos('done', 'Cumpleaños Familiar') },
+            { label: '🏫 Paseo Escolar / Colegio', action: () => flowGrupos('done', 'Excursión Escolar') },
+            { label: '🏢 Evento Corporativo', action: () => flowGrupos('done', 'Evento Corporativo') },
+            { label: '⬅️ Menú', action: () => showRootMenu(false) }
+          ]
+        );
+      } else {
+        botState.eventType = choice;
+        appendBotBubble(choice, 'user');
+        botReply(
+          'Excelente para <strong>' + choice + '</strong>. Puedes enviar este requerimiento pre-filtrado directo a recepción para recibir propuesta grupal y combos de restaurante:',
+          [
+            { type: 'wa', label: '💬 Enviar resumen de ' + choice + ' a WhatsApp' },
+            { label: '📲 Ver Pre-Reserva Web', action: () => { toggleAquaBot(); openDemoModal(choice); } },
+            { label: '⬅️ Menú', action: () => showRootMenu(false) }
+          ]
+        );
+      }
+    }
+    function flowClima() {
+      appendBotBubble('☀️ Clima Días de Visita', 'user');
+      const preview = weatherDaysCache.slice(0, 4).map((d, i) =>
+        '• <strong>' + formatDayLabel(d.date, i) + ':</strong> ' + d.icon + ' ' + d.max + '°C / ' + d.min + '°C (' + d.rain + '% lluvia)'
+      ).join('<br>');
+      botReply(
+        '<strong>Pronóstico Atacames (Open-Meteo):</strong><br>' + (preview || '28°–30°C cálido costero.') + '<br><br>Toca un día abajo para fijarlo directo en tu reserva:',
+        weatherDaysCache.slice(0, 3).map((d, i) => ({
+          label: d.icon + ' Fijar ' + formatDayLabel(d.date, i) + ' (' + d.max + '°C)',
+          action: () => {
+            selectWeatherDay(d.date);
+            botState.date = d.date;
+            appendBotBubble('Fecha fijada: ' + d.date, 'user');
+            botReply('Listo ✅ Fijé tu fecha <strong>' + d.date + '</strong> en el cotizador superior.', [
+              { label: '🎟️ Seguir a Pasadía', action: () => flowPasadia('start') },
+              { type: 'wa', label: '💬 Consultar esa fecha en WhatsApp' },
+              { label: '⬅️ Menú', action: () => showRootMenu(false) }
+            ]);
+          }
+        })).concat([{ label: '⬅️ Menú', action: () => showRootMenu(false) }])
+      );
+    }
+    function flowInfo() {
+      appendBotBubble('🍽️ Restaurante & Cómo Llegar', 'user');
+      botReply(
+        '• <strong>Gastronomía (4 áreas):</strong> Restaurante Principal Bambú (comida esmeraldeña e internacional), Zona Los Picapiedras, Pool Bar dentro de la piscina y Desayunos/Buffet.<br>• <strong>Ubicación:</strong> Atacames, Paso lateral, Vía La Unión Km 5.<br>• <strong>Bus desde Quito/GYE:</strong> Trans Esmeraldas, Occidental, Reina del Camino.<br>• <strong>Tel:</strong> (06) 299 5190.',
+        [
+          { label: '📍 Abrir Mapa Ecuador y Buses', action: () => { toggleAquaBot(); document.getElementById('como-llegar').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { if (!document.getElementById('pinMenu').classList.contains('open')) togglePinMenu(); }, 450); }},
+          { label: '🍽️ Ver Gastronomía', action: () => { document.getElementById('gastronomia').scrollIntoView({ behavior: 'smooth' }); }},
+          { type: 'wa', label: '💬 Preguntar por WhatsApp' },
+          { label: '⬅️ Menú', action: () => showRootMenu(false) }
+        ]
+      );
+    }
+    function flowGerencia() {
+      appendBotBubble('🔐 Demo Gerencia: Torniquete & App', 'user');
+      botReply(
+        '<strong>Vista Gerencial (Ecosistema 2027):</strong><br>Este bot filtra al cliente 24/7 antes de llegar a recepción, cobra/emite el <strong>Pase QR hacia la Raspberry Pi del torniquete</strong> y actualiza el tablero de la <strong>App Móvil</strong> en su celular.',
+        [
+          { label: '📲 Probar App Móvil en vivo', action: () => { toggleAquaBot(); toggleAppDrawer(); } },
+          { label: '🎟️ Ir al Simulador Torniquete QR', action: () => { toggleAquaBot(); document.getElementById('acceso-qr').scrollIntoView({ behavior: 'smooth' }); } },
+          { label: '⬅️ Menú', action: () => showRootMenu(false) }
+        ]
+      );
+    }
+    function sendBotFreeText() {
+      const inp = document.getElementById('aquabotInput');
+      const txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      appendBotBubble(txt, 'user');
+      const q = txt.toLowerCase();
+      if (q.includes('clima') || q.includes('lluv') || q.includes('sol') || q.includes('tiemp')) return flowClima();
+      if (q.includes('hab') || q.includes('suite') || q.includes('jacuzzi') || q.includes('dorm') || q.includes('hosp')) return flowHabitaciones('start');
+      if (q.includes('cumple') || q.includes('colegio') || q.includes('grupo') || q.includes('event')) return flowGrupos('start');
+      if (q.includes('comid') || q.includes('restaur') || q.includes('bar') || q.includes('ubic') || q.includes('llegar') || q.includes('mapa') || q.includes('bus') || q.includes('viaj') || q.includes('trivago')) return flowInfo();
+      if (q.includes('torniquete') || q.includes('qr') || q.includes('app') || q.includes('gerenc')) return flowGerencia();
+      if (q.includes('pasad') || q.includes('precio') || q.includes('entrada') || q.includes('horar')) return flowPasadia('start');
+      botReply(
+        'Entendido 👍 Selecciona una opción rápida o envía tu consulta directo a WhatsApp para atención inmediata:',
+        [
+          { label: '🎟️ Pasadías', action: () => flowPasadia('start') },
+          { label: '🛏️ Habitaciones', action: () => flowHabitaciones('start') },
+          { label: '📍 Mapa y Buses', action: () => flowInfo() },
+          { type: 'wa', label: '💬 Enviar consulta a WhatsApp' }
+        ]
+      );
+    }
+    function resetAquaBot() {
+      document.getElementById('aquabotMessages').innerHTML = '';
+      botState.topic = 'General'; botState.visitors = ''; botState.eventType = '';
+      showRootMenu(true);
+    }
+    function openAquaBot() {
+      const p = document.getElementById('aquabotPanel');
+      p.classList.add('open');
+      if (!botState.initialized) {
+        botState.initialized = true;
+        showRootMenu(true);
+      }
+    }
+    function toggleAquaBot() {
+      const p = document.getElementById('aquabotPanel');
+      if (p.classList.contains('open')) p.classList.remove('open');
+      else openAquaBot();
+    }
+
+    // --- Mapa de Ecuador: Pin 3 Opciones & Sugerencias de Bus ---
+    const PARK_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Aqua+Park+El+Surillal+Atacames+Ecuador';
+    function togglePinMenu() {
+      document.getElementById('pinMenu').classList.toggle('open');
+    }
+    async function copyParkLocation() {
+      try {
+        await navigator.clipboard.writeText(PARK_MAPS_URL);
+        showAppToast('✓ Link de Google Maps copiado al portapapeles');
+      } catch (e) {
+        prompt('Copia el enlace de ubicación de Aqua Park El Surillal:', PARK_MAPS_URL);
+      }
+    }
+    async function shareParkLocation() {
+      const shareData = {
+        title: 'Aqua Park El Surillal — Atacames',
+        text: 'Mira la ubicación exacta de Aqua Park El Surillal (Atacames, Vía La Unión Km 5):',
+        url: PARK_MAPS_URL
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (e) {}
+      }
+      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareData.text + ' ' + PARK_MAPS_URL), '_blank', 'noopener');
+    }
+    const BUS_ROUTES = {
+      quito: {
+        coop: 'Trans Esmeraldas, Occidental, Reina del Camino',
+        term: 'Terminal Quitumbe o Terminal Carcelén (ruta Calacalí–La Independencia)',
+        time: '~5 horas a 5 h 30 min · Salidas cada 30–45 min',
+        stop: 'Terminal de Atacames o desvío <em>Paso Lateral Vía La Unión Km 5</em> (taxi 5 min directo al parque).'
+      },
+      guayaquil: {
+        coop: 'Trans Esmeraldas, Reina del Camino, Carlos Alberto Aray (vía Santo Domingo / Pedernales)',
+        term: 'Terminal Terrestre de Guayaquil',
+        time: '~6 h 30 min a 7 horas · Salidas diurnas y nocturnas frecuentes',
+        stop: 'Llegada al Terminal de Atacames y 5 minutos en taxi hacia la Vía La Unión Km 5.'
+      },
+      santodomingo: {
+        coop: 'Trans Esmeraldas, Occidental, Aerotaxi / rutas directas a la Costa',
+        term: 'Terminal Terrestre de Santo Domingo',
+        time: '~3 horas a 3 h 30 min · Frecuencia continua',
+        stop: 'Conexión directa por Quinindé–Esmeraldas hasta el desvío de Atacames / Vía La Unión.'
+      },
+      ambato: {
+        coop: 'Trans Esmeraldas / rutas directas o conexión vía Quito / Santo Domingo',
+        term: 'Terminal Terrestre Sur de Ambato',
+        time: '~6 h 30 min · Turnos directos nocturnos y enlaces diurnos',
+        stop: 'Desembarque en Atacames (Paso Lateral) a 5 min de la entrada del parque.'
+      }
+    };
+    function selectBusRoute(btn, key) {
+      document.querySelectorAll('.bus-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const r = BUS_ROUTES[key] || BUS_ROUTES.quito;
+      document.getElementById('busRouteBox').innerHTML =
+        '<div><strong>🚌 Cooperativas sugeridas:</strong> ' + r.coop + '</div>' +
+        '<div><strong>📍 Salida:</strong> ' + r.term + '</div>' +
+        '<div><strong>⏱️ Duración estimada:</strong> ' + r.time + '</div>' +
+        '<div><strong>🏁 Dónde bajarte:</strong> ' + r.stop + '</div>';
+    }
+
+    document.addEventListener('DOMContentLoaded', initAtacamesWeather);
   </script>
 </body>
 </html>
