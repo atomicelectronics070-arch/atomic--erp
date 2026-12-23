@@ -18,24 +18,21 @@ import {
     determineNextSlot,
     composeDeterministicSpecialistReply,
 } from '@/lib/whatsapp/salesSpecialist';
+import {
+    classifyChatByArea,
+    CRM_AREA_CATEGORY_MAP,
+    CrmAreaCategoryId,
+    getCrmRoleTypeForArea,
+} from '@/lib/whatsapp/crmCategories';
 
 export const BOT_STATE_AUTHOR_ID = 'ATOMIC_SALES_BOT_STATE';
 export const BOT_SENDER_ID = 'ATOMIC_SALES_SPECIALIST_V3';
 
-export type CrmCategoryKey =
-    | 'residencial'
-    | 'empresarial'
-    | 'consolas'
-    | 'soporte'
-    | 'sin_especificar'
-    | 'envios'
-    | 'tecnicos'
-    | 'empleo'
-    | 'general';
+export type CrmCategoryKey = CrmAreaCategoryId;
 
 export interface CrmClassificationResult {
     roleType: 'CLIENTE' | 'TECNICO_AFILIADO' | 'EMPLEO';
-    category: CrmCategoryKey;
+    category: CrmCategoryKey | null;
 }
 
 const CRM_TAG_META: Record<string, { color: string }> = {
@@ -47,15 +44,18 @@ const CRM_TAG_META: Record<string, { color: string }> = {
     PROFORMA_LISTA: { color: '#22C55E' },
     CLIENTE_VIP: { color: '#8B5CF6' },
     BOT_MAX_20: { color: '#F59E0B' },
-    'CAT:RESIDENCIAL': { color: '#3B82F6' },
-    'CAT:EMPRESARIAL': { color: '#6366F1' },
-    'CAT:CONSOLAS': { color: '#A855F7' },
-    'CAT:SOPORTE': { color: '#EF4444' },
-    'CAT:ENVIOS': { color: '#06B6D4' },
-    'CAT:SIN_ESPECIFICAR': { color: '#64748B' },
-    'CAT:TECNICOS': { color: '#F97316' },
+    'CAT:SEGURIDAD': { color: '#E11D48' },
+    'CAT:ENERGIA': { color: '#F59E0B' },
+    'CAT:ILUMINACION': { color: '#EAB308' },
+    'CAT:HOGAR': { color: '#10B981' },
+    'CAT:MARMOL': { color: '#0EA5E9' },
+    'CAT:IMPORTACION': { color: '#2563EB' },
+    'CAT:DESARROLLO': { color: '#06B6D4' },
+    'CAT:SMARTPHONES-LAPTOPS-PCS': { color: '#3B82F6' },
+    'CAT:CONSOLAS': { color: '#8B5CF6' },
+    'CAT:INDUSTRIAL': { color: '#64748B' },
     'CAT:EMPLEO': { color: '#EC4899' },
-    'CAT:GENERAL': { color: '#0EA5E9' },
+    'CAT:TECNICO': { color: '#F97316' },
 };
 
 // In-memory circuit breaker for dead/expired external LLM endpoints so webhook never stalls
@@ -71,61 +71,14 @@ function markProviderUnhealthy(name: string, minutes = 15) {
 }
 
 /**
- * Clasificación para CRM (Ventas ATOMIC + Técnicos Afiliados + Reclutamiento/Empleo)
+ * Clasificación canónica para CRM (Únicamente Áreas / Presentación de Áreas + Empleo + Técnico)
  */
 export function classifyMessageForCrm(fullText: string): CrmClassificationResult {
-    const pauta = extractPautaFromMessage(fullText);
-    const topicLow = (pauta?.effectiveTopic || '').toLowerCase();
-    const cleanText = stripMetaPrefix(fullText).toLowerCase().trim();
-
-    if (
-        topicLow.startsWith('afiliación técnicos') ||
-        cleanText.includes('afiliación técnicos') ||
-        isTechnicianApplicationIntent(fullText)
-    ) {
-        return { roleType: 'TECNICO_AFILIADO', category: 'tecnicos' };
-    }
-
-    if (
-        topicLow.startsWith('empleo y reclutamiento') ||
-        cleanText.includes('empleo y reclutamiento') ||
-        isSalesEmploymentIntent(fullText)
-    ) {
-        return { roleType: 'EMPLEO', category: 'empleo' };
-    }
-
-    const isGreetingOnly = /^(hola|buenas|buen d[ií]a|buenas tardes|buenas noches|informaci[oó]n|info|saludos|que tal|qu[eé] tal|ayuda|precio|precios|cat[aá]logo|catalogo)\.?$/i.test(
-        cleanText
-    );
-    const hasProductSignal = /(c[aá]mara|camarta|videoportero|portero|citofon|ditec|barrera|antena|antihurto|torniquet|cerco|generador|solar|panel|laptop|macbook|iphone|apple|samsung|xiaomi|poco|redmi|honor|tablet|ipad|servidor|monitor|rtx|repuesto|pantalla|parlante|barra|consola|ps4|ps5|xbox|nintendo|mando|cocina|encimera|horno|campana|m[aá]rmol|wpc|cerradura|biom[eé]tric|software|erp|tienda en l[ií]nea|bot|ia\b|mayorista|garant[ií]a|soporte|reparaci[oó]n|env[ií]o|quito|guayaquil|cita|visita)/i.test(
-        cleanText
-    );
-
-    if (!cleanText || isGreetingOnly || (cleanText.length < 24 && !hasProductSignal)) {
-        return { roleType: 'CLIENTE', category: 'sin_especificar' };
-    }
-
-    if (/(playstation|ps4|ps5|xbox|nintendo|switch|consola|consolas|pandora|mando|dualsense|dualshock|gamepad|videojuego|joystick|logitech g29|silla gamer|barra de sonido)/i.test(cleanText)) {
-        return { roleType: 'CLIENTE', category: 'consolas' };
-    }
-
-    if (/(garant[ií]a|da[ñn]o|falla|no funciona|roto|reparaci[oó]n|averiado|soporte t[eé]cnico|mantenimiento)/i.test(cleanText)) {
-        return { roleType: 'CLIENTE', category: 'soporte' };
-    }
-
-    if (/(empresa|local|negocio|bodega|oficina|antena|antihurto|torniquete|barrera|ditec|control de acceso|sucursal|mayorista|distribuci[oó]n|servidor|software|erp|tienda en l[ií]nea|agente ia|edificio|generador industrial|nuc)/i.test(cleanText)) {
-        return { roleType: 'CLIENTE', category: 'empresarial' };
-    }
-
-    if (/(c[aá]mara|camarta|videoportero|portero|citofono|citofon[ií]a|hogar|casa|conjunto|residencial|alarma|cerco|apartamento|departamento|cerradura|cocina|encimera|horno|campana|m[aá]rmol|wpc|dom[oó]tica|l[aá]mpara|iluminaci[oó]n)/i.test(cleanText)) {
-        return { roleType: 'CLIENTE', category: 'residencial' };
-    }
-
-    if (/(env[ií]o|servientrega|domicilio|quito|guayaquil|cuenca|ambato|machala|manta|portoviejo|loja|ibarra|santo domingo|entrega|sector)/i.test(cleanText)) {
-        return { roleType: 'CLIENTE', category: 'envios' };
-    }
-
-    return { roleType: 'CLIENTE', category: 'general' };
+    const areaCategory = classifyChatByArea({ rawText: fullText });
+    return {
+        roleType: getCrmRoleTypeForArea(areaCategory),
+        category: areaCategory,
+    };
 }
 
 async function persistCrmClassification(
@@ -134,8 +87,16 @@ async function persistCrmClassification(
     extraTags: string[] = []
 ) {
     try {
-        const categoryTagName = `CAT:${classification.category.toUpperCase()}`;
-        const desiredTagNames = Array.from(new Set([classification.roleType, categoryTagName, ...extraTags]));
+        const categoryTagName = classification.category
+            ? `CAT:${classification.category.toUpperCase()}`
+            : null;
+        const desiredTagNames = Array.from(
+            new Set(
+                [classification.roleType, categoryTagName, ...extraTags].filter(
+                    (x): x is string => Boolean(x)
+                )
+            )
+        );
 
         const existingConv = await prisma.wAConversation.findUnique({
             where: { id: conversationId },
@@ -150,23 +111,27 @@ async function persistCrmClassification(
                     (t.name === 'CLIENTE' ||
                         t.name === 'TECNICO_AFILIADO' ||
                         t.name === 'EMPLEO' ||
-                        t.name === 'CAT:POSTULANTE' ||
                         t.name.startsWith('CAT:')) &&
                     !desiredTagNames.includes(t.name)
             )
             .map((t) => ({ id: t.id }));
 
         const tagRecords = await Promise.all(
-            desiredTagNames.map((name) =>
-                prisma.wATag.upsert({
+            desiredTagNames.map((name) => {
+                const areaKey = name.startsWith('CAT:')
+                    ? (name.slice(4).toLowerCase() as CrmAreaCategoryId)
+                    : null;
+                const fallbackColor =
+                    (areaKey && CRM_AREA_CATEGORY_MAP[areaKey]?.tagColor) || '#3B82F6';
+                return prisma.wATag.upsert({
                     where: { name },
                     update: {},
                     create: {
                         name,
-                        color: CRM_TAG_META[name]?.color || '#3B82F6',
+                        color: CRM_TAG_META[name]?.color || fallbackColor,
                     },
-                })
-            )
+                });
+            })
         );
 
         let nextStatus = existingConv.status;
@@ -179,7 +144,9 @@ async function persistCrmClassification(
             data: {
                 status: nextStatus,
                 priority:
-                    classification.category === 'empresarial' || extraTags.includes('CITA_PENDIENTE')
+                    classification.category === 'seguridad' ||
+                    classification.category === 'industrial' ||
+                    extraTags.includes('CITA_PENDIENTE')
                         ? 'HIGH'
                         : existingConv.priority,
                 tags: {
@@ -628,7 +595,15 @@ export async function handleIncomingWhatsAppBot(params: {
                 where: { id: conversationId },
                 data: { status: 'MANUAL' },
             }).catch(() => {});
-            await persistCrmClassification(conversationId, { roleType: 'CLIENTE', category: 'general' }, ['BOT_MAX_20']);
+            const maxAreaCategory = classifyChatByArea({
+                presentationSlug: baseState.presentationSlug,
+                rawText: [baseState.need || '', messageText].join(' '),
+            });
+            await persistCrmClassification(
+                conversationId,
+                { roleType: getCrmRoleTypeForArea(maxAreaCategory), category: maxAreaCategory },
+                ['BOT_MAX_20']
+            );
             console.log(`[SALES_BOT_LIMIT_REACHED] Chat ${conversationId} alcanzó ${MAX_BOT_ITERATIONS} iteraciones.`);
             return null;
         }
@@ -646,9 +621,23 @@ export async function handleIncomingWhatsAppBot(params: {
             state.offTopicStrikes = 0;
         }
 
-        // Classify strictly as sales CLIENTE + category
-        const historyContextForClass = [state.need || '', stripMetaPrefix(messageText)].join(' ');
-        const classification = classifyMessageForCrm(historyContextForClass);
+        // Classify strictly with canonical Areas / Presentacion de Areas + Empleo + Tecnico
+        // Incluye mensajes INBOUND previos + [PAUTA_META:...] para no perder la campaña en turnos posteriores
+        const historyInboundRaw = recentMessages
+            .filter((m) => String(m.direction).toUpperCase() === 'INBOUND')
+            .map((m) => m.body || '')
+            .join(' ');
+        const combinedInboundRaw = [messageText, historyInboundRaw].filter(Boolean).join(' ');
+        const historyContextForClass = [state.need || '', combinedInboundRaw].join(' ');
+        const areaCategory = classifyChatByArea({
+            presentationSlug: state.presentationSlug,
+            inboundText: combinedInboundRaw,
+            rawText: historyContextForClass,
+        });
+        const classification: CrmClassificationResult = {
+            roleType: getCrmRoleTypeForArea(areaCategory),
+            category: areaCategory,
+        };
         const extraTags: string[] = [];
         if (state.appointmentStage === 'REQUESTED' || state.appointmentStage === 'CONFIRMED_FOR_HUMAN') {
             extraTags.push('CITA_PENDIENTE');

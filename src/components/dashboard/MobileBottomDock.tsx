@@ -19,14 +19,16 @@ import BajoComisionModal from "@/components/coordinacion/BajoComisionModal"
 import EquipoAsistenciasModal from "@/components/coordinacion/EquipoAsistenciasModal"
 import GestorCuentasModal from "@/components/coordinacion/GestorCuentasModal"
 import SystemCredentialsModal from "@/components/dashboard/SystemCredentialsModal"
+import { hasCrmAccess, isAdministrativeUser } from "@/lib/auth/crmAccess"
 
 function MobileBottomDockInner() {
     const { data: session } = useSession()
     const userRole = String((session?.user as any)?.role || "SALESPERSON").toUpperCase()
     const userNameUpper = String(session?.user?.name || "").toUpperCase()
     const userEmailUpper = String(session?.user?.email || "").toUpperCase()
-    const isKevin = userNameUpper.includes("KEVIN") || userNameUpper.includes("KEVON") || userEmailUpper.includes("KEVIN") || userEmailUpper.includes("KEVON")
-    const isAdministrative = userRole.includes("ADMIN") || userRole.includes("COORDINATOR") || userRole.includes("MANAGEMENT") || userRole.includes("SUPERVISOR") || isKevin || userRole.includes("CRM")
+    const sessionUser = session?.user as any
+    const isAdministrative = isAdministrativeUser(sessionUser)
+    const canAccessCrm = hasCrmAccess(sessionUser)
     const isJuanPablo = userNameUpper.includes("JUAN") || userEmailUpper.includes("JUANGUZMAN") || userEmailUpper.includes("ATOMIC@INDUSTRIAS") || isAdministrative
     const isStefyOnly = (userRole.includes("EDICION") || userNameUpper.includes("STEFY") || userEmailUpper.includes("STEFY") || userEmailUpper.includes("EDICION")) && !isAdministrative
 
@@ -439,8 +441,8 @@ function MobileBottomDockInner() {
                             )}
                         </Link>
 
-                        {/* 1. CRM WhatsApp (Solo Administrativos) o Inicio del Día (Ventas) */}
-                        {isAdministrative ? (
+                        {/* 1. CRM WhatsApp (Administrativos y usuarios con acceso CRM) o Inicio del Día */}
+                        {(isAdministrative || canAccessCrm) ? (
                             <Link
                                 href="/dashboard/whatsapp/crm"
                                 className="flex flex-col items-center justify-center py-1 transition-all group active:scale-90"

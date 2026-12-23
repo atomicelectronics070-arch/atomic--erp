@@ -5,14 +5,13 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendWhatsAppMessage } from '@/lib/whatsapp/service';
 import { PRE_APPROVED_BROADCAST_TEMPLATES } from '@/lib/karen/karenBrain';
+import { hasCrmAccess } from '@/lib/auth/crmAccess';
+import { CRM_AREA_CATEGORIES, classifyChatByArea, CrmAreaCategoryId } from '@/lib/whatsapp/crmCategories';
 
 async function requireBroadcastAuth() {
     const session = await getServerSession(authOptions);
     if (!session?.user) return null;
-    const role = String((session.user as any)?.role || '').toUpperCase();
-    const email = String(session.user?.email || '').toUpperCase();
-    const allowed = role.includes('ADMIN') || role.includes('COORDINATOR') || role.includes('MANAGEMENT') || role.includes('CRM') || email.includes('KEVIN');
-    return allowed ? session : null;
+    return hasCrmAccess(session.user as any) ? session : null;
 }
 
 const INTERNAL_EXCLUSIONS = [
@@ -25,7 +24,7 @@ const INTERNAL_EXCLUSIONS = [
 
 const META_PRICE_PER_MSG_USD = 0.038;
 
-// Template para la categoría 'consolas'
+// Template para categorías oficiales de áreas
 const BROADCAST_TEMPLATES: Record<string, { title: string; category: string; body: string }> = {
     ...Object.entries(PRE_APPROVED_BROADCAST_TEMPLATES).reduce((acc, [k, v]) => {
         acc[k] = { ...v, category: 'GENERAL' };
@@ -58,7 +57,6 @@ export async function GET(req: Request) {
             }
         });
 
-        // Contar por segmentos basados en conversaciones
         const conversations = await prisma.wAConversation.findMany({
             where: {
                 status: { not: 'TRASH' },
@@ -66,27 +64,36 @@ export async function GET(req: Request) {
             },
             include: {
                 contact: true,
-                messages: { take: 5, orderBy: { createdAt: 'desc' } }
+                tags: true,
+                messages: { take: 6, orderBy: { createdAt: 'desc' } }
             }
         });
 
-        let consolasCount = 0;
-        let residencialCount = 0;
-        let empresarialCount = 0;
+        const areaCounts: Record<string, number> = {};
+        for (const cat of CRM_AREA_CATEGORIES) {
+            areaCounts[cat.id.toUpperCase()] = 0;
+        }
         let unansweredCount = 0;
 
         for (const conv of conversations) {
-            const allText = conv.messages.map(m => m.body || '').join(' ').toLowerCase();
+            const allText = conv.messages.map(m => m.body || '').join(' ');
+            const inboundText = conv.messages
+                .filter(m => String(m.direction).toUpperCase() === 'INBOUND')
+                .map(m => m.body || '')
+                .join(' ');
             const lastMsg = conv.messages[0];
-            if (lastMsg && lastMsg.direction === 'inbound') {
+            if (lastMsg && String(lastMsg.direction).toUpperCase() === 'INBOUND') {
                 unansweredCount++;
             }
-            if (/(playstation|ps4|ps5|xbox|nintendo|switch|consola|consolas|mando|gamepad|videojuego)/i.test(allText)) {
-                consolasCount++;
-            } else if (/(empresa|local|negocio|bodega|oficina|antena|antihurto|torniquete|barrera)/i.test(allText)) {
-                empresarialCount++;
-            } else if (/(c[aá]mara|videoportero|citofono|hogar|casa|conjunto|residencial)/i.test(allText)) {
-                residencialCount++;
+            const area = classifyChatByArea({
+                status: conv.status,
+                tagNames: (conv.tags || []).map((t) => t.name),
+                inboundText,
+                rawText: allText,
+            });
+            if (area) {
+                const key = area.toUpperCase();
+                areaCounts[key] = (areaCounts[key] || 0) + 1;
             }
         }
 
@@ -102,11 +109,10 @@ export async function GET(req: Request) {
             success: true,
             totalEligible,
             trashCount,
+            requestedSegment: segment,
             segments: {
                 ALL: totalEligible,
-                CONSOLAS: consolasCount,
-                RESIDENCIAL: residencialCount,
-                EMPRESARIAL: empresarialCount,
+                ...areaCounts,
                 UNANSWERED: unansweredCount
             },
             metaPricePerMessageUsd: META_PRICE_PER_MSG_USD,
@@ -151,6 +157,46 @@ export async function POST(req: Request) {
                 },
                 select: { id: true, name: true, whatsappId: true }
             });
+        } else if (segment && segment !== 'ALL') {
+            const segmentUpper = String(segment).toUpperCase();
+            const convs = await prisma.wAConversation.findMany({
+                where: {
+                    status: { not: 'TRASH' },
+                    contact: { NOT: INTERNAL_EXCLUSIONS }
+                },
+                include: {
+                    contact: { select: { id: true, name: true, whatsappId: true } },
+                    tags: true,
+                    messages: { take: 6, orderBy: { createdAt: 'desc' } }
+                }
+            });
+            const seenContactIds = new Set<string>();
+            for (const conv of convs) {
+                if (!conv.contact || seenContactIds.has(conv.contact.id)) continue;
+                const lastMsg = conv.messages[0];
+                if (segmentUpper === 'UNANSWERED') {
+                    if (lastMsg && String(lastMsg.direction).toUpperCase() === 'INBOUND') {
+                        seenContactIds.add(conv.contact.id);
+                        contacts.push(conv.contact);
+                    }
+                    continue;
+                }
+                const allText = conv.messages.map(m => m.body || '').join(' ');
+                const inboundText = conv.messages
+                    .filter(m => String(m.direction).toUpperCase() === 'INBOUND')
+                    .map(m => m.body || '')
+                    .join(' ');
+                const area = classifyChatByArea({
+                    status: conv.status,
+                    tagNames: (conv.tags || []).map(t => t.name),
+                    inboundText,
+                    rawText: allText,
+                });
+                if (area && area.toUpperCase() === segmentUpper) {
+                    seenContactIds.add(conv.contact.id);
+                    contacts.push(conv.contact);
+                }
+            }
         } else {
             contacts = await prisma.wAContact.findMany({
                 where: {

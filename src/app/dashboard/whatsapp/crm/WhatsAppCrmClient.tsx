@@ -9,6 +9,8 @@ import {
     Volume2, Mic, Film, FileText, Megaphone, Eye, Key, AlertCircle, Copy, Paperclip, Loader2,
     UserCheck, UserPlus, Lock, Users, Filter, CheckCircle2, Flame, Bot, Zap, Bell, Camera, Upload, Palette, Trash2, RotateCcw, Smile
 } from "lucide-react"
+import { hasCrmAccess } from "@/lib/auth/crmAccess"
+import { CRM_AREA_CATEGORIES, CRM_AREA_CATEGORY_MAP, classifyChatByArea, CrmAreaCategoryId } from "@/lib/whatsapp/crmCategories"
 
 interface ReferralData {
     sourceUrl?: string
@@ -33,6 +35,7 @@ interface MessageItem {
     referral?: ReferralData | null
     status?: string
     errorMessage?: string | null
+    createdAt?: string
 }
 
 interface Chat {
@@ -41,6 +44,11 @@ interface Chat {
     phone: string
     lastMessage: string
     time: string
+    lastActivityAt?: string
+    botSummary?: string
+    presentationSlug?: string | null
+    tagNames?: string[]
+    areaCategory?: CrmAreaCategoryId | null
     unread: number
     status: string
     isFromAd?: boolean
@@ -118,34 +126,46 @@ function hasHighPurchaseIntent(chat: Chat): boolean {
     return /(cu[aá]nto cuesta|precio|precios|proforma|cotiza|cotizaci[oó]n|quiero comprar|disponible|stock|d[oó]nde est[aá]n|cuenta bancaria|transferencia|env[ií]o a domicilio|quiero uno|me interesa comprar|hacen env[ií]os|costo|valor)/i.test(text);
 }
 
-// 3. ¿Sin especificar? (Solo saludos o mensajes muy breves que no especifican producto ni intención)
-function isUnspecified(chat: Chat): boolean {
-    if (chat.status === 'AUTO_REGISTER' || chat.status === 'REGISTRO_AUTOMATICO') return false;
-    const text = getChatFullText(chat).trim();
-    if (!text) return true;
-    const isGreetingOnly = /^(hola|buenas|buen d[ií]a|buenas tardes|buenas noches|informaci[oó]n|info|saludos|que tal|qu[eé] tal|ayuda|me ayuda)\.?$/i.test(text);
-    const hasNoProductKeywords = !/(c[aá]mara|videoportero|citofon|ditec|barrera|antena|antihurto|torniquet|cerco|generador|laptop|iphone|apple|samsung|tablet|servidor|raspberry|rel[eé]|placa|repuesto|pantalla|parlante|barra|dron|consola|ps4|ps5|mando|cocina|horno|campana|m[aá]rmol|wpc|cerradura|biom[eé]tric|ferreter|herramienta|software|agente|mayorista|precio|trabajo|empleo|vacante|postul|garant[ií]a|cotiz|compr)/i.test(text);
-    return isGreetingOnly || (text.length < 30 && hasNoProductKeywords);
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getChatActivityTimestamp(chat: Chat): number {
+    if (chat.lastActivityAt) {
+        const ts = new Date(chat.lastActivityAt).getTime();
+        if (!Number.isNaN(ts)) return ts;
+    }
+    const lastMsg = chat.messages && chat.messages.length > 0 ? chat.messages[chat.messages.length - 1] : null;
+    if (lastMsg?.createdAt) {
+        const ts = new Date(lastMsg.createdAt).getTime();
+        if (!Number.isNaN(ts)) return ts;
+    }
+    return Date.now();
 }
 
-// 4. ¿Pide envíos o entregas a domicilio?
-function isDeliveryIntent(chat: Chat): boolean {
-    const text = getChatFullText(chat);
-    return /(env[ií]o|servientrega|domicilio|quito|guayaquil|cuenca|ambato|machala|manta|portoviejo|loja|ibarra|entrega|direcci[oó]n|sector)/i.test(text);
+function isChatInLast30Days(chat: Chat, nowMs: number): boolean {
+    return getChatActivityTimestamp(chat) >= nowMs - THIRTY_DAYS_MS;
 }
 
-// 5. Categoría temática (clasificación CRM)
-function categorizarChat(chat: Chat): 'residencial' | 'empresarial' | 'consolas' | 'postulante' | 'soporte' | 'sin_especificar' | 'envios' | 'general' {
-    if (chat.status === 'AUTO_REGISTER' || chat.status === 'REGISTRO_AUTOMATICO') return 'postulante';
-    if (isUnspecified(chat)) return 'sin_especificar';
-    const allText = getChatFullText(chat);
-    if (/(trabajo|empleo|asesor comercial|comisi[oó]n|curriculum|cv|postulaci[oó]n|postular|vacante|sueldo|horario|requisito|plan laboral)/i.test(allText)) return 'postulante';
-    if (/(playstation|ps4|ps5|xbox|nintendo|switch|consola|consolas|mini consola|mando|mandos|gamepad|videojuego|joystick|joy-con|gamer|parlante|barra de sonido|dron|c[aá]mara deportiva)/i.test(allText)) return 'consolas';
-    if (/(garant[ií]a|da[ñn]o|falla|no funciona|roto|reparaci[oó]n|averiado|soporte|servicio t[eé]cnico|mantenimiento)/i.test(allText)) return 'soporte';
-    if (/(empresa|local|negocio|bodega|oficina|antena|antihurto|torniquete|barrera|ditec|control de acceso|establecimiento|sucursal|mayorista|6 unidades|emprendimiento|distribuci[oó]n|servidor|software|agente ia|ferreter|edificio|alto voltaje|panel de abastecimiento)/i.test(allText)) return 'empresarial';
-    if (/(c[aá]mara|videoportero|citofono|citofon[ií]a|hogar|casa|conjunto|residencial|alarma|cerco|domicilio|apartamento|departamento|cerradura|cocina|encimera|horno|campana|m[aá]rmol|wpc|dom[oó]tica)/i.test(allText)) return 'residencial';
-    if (isDeliveryIntent(chat)) return 'envios';
-    return 'general';
+// 3. Categoría temática canónica (Áreas / Presentación de Áreas + Empleo + Técnico)
+function categorizarChat(chat: Chat): CrmAreaCategoryId | null {
+    if (chat.areaCategory !== undefined) {
+        return chat.areaCategory;
+    }
+    const adSourceIds = chat.messages
+        .map(m => m.referral?.sourceId)
+        .filter((s): s is string => Boolean(s));
+    const referralTexts = chat.messages
+        .map(m => [m.referral?.headline || '', m.referral?.body || ''].join(' '))
+        .join(' ');
+    return classifyChatByArea({
+        status: chat.status,
+        adHeadline: [chat.adHeadline || '', referralTexts].join(' ').trim(),
+        botSummary: chat.botSummary,
+        presentationSlug: chat.presentationSlug,
+        tagNames: chat.tagNames,
+        adSourceIds,
+        inboundText: chat.messages.filter(m => m.sender === 'them').map(m => m.text || '').join(' '),
+        rawText: [chat.lastMessage || '', ...chat.messages.map(m => m.text || '')].join(' '),
+    });
 }
 
 function parseMessageBody(rawBody: string = '', rawMediaUrl?: string | null, rawType: string = 'text') {
@@ -519,8 +539,9 @@ export default function WhatsAppCrmClient() {
     const currentTheme = THEMES_CONFIG[crmTheme] || THEMES_CONFIG['whatsapp-dark'];
     const isLightTheme = Boolean(currentTheme.isLight);
 
-    // Papelera State
+    // Papelera & Métrica 30 días State
     const [trashCount, setTrashCount] = useState<number>(0);
+    const [messages30dCount, setMessages30dCount] = useState<number>(0);
 
     // Envío Masivo & Generador IA de Plantillas Meta
     const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
@@ -539,11 +560,11 @@ export default function WhatsAppCrmClient() {
     const [isOptimizingTemplate, setIsOptimizingTemplate] = useState(false);
     const [optimizedTemplateResult, setOptimizedTemplateResult] = useState<any>(null);
 
-    // CRM Tabs Filter con múltiples dimensiones inteligentes
-    type CrmTabType = 'ABSOLUTELY_ALL' | 'UNANSWERED' | 'HOT_LEADS' | 'MY_LEADS' | 'ALL_WHATSAPP' | 'PAUTAS' | 'FAILED' | 'AUTO_REGISTER' | 'TRASH';
+    // CRM Tabs Filter: Actual (último mes), Histórico (>1 mes hacia atrás) y vistas operativas
+    type CrmTabType = 'ACTUAL' | 'HISTORICAL' | 'UNANSWERED' | 'HOT_LEADS' | 'MY_LEADS' | 'ALL_WHATSAPP' | 'PAUTAS' | 'FAILED' | 'AUTO_REGISTER' | 'TRASH';
     const [activeCrmTab, setActiveCrmTab] = useState<CrmTabType>('ALL_WHATSAPP')
 
-    type CrmCategoryType = 'all' | 'residencial' | 'empresarial' | 'consolas' | 'postulante' | 'soporte' | 'sin_especificar' | 'envios' | 'general';
+    type CrmCategoryType = 'all' | CrmAreaCategoryId;
     const [activeCategory, setActiveCategory] = useState<CrmCategoryType>('all')
     const [systemAdvisors, setSystemAdvisors] = useState<any[]>([])
 
@@ -889,23 +910,15 @@ export default function WhatsAppCrmClient() {
         } catch (_) {}
     }
 
-    // Roles permitted to assign leads: SUPERVISOR, COORDINADOR, CEO (ADMIN), JEFE TECNICO, KEVIN
+    // Roles permitted to assign leads: Administrativos, Coordinación, Kevin y usuarios con acceso CRM (ej. Mariela Becerra)
     const userRole = (session?.user as any)?.role?.toUpperCase() || ''
     const userArea = ((session?.user as any)?.area || '').toUpperCase()
-    const userNameUpper = ((session?.user as any)?.name || '').toUpperCase()
-    const userEmailUpper = ((session?.user as any)?.email || '').toUpperCase()
-    const isKevin = userNameUpper.includes('KEVIN') || userNameUpper.includes('KEVON') || userEmailUpper.includes('KEVIN') || userEmailUpper.includes('KEVON')
     const canAssignLeads =
-        isKevin ||
-        userRole.includes('ADMIN') ||
-        userRole.includes('SUPERVISOR') ||
-        userRole.includes('COORDINATOR') ||
-        userRole.includes('COORDINADOR') ||
+        hasCrmAccess(session?.user as any) ||
         userRole.includes('JEFE_TECNICO') ||
         userRole.includes('JEFE TECNICO') ||
         userRole.includes('TECHNICAL_CHIEF') ||
         userRole.includes('TALLER') ||
-        userRole.includes('CRM') ||
         userArea.includes('SUPERVIS') ||
         userArea.includes('COORD') ||
         userArea.includes('TECNIC')
@@ -1120,6 +1133,10 @@ export default function WhatsAppCrmClient() {
             if (res.ok) {
                 const tHeader = res.headers.get('X-Trash-Count');
                 if (tHeader !== null) setTrashCount(parseInt(tHeader, 10) || 0);
+                const m30Header = res.headers.get('X-Messages-30d-Count');
+                if (m30Header !== null) {
+                    setMessages30dCount(parseInt(m30Header, 10) || 0);
+                }
             }
             if (res.ok) {
                 const data = await res.json()
@@ -1149,7 +1166,8 @@ export default function WhatsAppCrmClient() {
                                 mediaUrl: mediaUrl,
                                 referral: referral,
                                 status: m.status,
-                                errorMessage: m.errorMessage || null
+                                errorMessage: m.errorMessage || null,
+                                createdAt: m.createdAt
                             };
                         }).reverse();
 
@@ -1174,6 +1192,11 @@ export default function WhatsAppCrmClient() {
                             phone: conv.contact?.whatsappId || '',
                             lastMessage: lastMessageDisplay,
                             time: lastMsg ? new Date(lastMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+                            lastActivityAt: conv.lastActivityAt || conv.lastMessageAt || lastMsg?.createdAt || conv.updatedAt || conv.createdAt,
+                            botSummary: conv.botSummary || '',
+                            presentationSlug: conv.presentationSlug || null,
+                            tagNames: Array.isArray(conv.tagNames) ? conv.tagNames : [],
+                            areaCategory: conv.areaCategory ?? null,
                             unread: 0,
                             status: conv.status || 'NEW',
                             isFromAd: isFromAd || conv.status === 'LEAD_PAUTA',
@@ -1199,7 +1222,7 @@ export default function WhatsAppCrmClient() {
         } finally {
             setLoading(false);
         }
-    }, [activeChatId]);
+    }, [activeChatId, activeCrmTab]);
 
     const fetchWhatsAppProfile = async () => {
         try {
@@ -1917,14 +1940,20 @@ export default function WhatsAppCrmClient() {
         return Boolean(chat.hasFailedMessage) || chat.messages.some(m => m.status === 'FAILED')
     }
 
-    const absolutelyAllCount = chats.length
-    const unansweredCount = chats.filter(c => isUnanswered(c)).length
-    const hotLeadsCount = chats.filter(c => hasHighPurchaseIntent(c)).length
-    const autoRegisterCount = chats.filter(c => isAutoRegister(c)).length
-    const failedCount = chats.filter(c => isFailedChat(c)).length
-    const pautasCount = chats.filter(c => c.isFromAd && !isAutoRegister(c)).length
-    const myLeadsCount = chats.filter(c => isMyLead(c) && !isAutoRegister(c)).length
-    const allWhatsAppCount = chats.filter(c => !isAutoRegister(c)).length
+    const nowMs = Date.now();
+    const nonTrashChats = chats.filter(c => c.status !== 'TRASH');
+    const activeMonthChats = nonTrashChats.filter(c => isChatInLast30Days(c, nowMs));
+    const historicalChats = nonTrashChats.filter(c => !isChatInLast30Days(c, nowMs));
+
+    const actualMonthCount = activeMonthChats.length;
+    const historicalCount = historicalChats.length;
+    const unansweredCount = activeMonthChats.filter(c => isUnanswered(c)).length;
+    const hotLeadsCount = activeMonthChats.filter(c => hasHighPurchaseIntent(c)).length;
+    const autoRegisterCount = activeMonthChats.filter(c => isAutoRegister(c) || categorizarChat(c) === 'empleo').length;
+    const failedCount = nonTrashChats.filter(c => isFailedChat(c)).length;
+    const pautasCount = activeMonthChats.filter(c => c.isFromAd && !isAutoRegister(c)).length;
+    const myLeadsCount = activeMonthChats.filter(c => isMyLead(c) && !isAutoRegister(c)).length;
+    const allWhatsAppCount = activeMonthChats.filter(c => !isAutoRegister(c)).length;
 
     const filteredChatsBeforeCategory = chats.filter(c => {
         // Tab filter
@@ -1933,22 +1962,26 @@ export default function WhatsAppCrmClient() {
         }
         if (c.status === 'TRASH') return false;
 
-        if (activeCrmTab === 'ABSOLUTELY_ALL') {
-            // No filtrar nada: incluye el 100% de registros
+        const inCurrentMonth = isChatInLast30Days(c, nowMs);
+
+        if (activeCrmTab === 'HISTORICAL') {
+            if (inCurrentMonth) return false;
+        } else if (activeCrmTab === 'ACTUAL') {
+            if (!inCurrentMonth) return false;
         } else if (activeCrmTab === 'UNANSWERED') {
-            if (!isUnanswered(c)) return false
+            if (!inCurrentMonth || !isUnanswered(c)) return false
         } else if (activeCrmTab === 'HOT_LEADS') {
-            if (!hasHighPurchaseIntent(c)) return false
+            if (!inCurrentMonth || !hasHighPurchaseIntent(c)) return false
         } else if (activeCrmTab === 'AUTO_REGISTER') {
-            if (!isAutoRegister(c)) return false
+            if (!inCurrentMonth || (!isAutoRegister(c) && categorizarChat(c) !== 'empleo')) return false
         } else if (activeCrmTab === 'MY_LEADS') {
-            if (!isMyLead(c) || isAutoRegister(c)) return false
+            if (!inCurrentMonth || !isMyLead(c) || isAutoRegister(c)) return false
         } else if (activeCrmTab === 'PAUTAS') {
-            if (!c.isFromAd || isAutoRegister(c)) return false
+            if (!inCurrentMonth || !c.isFromAd || isAutoRegister(c)) return false
         } else if (activeCrmTab === 'FAILED') {
             if (!isFailedChat(c)) return false
         } else if (activeCrmTab === 'ALL_WHATSAPP') {
-            if (isAutoRegister(c)) return false
+            if (!inCurrentMonth || isAutoRegister(c)) return false
         }
 
         // Search query filter
@@ -1964,10 +1997,8 @@ export default function WhatsAppCrmClient() {
     });
 
     const filteredChats = filteredChatsBeforeCategory.filter(c => {
-        // Category filter
+        // Category filter (únicamente Áreas / Presentación de Áreas + Empleo + Técnico)
         if (activeCategory === 'all') return true;
-        if (activeCategory === 'sin_especificar') return isUnspecified(c);
-        if (activeCategory === 'envios') return isDeliveryIntent(c);
         return categorizarChat(c) === activeCategory;
     });
 
@@ -2018,6 +2049,20 @@ export default function WhatsAppCrmClient() {
                         </span>
                         <span className={`hidden xl:inline-flex text-[10px] ${currentTheme.textSecondary} items-center gap-1`}>
                             · Meta Cloud API
+                        </span>
+                        <span
+                            className={`inline-flex items-center gap-1 text-[10.5px] font-normal px-2 py-0.5 rounded-full shrink-0 ${
+                                isLightTheme
+                                    ? 'bg-black/[0.045] text-[#54656f]'
+                                    : 'bg-white/[0.05] text-[#8696a0]'
+                            }`}
+                            title="Mensajes gestionados en los últimos 30 días"
+                        >
+                            <span className="font-mono font-medium tabular-nums">
+                                {messages30dCount.toLocaleString()}
+                            </span>
+                            <span className="hidden sm:inline">msgs (30d)</span>
+                            <span className="sm:hidden">· 30d</span>
                         </span>
                     </div>
                 </div>
@@ -2185,7 +2230,8 @@ export default function WhatsAppCrmClient() {
                                 placeholder={
                                     activeCrmTab === 'UNANSWERED' ? "Buscar en sin responder..." :
                                     activeCrmTab === 'HOT_LEADS' ? "Buscar en alta intención..." :
-                                    activeCrmTab === 'ABSOLUTELY_ALL' ? "Buscar en toda la base..." :
+                                    activeCrmTab === 'ACTUAL' ? "Buscar en Todo (Actual - último mes)..." :
+                                    activeCrmTab === 'HISTORICAL' ? "Buscar en Histórico (>1 mes atrás)..." :
                                     activeCrmTab === 'MY_LEADS' ? "Buscar en mis chats..." :
                                     activeCrmTab === 'PAUTAS' ? "Buscar en pautas Meta..." :
                                     activeCrmTab === 'FAILED' ? "Buscar en fallos..." :
@@ -2294,17 +2340,29 @@ export default function WhatsAppCrmClient() {
                                 <span className="text-[10px] opacity-80">{pautasCount}</span>
                             </button>
 
-                            {/* TODO ABSOLUTO */}
+                            {/* TODO (ACTUAL) — Último Mes (30 días) */}
                             <button
                                 type="button"
-                                onClick={() => setActiveCrmTab('ABSOLUTELY_ALL')}
+                                onClick={() => setActiveCrmTab('ACTUAL')}
                                 className={`h-7 px-3 rounded-full text-[12px] transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                                    activeCrmTab === 'ABSOLUTELY_ALL' ? currentTheme.tabActive : currentTheme.tabInactive
+                                    activeCrmTab === 'ACTUAL' ? currentTheme.tabActive : currentTheme.tabInactive
                                 }`}
-                                title="Ver absolutamente todos los registros históricos de la base de datos sin filtrar"
+                                title="Todos los chats del mes actual (últimos 30 días)"
                             >
-                                <span>Todos</span>
-                                <span className="text-[10px] opacity-80">{absolutelyAllCount}</span>
+                                <span>Todo (Actual) ({actualMonthCount})</span>
+                            </button>
+
+                            {/* HISTÓRICO — De 1 mes hacia atrás en infinito */}
+                            <button
+                                type="button"
+                                onClick={() => setActiveCrmTab('HISTORICAL')}
+                                className={`h-7 px-3 rounded-full text-[12px] transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                                    activeCrmTab === 'HISTORICAL' ? currentTheme.tabActive : currentTheme.tabInactive
+                                }`}
+                                title="Todos los chats anteriores a 1 mes hacia atrás en histórico"
+                            >
+                                <span>Histórico</span>
+                                <span className="text-[10px] opacity-80">{historicalCount}</span>
                             </button>
 
                             {/* FALLOS */}
@@ -2350,25 +2408,17 @@ export default function WhatsAppCrmClient() {
                         </div>
                     </div>
 
-                    {/* Filtro por Categoría de Chat (Sub-cápsulas limpias) */}
+                    {/* Filtro por Categoría de Chat (Solo Áreas / Presentación de Áreas + Empleo + Técnico) */}
                     <div className={`px-3 pb-2 border-b ${currentTheme.rowDivider} ${currentTheme.tabsBg} flex gap-1.5 overflow-x-auto shrink-0 scrollbar-none`}>
                         {([
-                            { id: 'all', label: '✦ Todos' },
-                            { id: 'residencial', label: '🏠 Residencial' },
-                            { id: 'empresarial', label: '🏢 Empresarial' },
-                            { id: 'consolas', label: '🎮 Consolas' },
-                            { id: 'postulante', label: '💼 Empleo' },
-                            { id: 'soporte', label: '🔧 Soporte' },
-                            { id: 'sin_especificar', label: '❓ Sin Especificar' },
-                            { id: 'envios', label: '📦 Envíos' },
-                            { id: 'general', label: '💬 General' },
-                        ] as const).map(cat => {
+                            { id: 'all' as const, label: '✦ Todas' },
+                            ...CRM_AREA_CATEGORIES.map((cat) => ({
+                                id: cat.id,
+                                label: `${cat.icon} ${cat.label}`,
+                            })),
+                        ]).map(cat => {
                             const count = cat.id === 'all'
                                 ? filteredChatsBeforeCategory.length
-                                : cat.id === 'sin_especificar'
-                                ? filteredChatsBeforeCategory.filter(c => isUnspecified(c)).length
-                                : cat.id === 'envios'
-                                ? filteredChatsBeforeCategory.filter(c => isDeliveryIntent(c)).length
                                 : filteredChatsBeforeCategory.filter(c => categorizarChat(c) === cat.id).length;
                             return (
                                 <button
@@ -2515,14 +2565,9 @@ export default function WhatsAppCrmClient() {
                                                         🔥 Alta Intención
                                                     </span>
                                                 )}
-                                                {cat !== 'general' && (
+                                                {cat && CRM_AREA_CATEGORY_MAP[cat] && (
                                                     <span className={`px-1.5 py-0.2 rounded shrink-0 ${isLightTheme ? 'bg-[#f0f2f5] text-[#54656f]' : 'bg-[#202c33] text-[#8696a0]'}`}>
-                                                        {cat === 'residencial' ? '🏠 Residencial' :
-                                                         cat === 'empresarial' ? '🏢 Empresa' :
-                                                         cat === 'consolas' ? '🎮 Consolas' :
-                                                         cat === 'postulante' ? '💼 Empleo' :
-                                                         cat === 'soporte' ? '🔧 Soporte' :
-                                                         cat === 'envios' ? '📦 Envíos' : '❓ Consulta'}
+                                                        {CRM_AREA_CATEGORY_MAP[cat].icon} {CRM_AREA_CATEGORY_MAP[cat].shortLabel}
                                                     </span>
                                                 )}
                                                 {chat.isFromAd && (
@@ -2818,17 +2863,18 @@ export default function WhatsAppCrmClient() {
                                 {/* Nivel Inferior Discreto: Categoría, Estado y Asesor */}
                                 <div className={`flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t ${currentTheme.rowDivider}`}>
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                        <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full ${
-                                            isLightTheme ? 'bg-white text-[#54656f] border border-[#d1d7db]' : 'bg-[#111b21] text-[#aebac1]'
-                                        }`}>
-                                            {categorizarChat(activeChat) === 'residencial' ? '🏠 Residencial' :
-                                             categorizarChat(activeChat) === 'empresarial' ? '🏢 Empresarial' :
-                                             categorizarChat(activeChat) === 'consolas' ? '🎮 Consolas' :
-                                             categorizarChat(activeChat) === 'postulante' ? '💼 Empleo' :
-                                             categorizarChat(activeChat) === 'soporte' ? '🔧 Soporte' :
-                                             categorizarChat(activeChat) === 'envios' ? '📦 Envíos' :
-                                             categorizarChat(activeChat) === 'sin_especificar' ? '❓ Sin Especificar' : '💬 General'}
-                                        </span>
+                                        {(() => {
+                                            const activeCat = categorizarChat(activeChat);
+                                            const meta = activeCat ? CRM_AREA_CATEGORY_MAP[activeCat] : null;
+                                            if (!meta) return null;
+                                            return (
+                                                <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full ${
+                                                    isLightTheme ? 'bg-white text-[#54656f] border border-[#d1d7db]' : 'bg-[#111b21] text-[#aebac1]'
+                                                }`}>
+                                                    {meta.icon} {meta.label}
+                                                </span>
+                                            );
+                                        })()}
 
                                         {isUnanswered(activeChat) && (
                                             <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium ${
@@ -3718,12 +3764,15 @@ export default function WhatsAppCrmClient() {
                                             Total elegibles: {broadcastData?.totalEligible ?? '...'} contactos
                                         </span>
                                     </label>
-                                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
                                         {[
                                             { id: 'ALL', label: 'Todos', icon: '🌐', count: broadcastData?.segments?.ALL ?? broadcastData?.totalEligible ?? 0 },
-                                            { id: 'RESIDENCIAL', label: 'Residencial', icon: '🏠', count: broadcastData?.segments?.RESIDENCIAL ?? 0 },
-                                            { id: 'EMPRESARIAL', label: 'Empresarial', icon: '🏢', count: broadcastData?.segments?.EMPRESARIAL ?? 0 },
-                                            { id: 'CONSOLAS', label: 'Consolas', icon: '🎮', count: broadcastData?.segments?.CONSOLAS ?? 0 },
+                                            ...CRM_AREA_CATEGORIES.map((cat) => ({
+                                                id: cat.id.toUpperCase(),
+                                                label: cat.shortLabel,
+                                                icon: cat.icon,
+                                                count: broadcastData?.segments?.[cat.id.toUpperCase()] ?? 0,
+                                            })),
                                             { id: 'UNANSWERED', label: 'Sin Responder', icon: '⏳', count: broadcastData?.segments?.UNANSWERED ?? 0 },
                                         ].map(seg => (
                                             <button

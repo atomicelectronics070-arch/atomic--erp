@@ -112,6 +112,7 @@ function LoginForm() {
                         else if (uRole === "ACADEMIA" || uRole === "CURSOS") targetPath = "/web/academy"
                         else if (uRole === "EDICION" || cleanEmail.includes("stefy") || cleanEmail.includes("edicion")) targetPath = "/dashboard/flash"
                         else if (uRole === "TECNICO") targetPath = "/dashboard"
+                        else if (uRole.includes("CRM") && !uRole.includes("ADMIN") && !uRole.includes("COORDINATOR")) targetPath = "/dashboard/whatsapp/crm"
                         else targetPath = "/dashboard/asistencia"
                     }
                 } catch {}

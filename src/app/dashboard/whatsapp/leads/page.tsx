@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import PageClient from "./PageClient"
+import { hasCrmAccess } from "@/lib/auth/crmAccess"
 
 export default async function DynamicDashboardPage() {
     const session = await getServerSession(authOptions)
@@ -12,14 +13,8 @@ export default async function DynamicDashboardPage() {
         redirect("/login")
     }
 
-    const role = String((session.user as any)?.role || "SALESPERSON").toUpperCase()
-    const userName = String(session.user?.name || "").toUpperCase()
-    const userEmail = String(session.user?.email || "").toUpperCase()
-    const isKevin = userName.includes("KEVIN") || userName.includes("KEVON") || userEmail.includes("KEVIN") || userEmail.includes("KEVON")
-    const isAdministrative = role.includes("ADMIN") || role.includes("COORDINATOR") || role.includes("MANAGEMENT") || role.includes("CRM") || isKevin
-
-    // Acceso administrativo o autorizado expresamente para gestión de leads
-    if (!isAdministrative) {
+    // Acceso administrativo o autorizado expresamente para CRM / gestión de leads
+    if (!hasCrmAccess(session.user as any)) {
         redirect("/dashboard/asistencia")
     }
 

@@ -1400,7 +1400,9 @@ export default function PublicWebClient({
             router.push("/dashboard/flash")
           } else if (role === "TECNICO") {
             router.push("/dashboard")
-          } else if (role === "SALESPERSON" || role === "VENDEDOR") {
+          } else if (role.includes("CRM") && !role.includes("ADMIN") && !role.includes("COORDINATOR")) {
+            router.push("/dashboard/whatsapp/crm")
+          } else if (role.includes("SALESPERSON") || role.includes("VENDEDOR")) {
             router.push("/dashboard/asistencia")
           } else {
             router.push("/dashboard")

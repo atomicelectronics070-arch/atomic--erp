@@ -17,6 +17,7 @@ import PersonalBotBubble from "@/components/PersonalBotBubble"
 import ToolsModal from "@/components/tools/ToolsModal"
 import MobileBottomDock from "@/components/dashboard/MobileBottomDock"
 import SystemCredentialsModal from "@/components/dashboard/SystemCredentialsModal"
+import { hasCrmAccess, isAdministrativeUser, parseUserRoles } from "@/lib/auth/crmAccess"
 import { motion, AnimatePresence } from "framer-motion"
 
 export default function DashboardLayout({
@@ -38,13 +39,13 @@ export default function DashboardLayout({
 
     // Role definitions
     const role = (session?.user as any)?.role || "SALESPERSON"
-    const rolesList = role.split(",").map((r: string) => r.trim().toUpperCase()).filter(Boolean)
+    const rolesList = parseUserRoles(role)
     const primaryRole = rolesList[0] || "SALESPERSON"
     const userNameUpper = String(session?.user?.name || "").toUpperCase()
     const userEmailUpper = String(session?.user?.email || "").toUpperCase()
-    const isKevin = userNameUpper.includes("KEVIN") || userNameUpper.includes("KEVON") || userEmailUpper.includes("KEVIN") || userEmailUpper.includes("KEVON")
-    const isAdministrative = rolesList.some((r: string) => ["ADMIN", "COORDINATOR", "MANAGEMENT", "SUPERVISOR"].includes(r)) || isKevin || role.toUpperCase().includes("COORDINATOR") || role.toUpperCase().includes("ADMIN")
-    const canAccessCrm = isAdministrative || isKevin || role.toUpperCase().includes("CRM")
+    const sessionUser = session?.user as any
+    const isAdministrative = isAdministrativeUser(sessionUser)
+    const canAccessCrm = hasCrmAccess(sessionUser)
     const isJuanPablo = userNameUpper.includes("JUAN") || userEmailUpper.includes("JUANGUZMAN") || userEmailUpper.includes("ATOMIC@INDUSTRIAS") || isAdministrative
     const isStefyOrCris = userNameUpper.includes("STEFY") || userEmailUpper.includes("STEFY") || userNameUpper.includes("CRIS") || userEmailUpper.includes("CRIS") || isAdministrative
     const isStefyOnly = (rolesList.includes("EDICION") || userNameUpper.includes("STEFY") || userEmailUpper.includes("STEFY") || userEmailUpper.includes("EDICION")) && !isAdministrative
@@ -271,8 +272,8 @@ export default function DashboardLayout({
                         </>
                     )}
                     
-                    {/* Solo Administrativos / Coordinación (Propietario, Admin, Juan Guzman, Cris Rivera, Software) */}
-                    {(isAdministrative || canAccessCrm) && (
+                    {/* Solo Administrativos / Coordinación (Propietario, Admin, Juan Guzman, Cris Rivera, Software, Kevin) */}
+                    {isAdministrative ? (
                         <>
                             <div className="pt-3 pb-1 px-3.5 text-[11px] font-normal tracking-[0.5px] text-cyan-400/80 font-mono uppercase">
                                 Gestión Administrativa
@@ -310,7 +311,15 @@ export default function DashboardLayout({
                             <GlassNavItem href="/dashboard/formularios" icon={<FileSpreadsheet size={18} strokeWidth={1.8} />} label="Contactos Web" isActive={pathname.startsWith('/dashboard/formularios')} />
                             <GlassNavItem href="/dashboard/blogs" icon={<Share2 size={18} strokeWidth={1.8} />} label="Edición Audiovisual & Media" isActive={pathname.startsWith('/dashboard/blogs')} />
                         </>
-                    )}
+                    ) : canAccessCrm ? (
+                        <>
+                            <div className="pt-3 pb-1 px-3.5 text-[11px] font-normal tracking-[0.5px] text-emerald-400/80 font-mono uppercase">
+                                CRM &amp; Leads Autorizado
+                            </div>
+                            <GlassNavItem href="/dashboard/whatsapp/crm" icon={<Smartphone size={18} strokeWidth={1.8} />} label="CRM WhatsApp" isActive={pathname.startsWith('/dashboard/whatsapp/crm')} />
+                            <GlassNavItem href="/dashboard/whatsapp/leads" icon={<Users size={18} strokeWidth={1.8} />} label="Gestión Leads" isActive={pathname.startsWith('/dashboard/whatsapp/leads')} />
+                        </>
+                    ) : null}
                     
                     {/* Botón Destacado: Herramientas (Descargador YouTube & Bot Personal) */}
                     <div className="pt-2 pb-1 px-1">

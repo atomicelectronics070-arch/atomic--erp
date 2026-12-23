@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseRetryMetadata } from '@/lib/whatsapp/auto-retry';
 import { extractPautaFromMessage, MAX_BOT_ITERATIONS, SalesSessionState } from '@/lib/whatsapp/salesSpecialist';
+import { classifyChatByArea } from '@/lib/whatsapp/crmCategories';
 
 export async function GET(req: Request) {
     try {
@@ -27,10 +28,11 @@ export async function GET(req: Request) {
             whereClause.status = { not: 'TRASH' };
         }
 
-        const [conversations, trashCount] = await Promise.all([
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+        const [conversations, trashCount, messages30dCount] = await Promise.all([
             prisma.wAConversation.findMany({
                 where: whereClause,
-                take: 120,
                 include: {
                     contact: true,
                     owner: { select: { name: true, id: true } },
@@ -41,11 +43,11 @@ export async function GET(req: Request) {
                         orderBy: { createdAt: 'desc' },
                     },
                     messages: {
-                        take: 50,
+                        take: 40,
                         orderBy: { createdAt: 'desc' }
                     }
                 },
-                orderBy: { updatedAt: 'desc' }
+                orderBy: [{ lastMessageAt: 'desc' }, { updatedAt: 'desc' }]
             }),
             prisma.wAConversation.count({
                 where: {
@@ -56,6 +58,20 @@ export async function GET(req: Request) {
                             { whatsappId: '593969043453' },
                             { whatsappId: '0969043453' }
                         ]
+                    }
+                }
+            }),
+            prisma.wAMessage.count({
+                where: {
+                    createdAt: { gte: thirtyDaysAgo },
+                    conversation: {
+                        contact: {
+                            NOT: [
+                                { whatsappId: { contains: '969043453' } },
+                                { whatsappId: '593969043453' },
+                                { whatsappId: '0969043453' }
+                            ]
+                        }
                     }
                 }
             })
@@ -70,11 +86,13 @@ export async function GET(req: Request) {
 
             let botSummary = '';
             let botTurnCount = 0;
+            let presentationSlug: string | null = null;
             const stateNote = (conv as any).notes?.[0];
             if (stateNote?.content) {
                 try {
                     const parsedState = JSON.parse(stateNote.content) as Partial<SalesSessionState>;
                     botTurnCount = parsedState.turnCount || 0;
+                    presentationSlug = parsedState.presentationSlug || null;
                     const parts = [
                         parsedState.need ? `Busca: ${parsedState.need}` : null,
                         parsedState.quantityHint ? `Cant: ${parsedState.quantityHint}` : null,
@@ -141,9 +159,30 @@ export async function GET(req: Request) {
             });
 
             const isBotActive = conv.status !== 'MANUAL' && conv.status !== 'TRASH' && botTurnCount < MAX_BOT_ITERATIONS;
+            const latestMsgDate = rawMessages[0]?.createdAt;
+            const effectiveLastActivityAt = conv.lastMessageAt || latestMsgDate || conv.updatedAt || conv.createdAt;
+            const tagNames = (conv.tags || []).map((t: any) => t.name);
+            const rawInboundFull = rawMessages
+                .filter((m: any) => String(m.direction).toUpperCase() === 'INBOUND')
+                .map((m: any) => m.body || '')
+                .join(' ');
+            const rawAllFull = rawMessages.map((m: any) => m.body || '').join(' ');
+            const areaCategory = classifyChatByArea({
+                status: conv.status,
+                adHeadline,
+                botSummary,
+                presentationSlug,
+                tagNames,
+                inboundText: rawInboundFull,
+                rawText: rawAllFull,
+            });
 
             return {
                 ...conv,
+                lastActivityAt: effectiveLastActivityAt,
+                presentationSlug,
+                tagNames,
+                areaCategory,
                 isFromAd,
                 adHeadline,
                 botSummary,
@@ -157,6 +196,7 @@ export async function GET(req: Request) {
 
         const response = NextResponse.json(sanitized);
         response.headers.set('X-Trash-Count', trashCount.toString());
+        response.headers.set('X-Messages-30d-Count', messages30dCount.toString());
         return response;
     } catch (e: any) {
         return NextResponse.json({ error: e.message }, { status: 500 });
