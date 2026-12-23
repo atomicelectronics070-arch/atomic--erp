@@ -552,7 +552,7 @@ export async function processAlfredSupervisorMessage(message: string): Promise<s
         return `👑 **ALFRED — Informe Estratégico: Soft 3 & Sr. Rómulo**\n\n` +
             `📊 **Estado del Cliente:** ${s3.client}\n` +
             `👤 **Responsable:** ${s3.debtor}\n` +
-            `🗓️ **Compromiso de Pago:** ${s3.promisedDate}\n` +
+            `🗓️ **Compromiso de Pago:** ${s3.paymentPromisedDate}\n` +
             `⏳ **Tiempo Atrasado:** ⚠️ **${s3.daysOverdue} días de mora (más de 6 semanas)**\n` +
             `📦 **Plan de Trabajo:** Cupo de ${s3.planModules} módulos (${s3.modulesRemaining} disponibles). Módulos trabajados: Kardex y gestión de bancos, facturación en efectivo/transferencias y entregas.\n` +
             `🎯 **Motivo del Pago Pendiente:** Fondos requeridos para adquisición de dominios y servidor para consolidar la migración y arquitectura multi-tenant.\n` +

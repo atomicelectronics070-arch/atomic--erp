@@ -21,7 +21,11 @@ function isFlashAuthorized(session: any) {
 }
 
 // POST /api/flash/publications/[id]/images — add publication image(s)
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session || !isFlashAuthorized(session))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -36,7 +40,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     images.map((img: { url: string; fileName?: string; slotIndex?: number }, i: number) =>
       prisma.flashPublicationImage.create({
         data: {
-          assignmentId: params.id,
+          assignmentId: id,
           url: img.url,
           fileName: img.fileName || null,
           slotIndex: img.slotIndex ?? i,
@@ -48,7 +52,11 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 }
 
 // PATCH /api/flash/publications/[id]/images — update evidence slot or assignment document/observations/status
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session || !isFlashAuthorized(session))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -76,14 +84,18 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (topicTitle !== undefined) updateData.topicTitle = topicTitle
 
   const assignment = await prisma.flashPublicationAssignment.update({
-    where: { id: params.id },
+    where: { id },
     data: updateData,
   })
   return NextResponse.json({ assignment })
 }
 
 // DELETE /api/flash/publications/[id]/images?imageId=xxx OR ?slotId=xxx
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session || !isFlashAuthorized(session))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -94,14 +106,14 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
 
   if (imageId) {
     await prisma.flashPublicationImage.deleteMany({
-      where: { id: imageId, assignmentId: params.id },
+      where: { id: imageId, assignmentId: id },
     })
     return NextResponse.json({ ok: true })
   }
 
   if (slotId) {
     await prisma.flashEvidenceSlot.updateMany({
-      where: { id: slotId, assignmentId: params.id },
+      where: { id: slotId, assignmentId: id },
       data: { screenshotUrl: null, uploadedAt: null },
     })
     return NextResponse.json({ ok: true })

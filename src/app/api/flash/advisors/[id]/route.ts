@@ -20,7 +20,11 @@ function isFlashAuthorized(session: any) {
   )
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session || !isFlashAuthorized(session))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -63,7 +67,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const advisor = await prisma.flashAdvisor.update({
-    where: { id: params.id },
+    where: { id },
     data: updateData,
     include: {
       publicationAssignments: {
@@ -127,13 +131,17 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   return NextResponse.json({ advisor })
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session || !isFlashAuthorized(session))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   await prisma.flashAdvisor.update({
-    where: { id: params.id },
+    where: { id },
     data: { isActive: false },
   })
   return NextResponse.json({ ok: true })

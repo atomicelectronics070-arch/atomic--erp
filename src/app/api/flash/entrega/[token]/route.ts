@@ -26,10 +26,11 @@ async function findAssignmentByTokenOrId(token: string) {
 
 export async function GET(
   _req: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
-    const assignment = await findAssignmentByTokenOrId(params.token)
+    const { token } = await params
+    const assignment = await findAssignmentByTokenOrId(token)
     if (!assignment) {
       return NextResponse.json({ error: 'Enlace no encontrado' }, { status: 404 })
     }
@@ -41,10 +42,11 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
-    const assignment = await findAssignmentByTokenOrId(params.token)
+    const { token } = await params
+    const assignment = await findAssignmentByTokenOrId(token)
     if (!assignment) {
       return NextResponse.json({ error: 'Enlace no encontrado' }, { status: 404 })
     }
@@ -87,7 +89,7 @@ export async function POST(
       })
     }
 
-    const updated = await findAssignmentByTokenOrId(params.token)
+    const updated = await findAssignmentByTokenOrId(token)
     if (updated) {
       const dateStr = new Date().toISOString().slice(0, 10)
       const evidencesDone = updated.evidenceSlots.filter((s) => Boolean(s.screenshotUrl)).length

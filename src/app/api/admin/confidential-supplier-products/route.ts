@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
 // Resolver for provider source & scraping target
-export function resolveSupplierDetails(
+function resolveSupplierDetails(
     providerRaw: string | null | undefined,
     name: string,
     imagesRaw: string | null | undefined
