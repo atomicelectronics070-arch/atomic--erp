@@ -3,16 +3,21 @@ import Link from "next/link";
 import { Mail, Clock, ArrowRight, Gift, ShieldCheck, ArrowLeft, Zap } from "lucide-react";
 import { SOLAR_NEWSLETTER_EDITIONS } from "@/lib/data/solarCamerasContent";
 import { ANKER_C300_NEWSLETTER_EDITION } from "@/lib/data/ankerSolixC300Content";
+import { SERVICES_NEWSLETTER_EDITIONS } from "@/lib/data/serviciosCatalog";
 import { NewsletterCard } from "@/components/blog/NewsletterCard";
 
 export const metadata: Metadata = {
-  title: "The ATOMIC Gazette — #NEWSLETTER Oficial | Energía, Seguridad Solar & Tecnología",
+  title: "The ATOMIC Gazette — #NEWSLETTER Oficial | Servicios, Energía & Seguridad Solar",
   description:
-    "Boletines ejecutivos y guías express de ATOMIC Solutions Ecuador sobre generadores eléctricos LiFePO4, respaldo de energía, videovigilancia solar y comparativas Wi-Fi vs 4G LTE.",
+    "Boletines ejecutivos y guías express de ATOMIC Solutions Ecuador sobre Creación de Contenido, Electricidad y Albañilería Profesional, generadores LiFePO4 y videovigilancia solar.",
 };
 
 export default function NewsletterHubPage() {
-  const allEditions = [ANKER_C300_NEWSLETTER_EDITION, ...SOLAR_NEWSLETTER_EDITIONS];
+  const allEditions = [
+    ...SERVICES_NEWSLETTER_EDITIONS,
+    ANKER_C300_NEWSLETTER_EDITION,
+    ...SOLAR_NEWSLETTER_EDITIONS,
+  ];
 
   return (
     <div className="min-h-screen bg-[#050810] text-slate-100 pb-24">
@@ -25,6 +30,12 @@ export default function NewsletterHubPage() {
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Volver a Tienda
+            </Link>
+            <Link
+              href="/web/servicios"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors"
+            >
+              Hub Servicios Ecuador
             </Link>
             <Link
               href="/presentaciones/energia"

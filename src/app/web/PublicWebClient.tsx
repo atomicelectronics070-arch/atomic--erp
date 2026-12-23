@@ -368,6 +368,27 @@ const SERVICIOS_COVERFLOW_SLIDES = [
     link: "/web/mantenimiento-consolas" 
   },
   { 
+    image: { src: "/images/servicios/creacion-contenido-negocios.jpg", alt: "Creación de Contenido para Negocios - Agencia ATOMIC" },
+    title: "CREACIÓN DE CONTENIDO PARA NEGOCIOS\nAgencia ATOMIC · Servicios Digitales Ecuador", 
+    badge: "SERVICIOS DIGITALES", 
+    src: "/images/servicios/creacion-contenido-negocios.jpg", 
+    link: "/web/creacion-contenido-negocios" 
+  },
+  { 
+    image: { src: "/images/servicios/electricidad-profesional.jpg", alt: "Electricidad Profesional Quito Guayaquil Manta" },
+    title: "ELECTRICIDAD PROFESIONAL ECUADOR\nServicios Técnicos y Retoque · Ingeniería", 
+    badge: "SERVICIOS TÉCNICOS", 
+    src: "/images/servicios/electricidad-profesional.jpg", 
+    link: "/web/electricidad-profesional" 
+  },
+  { 
+    image: { src: "/images/servicios/albanileria-profesional.jpg", alt: "Albañilería Profesional Remodelaciones Ecuador" },
+    title: "ALBAÑILERÍA PROFESIONAL & REMODELACIÓN\nObra Gris, Blanca y Retoque Técnico", 
+    badge: "RETOQUE & OBRA", 
+    src: "/images/servicios/albanileria-profesional.jpg", 
+    link: "/web/albanileria-profesional" 
+  },
+  { 
     image: { src: "/images/software/impulsa-tienda-online.jpg", alt: "Impulsa tu Tienda en Línea desde Quito" },
     title: "IMPULSA TU NEGOCIO CON TU PROPIA TIENDA EN LÍNEA\nDesarrollo E-Commerce desde Quito (El Labrador)", 
     badge: "TIENDA EN LÍNEA", 
@@ -604,7 +625,12 @@ function getCategoryTargetHref(name: string, slug?: string): string {
   if (/cable|utp|bobina/i.test(n) || /cable/i.test(s)) return '/web/cables'
   if (/porter|intercomunic|videoportero/i.test(n) || /porter|intercomunicacion/i.test(s)) return '/web/videoporteros'
   if (/automatizaci|dom[oó]tica/i.test(n) || /automatizacion|domotica/i.test(s)) return '/web/automatizacion'
+  if (/studio|creaci[oó]n.*contenido.*negocio/i.test(n) || /creacion-contenido-negocios/i.test(s)) return '/web/creacion-contenido-negocios'
   if (/studio|creaci[oó]n.*contenido|contenido/i.test(n) || /creacion-contenido/i.test(s)) return '/web/creacion-contenido'
+  if (/electricidad|tablero|acometida/i.test(n) || /electricidad/i.test(s)) return '/web/electricidad-profesional'
+  if (/alba[ñn]iler|obra\s*gris|remodelaci[oó]n/i.test(n) || /albanileria/i.test(s)) return '/web/albanileria-profesional'
+  if (/outsourcing/i.test(n) || /outsourcing/i.test(s)) return '/web/outsourcing'
+  if (/servicio|retoque|t[eé]cnico|planeaci[oó]n|ingenier[ií]a/i.test(n) || /servicios/i.test(s)) return '/web/servicios'
   if (/industrial|bloque|hormig[oó]n|maquinaria/i.test(n) || /industrial|maquinas/i.test(s)) return '/web/blogs/guia-maquinas-de-bloques'
   if (/carros?\s*industrial/i.test(n) || /carros/i.test(s)) return '/web/carros-industriales'
   if (/monitor|pantalla/i.test(n) || /monitor|pantalla/i.test(s)) return '/web/monitores'
@@ -623,6 +649,18 @@ function getCategoryShortcut(q: string): { name: string; subtitle: string; href:
   const qClean = q.toLowerCase().trim()
   if (!qClean) return null
 
+  if (/electricidad|el[eé]ctric|tablero|acometida|breaker/i.test(qClean)) {
+    return { name: "Electricidad Profesional Ecuador (Quito, Guayaquil, Manta)", subtitle: "Servicios Técnicos y Retoque • Ingeniería bajo contrato • CONSULTAR", href: "/web/electricidad-profesional", icon: "⚡" }
+  }
+  if (/alba[ñn]iler|obra\s*gris|estuco|ceramic|porcelanato|pintura/i.test(qClean)) {
+    return { name: "Albañilería Profesional & Remodelación Ecuador", subtitle: "Obra gris, blanca, pisos y acabados coordinables • CONSULTAR", href: "/web/albanileria-profesional", icon: "🧱" }
+  }
+  if (/contenido.*negocio|agencia.*contenido|social.*media|reels/i.test(qClean)) {
+    return { name: "Creación de Contenido para Negocios (Agencia ATOMIC)", subtitle: "Servicios Digitales Ecuador • Video, estrategia y pauta • CONSULTAR", href: "/web/creacion-contenido-negocios", icon: "🎬" }
+  }
+  if (/servicio|outsourcing|retoque|contrat/i.test(qClean)) {
+    return { name: "Hub Oficial de Servicios ATOMIC Ecuador", subtitle: "Digitales • Outsourcing • Servicios Técnicos y Retoque", href: "/web/servicios", icon: "🏛️" }
+  }
   if (/dji|drone?|mavic|avata|goggles\s*3|mini\s*4|air\s*3s|dji\s*flip|dji\s*neo/i.test(qClean)) {
     return { name: "Drones DJI Oficial Ecuador (Catálogo Completo)", subtitle: "Neo, Flip, Mini 4 Pro, Air 3S, Avata 2 + Goggles 3 & Mavic 3/4 Pro", href: "/web/dji", icon: "🚁" }
   }
@@ -2070,6 +2108,10 @@ export default function PublicWebClient({
 
                     <div className="relative pl-5 space-y-2.5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-amber-300">
                       {[
+                        { name: "Hub Servicios Corporativos (Digitales, Outsourcing, Técnicos)", href: "/web/servicios", badge: "SERVICIOS" },
+                        { name: "Creación de Contenido para Negocios (Agencia ATOMIC)", href: "/web/creacion-contenido-negocios", badge: "CONSULTAR" },
+                        { name: "Electricidad Profesional (Quito, Guayaquil, Manta)", href: "/web/electricidad-profesional", badge: "CONSULTAR" },
+                        { name: "Albañilería Profesional & Remodelación Ecuador", href: "/web/albanileria-profesional", badge: "CONSULTAR" },
                         { name: "Drones DJI Oficial (Neo, Flip, Mini, Air 3S, Avata 2, Mavic)", href: "/web/dji", badge: "DJI 2026" },
                         { name: "Distribución Dual (E-Commerce + PC)", href: "/web/distribucion", badge: "DISTRIBUCIÓN" },
                         { name: "Catálogo E-Commerce (320 Productos)", href: "/web/ecommerce", badge: "E-COMMERCE" },
@@ -3796,6 +3838,10 @@ export default function PublicWebClient({
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
               {[
+                { name: 'Hub Oficial de Servicios ATOMIC Ecuador', href: '/web/servicios', desc: 'Servicios Digitales, Servicios Outsourcing y Servicios Técnicos y Retoque con especialistas coordinables', icon: '🏛️' },
+                { name: 'Creación de Contenido para Negocios (Agencia ATOMIC)', href: '/web/creacion-contenido-negocios', desc: 'Temática Cósmica Violeta • Producción audiovisual, pauta y estrategia contractual · CONSULTAR', icon: '🎬' },
+                { name: 'Electricidad Profesional (Quito, Guayaquil, Manta y Ecuador)', href: '/web/electricidad-profesional', desc: 'Temática Industrial Navy & Ámbar • Tableros, acometidas e ingeniería eléctrica · CONSULTAR', icon: '⚡' },
+                { name: 'Albañilería Profesional & Remodelaciones Ecuador', href: '/web/albanileria-profesional', desc: 'Temática Concreto & Terracota • Obra gris, acabados y cuadrillas coordinables · CONSULTAR', icon: '🧱' },
                 { name: 'Drones DJI Oficial Ecuador (Neo, Flip, Mini 4 Pro, Air 3S, Avata 2 + Goggles 3 & Mavic 4 Pro)', href: '/web/dji', desc: 'Catálogo oficial con specs dji.com, precios de mercado + margen ATOMIC, FPV Goggles 3 y Trabajo Profesional Hasselblad 100MP', icon: '🚁' },
                 { name: 'Distribución Dual: E-Commerce & Computación', href: '/web/distribucion', desc: 'Portal claro (blanco y celeste) con las 2 divisiones: E-Commerce (320) y MultiTecnología V&V', icon: '📦' },
                 { name: 'Catálogo E-Commerce (320 Productos Listos)', href: '/web/ecommerce', desc: 'Hogar, cocina, gadgets, juguetes, belleza, mochilas y herramientas con precio unidad y 3+ mayorista', icon: '🛍️' },
@@ -4166,7 +4212,7 @@ export default function PublicWebClient({
                                     EN BODEGA
                                   </div>
                                   <div className="absolute top-3 right-3 bg-slate-950 text-white font-black text-xs px-2.5 py-1 rounded-full shadow-md font-heading">
-                                    ${price.toFixed(2)}
+                                    {price <= 0 ? 'CONSULTAR' : `$${price.toFixed(2)}`}
                                   </div>
                                 </Link>
 
@@ -5754,7 +5800,7 @@ export default function PublicWebClient({
                               <Link href={`/web/product/${p.id}`} className="relative aspect-square bg-slate-50 p-4 flex items-center justify-center overflow-hidden">
                                 <SafeImage src={img} alt={p.name} fill className="p-3 group-hover:scale-105 transition-transform duration-300" />
                                 <div className="absolute top-3 right-3 bg-slate-950 text-white font-black text-xs px-3 py-1 rounded-full shadow-md font-heading">
-                                  ${price.toFixed(2)}
+                                  {price <= 0 ? 'CONSULTAR' : `$${price.toFixed(2)}`}
                                 </div>
                               </Link>
                               <div className="p-5 flex flex-col gap-2 flex-grow">
@@ -5765,12 +5811,12 @@ export default function PublicWebClient({
                                   {p.name}
                                 </Link>
                                 <a
-                                  href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
+                                  href={`https://wa.me/${price <= 0 ? '593969043453' : '593963226319'}?text=${encodeURIComponent(price <= 0 ? `Hola ATOMIC! Deseo consultar presupuesto y disponibilidad de: ${p.name}` : `Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="mt-auto w-full py-2.5 bg-slate-100 hover:bg-emerald-600 text-slate-800 hover:text-white font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all text-center flex items-center justify-center gap-1 border border-slate-200 shadow-sm"
                                 >
-                                  <span>💬 Cotizar WhatsApp</span>
+                                  <span>{price <= 0 ? '💬 Consultar Servicio' : '💬 Cotizar WhatsApp'}</span>
                                 </a>
                               </div>
                             </div>
@@ -5836,7 +5882,7 @@ export default function PublicWebClient({
                     <Link href={`/web/product/${p.id}`} className="relative aspect-square bg-slate-50 p-4 flex items-center justify-center overflow-hidden">
                       <SafeImage src={img} alt={p.name} fill className="p-3 group-hover:scale-105 transition-transform duration-300" />
                       <div className="absolute top-3 right-3 bg-slate-950 text-white font-black text-xs px-3 py-1 rounded-full shadow-md font-heading">
-                        ${price.toFixed(2)}
+                        {price <= 0 ? 'CONSULTAR' : `$${price.toFixed(2)}`}
                       </div>
                     </Link>
                     <div className="p-5 flex flex-col gap-2 flex-grow">
@@ -5847,12 +5893,12 @@ export default function PublicWebClient({
                         {p.name}
                       </Link>
                       <a
-                        href={`https://wa.me/593963226319?text=${encodeURIComponent(`Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
+                        href={`https://wa.me/${price <= 0 ? '593969043453' : '593963226319'}?text=${encodeURIComponent(price <= 0 ? `Hola ATOMIC! Deseo consultar presupuesto y disponibilidad de: ${p.name}` : `Hola ATOMIC! Deseo cotizar el producto: ${p.name} ($${price.toFixed(2)})`)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="mt-auto w-full py-2.5 bg-slate-100 hover:bg-emerald-600 text-slate-800 hover:text-white font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all text-center flex items-center justify-center gap-1 border border-slate-200 shadow-sm"
                       >
-                        <span>💬 Cotizar WhatsApp</span>
+                        <span>{price <= 0 ? '💬 Consultar Servicio' : '💬 Cotizar WhatsApp'}</span>
                       </a>
                     </div>
                   </div>

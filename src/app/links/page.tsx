@@ -265,6 +265,61 @@ export default function DirectoryLinksPage() {
           url: '/web/kalobee-watch-4-pro',
           desc: 'Super AMOLED Curva, batería larga duración, Bluetooth, Asistente IA, calculadora, cámara, 2 videos reales y visualizador 3 correas.',
         },
+        {
+          title: '🏛️ Hub Oficial de Servicios Corporativos y Técnicos',
+          url: '/web/servicios',
+          desc: 'Servicios Digitales, Outsourcing y Servicios Técnicos y Retoque con especialistas coordinables en planeación, industria e ingeniería.',
+        },
+        {
+          title: '🎬 Creación de Contenido para Negocios (Servicios Digitales)',
+          url: '/web/creacion-contenido-negocios',
+          desc: 'Producción audiovisual, guiones, identidad y estrategia comercial con Agencia ATOMIC en Ecuador. Cotización CONSULTAR.',
+        },
+        {
+          title: '⚡ Electricidad Profesional (Quito, Guayaquil, Manta y Ecuador)',
+          url: '/web/electricidad-profesional',
+          desc: 'Tableros, acometidas, remodelaciones eléctricas, cableado industrial e ingeniería técnica bajo contrato. Cotización CONSULTAR.',
+        },
+        {
+          title: '🧱 Albañilería Profesional y Obra Gris/Blanca (Ecuador)',
+          url: '/web/albanileria-profesional',
+          desc: 'Construcción, acabados arquitectónicos, impermeabilización, remodelaciones integrales y cuadrillas coordinables. Cotización CONSULTAR.',
+        },
+      ],
+    },
+    {
+      category: '🛠️ #BLOG & #NEWSLETTER — SERVICIOS PROFESIONALES ECUADOR',
+      items: [
+        {
+          title: '📰 Blog SEO: Creación de Contenido para Negocios en Ecuador',
+          url: '/web/blogs/creacion-contenido-negocios-ecuador',
+          desc: 'Por qué contratar una agencia con respaldo contractual, planeación estratégica y cobertura integral en Ecuador.',
+        },
+        {
+          title: '⚡ Blog SEO: Electricidad Profesional en Quito, Guayaquil y Manta',
+          url: '/web/blogs/electricidad-profesional-quito-guayaquil-manta-ecuador',
+          desc: 'Cobertura eléctrica industrial y comercial con especialistas coordinables en planeación e ingeniería y garantía contractual.',
+        },
+        {
+          title: '🏗️ Blog SEO: Albañilería Profesional y Remodelaciones en Ecuador',
+          url: '/web/blogs/albanileria-profesional-remodelaciones-ecuador',
+          desc: 'Ventajas de contar con obra civil y acabados formales bajo cronograma, supervisión técnica y cobertura empresarial.',
+        },
+        {
+          title: '📩 Newsletter #ED-06: Agencia Creación de Contenido ATOMIC',
+          url: '/web/newsletter/boletin-agencia-contenido-negocios-ecuador',
+          desc: 'Boletín ejecutivo sobre cobertura creativa, pauta y producción audiovisual para empresas en Ecuador.',
+        },
+        {
+          title: '📩 Newsletter #ED-07: División Eléctrica Industrial y Comercial',
+          url: '/web/newsletter/boletin-electricidad-profesional-ecuador',
+          desc: 'Boletín técnico sobre mantenimiento eléctrico preventivo, normativa y coordinación de especialistas.',
+        },
+        {
+          title: '📩 Newsletter #ED-08: Albañilería e Infraestructura Empresarial',
+          url: '/web/newsletter/boletin-albanileria-construccion-ecuador',
+          desc: 'Boletín ejecutivo sobre adecuaciones físicas, obra civil limpia y respaldo contractual en Ecuador.',
+        },
       ],
     },
     {

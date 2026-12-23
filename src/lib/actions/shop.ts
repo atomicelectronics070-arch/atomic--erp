@@ -185,13 +185,22 @@ export async function getProducts(options: {
 }
 
 export async function saveProduct(data: any) {
-    const { id, ...productData } = data
+    const { id, isConsultOnly, ...productData } = data
+    const rawPriceStr = String(productData.price ?? '').trim()
+    const isConsult = Boolean(isConsultOnly) || /consultar|cotizar/i.test(rawPriceStr)
+    const parsedPrice = isConsult ? 0 : (parseFloat(rawPriceStr) || 0)
+
+    const existingKeywords = String(productData.keywords || '').trim()
+    const nextKeywords = isConsult
+        ? (/\bconsultar\b/i.test(existingKeywords) ? existingKeywords : (existingKeywords ? `CONSULTAR,${existingKeywords}` : 'CONSULTAR'))
+        : existingKeywords
 
     const finalData = {
         ...productData,
-        price: parseFloat(productData.price) || 0,
+        price: parsedPrice,
         compareAtPrice: productData.compareAtPrice ? parseFloat(productData.compareAtPrice) : null,
         stock: parseInt(productData.stock) || 0,
+        keywords: nextKeywords || null,
     }
 
     if (id) {
@@ -277,7 +286,10 @@ export async function updateProductsCollection(productIds: string[], collectionI
 export async function bulkUpdateProducts(productIds: string[], data: any) {
     const updateData: any = {}
     if (data.name !== undefined && data.name !== "") updateData.name = data.name
-    if (data.price !== undefined) updateData.price = parseFloat(data.price)
+    if (data.price !== undefined) {
+        const isConsult = /consultar|cotizar/i.test(String(data.price))
+        updateData.price = isConsult ? 0 : (parseFloat(data.price) || 0)
+    }
     if (data.stock !== undefined) updateData.stock = parseInt(data.stock)
     if (data.isActive !== undefined) updateData.isActive = data.isActive
     if (data.featured !== undefined) updateData.featured = data.featured
@@ -315,7 +327,10 @@ export async function getProductById(id: string) {
             }
         });
         if (!product) return null;
-        return JSON.parse(JSON.stringify(product));
+        return {
+            ...JSON.parse(JSON.stringify(product)),
+            isConsultOnly: Number(product.price) <= 0 || /\bconsultar\b/i.test(product.keywords || ''),
+        };
     } catch (e) {
         console.error("Error fetching product by ID:", e);
         return null;

@@ -50,19 +50,24 @@ export async function POST(req: Request) {
             }
 
             const products = await (prisma as any).product.createMany({
-                data: filteredData.map(p => ({
-                    name: p.name.trim(),
-                    description: p.description || '',
-                    price: parseFloat(p.price) || 0,
-                    sku: p.sku || null,
-                    images: p.images || null,
-                    isActive: p.isActive ?? true,
-                    featured: p.featured ?? false,
-                    stock: p.stock ?? 0,
-                    keywords: p.keywords || null,
-                    specs: p.specs || null,
-                    provider: p.provider || null,
-                })),
+                data: filteredData.map(p => {
+                    const isConsult = Boolean(p.isConsultOnly) || /consultar|cotizar/i.test(String(p.price ?? ''))
+                    const baseKw = String(p.keywords || '').trim()
+                    const kw = isConsult ? (/\bconsultar\b/i.test(baseKw) ? baseKw : (baseKw ? `CONSULTAR,${baseKw}` : 'CONSULTAR')) : (baseKw || null)
+                    return {
+                        name: p.name.trim(),
+                        description: p.description || '',
+                        price: isConsult ? 0 : (parseFloat(p.price) || 0),
+                        sku: p.sku || null,
+                        images: p.images || null,
+                        isActive: p.isActive ?? true,
+                        featured: p.featured ?? false,
+                        stock: p.stock ?? 0,
+                        keywords: kw,
+                        specs: p.specs || null,
+                        provider: p.provider || null,
+                    }
+                }),
                 skipDuplicates: true 
             })
             return NextResponse.json({ success: true, count: products.count })
@@ -74,15 +79,23 @@ export async function POST(req: Request) {
             where: { name: { equals: cleanName, mode: 'insensitive' } }
         });
 
+        const isConsultSingle = Boolean(data.isConsultOnly) || /consultar|cotizar/i.test(String(data.price ?? ''))
+        const parsedSinglePrice = isConsultSingle ? 0 : (parseFloat(data.price) || 0)
+        const baseKwSingle = String(data.keywords || '').trim()
+        const singleKw = isConsultSingle
+            ? (/\bconsultar\b/i.test(baseKwSingle) ? baseKwSingle : (baseKwSingle ? `CONSULTAR,${baseKwSingle}` : 'CONSULTAR'))
+            : (baseKwSingle || null)
+
         if (existing) {
             // Actualizar producto existente conservando proveedor y margen
             const updated = await prisma.product.update({
                 where: { id: existing.id },
                 data: {
-                    price: parseFloat(data.price) || existing.price,
+                    price: isConsultSingle ? 0 : (parseFloat(data.price) || existing.price),
                     provider: data.provider || existing.provider,
                     images: data.images || existing.images,
                     description: data.description || existing.description,
+                    keywords: singleKw ?? existing.keywords,
                     stock: data.stock !== undefined ? data.stock : existing.stock
                 }
             });
@@ -93,13 +106,13 @@ export async function POST(req: Request) {
             data: {
                 name: cleanName,
                 description: data.description || '',
-                price: parseFloat(data.price) || 0,
+                price: parsedSinglePrice,
                 sku: data.sku || null,
                 images: data.images || null,
                 isActive: data.isActive ?? true,
                 featured: data.featured ?? false,
                 stock: data.stock ?? 0,
-                keywords: data.keywords || null,
+                keywords: singleKw,
                 specs: data.specs || null,
                 provider: data.provider || null,
             }

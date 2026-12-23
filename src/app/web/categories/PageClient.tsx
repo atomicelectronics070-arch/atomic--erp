@@ -39,6 +39,9 @@ const CATEGORY_INTROS: Record<string, string> = {
     'tienda-en-linea-a-medida': 'Desarrollo de tiendas en línea personalizadas con integración de pasarelas de pago y gestión de inventario.',
     'soft3-logistics': 'Soluciones de logística y gestión de cadena de suministro potenciadas por tecnología Soft3.',
     'drones-dji': 'Drones oficiales DJI Neo, Neo 2, Flip (<249g), Mini 4K, Mini 4 Pro, Air 3S LiDAR, Avata 2 FPV con Goggles 3 y Trabajo Profesional Mavic 3/4 Pro.',
+    'servicios-digitales': 'Agencia ATOMIC: Creación de contenido para negocios, producción audiovisual, diseño gráfico, automatización y pauta digital en Ecuador.',
+    'servicios-outsourcing': 'Células de talento técnico, desarrollo de software, ingeniería y operaciones administradas bajo SLA empresarial.',
+    'servicios-tecnicos-y-retoque': 'Electricidad profesional, albañilería, remodelaciones, infraestructura e ingeniería técnica coordinable en Quito, Guayaquil y Manta.',
 }
 
 const DEFAULT_INTRO = 'Explora nuestra selección de productos especializados con garantía directa de fábrica y soporte técnico profesional.'
@@ -132,7 +135,7 @@ export default function CategoriesPage() {
                                 transition={{ delay: i * 0.04, duration: 0.4 }}
                             >
                                 <Link
-                                    href={cat.slug === 'drones-dji' ? '/web/dji' : `/web/category/${cat.slug}`}
+                                    href={cat.slug === 'drones-dji' ? '/web/dji' : cat.slug === 'servicios' ? '/web/servicios' : `/web/category/${cat.slug}`}
                                     className="group flex flex-col h-full bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-sky-400 hover:shadow-lg transition-all duration-300 shadow-xs"
                                 >
                                     {/* Image area — clean white & soft sky */}

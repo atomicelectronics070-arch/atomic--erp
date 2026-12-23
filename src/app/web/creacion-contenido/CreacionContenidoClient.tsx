@@ -259,6 +259,12 @@ export default function CreacionContenidoClient({ dbProducts }: { dbProducts: Db
             <a href="#armar-ticket" className="hover:text-white transition-colors">
               Armar Plan
             </a>
+            <Link href="/web/creacion-contenido-negocios" className="px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/50 text-pink-200 hover:text-white transition-colors">
+              Agencia Negocios
+            </Link>
+            <Link href="/web/servicios" className="hover:text-white transition-colors">
+              Servicios Ecuador
+            </Link>
           </nav>
 
           {/* Direct Actions */}

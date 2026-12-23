@@ -48,6 +48,50 @@ export default function ServiciosIndexPage() {
                 </div>
             </div>
 
+            {/* 3 Pilares Corporativos Sobrios (Acceso Rápido a /web/servicios) */}
+            <div className="max-w-7xl mx-auto px-6 pb-12">
+                <div className="rounded-3xl bg-slate-900/90 border border-slate-700/80 p-6 sm:p-8 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                        <div>
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
+                                Hub Estructural de Servicios ATOMIC · Tarifa CONSULTAR
+                            </span>
+                            <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                                Servicios Digitales, Outsourcing y Servicios Técnicos y Retoque
+                            </h2>
+                        </div>
+                        <Link
+                            href="/web/servicios"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs font-bold transition-colors shrink-0"
+                        >
+                            Abrir Hub de Servicios (/web/servicios) <ArrowRight size={14} />
+                        </Link>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Link href="/web/creacion-contenido-negocios" className="p-5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all space-y-2 block">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300">Servicios Digitales</span>
+                            <h3 className="text-base font-bold text-white">Creación de Contenido para Negocios</h3>
+                            <p className="text-xs text-slate-400">Agencia de Contenido ATOMIC: Reels, menciones estratégicas y planes Emprendedor, Crecimiento y PRO · CONSULTAR.</p>
+                        </Link>
+                        <Link href="/web/outsourcing" className="p-5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all space-y-2 block">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">Servicios Outsourcing</span>
+                            <h3 className="text-base font-bold text-white">Equipo Externo &amp; Coordinación ERP</h3>
+                            <p className="text-xs text-slate-400">Delegación en Edición Multimedia, Gestión ERP/SRI, Desarrollo Web, RR.HH. y planeación operativa · CONSULTAR.</p>
+                        </Link>
+                        <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Servicios Técnicos y Retoque</span>
+                            <h3 className="text-base font-bold text-white">Electricidad &amp; Albañilería Profesional</h3>
+                            <p className="text-xs text-slate-400">Quito · Guayaquil · Manta y más · Trabajo 100% Garantizado · Presupuesto Gratis (CONSULTAR).</p>
+                            <div className="flex flex-wrap gap-2 pt-1">
+                                <Link href="/web/electricidad-profesional" className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 text-[11px] font-bold">Electricidad →</Link>
+                                <Link href="/web/albanileria-profesional" className="px-2.5 py-1 rounded bg-stone-500/25 text-stone-200 hover:bg-stone-500/40 text-[11px] font-bold">Albañilería →</Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {/* Categories Bento Grid */}
             <div className="max-w-7xl mx-auto px-6 pb-24">
                 <div className="flex justify-between items-center mb-8 border-b border-white/10 pb-4">

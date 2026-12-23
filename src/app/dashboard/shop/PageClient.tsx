@@ -635,10 +635,10 @@ export default function ShopConfigPage() {
                                                                 </td>
                                                                 <td className="px-6 py-4">
                                                                     <div className="flex flex-col gap-0.5 w-44 font-medium text-[11px]">
-                                                                        {p.isConsultOnly ? (
+                                                                        {(p.isConsultOnly || Number(p.price) <= 0) ? (
                                                                             <div className="flex flex-col items-center justify-center p-3 mt-1 bg-slate-100 rounded-xl text-slate-500 font-bold border border-slate-200 w-full shadow-inner">
                                                                                 <span className="text-[10px] uppercase tracking-wider mb-0.5">Precio</span>
-                                                                                <span className="text-sm text-slate-700">Consultar</span>
+                                                                                <span className="text-sm text-slate-700">CONSULTAR</span>
                                                                             </div>
                                                                         ) : (() => {
                                                                             const price = parseFloat(p.price) || 0;
@@ -1318,14 +1318,14 @@ function ProductForm({ initialData, metadata, onCancel, onSaved }: { initialData
         id: initialData?.id || null,
         name: initialData?.name || '',
         description: initialData?.description || '',
-        price: initialData?.price || '',
+        price: (initialData?.id && (initialData?.isConsultOnly || Number(initialData?.price) <= 0)) ? 'CONSULTAR' : (initialData?.price || ''),
         compareAtPrice: initialData?.compareAtPrice || '',
         sku: initialData?.sku || '',
         categoryId: initialData?.categoryId || '',
         collectionId: initialData?.collectionId || '',
         stock: initialData?.stock || '0',
         isActive: initialData?.isActive ?? true,
-        isConsultOnly: initialData?.isConsultOnly ?? false,
+        isConsultOnly: Boolean(initialData?.isConsultOnly || (initialData?.id && Number(initialData?.price) <= 0)),
         featured: initialData?.featured ?? false,
         specSheetUrl: initialData?.specSheetUrl || '',
         keywords: initialData?.keywords || '',
@@ -1429,15 +1429,34 @@ function ProductForm({ initialData, metadata, onCancel, onSaved }: { initialData
                                 />
                             </div>
                             <div className="space-y-4">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.4em] ml-2">Valor Actual (USD)</label>
+                                <div className="flex items-center justify-between gap-2 ml-2">
+                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.4em]">Valor Actual (USD)</label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, price: 'CONSULTAR', isConsultOnly: true })}
+                                        className="px-2.5 py-1 rounded bg-secondary/20 hover:bg-secondary/35 text-secondary text-[9px] font-black uppercase tracking-widest transition-colors"
+                                    >
+                                        Usar CONSULTAR
+                                    </button>
+                                </div>
                                 <div className="relative">
-                                    <div className="absolute left-6 top-1/2 -translate-y-1/2 text-secondary font-black bg-slate-900 pr-2">$</div>
+                                    <div className="absolute left-6 top-1/2 -translate-y-1/2 text-secondary font-black bg-slate-900 pr-2">
+                                        {/consultar|cotizar/i.test(String(formData.price || '')) || formData.isConsultOnly ? '💬' : '$'}
+                                    </div>
                                     <input
-                                        type="number"
-                                        value={formData.price}
-                                        onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                                        placeholder="0.00"
-                                        className="w-full bg-slate-900 border border-white/5 pl-12 pr-8 py-6 text-sm font-black text-secondary outline-none focus:border-secondary transition-all rounded-none"
+                                        type="text"
+                                        value={formData.isConsultOnly && !formData.price ? 'CONSULTAR' : formData.price}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            const isConsult = /consultar|cotizar/i.test(val);
+                                            setFormData({
+                                                ...formData,
+                                                price: isConsult ? val.toUpperCase() : val,
+                                                isConsultOnly: isConsult ? true : formData.isConsultOnly,
+                                            });
+                                        }}
+                                        placeholder='0.00 o escribe CONSULTAR'
+                                        className="w-full bg-slate-900 border border-white/5 pl-12 pr-8 py-6 text-sm font-black text-secondary outline-none focus:border-secondary transition-all rounded-none uppercase"
                                     />
                                 </div>
                             </div>
@@ -1456,14 +1475,21 @@ function ProductForm({ initialData, metadata, onCancel, onSaved }: { initialData
                         <div className="flex items-center gap-4 bg-slate-900 border border-white/5 p-6 mt-4 mb-4">
                             <button
                                 type="button"
-                                onClick={() => setFormData({ ...formData, isConsultOnly: !formData.isConsultOnly })}
+                                onClick={() => {
+                                    const next = !formData.isConsultOnly;
+                                    setFormData({
+                                        ...formData,
+                                        isConsultOnly: next,
+                                        price: next ? 'CONSULTAR' : (String(formData.price).toUpperCase() === 'CONSULTAR' ? '' : formData.price),
+                                    });
+                                }}
                                 className={`w-12 h-6 rounded-full p-1 transition-colors ${formData.isConsultOnly ? 'bg-secondary' : 'bg-slate-700'}`}
                             >
                                 <div className={`w-4 h-4 bg-slate-900/50 backdrop-blur-xl border-slate-700/50 rounded-full transition-transform ${formData.isConsultOnly ? 'translate-x-6' : 'translate-x-0'}`} />
                             </button>
                             <div>
                                 <h4 className="text-sm font-black text-white">Modo Consultar Precio</h4>
-                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Oculta el PVP y muestra "Consultar" en la tienda.</p>
+                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Oculta el PVP y muestra "CONSULTAR" en la tienda (también se activa escribiendo CONSULTAR en Valor Actual).</p>
                             </div>
                         </div>
 

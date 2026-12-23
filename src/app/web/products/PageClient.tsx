@@ -266,7 +266,7 @@ export default function ProductsPage() {
                                     </div>
                                     <div className="p-3 flex flex-col flex-1">
                                         <p className="text-[10px] font-medium text-slate-500 line-clamp-2 leading-snug group-hover:text-[#1E3A8A] transition-colors flex-1 mb-2">{p.name}</p>
-                                        <p className="text-[11px] font-bold text-[#1E3A8A]">${price.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                                        <p className="text-[11px] font-bold text-[#1E3A8A]">{price <= 0 ? 'CONSULTAR' : `$${price.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}</p>
                                     </div>
                                 </Link>
                             )

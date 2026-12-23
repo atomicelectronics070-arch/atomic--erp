@@ -119,7 +119,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                                     <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-wider mb-3 group-hover:text-[#1E3A8A] transition-colors line-clamp-2 italic">{p.name}</h3>
                                     <div className="flex items-center justify-between">
                                         <p className="font-mono font-black text-xl text-[#1E3A8A]">
-                                            ${calculateDiscountedPrice(p.price, userRole).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                            {Number(p.price) <= 0 ? 'CONSULTAR' : `$${calculateDiscountedPrice(p.price, userRole).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
                                         </p>
                                         <ArrowRight size={14} className="text-slate-200 group-hover:text-[#1E3A8A] group-hover:translate-x-1 transition-all" />
                                     </div>

@@ -209,9 +209,9 @@ export default function ProductDetailPage() {
                         </h1>
                         
                         <div className="flex flex-col mb-12">
-                            {product.isConsultOnly ? (
+                            {(product.isConsultOnly || Number(product.price) <= 0) ? (
                                 <p className="text-5xl font-black text-[#1E3A8A] font-mono tracking-tighter uppercase italic">
-                                    Cotizar
+                                    CONSULTAR
                                 </p>
                             ) : (
                                 <>
@@ -248,13 +248,15 @@ export default function ProductDetailPage() {
                             </div>
 
                             <div className="space-y-4">
-                                {product.isConsultOnly ? (
-                                    <button 
-                                        onClick={() => alert("Por favor contáctenos para cotizar este producto.")}
+                                {(product.isConsultOnly || Number(product.price) <= 0) ? (
+                                    <a 
+                                        href={`https://wa.me/593969043453?text=${encodeURIComponent(`Hola ATOMIC, deseo consultar presupuesto y disponibilidad para: ${product.name}`)}`}
+                                        target="_blank"
+                                        rel="noreferrer"
                                         className={`w-full py-6 text-[10px] font-black uppercase tracking-[0.4em] transition-all shadow-xl flex items-center justify-center space-x-4 group rounded-2xl bg-[#1E3A8A] text-white hover:bg-blue-800 shadow-blue-100`}
                                     >
-                                        <Info size={18} /><span>Consultar Precio</span><ArrowRight size={16} className="translate-x-0 group-hover:translate-x-3 transition-transform" />
-                                    </button>
+                                        <MessageCircle size={18} /><span>Consultar / Solicitar Presupuesto</span><ArrowRight size={16} className="translate-x-0 group-hover:translate-x-3 transition-transform" />
+                                    </a>
                                 ) : (
                                     <button 
                                         onClick={handleAddToCart}
@@ -345,8 +347,8 @@ export default function ProductDetailPage() {
                                     <div className="space-y-4 flex-1 flex flex-col">
                                         <h4 className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500 group-hover:text-[#1E3A8A] transition-colors leading-tight line-clamp-2 h-8 italic">{p.name}</h4>
                                         <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
-                                            {p.isConsultOnly ? (
-                                                <p className="font-mono font-black text-lg text-[#1E3A8A] uppercase italic">Cotizar</p>
+                                            {(p.isConsultOnly || Number(p.price) <= 0) ? (
+                                                <p className="font-mono font-black text-lg text-[#1E3A8A] uppercase italic">CONSULTAR</p>
                                             ) : (
                                                 <p className="font-mono font-black text-lg text-[#1E3A8A] italic">${calculateDiscountedPrice(p.price, userRole).toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
                                             )}

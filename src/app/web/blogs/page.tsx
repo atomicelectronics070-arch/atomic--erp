@@ -2,6 +2,7 @@ import Link from "next/link"
 import { NewsletterCard } from "@/components/blog/NewsletterCard"
 import { SOLAR_BLOG_ARTICLES } from "@/lib/data/solarCamerasContent"
 import { ANKER_C300_BLOG_ARTICLE } from "@/lib/data/ankerSolixC300Content"
+import { SERVICES_BLOG_ARTICLES } from "@/lib/data/serviciosCatalog"
 import { prisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"
@@ -47,6 +48,14 @@ export default async function BlogsGallery() {
 
           {/* Floating Gallery */}
           <div className="flex items-center gap-4 overflow-x-auto pb-4 mb-12 scrollbar-hide">
+            <Link href="/web/servicios" className="px-6 py-2 rounded-full border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 hover:text-white hover:bg-emerald-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
+              Hub Servicios Ecuador
+            </Link>
+            {SERVICES_BLOG_ARTICLES.map((art) => (
+              <Link key={art.slug} href={`/web/blogs/${art.slug}`} className="px-6 py-2 rounded-full border border-purple-500/50 bg-purple-500/15 text-purple-200 hover:text-white hover:bg-purple-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
+                {art.badge}
+              </Link>
+            ))}
             <Link href="/web/blogs/generador-portatil-anker-solix-c300" className="px-6 py-2 rounded-full border border-cyan-500/60 bg-cyan-500/15 text-cyan-300 hover:text-white hover:bg-cyan-500/25 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
               <span>Anker SOLIX C300 (Energía)</span>
@@ -90,6 +99,43 @@ export default async function BlogsGallery() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 mb-32">
+              {SERVICES_BLOG_ARTICLES.map((srvArt) => (
+                <Link
+                  key={srvArt.slug}
+                  href={`/web/blogs/${srvArt.slug}`}
+                  className="group relative flex flex-col h-[520px] overflow-hidden bg-slate-900/60 backdrop-blur-xl border-2 border-purple-500/40 hover:border-purple-400 transition-all duration-500 hover:shadow-[0_0_50px_rgba(168,85,247,0.24)] rounded-2xl"
+                >
+                  <div className="relative w-full h-[55%] overflow-hidden bg-neutral-900 border-b border-white/10 shrink-0">
+                    <img
+                      src={srvArt.image}
+                      alt={srvArt.title}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#030712] to-transparent pointer-events-none" />
+                    <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/80 backdrop-blur-md border border-purple-500/50 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-purple-200 shadow-lg">
+                      <Sparkles size={12} className="text-purple-400" />
+                      <span>{srvArt.badge}</span>
+                    </div>
+                  </div>
+                  <div className="relative p-7 flex-1 flex flex-col bg-[#030712] group-hover:bg-[#030712]/90 transition-colors">
+                    <div className="flex items-center space-x-3 mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-purple-300">
+                      <span>{srvArt.divisionLabel}</span>
+                      <span>•</span>
+                      <span>{srvArt.readTime}</span>
+                    </div>
+                    <h3 className="text-lg font-black text-white leading-tight mb-2 group-hover:text-purple-300 transition-colors line-clamp-2">
+                      {srvArt.title}
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-auto">
+                      {srvArt.subtitle}
+                    </p>
+                    <div className="pt-4 mt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-purple-300">
+                      <span>Guía SEO &amp; Cobertura Ecuador</span>
+                      <span>Leer →</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
               {/* Featured Anker SOLIX C300 Energy Article */}
               <Link
                   href={`/web/blogs/${ANKER_C300_BLOG_ARTICLE.slug}`}
