@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
     BookOpen,
-    FileText,
     Image as ImageIcon,
     PlayCircle,
     Search,
@@ -12,11 +11,13 @@ import {
     ExternalLink,
     X,
     ArrowLeft,
-    ShieldCheck,
+    ChevronLeft,
+    ChevronRight,
     Layers,
+    Maximize2,
 } from "lucide-react";
 
-type ResourceKind = "MANUAL" | "GUIA" | "FICHA" | "VIDEO";
+type ResourceKind = "MANUAL" | "GUIA" | "VIDEO";
 
 interface DocResource {
     id: string;
@@ -179,7 +180,6 @@ const RESOURCES: DocResource[] = [
         description: "Resumen del respaldo operativo y trazabilidad que ofrece ATOMIC al administrar cuentas empresariales.",
         tags: ["Short", "Administración", "Respaldo"],
     },
-
 ];
 
 const KIND_TABS: { key: "ALL" | ResourceKind; label: string }[] = [
@@ -192,8 +192,12 @@ const KIND_TABS: { key: "ALL" | ResourceKind; label: string }[] = [
 export default function ManualesClient() {
     const [tab, setTab] = useState<"ALL" | ResourceKind>("ALL");
     const [query, setQuery] = useState("");
-    const [activeVideo, setActiveVideo] = useState<DocResource | null>(null);
-    const [activeImage, setActiveImage] = useState<DocResource | null>(null);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [lightboxItem, setLightboxItem] = useState<DocResource | null>(null);
+    const stripRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+    const galleryTopRef = useRef<HTMLElement | null>(null);
+
+    const activeItem = RESOURCES[activeIndex] || RESOURCES[0];
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -216,33 +220,47 @@ export default function ManualesClient() {
             MANUAL: RESOURCES.filter((r) => r.kind === "MANUAL").length,
             GUIA: RESOURCES.filter((r) => r.kind === "GUIA").length,
             VIDEO: RESOURCES.filter((r) => r.kind === "VIDEO").length,
-            FICHA: RESOURCES.filter((r) => r.kind === "FICHA").length,
         }),
         []
     );
 
+    const selectByIndex = (idx: number, scrollTop = false) => {
+        const wrapped = (idx + RESOURCES.length) % RESOURCES.length;
+        setActiveIndex(wrapped);
+        const item = RESOURCES[wrapped];
+        const btn = stripRefs.current[item.id];
+        if (btn) {
+            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+        if (scrollTop && galleryTopRef.current) {
+            galleryTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
+    const selectById = (id: string, scrollTop = true) => {
+        const idx = RESOURCES.findIndex((r) => r.id === id);
+        if (idx >= 0) selectByIndex(idx, scrollTop);
+    };
+
     const badgeStyle = (kind: ResourceKind) => {
-        if (kind === "MANUAL") return "bg-orange-50 text-orange-700 border-orange-200";
         if (kind === "GUIA") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-        if (kind === "VIDEO") return "bg-orange-50 text-orange-700 border-orange-200";
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return "bg-orange-50 text-orange-700 border-orange-200";
     };
 
     const kindIcon = (kind: ResourceKind) => {
         if (kind === "MANUAL") return <BookOpen size={14} />;
         if (kind === "GUIA") return <ImageIcon size={14} />;
-        if (kind === "VIDEO") return <PlayCircle size={14} />;
-        return <FileText size={14} />;
+        return <PlayCircle size={14} />;
     };
 
     return (
         <div className="min-h-screen bg-white text-slate-900">
-            {/* Subtle top accent bar: tomate + verde */}
+            {/* Top accent bar: tomate + verde */}
             <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 via-orange-600 to-emerald-500" />
 
             {/* Header */}
             <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
                             <Layers size={20} />
@@ -251,7 +269,7 @@ export default function ManualesClient() {
                             <div className="text-[11px] font-bold uppercase tracking-widest text-orange-600">
                                 ATOMIC Ecuador · Centro Documental
                             </div>
-                            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                            <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
                                 Repositorio de Manuales, Guías y Tutoriales
                             </h1>
                         </div>
@@ -267,151 +285,302 @@ export default function ManualesClient() {
                 </div>
             </header>
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-                {/* Highlight banner */}
-                <section className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/70 via-white to-emerald-50/70 p-5 sm:p-6 shadow-sm">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="space-y-1.5 max-w-2xl">
-                            <p className="text-sm text-slate-700 leading-relaxed">
-                                Consulta y descarga en un solo lugar los{" "}
-                                <strong className="text-slate-900">manuales oficiales ZKTeco ATOMIC</strong>, la{" "}
-                                <strong className="text-slate-900">guía visual de vinculación facial en ZKBio Zlink</strong> y los{" "}
-                                <strong className="text-slate-900">9 videos tutoriales</strong> publicados por el equipo técnico.
+            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+                {/* === 1. GALERÍA TIPO WHATSAPP (VENTANA DESTACADA + FLECHAS) === */}
+                <section
+                    ref={galleryTopRef}
+                    className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden scroll-mt-20"
+                >
+                    {/* Top gallery bar */}
+                    <div className="px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-orange-50/70 via-white to-emerald-50/70 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10.5px] font-bold uppercase tracking-wide shrink-0 ${badgeStyle(
+                                    activeItem.kind
+                                )}`}
+                            >
+                                {kindIcon(activeItem.kind)} {activeItem.kind}
+                            </span>
+                            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                                {activeItem.title}
+                            </h2>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs font-bold text-slate-500">
+                                {activeIndex + 1} / {RESOURCES.length}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setLightboxItem(activeItem)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                                title="Ver en pantalla completa"
+                            >
+                                <Maximize2 size={13} />
+                            </button>
+                            <a
+                                href={activeItem.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition"
+                            >
+                                <ExternalLink size={13} /> Abrir
+                            </a>
+                            {activeItem.kind !== "VIDEO" && (
+                                <a
+                                    href={activeItem.url}
+                                    download
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition"
+                                >
+                                    <Download size={13} /> Descargar
+                                </a>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Featured stage with left/right arrows */}
+                    <div className="relative bg-slate-50 flex items-center justify-center min-h-[300px] sm:min-h-[420px]">
+                        <button
+                            type="button"
+                            onClick={() => selectByIndex(activeIndex - 1)}
+                            aria-label="Anterior"
+                            className="absolute left-3 z-10 w-10 h-10 rounded-full bg-white/95 hover:bg-orange-600 text-slate-700 hover:text-white border border-slate-200 shadow-md flex items-center justify-center transition cursor-pointer"
+                        >
+                            <ChevronLeft size={22} />
+                        </button>
+
+                        <div className="w-full max-w-4xl mx-auto px-12 py-4">
+                            {activeItem.kind === "VIDEO" && activeItem.youtubeId ? (
+                                <div className="aspect-video w-full rounded-xl overflow-hidden shadow-md bg-black border border-slate-200">
+                                    <iframe
+                                        key={activeItem.youtubeId}
+                                        src={`https://www.youtube.com/embed/${activeItem.youtubeId}?rel=0`}
+                                        title={activeItem.title}
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowFullScreen
+                                        className="w-full h-full border-0"
+                                    />
+                                </div>
+                            ) : activeItem.kind === "GUIA" ? (
+                                <div className="flex flex-col items-center gap-2">
+                                    <img
+                                        src={activeItem.url}
+                                        alt={activeItem.title}
+                                        onClick={() => setLightboxItem(activeItem)}
+                                        className="max-h-[420px] w-auto rounded-xl border border-slate-200 shadow-md cursor-zoom-in bg-white"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="w-full h-[420px] rounded-xl overflow-hidden border border-slate-200 shadow-md bg-white">
+                                    <iframe
+                                        key={activeItem.id}
+                                        src={`${activeItem.url}#view=FitH`}
+                                        title={activeItem.title}
+                                        className="w-full h-full border-0"
+                                    />
+                                </div>
+                            )}
+                            <p className="mt-3 text-center text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto">
+                                {activeItem.description}
                             </p>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0">
-                            <div className="rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-center shadow-xs">
-                                <div className="text-lg font-extrabold text-orange-600">{counts.MANUAL}</div>
-                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Manuales</div>
-                            </div>
-                            <div className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-center shadow-xs">
-                                <div className="text-lg font-extrabold text-emerald-600">{counts.GUIA}</div>
-                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Guías Visuales</div>
-                            </div>
-                            <div className="rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-center shadow-xs">
-                                <div className="text-lg font-extrabold text-orange-500">{counts.VIDEO}</div>
-                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Tutoriales</div>
-                            </div>
+
+                        <button
+                            type="button"
+                            onClick={() => selectByIndex(activeIndex + 1)}
+                            aria-label="Siguiente"
+                            className="absolute right-3 z-10 w-10 h-10 rounded-full bg-white/95 hover:bg-orange-600 text-slate-700 hover:text-white border border-slate-200 shadow-md flex items-center justify-center transition cursor-pointer"
+                        >
+                            <ChevronRight size={22} />
+                        </button>
+                    </div>
+
+                    {/* === 2. CARRUSEL HORIZONTAL DE LÍNEA (MINIATURAS DE TODO TIPO WHATSAPP) === */}
+                    <div className="border-t border-slate-200 bg-white px-4 py-3">
+                        <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 scroll-smooth">
+                            {RESOURCES.map((item, idx) => {
+                                const isActive = idx === activeIndex;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        ref={(el) => {
+                                            stripRefs.current[item.id] = el;
+                                        }}
+                                        type="button"
+                                        onClick={() => selectByIndex(idx)}
+                                        className={`group shrink-0 w-32 sm:w-36 rounded-xl border-2 overflow-hidden text-left transition cursor-pointer bg-white ${
+                                            isActive
+                                                ? item.kind === "GUIA"
+                                                    ? "border-emerald-600 ring-2 ring-emerald-200 shadow-sm"
+                                                    : "border-orange-600 ring-2 ring-orange-200 shadow-sm"
+                                                : "border-slate-200 hover:border-orange-300 opacity-85 hover:opacity-100"
+                                        }`}
+                                    >
+                                        <div className="relative h-16 w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+                                            {item.kind === "VIDEO" && item.youtubeId ? (
+                                                <>
+                                                    <img
+                                                        src={`https://img.youtube.com/vi/${item.youtubeId}/mqdefault.jpg`}
+                                                        alt={item.title}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                    <span className="absolute inset-0 bg-slate-900/25 flex items-center justify-center">
+                                                        <PlayCircle size={22} className="text-white drop-shadow" />
+                                                    </span>
+                                                </>
+                                            ) : item.kind === "GUIA" ? (
+                                                <img
+                                                    src={item.url}
+                                                    alt={item.title}
+                                                    className="w-full h-full object-cover object-top"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full bg-gradient-to-br from-orange-50 to-orange-100 flex flex-col items-center justify-center text-orange-600 gap-0.5">
+                                                    <BookOpen size={20} />
+                                                    <span className="text-[9px] font-extrabold uppercase tracking-wider">PDF</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="px-2 py-1.5">
+                                            <div className="text-[10px] font-bold text-slate-800 line-clamp-2 leading-tight">
+                                                {item.title}
+                                            </div>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 </section>
 
-                {/* Filters */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                        {KIND_TABS.map((t) => (
-                            <button
-                                key={t.key}
-                                type="button"
-                                onClick={() => setTab(t.key)}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
-                                    tab === t.key
-                                        ? t.key === "GUIA" || t.key === "FICHA"
-                                            ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                                            : "bg-orange-600 text-white border-orange-600 shadow-xs"
-                                        : "bg-white text-slate-700 border-slate-200 hover:border-orange-300 hover:bg-orange-50/40"
-                                }`}
-                            >
-                                {t.label} <span className="opacity-80">({counts[t.key]})</span>
-                            </button>
-                        ))}
+                {/* === 3. VISTA EN CUADRÍCULA COMPLETA (FILTROS + BUSCADOR) === */}
+                <section className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                            {KIND_TABS.map((t) => (
+                                <button
+                                    key={t.key}
+                                    type="button"
+                                    onClick={() => setTab(t.key)}
+                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
+                                        tab === t.key
+                                            ? t.key === "GUIA"
+                                                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                                                : "bg-orange-600 text-white border-orange-600 shadow-xs"
+                                            : "bg-white text-slate-700 border-slate-200 hover:border-orange-300 hover:bg-orange-50/40"
+                                    }`}
+                                >
+                                    {t.label} <span className="opacity-80">({counts[t.key]})</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="relative w-full sm:w-72">
+                            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Buscar manual, ZKTeco, RFID..."
+                                className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                            />
+                        </div>
                     </div>
 
-                    <div className="relative w-full sm:w-72">
-                        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Buscar manual, ZKTeco, RFID..."
-                            className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                        />
-                    </div>
-                </div>
-
-                {/* Grid */}
-                {filtered.length === 0 ? (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-500">
-                        No se encontraron documentos ni videos con ese filtro.
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {filtered.map((item) => (
-                            <article
-                                key={item.id}
-                                className="flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-orange-300 hover:shadow-md transition overflow-hidden"
-                            >
-                                {/* Preview top strip for Video / Infographic */}
-                                {item.kind === "VIDEO" && item.youtubeId && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveVideo(item)}
-                                        className="relative aspect-video w-full overflow-hidden bg-slate-100 group cursor-pointer"
-                                    >
-                                        <img
-                                            src={`https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`}
-                                            alt={item.title}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                        />
-                                        <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
-                                            <span className="w-12 h-12 rounded-full bg-orange-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
-                                                <PlayCircle size={26} />
-                                            </span>
-                                        </div>
-                                    </button>
-                                )}
-
-                                {item.kind === "GUIA" && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveImage(item)}
-                                        className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-50/40 group cursor-pointer border-b border-slate-100"
-                                    >
-                                        <img
-                                            src={item.url}
-                                            alt={item.title}
-                                            className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300"
-                                        />
-                                    </button>
-                                )}
-
-                                <div className="p-4 flex flex-col flex-1 gap-3">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span
-                                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10.5px] font-bold uppercase tracking-wide ${badgeStyle(
-                                                item.kind
-                                            )}`}
+                    {filtered.length === 0 ? (
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-500">
+                            No se encontraron manuales, guías ni videos con ese filtro.
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {filtered.map((item) => (
+                                <article
+                                    key={item.id}
+                                    className={`flex flex-col rounded-2xl border bg-white hover:shadow-md transition overflow-hidden ${
+                                        item.id === activeItem.id
+                                            ? item.kind === "GUIA"
+                                                ? "border-emerald-500 ring-1 ring-emerald-200"
+                                                : "border-orange-500 ring-1 ring-orange-200"
+                                            : "border-slate-200 hover:border-orange-300"
+                                    }`}
+                                >
+                                    {item.kind === "VIDEO" && item.youtubeId && (
+                                        <button
+                                            type="button"
+                                            onClick={() => selectById(item.id, true)}
+                                            className="relative aspect-video w-full overflow-hidden bg-slate-100 group cursor-pointer"
                                         >
-                                            {kindIcon(item.kind)} {item.kind}
-                                        </span>
-                                        <span className="text-[11px] font-semibold text-slate-500">{item.meta}</span>
-                                    </div>
+                                            <img
+                                                src={`https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                            />
+                                            <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
+                                                <span className="w-12 h-12 rounded-full bg-orange-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                                    <PlayCircle size={26} />
+                                                </span>
+                                            </div>
+                                        </button>
+                                    )}
 
-                                    <div className="space-y-1">
-                                        <h2 className="text-sm font-bold text-slate-900 leading-snug">{item.title}</h2>
-                                        <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
-                                    </div>
+                                    {item.kind === "GUIA" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => selectById(item.id, true)}
+                                            className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-50/40 group cursor-pointer border-b border-slate-100"
+                                        >
+                                            <img
+                                                src={item.url}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300"
+                                            />
+                                        </button>
+                                    )}
 
-                                    <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
-                                        {item.tags.map((tag) => (
+                                    <div className="p-4 flex flex-col flex-1 gap-3">
+                                        <div className="flex items-center justify-between gap-2">
                                             <span
-                                                key={tag}
-                                                className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600"
+                                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10.5px] font-bold uppercase tracking-wide ${badgeStyle(
+                                                    item.kind
+                                                )}`}
                                             >
-                                                {tag}
+                                                {kindIcon(item.kind)} {item.kind}
                                             </span>
-                                        ))}
-                                    </div>
+                                            <span className="text-[11px] font-semibold text-slate-500">{item.meta}</span>
+                                        </div>
 
-                                    <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100">
-                                        {item.kind === "VIDEO" ? (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setActiveVideo(item)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition cursor-pointer"
+                                        <div className="space-y-1">
+                                            <h3 className="text-sm font-bold text-slate-900 leading-snug">{item.title}</h3>
+                                            <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
+                                            {item.tags.map((tag) => (
+                                                <span
+                                                    key={tag}
+                                                    className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600"
                                                 >
-                                                    <PlayCircle size={14} /> Ver tutorial
-                                                </button>
+                                                    {tag}
+                                                </span>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100">
+                                            <button
+                                                type="button"
+                                                onClick={() => selectById(item.id, true)}
+                                                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-white transition cursor-pointer ${
+                                                    item.kind === "GUIA"
+                                                        ? "bg-emerald-600 hover:bg-emerald-700"
+                                                        : "bg-orange-600 hover:bg-orange-700"
+                                                }`}
+                                            >
+                                                {kindIcon(item.kind)}{" "}
+                                                {item.kind === "VIDEO"
+                                                    ? "Ver en galería"
+                                                    : item.kind === "GUIA"
+                                                    ? "Ver guía"
+                                                    : "Ver manual"}
+                                            </button>
+                                            {item.kind === "VIDEO" ? (
                                                 <a
                                                     href={item.url}
                                                     target="_blank"
@@ -421,146 +590,92 @@ export default function ManualesClient() {
                                                 >
                                                     <ExternalLink size={14} />
                                                 </a>
-                                            </>
-                                        ) : item.kind === "GUIA" ? (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setActiveImage(item)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition cursor-pointer"
-                                                >
-                                                    <ImageIcon size={14} /> Ampliar guía
-                                                </button>
+                                            ) : (
                                                 <a
                                                     href={item.url}
                                                     download
-                                                    className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 transition"
-                                                    title="Descargar imagen"
+                                                    className={`inline-flex items-center justify-center px-3 py-2 rounded-lg border text-xs font-semibold transition ${
+                                                        item.kind === "GUIA"
+                                                            ? "border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700"
+                                                            : "border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-700"
+                                                    }`}
+                                                    title="Descargar"
                                                 >
                                                     <Download size={14} />
                                                 </a>
-                                            </>
-                                        ) : item.kind === "FICHA" ? (
-                                            <>
-                                                <a
-                                                    href={item.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition"
-                                                >
-                                                    <ExternalLink size={14} /> Abrir Ficha PDF
-                                                </a>
-                                                <a
-                                                    href={item.url}
-                                                    download
-                                                    className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 transition"
-                                                    title="Descargar PDF"
-                                                >
-                                                    <Download size={14} />
-                                                </a>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <a
-                                                    href={item.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition"
-                                                >
-                                                    <ExternalLink size={14} /> Abrir Manual PDF
-                                                </a>
-                                                <a
-                                                    href={item.url}
-                                                    download
-                                                    className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-orange-200 bg-orange-50 hover:bg-orange-100 text-xs font-semibold text-orange-700 transition"
-                                                    title="Descargar PDF"
-                                                >
-                                                    <Download size={14} />
-                                                </a>
-                                            </>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
-                )}
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
             </main>
 
             {/* Footer */}
             <footer className="border-t border-slate-200 bg-slate-50/70 mt-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                     <span>
-                        <strong className="text-orange-600">ATOMIC</strong> Ecuador · Centro Oficial de Manuales, Guías y Fichas Técnicas
+                        <strong className="text-orange-600">ATOMIC</strong> Ecuador · Centro Oficial de Manuales, Guías y Tutoriales
                     </span>
-                    <span className="text-emerald-700 font-semibold">Soporte y Documentación Verificada</span>
+                    <span className="text-emerald-700 font-semibold">Soporte y Documentación Oficial</span>
                 </div>
             </footer>
 
-            {/* Video Modal */}
-            {activeVideo && activeVideo.youtubeId && (
+            {/* Fullscreen Lightbox (Image / Video / PDF) */}
+            {lightboxItem && (
                 <div
-                    className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4"
-                    onClick={() => setActiveVideo(null)}
+                    className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4"
+                    onClick={() => setLightboxItem(null)}
                 >
                     <div
-                        className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xl"
+                        className="w-full max-w-5xl h-[88vh] flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white">
-                            <h3 className="text-sm font-bold text-slate-900 truncate">{activeVideo.title}</h3>
-                            <button
-                                type="button"
-                                onClick={() => setActiveVideo(null)}
-                                className="p-1.5 rounded-lg hover:bg-orange-50 text-slate-500 hover:text-orange-600 cursor-pointer"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                        <div className="aspect-video w-full bg-black">
-                            <iframe
-                                src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
-                                title={activeVideo.title}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                className="w-full h-full border-0"
-                            />
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Image Lightbox Modal */}
-            {activeImage && (
-                <div
-                    className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4"
-                    onClick={() => setActiveImage(null)}
-                >
-                    <div
-                        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white">
-                            <h3 className="text-sm font-bold text-slate-900 truncate">{activeImage.title}</h3>
-                            <div className="flex items-center gap-2">
-                                <a
-                                    href={activeImage.url}
-                                    download
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white"
-                                >
-                                    <Download size={13} /> Descargar
-                                </a>
+                            <h3 className="text-sm font-bold text-slate-900 truncate">{lightboxItem.title}</h3>
+                            <div className="flex items-center gap-2 shrink-0">
+                                {lightboxItem.kind !== "VIDEO" && (
+                                    <a
+                                        href={lightboxItem.url}
+                                        download
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white"
+                                    >
+                                        <Download size={13} /> Descargar
+                                    </a>
+                                )}
                                 <button
                                     type="button"
-                                    onClick={() => setActiveImage(null)}
+                                    onClick={() => setLightboxItem(null)}
                                     className="p-1.5 rounded-lg hover:bg-orange-50 text-slate-500 hover:text-orange-600 cursor-pointer"
                                 >
                                     <X size={18} />
                                 </button>
                             </div>
                         </div>
-                        <div className="overflow-auto p-4 bg-slate-50 flex items-center justify-center">
-                            <img src={activeImage.url} alt={activeImage.title} className="max-w-full h-auto rounded-lg shadow-sm" />
+                        <div className="flex-1 overflow-auto bg-slate-50 flex items-center justify-center p-3">
+                            {lightboxItem.kind === "VIDEO" && lightboxItem.youtubeId ? (
+                                <iframe
+                                    src={`https://www.youtube.com/embed/${lightboxItem.youtubeId}?autoplay=1&rel=0`}
+                                    title={lightboxItem.title}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    className="w-full h-full rounded-lg border-0 bg-black"
+                                />
+                            ) : lightboxItem.kind === "GUIA" ? (
+                                <img
+                                    src={lightboxItem.url}
+                                    alt={lightboxItem.title}
+                                    className="max-w-full max-h-full object-contain rounded-lg shadow-sm"
+                                />
+                            ) : (
+                                <iframe
+                                    src={`${lightboxItem.url}#view=FitH`}
+                                    title={lightboxItem.title}
+                                    className="w-full h-full rounded-lg border-0 bg-white"
+                                />
+                            )}
                         </div>
                     </div>
                 </div>
