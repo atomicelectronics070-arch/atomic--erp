@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reporte Ejecutivo Semanal — Gerencia General (Diciembre 2026)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  @page {
+    size: A4 portrait;
+    margin: 12mm 13mm 12mm 13mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 9pt;
+    line-height: 1.42;
+    margin: 0;
+    padding: 0;
+  }
+  @media screen {
+    body {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+    .summary-strip {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+    }
+    .top-header {
+      flex-wrap: wrap;
+    }
+    table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    border-bottom: 3px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .brand-kicker {
+    font-size: 7.4pt;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #0284c7;
+    margin-bottom: 3px;
+  }
+  .top-header h1 {
+    font-size: 15.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+  .meta-block {
+    text-align: right;
+    font-size: 7.9pt;
+    color: #475569;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .meta-block strong { color: #0f172a; }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .metric-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 3.5px solid #0f172a;
+    border-radius: 7px;
+    padding: 7px 10px;
+  }
+  .metric-box.accent { border-top-color: #0284c7; }
+  .metric-box.green { border-top-color: #059669; }
+  .metric-box.amber { border-top-color: #d97706; }
+  .m-label {
+    font-size: 6.9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.5px;
+  }
+  .m-value {
+    font-size: 12.2pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 2px 0;
+  }
+  .m-sub {
+    font-size: 7.2pt;
+    color: #475569;
+  }
+
+  .exec-intro {
+    background: #f1f5f9;
+    border-left: 4px solid #0f172a;
+    padding: 8px 12px;
+    border-radius: 0 7px 7px 0;
+    margin-bottom: 11px;
+    font-size: 8.7pt;
+  }
+  h2.sec-title {
+    font-size: 10.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin: 11px 0 7px 0;
+    page-break-after: avoid;
+  }
+  .sec-num {
+    color: #0284c7;
+    margin-right: 5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 9px 0;
+    font-size: 8.1pt;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 5px 8px;
+    font-size: 7.4pt;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr { page-break-inside: avoid; }
+  .pill {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 7pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .p-ok { background: #d1fae5; color: #065f46; }
+  .p-run { background: #e0f2fe; color: #0369a1; }
+  .p-pend { background: #fef3c7; color: #92400e; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 8px 10px;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .card h3 {
+    margin: 0 0 5px 0;
+    font-size: 8.9pt;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  ul { margin: 3px 0 5px 0; padding-left: 16px; }
+  li { margin-bottom: 2.5px; }
+  .page-break { page-break-before: always; }
+  .sign-footer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1.5px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.9pt;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-header">
+  <div>
+    <div class="brand-kicker">ATOMIC ECUADOR · INFORME SEMANAL DE GESTIÓN Y OPERACIONES</div>
+    <h1>Reporte Ejecutivo de Avance Semanal</h1>
+  </div>
+  <div class="meta-block">
+    <div><strong>Para:</strong> Ing. Santiago Guzmán (Dirección General)</div>
+    <div><strong>De:</strong> Juan Pablo Guzmán (Gestión Comercial y Operativa)</div>
+    <div><strong>Período:</strong> Semana del 18 al 25 de Diciembre de 2026</div>
+  </div>
+</div>
+
+<div class="exec-intro">
+  <strong>Resumen Ejecutivo:</strong> Durante la presente semana se cerró la documentación técnica de respaldo en Manta, se depuró la inversión publicitaria para concentrarla exclusivamente en líneas rentables, se realizó una auditoría cuantitativa del desempeño del equipo comercial en Zoom y WhatsApp, se estabilizó el entorno productivo de Softres y se consolidó la red nacional de técnicos junto con el ordenamiento contable de viáticos. El foco de la semana entrante está puesto en <strong>cobranza efectiva, cierre de proformas B2B activas y cuadre tributario de octubre-noviembre</strong>.
+</div>
+
+<div class="summary-strip">
+  <div class="metric-box green">
+    <div class="m-label">Manta (DOMUM)</div>
+    <div class="m-value">100% Documentado</div>
+    <div class="m-sub">Video 15 min + Centro documental + Garantía activa</div>
+  </div>
+  <div class="metric-box accent">
+    <div class="m-label">Pauta Meta Ads</div>
+    <div class="m-value">$169.01</div>
+    <div class="m-sub">Solo MOTOR 3 activo (6 anuncios B2B/Res.)</div>
+  </div>
+  <div class="metric-box amber">
+    <div class="m-label">Auditoría Zoom Equipo</div>
+    <div class="m-value">38 Sesiones</div>
+    <div class="m-sub">28.16h sala | 8.19% habla real detectada</div>
+  </div>
+  <div class="metric-box">
+    <div class="m-label">Soporte Contable</div>
+    <div class="m-value">$368.11 Ded.</div>
+    <div class="m-sub">24 recibos auditados + externos clasificados</div>
+  </div>
+</div>
+
+<h2 class="sec-title"><span class="sec-num">1.</span> Operación Manta (DOMUM), Garantías y Proveedores Estratégicos</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%;">Frente / Ítem</th>
+      <th style="width:15%;">Estado</th>
+      <th style="width:61%;">Detalle Verificado y Respaldo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Documentación Técnica de Entrega</strong></td>
+      <td><span class="pill p-ok">PUBLICADO</span></td>
+      <td>Video técnico integral (~15 min) subido y vinculado junto al centro documental formal (materiales, metodología de instalación, manuales de uso y garantías) para respaldar formalmente la recepción y el cobro administrativo pendiente con <strong>Paola</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>Mampostería y Garantía en Sitio</strong></td>
+      <td><span class="pill p-run">COORDINADO</span></td>
+      <td>Revisión con el maestro albañil en Manta: compromiso confirmado de <strong>reubicación sin costo adicional</strong> de ladrillos observados bajo cobertura de garantía, más gestión de comprobante/nota de venta formal por trabajos y materiales previos para respaldo contable.</td>
+    </tr>
+    <tr>
+      <td><strong>Nuevas Cotizaciones de Acceso (Manta)</strong></td>
+      <td><span class="pill p-run">COTIZANDO</span></td>
+      <td>Levantamiento de precios con proveedores mayoristas (<strong>PFC-Q</strong>: 2 barreras vehiculares 6m resorte rojo + fotocélulas; <strong>Ico</strong>: biométricos ZKTeco SenseFace 2A, proforma <code>S36830</code>) para presentar opciones adicionales a los clientes de la obra.</td>
+    </tr>
+    <tr>
+      <td><strong>Aqua Park El Surillal</strong></td>
+      <td><span class="pill p-ok">ACTUALIZADO</span></td>
+      <td>Actualización en línea del prototipo y propuesta técnica-comercial 2027 (<code>propuesta.html</code> + sitio demostrativo en producción) integrando control de acceso, automatización y presencia digital.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="sec-title"><span class="sec-num">2.</span> Gestión Comercial, Marketing y Control Real del Equipo</h2>
+<div class="two-col">
+  <div class="card">
+    <h3>Optimización de Pauta y Cartera (148 Leads)</h3>
+    <ul>
+      <li><strong>Pauta Meta Depurada:</strong> Acumulado de <code>$169.01</code> (saldo <code>$4.09</code>). Se ejecutó pausa automática de campañas de reclutamiento (<em>Técnicos</em> y <em>Empleo</em>) para concentrar el 100% del presupuesto en <strong><code>MOTOR 3</code></strong> (Cámaras, Barreras Vehiculares y Porteros).</li>
+      <li><strong>Auditoría Cuantitativa de Salas Zoom (14–23 dic):</strong> Se midió segundo a segundo la participación real sobre <code>36</code> sesiones convertidas (<code>28.16 h</code> de salas abiertas). El habla activa total del equipo fue de <strong>2 h 18 min 22 seg (8.19%)</strong>: Andrés <code>1h 42m 52s</code> (6.09%), Mariela <code>23m 33s</code> (1.39%) e Isabel <code>10m 48s</code> (en prueba).</li>
+      <li><strong>Correctivo Aplicado:</strong> Con evidencia objetiva se reordenó la dinámica de llamadas, el registro de visitas técnicas (ficha obligatoria de 5 datos) y la coordinación diaria con <strong>Cristina</strong>.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Tracción Comercial Reciente (24–27 Diciembre)</h3>
+    <ul>
+      <li><strong>Fernando Narváez (Tulcán):</strong> Multiportero para 8 departamentos con notificación a celular — proforma emitida (<code>PROP-12-229</code>, gestión Mariela).</li>
+      <li><strong>Rodrigo Haro (Pifo):</strong> Citofonía/portero para 10 usuarios — 2 opciones cotizadas (<code>PROP-12-230</code> smart y <code>PROP-12-231</code> audio) + requerimiento de Tótem metálico/galvanizado 1.50m.</li>
+      <li><strong>Empresa PREFADEY (Daysi Espinoza):</strong> Visita técnica de asesoramiento en cámaras de seguridad agendada para inicio de semana.</li>
+      <li><strong>Seguimiento y Fuerza Activa:</strong> <strong>Renato</strong> manteniendo reportes diarios de llamadas y cierre de cámara mini; <strong>Andrés</strong> activo en seguimiento tras ajuste logístico de envíos contraentrega fuera de Quito (regla nueva: cero envíos a provincia sin reserva previa).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec-title"><span class="sec-num">3.</span> Red Nacional de Técnicos e Infraestructura de Software</h2>
+<div class="two-col">
+  <div class="card">
+    <h3>Red Técnica y Estandarización de Visitas</h3>
+    <ul>
+      <li><strong>Cobertura Nacional Reunida:</strong> Consolidación del grupo de técnicos afiliados con especialistas verificados en <strong>Quito, Cuenca, Manabí y Los Ríos</strong> (perfiles con 5 a 28 años de trayectoria en electromecánica, electricidad industrial, telecomunicaciones y automatización).</li>
+      <li><strong>Filtro Previo a Despacho:</strong> Todo requerimiento técnico en sitio pasa ahora por ficha obligatoria de levantamiento (ubicación Maps, contacto, necesidad, voltajes/acometida y horario) antes de movilizar personal, además de exigir RUC/facturación formal para garantías.</li>
+      <li><em>Nota operativa:</em> Esta semana se completará la matriz tarifaria estándar por ciudad y especialidad para anexarla formalmente al siguiente reporte.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Softres (AB Ingenieros) y Sistemas Internos</h3>
+    <ul>
+      <li><strong>Softres en Producción:</strong> Se habilitó el entorno aislado <code>/bocetos</code> en producción para validar mejoras visuales con el cliente sin riesgo operativo; se corrigió en 25 minutos una incidencia en creación de artículos (<code>nuevo_articulo</code>) y se documentó la arquitectura completa del sistema (18 módulos de permisos y esquema multi-tenant) para garantizar soporte continuo.</li>
+      <li><strong>ERP Cotizador (<code>atomiccotizador.shop</code>):</strong> Despliegue limpio en producción (<code>0</code> errores de verificación) con recalibración de categorías, catálogo web y tablero CRM WhatsApp para dar soporte directo a las proformas del equipo comercial.</li>
+      <li><strong>Capacitación Grabada:</strong> 10 nuevos videos de entrenamiento y operación cargados de forma privada/no listada en el canal corporativo.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec-title"><span class="sec-num">4.</span> Orden Contable, Viáticos y Control Tributario (SRI)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:36%;">Grupo de Comprobantes Auditados</th>
+      <th style="width:16%;">Base Imponible</th>
+      <th style="width:16%;">IVA Desglosado</th>
+      <th style="width:16%;">Total</th>
+      <th style="width:16%;">Clasificación SRI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Facturas con RUC Santiago Guzmán + Registros Externos</strong><br><span style="font-size:7.6pt;color:#64748b;">(Incluye alimentación Antony's $11.50 + La Bahía $22.00; escenario base 0%)</span></td>
+      <td>$326.01</td>
+      <td>$42.09</td>
+      <td><strong>$368.11</strong></td>
+      <td><span class="pill p-ok">DEDUCIBLE</span></td>
+    </tr>
+    <tr>
+      <td><strong>Consolidado con Comprobantes a Nombre de Juan Pablo</strong></td>
+      <td>$362.45</td>
+      <td>$47.56</td>
+      <td><strong>$410.02</strong></td>
+      <td><span class="pill p-run">SOPORTE</span></td>
+    </tr>
+    <tr>
+      <td><strong>Tickets a Consumidor Final (Tuti / Alimentación)</strong></td>
+      <td>$15.85</td>
+      <td>$1.25</td>
+      <td>$17.10</td>
+      <td><span class="pill p-pend">NO DEDUCIBLE</span></td>
+    </tr>
+  </tbody>
+</table>
+<p style="font-size:8.3pt;color:#475569;margin-top:-6px;margin-bottom:10px;">
+  <em>Separado adicionalmente:</em> 2 reportes internos de ingresos de hotel (no deducibles) y 2 proformas de referencia (Ico $137.98 y PFC $1,604.83). Pendiente confirmar si Restaurante La Bahía ($22.00) fue Nota de Venta 0% o con IVA incluido para archivo definitivo.
+</p>
+
+<h2 class="sec-title"><span class="sec-num">5.</span> Plan de Prioridades — Semana Entrante (Lunes a Viernes)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%;">Prioridad</th>
+      <th style="width:48%;">Acción Concreta</th>
+      <th style="width:24%;">Criterio de Cumplimiento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Cuadre SRI Oct-Nov</strong></td>
+      <td>Revisión conjunta presencial/Zoom desde las 08:30 AM sobre facturación y retenciones de octubre-noviembre para resolver la declaración (~$120).</td>
+      <td>Declaración revisada y conciliada a inicios de semana.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Cobranza Manta & Cierre</strong></td>
+      <td>Seguimiento administrativo formal con Paola post-feriado sobre entrega documental y liberación de saldo pendiente.</td>
+      <td>Fecha confirmada / ingreso efectivo en cuenta.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Visita PREFADEY & Cierres B2B</strong></td>
+      <td>Ejecución técnica de visita de cámaras (PREFADEY) y seguimiento directo a proformas Narváez, Haro y leads activos de <code>MOTOR 3</code>.</td>
+      <td>Proforma enviada post-visita y cierre de al menos 3 operaciones.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Calidad & Logística</strong></td>
+      <td>Atender de inmediato garantía de smartwatch reportada en Quito sur y supervisar corrección de mampostería en Manta sin costo adicional.</td>
+      <td>Cero quejas abiertas; clientes conformes por escrito.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Matriz Red de Técnicos</strong></td>
+      <td>Estructurar tarifario base por ciudad/especialidad y validar registro de RUC previo antes de asignar trabajos externos.</td>
+      <td>Tabla operativa adjunta al reporte del próximo viernes.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="sign-footer">
+  <span><strong>ATOMIC ECUADOR</strong> · Reporte Semanal Estandarizado</span>
+  <span>Elaborado para revisión de Dirección General — Próximo corte: Viernes</span>
+</div>
+
+</body>
+</html>
