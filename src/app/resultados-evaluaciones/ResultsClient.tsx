@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Users, Wrench, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { Users, Wrench, ChevronDown, ChevronUp, ShieldCheck, Radio } from "lucide-react";
 
 export interface EvalRecord {
     id: string;
@@ -20,6 +20,14 @@ export interface EvalRecord {
     submittedAt: string;
 }
 
+export interface OfficeDaySummary {
+    date: string;
+    eventsCount: number;
+    clipsCount: number;
+    ramaClipsCount: number;
+    spokenByUser: Record<string, { userName: string; troncoSec: number; ramaSec: number }>;
+}
+
 const TYPE_LABELS: Record<string, string> = {
     VENDOR_EXAM: "Examen Oficial Ventas",
     VENDOR_CHECKLIST: "Checklist Atención Ventas",
@@ -27,12 +35,29 @@ const TYPE_LABELS: Record<string, string> = {
     TECH_CHECKLIST: "Checklist Campo Técnico",
 };
 
+const ZOOM_HISTORIC = [
+    { name: "Andrés Rosales", d14: "778.0 s", d15: "322.0 s", d16: "2,628.1 s", d22: "2,444.0 s", total: "1h 42m 52s", usePct: "6.09%", pay: "$4.82" },
+    { name: "Elizabeth Mariela Becerra", d14: "389.0 s", d15: "287.0 s", d16: "736.8 s", d22: "0.0 s (aus.)", total: "0h 23m 33s", usePct: "1.39%", pay: "$1.10" },
+    { name: "María Isabel Reyes (prueba)", d14: "—", d15: "—", d16: "—", d22: "648.2 s", total: "0h 10m 48s", usePct: "0.64%", pay: "$0.51 ref.*" },
+    { name: "Voz baja no atribuida", d14: "43.0 s", d15: "26.0 s", d16: "0.0 s", d22: "0.0 s", total: "0h 01m 09s", usePct: "0.07%", pay: "$0.05" },
+];
+
+function fmtSec(sec: number): string {
+    const s = Math.max(0, Math.round(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return h > 0 ? `${h}h ${m}m ${r}s` : `${m}m ${String(r).padStart(2, "0")}s`;
+}
+
 export default function ResultsClient({
     vendedores,
     tecnicos,
+    officeSummaries = [],
 }: {
     vendedores: EvalRecord[];
     tecnicos: EvalRecord[];
+    officeSummaries?: OfficeDaySummary[];
 }) {
     const [activeGroup, setActiveGroup] = useState<"VENDEDORES" | "TECNICOS">("VENDEDORES");
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -75,7 +100,7 @@ export default function ResultsClient({
                             <span className="text-xs font-mono text-slate-400">Prom. {avgV}%</span>
                         </div>
                         <div className="text-3xl font-extrabold mt-2">{vendedores.length}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">Exámenes oficiales y checklists registrados</div>
+                        <div className="text-xs text-slate-400 mt-0.5">Exámenes oficiales, checklists y resúmenes Zoom</div>
                     </button>
 
                     <button
@@ -94,13 +119,13 @@ export default function ResultsClient({
                             <span className="text-xs font-mono text-slate-400">Prom. {avgT}%</span>
                         </div>
                         <div className="text-3xl font-extrabold mt-2">{tecnicos.length}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">Fichas de evaluación y checklists registrados</div>
+                        <div className="text-xs text-slate-400 mt-0.5">Evaluaciones guiadas y checklists SOP-TEC-001</div>
                     </button>
                 </div>
 
                 {/* FULL RESULT CARDS (FICHAS) */}
                 {list.length === 0 ? (
-                    <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-10 text-center text-sm text-slate-400">
+                    <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-8 text-center text-sm text-slate-400">
                         Aún no hay evaluaciones ni checklists registrados en <strong>{activeGroup}</strong>.
                     </div>
                 ) : (
@@ -158,6 +183,77 @@ export default function ResultsClient({
                                 </div>
                             );
                         })}
+                    </div>
+                )}
+
+                {/* ZOOM & OFICINA VIRTUAL SUMMARIES (shown cleanly inside Vendedores view) */}
+                {activeGroup === "VENDEDORES" && (
+                    <div className="rounded-2xl border border-slate-700/70 bg-[#0f172a] p-4 sm:p-5 space-y-4">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                            <h2 className="text-sm font-extrabold flex items-center gap-2 text-sky-300">
+                                <Radio size={15} className="text-emerald-400" />
+                                Resumen de Sesiones Zoom &amp; Oficina Virtual
+                            </h2>
+                            <span className="text-[11px] font-mono text-slate-400">Auditoría Zoom 14–23 dic: 38 salas · 8.19% habla activa · $6.48 ref.</span>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-xs border-collapse min-w-[560px]">
+                                <thead>
+                                    <tr className="bg-[#09101f] text-slate-400 text-[10px] uppercase tracking-wider">
+                                        <th className="text-left p-2">Asesor (Auditoría Zoom 14–23 dic)</th>
+                                        <th className="text-right p-2">14 Dic</th>
+                                        <th className="text-right p-2">15 Dic</th>
+                                        <th className="text-right p-2">16–21 Dic</th>
+                                        <th className="text-right p-2">22–23 Dic</th>
+                                        <th className="text-right p-2">Total</th>
+                                        <th className="text-right p-2">% Uso</th>
+                                        <th className="text-right p-2">Pago @$2.8125/h</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {ZOOM_HISTORIC.map((z) => (
+                                        <tr key={z.name} className="border-t border-slate-800">
+                                            <td className="p-2 font-bold text-slate-100">{z.name}</td>
+                                            <td className="p-2 text-right font-mono text-slate-300">{z.d14}</td>
+                                            <td className="p-2 text-right font-mono text-slate-300">{z.d15}</td>
+                                            <td className="p-2 text-right font-mono text-slate-300">{z.d16}</td>
+                                            <td className="p-2 text-right font-mono text-slate-300">{z.d22}</td>
+                                            <td className="p-2 text-right font-mono font-bold text-white">{z.total}</td>
+                                            <td className="p-2 text-right font-mono text-amber-300">{z.usePct}</td>
+                                            <td className="p-2 text-right font-mono font-bold text-emerald-300">{z.pay}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-[10.5px] text-slate-400">
+                            * Referencial en 3 días de prueba. Detectadas 12 salas mudas (0 s) del 14–21 dic y 2 archivos Z662 del 23 dic.
+                        </p>
+
+                        {officeSummaries.length > 0 && (
+                            <div className="border-t border-slate-800 pt-3 space-y-2">
+                                <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-400">
+                                    Sesiones Registradas en Oficina Virtual (Sala / Escritorio)
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    {officeSummaries.slice(0, 8).map((day) => (
+                                        <div key={day.date} className="rounded-xl bg-[#09101f] border border-slate-800 p-3 text-xs space-y-1">
+                                            <div className="flex justify-between font-bold">
+                                                <span className="font-mono text-sky-300">{day.date}</span>
+                                                <span className="text-[10.5px] text-slate-400">{day.eventsCount} switches · {day.clipsCount} clips ({day.ramaClipsCount} escritorio)</span>
+                                            </div>
+                                            {Object.entries(day.spokenByUser).map(([uid, s]) => (
+                                                <div key={uid} className="flex justify-between text-[11px] font-mono text-slate-300">
+                                                    <span className="truncate">{s.userName}</span>
+                                                    <span>Sala {fmtSec(s.troncoSec)} · Esc. {fmtSec(s.ramaSec)}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

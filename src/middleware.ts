@@ -11,6 +11,15 @@ export async function middleware(req: NextRequest) {
 
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
 
+  // Evaluación Comercial de Ventas: visible solo iniciando sesión con perfil ATOMIC
+  if (path === "/calidad-comercial.html") {
+    if (!token) {
+      const loginUrl = new URL("/login", req.url)
+      loginUrl.searchParams.set("callbackUrl", "/calidad-comercial.html")
+      return NextResponse.redirect(loginUrl)
+    }
+  }
+
   // Rutas de Matriz de Precios, Escritorio Virtual y Catálogo: Acceso estrictamente con login
   if (
     path.startsWith("/web/precios-vendedor") ||
@@ -58,7 +67,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const response = NextResponse.next()
-  if (path.startsWith("/web") || path.startsWith("/dashboard") || path.startsWith("/api") || path.startsWith("/precios-internos")) {
+  if (path.startsWith("/web") || path.startsWith("/dashboard") || path.startsWith("/api") || path.startsWith("/precios-internos") || path === "/calidad-comercial.html") {
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0, s-maxage=0")
     response.headers.set("Pragma", "no-cache")
     response.headers.set("Expires", "0")
@@ -69,6 +78,7 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/calidad-comercial.html",
     "/web",
     "/web/:path*",
     "/precios-internos",

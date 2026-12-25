@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
     Mic, MicOff, PhoneCall, Users, Radio, BellRing, Download,
     Volume2, VolumeX, ArrowLeft, LogOut, Play, ShieldCheck, AlertTriangle, Clock,
-    Video, VideoOff
+    Video, VideoOff, Building2, Laptop
 } from "lucide-react";
 
 interface Participant {
@@ -868,42 +868,47 @@ export default function OfficeClient({
                             </div>
                         ) : (
                             <>
-                                {/* iPhone-style TRONCO <-> RAMA Switch */}
+                                {/* iPhone-style SALA (Lobby General) <-> ESCRITORIO (Oficina Personal) Switch */}
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div>
-                                        <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Enrutamiento de Audio</span>
+                                        <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">Switch del Grabador · Ubicación de Audio</span>
                                         <div className={`text-xl font-extrabold mt-0.5 flex items-center gap-2 ${mode === "TRONCO" ? "text-emerald-300" : "text-amber-300"}`}>
-                                            <span className={`w-3 h-3 rounded-full ${mode === "TRONCO" ? "bg-emerald-400 animate-pulse" : "bg-amber-400 animate-pulse"}`} />
-                                            {mode === "TRONCO" ? "TRONCO — Reunión Equipo" : "RAMA — Cliente Aislado"}
+                                            {mode === "TRONCO" ? <Building2 size={20} className="text-emerald-400 shrink-0" /> : <Laptop size={20} className="text-amber-400 shrink-0" />}
+                                            {mode === "TRONCO" ? "SALA — Lobby General" : "ESCRITORIO — Oficina Personal"}
                                         </div>
                                         <div className="text-xs text-slate-400 font-mono mt-0.5">
-                                            En este modo: {fmtClock((nowMs - modeSinceMs) / 1000)}
+                                            En este modo: {fmtClock((nowMs - modeSinceMs) / 1000)} · <span className="font-sans">Sala = grupo | Escritorio = cliente aislado</span>
                                         </div>
                                     </div>
 
-                                    {/* Visual iPhone toggle */}
+                                    {/* Visual iPhone toggle: Sala <-> Escritorio */}
                                     <button
                                         type="button"
                                         onClick={() => handleSwitchMode(mode === "TRONCO" ? "RAMA" : "TRONCO")}
-                                        className={`relative w-44 h-14 rounded-full p-1.5 transition-colors duration-200 cursor-pointer border shadow-inner shrink-0 ${
+                                        className={`relative w-52 h-14 rounded-full p-1.5 transition-colors duration-200 cursor-pointer border shadow-inner shrink-0 ${
                                             mode === "TRONCO"
                                                 ? "bg-emerald-600/30 border-emerald-400/60"
                                                 : "bg-amber-600/35 border-amber-400/70"
                                         }`}
-                                        aria-label="Cambiar entre TRONCO y RAMA"
+                                        aria-label="Cambiar entre Sala General y Escritorio Personal"
+                                        title="Sala = Lobby General (todos te oyen) · Escritorio = Oficina Personal (grabación aislada con cliente)"
                                     >
                                         <div className="absolute inset-0 flex items-center justify-between px-4 text-[10px] font-extrabold tracking-wider pointer-events-none">
-                                            <span className={mode === "TRONCO" ? "opacity-0" : "text-emerald-200"}>TRONCO</span>
-                                            <span className={mode === "RAMA" ? "opacity-0" : "text-amber-200"}>RAMA</span>
+                                            <span className={mode === "TRONCO" ? "opacity-0" : "text-emerald-200 inline-flex items-center gap-1"}>
+                                                <Building2 size={12} /> SALA
+                                            </span>
+                                            <span className={mode === "RAMA" ? "opacity-0" : "text-amber-200 inline-flex items-center gap-1"}>
+                                                ESCRITORIO <Laptop size={12} />
+                                            </span>
                                         </div>
                                         <div
                                             className={`w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 ${
                                                 mode === "TRONCO"
                                                     ? "translate-x-0 bg-emerald-400 text-slate-950"
-                                                    : "translate-x-[120px] bg-amber-400 text-slate-950"
+                                                    : "translate-x-[152px] bg-amber-400 text-slate-950"
                                             }`}
                                         >
-                                            {mode === "TRONCO" ? <Users size={18} /> : <PhoneCall size={18} />}
+                                            {mode === "TRONCO" ? <Building2 size={19} /> : <Laptop size={19} />}
                                         </div>
                                     </button>
                                 </div>

@@ -5,6 +5,39 @@ import { requireStaff } from '@/lib/auth/guards';
 import { sendWhatsAppMessage, sendWhatsAppMedia, sanitizeToE164 } from '@/lib/whatsapp/service';
 import { formatRetryMetadata } from '@/lib/whatsapp/auto-retry';
 
+export async function GET(req: Request) {
+    try {
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+
+        const { searchParams } = new URL(req.url);
+        const conversationId = (searchParams.get('conversationId') || '').trim();
+        if (!conversationId) {
+            return NextResponse.json({ error: 'conversationId requerido' }, { status: 400 });
+        }
+
+        const rows = await prisma.wAMessage.findMany({
+            where: { conversationId },
+            orderBy: { createdAt: 'desc' },
+            take: 200,
+            select: {
+                id: true,
+                body: true,
+                type: true,
+                direction: true,
+                status: true,
+                mediaUrl: true,
+                errorMessage: true,
+                createdAt: true,
+            },
+        });
+
+        return NextResponse.json(rows.reverse());
+    } catch (error: any) {
+        return NextResponse.json({ error: error?.message || 'Error al cargar mensajes' }, { status: 500 });
+    }
+}
+
 export async function POST(req: Request) {
     try {
         const auth = await requireStaff();

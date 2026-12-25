@@ -10,76 +10,119 @@ export async function GET(req: Request) {
         const { searchParams } = new URL(req.url);
         const status = searchParams.get('status');
 
-        const whereClause: any = {
-            contact: {
-                NOT: [
-                    { whatsappId: { contains: '969043453' } },
-                    { whatsappId: '593969043453' },
-                    { whatsappId: '0969043453' }
-                ]
-            }
-        };
-
-        if (status === 'TRASH') {
-            whereClause.status = 'TRASH';
-        } else if (status && status !== 'ALL') {
-            whereClause.status = status;
-        } else if (status !== 'ALL') {
-            whereClause.status = { not: 'TRASH' };
-        }
-
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-        const [conversations, trashCount, messages30dCount] = await Promise.all([
-            prisma.wAConversation.findMany({
-                where: whereClause,
-                include: {
-                    contact: true,
-                    owner: { select: { name: true, id: true } },
-                    tags: true,
-                    notes: {
-                        where: { authorId: 'ATOMIC_SALES_BOT_STATE' },
-                        take: 1,
-                        orderBy: { createdAt: 'desc' },
-                    },
-                    messages: {
-                        take: 40,
-                        orderBy: { createdAt: 'desc' }
-                    }
-                },
-                orderBy: [{ lastMessageAt: 'desc' }, { updatedAt: 'desc' }]
-            }),
-            prisma.wAConversation.count({
-                where: {
-                    status: 'TRASH',
-                    contact: {
-                        NOT: [
-                            { whatsappId: { contains: '969043453' } },
-                            { whatsappId: '593969043453' },
-                            { whatsappId: '0969043453' }
-                        ]
-                    }
-                }
-            }),
-            prisma.wAMessage.count({
-                where: {
-                    createdAt: { gte: thirtyDaysAgo },
-                    conversation: {
-                        contact: {
-                            NOT: [
-                                { whatsappId: { contains: '969043453' } },
-                                { whatsappId: '593969043453' },
-                                { whatsappId: '0969043453' }
-                            ]
-                        }
-                    }
-                }
-            })
+        const statusFilter =
+            status === 'TRASH'
+                ? 'TRASH'
+                : status && status !== 'ALL'
+                ? status
+                : null;
+        const includeAll = status === 'ALL';
+
+        const [rawRows, countRows] = await Promise.all([
+            prisma.$queryRaw<any[]>`
+                SELECT
+                    c.id,
+                    c."contactId",
+                    c.status,
+                    c.priority,
+                    c."ownerId",
+                    c."lastMessageAt",
+                    c."createdAt",
+                    c."updatedAt",
+                    ct."whatsappId",
+                    ct.name AS "contactName",
+                    ct."profilePic",
+                    u.name AS "ownerName",
+                    (SELECT coalesce(json_agg(t), '[]'::json) FROM (
+                        SELECT tg.id, tg.name, tg.color
+                        FROM "WATag" tg
+                        JOIN "_WAConversationToWATag" j ON j."B" = tg.id
+                        WHERE j."A" = c.id
+                    ) t) AS tags,
+                    (SELECT n.content FROM "WANote" n
+                     WHERE n."conversationId" = c.id AND n."authorId" = 'ATOMIC_SALES_BOT_STATE'
+                     ORDER BY n."createdAt" DESC LIMIT 1) AS "botNote",
+                    (SELECT coalesce(json_agg(m), '[]'::json) FROM (
+                        SELECT msg.id,
+                               msg.body,
+                               msg.type,
+                               msg.direction,
+                               msg.status,
+                               msg."mediaUrl",
+                               msg."errorMessage",
+                               to_char(msg."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
+                        FROM "WAMessage" msg
+                        WHERE msg."conversationId" = c.id
+                        ORDER BY msg."createdAt" DESC
+                        LIMIT 4
+                    ) m) AS messages
+                FROM "WAConversation" c
+                JOIN "WAContact" ct ON ct.id = c."contactId"
+                LEFT JOIN "User" u ON u.id = c."ownerId"
+                WHERE ct."whatsappId" NOT LIKE '%969043453%'
+                  AND (
+                    ${includeAll}::boolean = true
+                    OR (${statusFilter}::text IS NOT NULL AND c.status = ${statusFilter}::text)
+                    OR (${statusFilter}::text IS NULL AND c.status != 'TRASH')
+                  )
+                ORDER BY c."lastMessageAt" DESC NULLS LAST, c."updatedAt" DESC
+            `,
+            prisma.$queryRaw<{ trashCount: number; messages30dCount: number }[]>`
+                SELECT
+                    (SELECT count(*)::int FROM "WAConversation" WHERE status = 'TRASH') AS "trashCount",
+                    (SELECT count(*)::int FROM "WAMessage" WHERE "createdAt" >= ${thirtyDaysAgo}) AS "messages30dCount"
+            `,
         ]);
 
+        const trashCount = Number(countRows?.[0]?.trashCount || 0);
+        const messages30dCount = Number(countRows?.[0]?.messages30dCount || 0);
+
+        const compactSidebarBody = (body: string): string => {
+            if (!body) return '';
+            let out = body;
+            if (out.includes('[PAUTA_META:')) {
+                out = out.replace(/\[PAUTA_META:([\s\S]*?)\]/, (full, rawJson) => {
+                    try {
+                        const parsed = JSON.parse(rawJson);
+                        const slim = {
+                            sourceUrl: parsed.sourceUrl || '',
+                            sourceType: parsed.sourceType || 'ad',
+                            sourceId: parsed.sourceId || '',
+                            headline: String(parsed.headline || '').slice(0, 120),
+                            body: String(parsed.body || '').slice(0, 140),
+                        };
+                        return `[PAUTA_META:${JSON.stringify(slim)}]`;
+                    } catch {
+                        return full.slice(0, 360);
+                    }
+                });
+            }
+            return out.length > 520 ? out.slice(0, 520) : out;
+        };
+
         // Server-side cleanup of legacy / empty message bodies, ad headlines & specialist bot summaries
-        const sanitized = conversations.map(conv => {
-            const rawMessages = conv.messages || [];
+        const sanitized = rawRows.map(row => {
+            const conv = {
+                id: row.id,
+                contactId: row.contactId,
+                status: row.status,
+                priority: row.priority,
+                ownerId: row.ownerId,
+                lastMessageAt: row.lastMessageAt,
+                createdAt: row.createdAt,
+                updatedAt: row.updatedAt,
+                contact: {
+                    id: row.contactId,
+                    whatsappId: row.whatsappId,
+                    name: row.contactName,
+                    profilePic: row.profilePic,
+                },
+                owner: row.ownerId ? { id: row.ownerId, name: row.ownerName } : null,
+                tags: Array.isArray(row.tags) ? row.tags : [],
+            };
+            const rawMessages: any[] = Array.isArray(row.messages) ? row.messages : [];
             let isFromAd = conv.status === 'LEAD_PAUTA';
             let adHeadline = '';
             let failedMessage: any = null;
@@ -87,10 +130,9 @@ export async function GET(req: Request) {
             let botSummary = '';
             let botTurnCount = 0;
             let presentationSlug: string | null = null;
-            const stateNote = (conv as any).notes?.[0];
-            if (stateNote?.content) {
+            if (row.botNote) {
                 try {
-                    const parsedState = JSON.parse(stateNote.content) as Partial<SalesSessionState>;
+                    const parsedState = JSON.parse(row.botNote) as Partial<SalesSessionState>;
                     botTurnCount = parsedState.turnCount || 0;
                     presentationSlug = parsedState.presentationSlug || null;
                     const parts = [
@@ -109,11 +151,11 @@ export async function GET(req: Request) {
                 let cleanBody = m.body || '';
                 let cleanType = m.type || 'text';
                 let retryMeta = null;
-                
+
                 if (m.status === 'FAILED') {
                     const parsed = parseRetryMetadata(m.errorMessage);
-                    const remainingSec = parsed.nextRetryAt > Date.now() 
-                        ? Math.ceil((parsed.nextRetryAt - Date.now()) / 1000) 
+                    const remainingSec = parsed.nextRetryAt > Date.now()
+                        ? Math.ceil((parsed.nextRetryAt - Date.now()) / 1000)
                         : 0;
 
                     retryMeta = {
@@ -127,6 +169,7 @@ export async function GET(req: Request) {
                     if (!failedMessage) {
                         failedMessage = {
                             ...m,
+                            body: compactSidebarBody(cleanBody),
                             retryMeta,
                             errorMessage: parsed.cleanError || m.errorMessage
                         };
@@ -151,7 +194,7 @@ export async function GET(req: Request) {
 
                 return {
                     ...m,
-                    body: cleanBody,
+                    body: compactSidebarBody(cleanBody),
                     type: cleanType,
                     retryMeta,
                     errorMessage: retryMeta ? retryMeta.cleanError : m.errorMessage
