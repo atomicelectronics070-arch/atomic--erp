@@ -110,6 +110,10 @@ export async function addComment(postId: string, authorId: string, content: stri
 export async function getUsersForTagging() {
     try {
         const users = await prisma.user.findMany({
+            where: {
+                isActive: true,
+                status: { notIn: ["TRASH", "ARCHIVED"] },
+            },
             select: { id: true, name: true, role: true },
             orderBy: { name: "asc" }
         })
@@ -122,54 +126,146 @@ export async function getUsersForTagging() {
 
 export async function getSalesRanking() {
     try {
-        const users = await prisma.user.findMany({
-            select: {
-                id: true,
-                name: true,
-                email: true,
-                _count: {
-                    select: {
-                        conversations: true, // Quotes
-                        clients: true        // CRM Contacts
-                    }
+        const [users, attendanceRows, waMsgGroups, waConvGroups, quoteGroups] = await Promise.all([
+            prisma.user.findMany({
+                where: {
+                    isActive: true,
+                    status: { notIn: ["TRASH", "ARCHIVED"] },
                 },
-                transactions: {
-                    where: { status: "PAGADO" },
-                    select: { profit: true }
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    role: true,
+                    updatedAt: true,
+                    _count: {
+                        select: {
+                            clients: true,
+                        }
+                    },
+                    transactions: {
+                        where: { status: "PAGADO" },
+                        select: { amount: true, profit: true, date: true }
+                    }
                 }
+            }),
+            prisma.systemSetting.findMany({
+                where: { key: { startsWith: "attendance_" } },
+                select: { key: true, updatedAt: true }
+            }),
+            prisma.wAMessage.groupBy({
+                by: ["senderId"],
+                where: { senderId: { not: null } },
+                _count: { id: true },
+                _max: { createdAt: true },
+            }),
+            prisma.wAConversation.groupBy({
+                by: ["ownerId"],
+                where: { ownerId: { not: null } },
+                _count: { id: true },
+                _max: { updatedAt: true },
+            }),
+            prisma.quote.groupBy({
+                by: ["salespersonId"],
+                _count: { id: true },
+                _sum: { total: true },
+                _max: { createdAt: true },
+            }),
+        ])
+
+        const attByUser: Record<string, { count: number; lastIso: string | null }> = {}
+        for (const r of attendanceRows) {
+            const parts = r.key.split("_")
+            const uid = parts[1]
+            if (!uid) continue
+            if (!attByUser[uid]) attByUser[uid] = { count: 0, lastIso: null }
+            attByUser[uid].count += 1
+            const dt = parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2]) ? `${parts[2]}T12:00:00.000Z` : r.updatedAt.toISOString()
+            if (!attByUser[uid].lastIso || dt > attByUser[uid].lastIso!) attByUser[uid].lastIso = dt
+        }
+
+        const waMsgByUser: Record<string, { count: number; lastIso: string | null }> = {}
+        for (const g of waMsgGroups) {
+            if (!g.senderId) continue
+            waMsgByUser[g.senderId] = {
+                count: g._count.id,
+                lastIso: g._max.createdAt ? g._max.createdAt.toISOString() : null,
             }
-        })
+        }
+
+        const waConvByUser: Record<string, { count: number; lastIso: string | null }> = {}
+        for (const g of waConvGroups) {
+            if (!g.ownerId) continue
+            waConvByUser[g.ownerId] = {
+                count: g._count.id,
+                lastIso: g._max.updatedAt ? g._max.updatedAt.toISOString() : null,
+            }
+        }
+
+        const quoteByUser: Record<string, { count: number; total: number; lastIso: string | null }> = {}
+        for (const g of quoteGroups) {
+            quoteByUser[g.salespersonId] = {
+                count: g._count.id,
+                total: Number(g._sum.total || 0),
+                lastIso: g._max.createdAt ? g._max.createdAt.toISOString() : null,
+            }
+        }
 
         const ranking = users.map(user => {
-            const totalProfit = user.transactions.reduce((sum, tx) => sum + (tx.profit || 0), 0)
+            const salesAmount = user.transactions.reduce((sum, tx) => sum + Number(tx.amount || 0), 0)
+            const totalProfit = user.transactions.reduce((sum, tx) => sum + Number(tx.profit || tx.amount || 0), 0)
             const salesCount = user.transactions.length
-            const quotesCount = user._count.conversations
+            const quotesInfo = quoteByUser[user.id] || { count: 0, total: 0, lastIso: null }
             const contactsCount = user._count.clients
-            
-            // Calculate Points Logic
+            const waConvsCount = waConvByUser[user.id]?.count || 0
+            const waMsgsCount = waMsgByUser[user.id]?.count || 0
+            const attendanceCount = attByUser[user.id]?.count || 0
+
+            // Calculate transparent point breakdown
             let salesPoints = 0
             user.transactions.forEach(tx => {
-                const val = tx.profit || 0
+                const val = Number(tx.amount || tx.profit || 0)
                 if (val > 1000) salesPoints += 15
                 else if (val >= 300) salesPoints += 10
                 else if (val >= 100) salesPoints += 8
                 else if (val > 0) salesPoints += 3
             })
 
-            const quotePoints = quotesCount * 2
-            const totalPoints = salesPoints + quotePoints
-            
+            const quotePoints = quotesInfo.count * 2
+            const attendancePoints = attendanceCount * 1
+            const waPoints = Math.min(20, Math.floor(waMsgsCount / 5))
+            const totalPoints = salesPoints + quotePoints + attendancePoints + waPoints
+
+            const dates = [
+                attByUser[user.id]?.lastIso,
+                waMsgByUser[user.id]?.lastIso,
+                waConvByUser[user.id]?.lastIso,
+                quotesInfo.lastIso,
+                user.transactions[0]?.date ? new Date(user.transactions[0].date).toISOString() : null,
+            ].filter(Boolean) as string[]
+            const lastOperationalAt = dates.sort().pop() || null
+            const hasActivity = (salesCount + quotesInfo.count + contactsCount + waConvsCount + waMsgsCount + attendanceCount) > 0
+
             return {
                 id: user.id,
                 name: user.name || user.email.split('@')[0],
+                email: user.email,
+                role: user.role,
                 salesCount,
+                salesAmount,
                 totalProfit,
-                quotesCount,
+                quotesCount: quotesInfo.count,
+                quotesTotal: quotesInfo.total,
                 contactsCount,
+                waConvsCount,
+                waMsgsCount,
+                attendanceCount,
                 points: totalPoints,
-                score: totalPoints // Use points as the primary score
+                score: totalPoints,
+                hasActivity,
+                lastOperationalAt,
             }
-        }).sort((a, b) => b.points - a.points)
+        }).sort((a, b) => b.points - a.points || b.salesAmount - a.salesAmount || b.quotesCount - a.quotesCount || b.waMsgsCount - a.waMsgsCount)
 
         return { success: true, ranking }
     } catch (error: any) {

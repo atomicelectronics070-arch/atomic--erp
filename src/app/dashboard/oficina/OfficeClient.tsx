@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
     Mic, MicOff, PhoneCall, Users, Radio, BellRing, Download,
     Volume2, VolumeX, ArrowLeft, LogOut, Play, ShieldCheck, AlertTriangle, Clock,
-    Video, VideoOff, Building2, Laptop
+    Video, VideoOff, Building2, Laptop, FileText, Copy, Check, Trash2, Send
 } from "lucide-react";
 
 interface Participant {
@@ -54,6 +54,16 @@ interface LocalClip {
     spokenSec: number;
     at: string;
     uploaded: boolean;
+}
+
+interface TranscriptEntry {
+    id: string;
+    userId: string;
+    userName: string;
+    mode: "TRONCO" | "RAMA";
+    clientLabel?: string;
+    text: string;
+    timestamp: string;
 }
 
 const RTC_CONFIG: RTCConfiguration = {
@@ -169,6 +179,21 @@ export default function OfficeClient({
     const [pendingPing, setPendingPing] = useState<{ fromName: string; message: string; atIso: string } | null>(null);
     const [playingClipUrl, setPlayingClipUrl] = useState<string | null>(null);
     const [selectedBranchClip, setSelectedBranchClip] = useState<OfficeClip | null>(null);
+
+    // Real-time Meeting Transcript (Web Speech API + Neon sync)
+    const [transcriptEnabled, setTranscriptEnabled] = useState(true);
+    const [transcriptSupported, setTranscriptSupported] = useState(true);
+    const [transcriptLang, setTranscriptLang] = useState<"es-EC" | "es-419" | "es-ES" | "en-US">("es-EC");
+    const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>([]);
+    const [interimText, setInterimText] = useState("");
+    const [transcriptStatus, setTranscriptStatus] = useState<"off" | "listening" | "paused" | "error" | "unsupported">("off");
+    const [transcriptError, setTranscriptError] = useState("");
+    const [transcriptFilter, setTranscriptFilter] = useState<"ALL" | "TRONCO" | "RAMA">("ALL");
+    const [manualNote, setManualNote] = useState("");
+    const [copiedTranscript, setCopiedTranscript] = useState(false);
+    const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+    const recognitionRef = useRef<any>(null);
+    const transcriptPermDeniedRef = useRef(false);
 
     // Refs for audio, video, WebRTC mesh & MediaRecorder
     const streamRef = useRef<MediaStream | null>(null);
@@ -778,11 +803,211 @@ export default function OfficeClient({
         };
     }, [meId, dateFilter, ensurePeer]);
 
+    // Post a finalized transcript line or quick meeting note to Neon
+    const submitTranscriptLine = useCallback(async (rawText: string) => {
+        const clean = rawText.replace(/\s+/g, " ").trim();
+        if (!clean) return;
+        try {
+            const res = await fetch("/api/oficina/transcript", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    text: clean,
+                    mode: modeRef.current,
+                    clientLabel: modeRef.current === "RAMA" ? clientLabelRef.current : undefined,
+                }),
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data?.entry) {
+                    setTranscriptEntries((prev) =>
+                        prev.some((x) => x.id === data.entry.id) ? prev : [...prev, data.entry]
+                    );
+                }
+            }
+        } catch {
+            // transient network error
+        }
+    }, []);
+
+    // Poll shared meeting transcript every 3.5s
+    useEffect(() => {
+        let stopped = false;
+        const pollTranscript = async () => {
+            if (stopped) return;
+            try {
+                const q = dateFilter ? `?date=${encodeURIComponent(dateFilter)}` : "";
+                const res = await fetch(`/api/oficina/transcript${q}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!stopped && Array.isArray(data.entries)) {
+                    setTranscriptEntries(data.entries);
+                }
+            } catch {
+                // ignore
+            }
+        };
+        pollTranscript();
+        const tInt = setInterval(pollTranscript, 3500);
+        return () => {
+            stopped = true;
+            clearInterval(tInt);
+        };
+    }, [dateFilter]);
+
+    // Auto-scroll transcript feed when new entries arrive
+    useEffect(() => {
+        if (transcriptEndRef.current) {
+            transcriptEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+        }
+    }, [transcriptEntries.length, interimText]);
+
+    // Real-time Web Speech API listener (runs when joined, unmuted, and enabled)
+    useEffect(() => {
+        const w = typeof window !== "undefined" ? (window as any) : null;
+        const SpeechRec = w ? w.SpeechRecognition || w.webkitSpeechRecognition : null;
+        if (!SpeechRec) {
+            setTranscriptSupported(false);
+            setTranscriptStatus("unsupported");
+            return;
+        }
+        setTranscriptSupported(true);
+
+        if (!joined || !transcriptEnabled || muted) {
+            if (recognitionRef.current) {
+                try { recognitionRef.current.onend = null; recognitionRef.current.stop(); } catch { /* ignore */ }
+                recognitionRef.current = null;
+            }
+            setInterimText("");
+            setTranscriptStatus(!joined ? "off" : "paused");
+            return;
+        }
+
+        if (transcriptPermDeniedRef.current) {
+            setTranscriptStatus("error");
+            return;
+        }
+
+        let active = true;
+        const rec = new SpeechRec();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = transcriptLang;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+            if (!active) return;
+            setTranscriptStatus("listening");
+            setTranscriptError("");
+        };
+
+        rec.onresult = (event: any) => {
+            if (!active) return;
+            let liveInterim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const resItem = event.results[i];
+                const chunk = String(resItem?.[0]?.transcript || "").trim();
+                if (!chunk) continue;
+                if (resItem.isFinal) {
+                    submitTranscriptLine(chunk);
+                } else {
+                    liveInterim += (liveInterim ? " " : "") + chunk;
+                }
+            }
+            setInterimText(liveInterim);
+        };
+
+        rec.onerror = (ev: any) => {
+            if (!active) return;
+            const code = String(ev?.error || "");
+            if (code === "not-allowed" || code === "service-not-allowed") {
+                transcriptPermDeniedRef.current = true;
+                setTranscriptStatus("error");
+                setTranscriptError("Permiso de reconocimiento de voz denegado en el navegador.");
+            } else if (code === "no-speech" || code === "aborted") {
+                // normal pauses in meeting
+            } else {
+                setTranscriptError(`Estado STT: ${code}`);
+            }
+        };
+
+        rec.onend = () => {
+            if (!active) return;
+            setInterimText("");
+            if (joinedRef.current && !mutedRef.current && !transcriptPermDeniedRef.current) {
+                setTimeout(() => {
+                    if (!active) return;
+                    try { rec.start(); } catch { /* ignore */ }
+                }, 400);
+            }
+        };
+
+        recognitionRef.current = rec;
+        try {
+            rec.start();
+        } catch {
+            setTranscriptStatus("paused");
+        }
+
+        return () => {
+            active = false;
+            try { rec.onend = null; rec.stop(); } catch { /* ignore */ }
+            if (recognitionRef.current === rec) recognitionRef.current = null;
+            setInterimText("");
+        };
+    }, [joined, muted, transcriptEnabled, transcriptLang, submitTranscriptLine]);
+
+    const visibleTranscript = transcriptEntries.filter((e) =>
+        transcriptFilter === "ALL" ? true : e.mode === transcriptFilter
+    );
+
+    const handleSendManualNote = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!manualNote.trim()) return;
+        const txt = manualNote.trim();
+        setManualNote("");
+        await submitTranscriptLine(txt);
+    };
+
+    const handleCopyTranscript = async () => {
+        const lines = visibleTranscript.map(
+            (e) => `[${quitoTimeStr(e.timestamp)}] (${e.mode === "RAMA" ? `ESCRITORIO${e.clientLabel ? `: ${e.clientLabel}` : ""}` : "SALA"}) ${e.userName}: ${e.text}`
+        );
+        const full = `TRANSCRIPCIÓN OFICINA VIRTUAL ATOMIC (${dateFilter || "hoy"})\n\n${lines.join("\n")}`;
+        await navigator.clipboard?.writeText(full).catch(() => {});
+        setCopiedTranscript(true);
+        setTimeout(() => setCopiedTranscript(false), 2000);
+    };
+
+    const handleDownloadTranscript = () => {
+        const lines = visibleTranscript.map(
+            (e) => `[${quitoTimeStr(e.timestamp)}] (${e.mode === "RAMA" ? `ESCRITORIO${e.clientLabel ? `: ${e.clientLabel}` : ""}` : "SALA"}) ${e.userName}: ${e.text}`
+        );
+        const content = `TRANSCRIPCIÓN OFICINA VIRTUAL ATOMIC (${dateFilter || "hoy"})\n========================================\n\n${lines.join("\n")}`;
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `transcripcion-oficina-${dateFilter || "hoy"}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const handleClearTranscript = async () => {
+        if (!confirm("¿Limpiar toda la transcripción de este día?")) return;
+        const q = dateFilter ? `?date=${encodeURIComponent(dateFilter)}` : "";
+        const res = await fetch(`/api/oficina/transcript${q}`, { method: "DELETE" });
+        if (res.ok) setTranscriptEntries([]);
+    };
+
     // Clean unmount
     useEffect(() => {
         return () => {
             if (chunkTimerRef.current) clearInterval(chunkTimerRef.current);
             if (analyserRafRef.current) cancelAnimationFrame(analyserRafRef.current);
+            if (recognitionRef.current) {
+                try { recognitionRef.current.onend = null; recognitionRef.current.stop(); } catch { /* ignore */ }
+            }
         };
     }, []);
 
@@ -1103,6 +1328,184 @@ export default function OfficeClient({
                             </div>
                         )}
                     </div>
+                </div>
+
+                {/* Real-Time Meeting Transcript Panel */}
+                <div className="erp-card rounded-2xl border p-4 space-y-3 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-sm font-extrabold flex items-center gap-2">
+                                <FileText size={15} style={{ color: "var(--theme-primary, #06b6d4)" }} />
+                                Transcripción en Tiempo Real ({visibleTranscript.length})
+                            </h2>
+                            <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                                    transcriptStatus === "listening"
+                                        ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-500"
+                                        : transcriptStatus === "error" || transcriptStatus === "unsupported"
+                                        ? "bg-amber-500/15 border-amber-400/50 text-amber-500"
+                                        : "bg-slate-500/10 border-slate-400/30 erp-muted"
+                                }`}
+                            >
+                                <span
+                                    className={`w-1.5 h-1.5 rounded-full ${
+                                        transcriptStatus === "listening" ? "bg-emerald-400 animate-pulse" : "bg-slate-400"
+                                    }`}
+                                />
+                                {transcriptStatus === "listening"
+                                    ? "Escuchando tu voz en vivo"
+                                    : transcriptStatus === "paused"
+                                    ? "En pausa (mic mute / desactivado)"
+                                    : transcriptStatus === "unsupported"
+                                    ? "Sin STT en este navegador (usa Chrome/Edge)"
+                                    : transcriptStatus === "error"
+                                    ? "Error permiso STT"
+                                    : "Entra a la sala para dictar en vivo"}
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            {transcriptSupported && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            transcriptPermDeniedRef.current = false;
+                                            setTranscriptEnabled((v) => !v);
+                                        }}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                                            transcriptEnabled
+                                                ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-500"
+                                                : "erp-card-alt erp-muted"
+                                        }`}
+                                    >
+                                        {transcriptEnabled ? "STT ON" : "STT OFF"}
+                                    </button>
+                                    <select
+                                        value={transcriptLang}
+                                        onChange={(e) => setTranscriptLang(e.target.value as any)}
+                                        className="erp-input border rounded-lg px-2 py-1 text-[11px] font-semibold"
+                                        title="Idioma de transcripción"
+                                    >
+                                        <option value="es-EC">Español (EC)</option>
+                                        <option value="es-419">Español (LatAm)</option>
+                                        <option value="es-ES">Español (ES)</option>
+                                        <option value="en-US">English (US)</option>
+                                    </select>
+                                </>
+                            )}
+
+                            <div className="flex rounded-lg border overflow-hidden text-[10.5px] font-bold" style={{ borderColor: "var(--erp-border)" }}>
+                                {(["ALL", "TRONCO", "RAMA"] as const).map((f) => (
+                                    <button
+                                        key={f}
+                                        type="button"
+                                        onClick={() => setTranscriptFilter(f)}
+                                        className={`px-2 py-1 cursor-pointer ${
+                                            transcriptFilter === f
+                                                ? "bg-emerald-500 text-slate-950"
+                                                : "erp-card-alt erp-muted"
+                                        }`}
+                                    >
+                                        {f === "ALL" ? "Todo" : f === "TRONCO" ? "Sala" : "Escritorio"}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={handleCopyTranscript}
+                                disabled={visibleTranscript.length === 0}
+                                className="erp-card-alt border px-2 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                                title="Copiar transcripción completa"
+                            >
+                                {copiedTranscript ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                                {copiedTranscript ? "Copiado" : "Copiar"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDownloadTranscript}
+                                disabled={visibleTranscript.length === 0}
+                                className="erp-card-alt border px-2 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                                title="Descargar acta en .txt"
+                            >
+                                <Download size={12} /> .txt
+                            </button>
+                            {isAdmin && (
+                                <button
+                                    type="button"
+                                    onClick={handleClearTranscript}
+                                    disabled={transcriptEntries.length === 0}
+                                    className="px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-500/35 text-rose-400 hover:bg-rose-500/15 disabled:opacity-40 cursor-pointer"
+                                    title="Limpiar transcripción del día (Solo Admin)"
+                                >
+                                    <Trash2 size={12} />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {transcriptError && (
+                        <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
+                            {transcriptError}
+                        </div>
+                    )}
+
+                    {/* Live synced transcript stream */}
+                    <div className="erp-card-alt border rounded-xl p-3 max-h-64 overflow-y-auto space-y-2 text-xs">
+                        {visibleTranscript.length === 0 && !interimText ? (
+                            <p className="erp-muted text-[11.5px] py-4 text-center">
+                                Aún no hay líneas transcritas hoy. Habla en la sala (Chrome / Edge) o escribe un acuerdo abajo.
+                                Las líneas en <strong className="text-amber-500">ESCRITORIO</strong> son privadas entre el asesor y administración.
+                            </p>
+                        ) : (
+                            visibleTranscript.map((item) => (
+                                <div key={item.id} className="flex items-start gap-2 leading-relaxed">
+                                    <span className="font-mono text-[10px] erp-muted shrink-0 mt-0.5">
+                                        {quitoTimeStr(item.timestamp)}
+                                    </span>
+                                    <span
+                                        className={`text-[9.5px] font-extrabold px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
+                                            item.mode === "RAMA"
+                                                ? "bg-amber-500/20 text-amber-500"
+                                                : "bg-emerald-500/20 text-emerald-500"
+                                        }`}
+                                    >
+                                        {item.mode === "RAMA" ? `ESC${item.clientLabel ? `: ${item.clientLabel}` : ""}` : "SALA"}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <span className="font-bold mr-1.5">{item.userName}:</span>
+                                        <span className="break-words">{item.text}</span>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                        {interimText && (
+                            <div className="flex items-start gap-2 italic opacity-80 border-t pt-1.5" style={{ borderColor: "var(--erp-border)" }}>
+                                <span className="text-[10px] font-mono text-emerald-500 shrink-0">LIVE</span>
+                                <span className="font-semibold shrink-0">{meName}:</span>
+                                <span>{interimText}…</span>
+                            </div>
+                        )}
+                        <div ref={transcriptEndRef} />
+                    </div>
+
+                    {/* Quick manual note fallback */}
+                    <form onSubmit={handleSendManualNote} className="flex items-center gap-2">
+                        <input
+                            value={manualNote}
+                            onChange={(e) => setManualNote(e.target.value)}
+                            placeholder="Escribir acuerdo, tarea o nota rápida en el acta en vivo..."
+                            className="erp-input flex-1 border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emerald-500"
+                        />
+                        <button
+                            type="submit"
+                            disabled={!manualNote.trim()}
+                            className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                            <Send size={13} /> Anotar
+                        </button>
+                    </form>
                 </div>
 
                 {/* Spoken Seconds Summary + DAW Timeline */}

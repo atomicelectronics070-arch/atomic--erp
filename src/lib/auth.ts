@@ -1,4 +1,4 @@
-﻿import { NextAuthOptions } from "next-auth"
+import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
@@ -130,6 +130,12 @@ export const authOptions: NextAuthOptions = {
                             if (!passwordOk) {
                                 console.error("[AUTH] Invalid password for existing official user:", email)
                                 throw new Error("Credenciales inválidas")
+                            }
+
+                            // Bloquear cuentas en Papelera / Archivadas incluso si son alias por defecto
+                            if (user.status === "TRASH" || user.status === "ARCHIVED") {
+                                console.error("[AUTH] Blocked TRASH/ARCHIVED official account:", email)
+                                throw new Error("Esta cuenta fue enviada a la papelera por administración.")
                             }
 
                             // Asegurar que esté activo y aprobado

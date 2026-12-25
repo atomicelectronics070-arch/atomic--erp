@@ -295,6 +295,7 @@ export default function DashboardLayout({
                             <GlassNavItem href="/dashboard/quotes" icon={<FileText size={18} strokeWidth={1.8} />} label="Cotizaciones" isActive={pathname.startsWith('/dashboard/quotes')} />
                             <GlassNavItem href="/dashboard/matriz-precios" icon={<Table size={18} strokeWidth={1.8} />} label="Matriz de Precios" isActive={pathname.startsWith('/dashboard/matriz-precios') || pathname.startsWith('/dashboard/shop')} />
                             <GlassNavItem href="/dashboard/contactos-historicos" icon={<Users size={18} strokeWidth={1.8} />} label="Contactos Históricos" isActive={pathname.startsWith('/dashboard/contactos-historicos')} />
+                            <GlassNavItem href="/dashboard/fichas-tecnicas" icon={<FolderOpen size={18} strokeWidth={1.8} />} label="Fichas Técnicas" isActive={pathname.startsWith('/dashboard/fichas-tecnicas')} />
                             <GlassNavItem href="/dashboard/scanner" icon={<Scan size={18} strokeWidth={1.8} />} label="Escáner Códigos" isActive={pathname.startsWith('/dashboard/scanner')} />
                             {isStefyOrCris && (
                                 <GlassNavItem href="/dashboard/flash" icon={<Flame size={18} strokeWidth={1.8} />} label="Flash Studio (Edición)" isActive={pathname.startsWith('/dashboard/flash')} />

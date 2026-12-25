@@ -30,6 +30,12 @@ export async function GET() {
         await handleResetIfNeeded()
 
         const ranking = await prisma.salesRanking.findMany({
+            where: {
+                user: {
+                    isActive: true,
+                    status: { notIn: ["TRASH", "ARCHIVED"] },
+                }
+            },
             include: {
                 user: {
                     select: {

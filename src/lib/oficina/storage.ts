@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 export const USER_PREFIX = 'OFFICE_USER:';
 export const DAY_PREFIX = 'OFFICE_DAY:';
 export const PING_PREFIX = 'OFFICE_PING:';
+export const TRANSCRIPT_PREFIX = 'OFFICE_TRANSCRIPT:';
 
 export function quitoDateKey(date = new Date()): string {
     // Quito is fixed UTC-5 (no DST)
@@ -33,6 +34,16 @@ export interface OfficeClip {
     durationSec: number;
     spokenSec: number;
     sizeBytes: number;
+}
+
+export interface OfficeTranscriptEntry {
+    id: string;
+    userId: string;
+    userName: string;
+    mode: 'TRONCO' | 'RAMA';
+    clientLabel?: string;
+    text: string;
+    timestamp: string;
 }
 
 export interface OfficeDayData {
@@ -71,5 +82,26 @@ export async function writeOfficeDay(day: OfficeDayData): Promise<void> {
         where: { key },
         update: { value: JSON.stringify(trimmed), description: `Oficina Virtual ${day.date}` },
         create: { key, value: JSON.stringify(trimmed), description: `Oficina Virtual ${day.date}` },
+    });
+}
+
+export async function readOfficeTranscript(dateKey: string): Promise<OfficeTranscriptEntry[]> {
+    const row = await prisma.systemSetting.findUnique({ where: { key: `${TRANSCRIPT_PREFIX}${dateKey}` } });
+    if (!row?.value) return [];
+    try {
+        const parsed = JSON.parse(row.value);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+export async function writeOfficeTranscript(dateKey: string, entries: OfficeTranscriptEntry[]): Promise<void> {
+    const trimmed = entries.slice(-1500);
+    const key = `${TRANSCRIPT_PREFIX}${dateKey}`;
+    await prisma.systemSetting.upsert({
+        where: { key },
+        update: { value: JSON.stringify(trimmed), description: `Transcripción Oficina Virtual ${dateKey}` },
+        create: { key, value: JSON.stringify(trimmed), description: `Transcripción Oficina Virtual ${dateKey}` },
     });
 }

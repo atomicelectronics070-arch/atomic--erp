@@ -12,6 +12,10 @@ export async function GET() {
         // Allow all authenticated team members to query the list of salespeople
 
         const users = await prisma.user.findMany({
+            where: {
+                isActive: true,
+                status: { notIn: ["TRASH", "ARCHIVED"] },
+            },
             select: { id: true, name: true, email: true, role: true },
             orderBy: { name: 'asc' }
         })
