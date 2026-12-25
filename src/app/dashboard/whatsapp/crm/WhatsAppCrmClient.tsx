@@ -230,7 +230,7 @@ function parseMessageBody(rawBody: string = '', rawMediaUrl?: string | null, raw
     return { cleanText, referral, mediaUrl: rawMediaUrl, type };
 }
 
-export default function WhatsAppCrmClient() {
+export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boolean } = {}) {
     const { data: session } = useSession()
     const [chats, setChats] = useState<Chat[]>([])
     const [activeChatId, setActiveChatId] = useState<string>("")
@@ -244,6 +244,116 @@ export default function WhatsAppCrmClient() {
     const prevMessagesCountRef = useRef<number>(0)
     const hasInteractedRef = useRef<boolean>(false)
     const userClosedChatRef = useRef<boolean>(false)
+
+    // Silent CRM Security Audit (copy button, manual phone selection copy, wa.me & tel clicks)
+    const lastBtnCopyAtRef = useRef<number>(0)
+    const activeChatIdRef = useRef<string>("")
+    const chatsRef = useRef<Chat[]>([])
+    activeChatIdRef.current = activeChatId
+    chatsRef.current = chats
+
+    const [isAuditModalOpen, setIsAuditModalOpen] = useState(false)
+    const [auditLoading, setAuditLoading] = useState(false)
+    const [auditData, setAuditData] = useState<{
+        days: number;
+        totalEvents: number;
+        summaryByUser: Array<{
+            userEmail: string;
+            userName: string;
+            userRole: string;
+            totalEvents: number;
+            uniquePhones: number;
+            byEvent: Record<string, number>;
+            lastEventAt: string;
+        }>;
+        events: Array<{
+            id: string;
+            createdAt: string;
+            conversationId: string;
+            event: string;
+            userName: string;
+            userEmail: string;
+            userRole: string;
+            contactName: string;
+            phone: string;
+            copiedText: string;
+            ip: string;
+        }>;
+    } | null>(null)
+    const [auditFilterEmail, setAuditFilterEmail] = useState<string>("")
+
+    const logCrmAudit = useCallback((
+        event: 'COPY_PHONE_BUTTON' | 'COPY_PHONE_SELECT' | 'OPEN_WA_LINK' | 'CLICK_TEL_LINK',
+        meta?: { conversationId?: string; contactName?: string; phone?: string; copiedText?: string }
+    ) => {
+        try {
+            const payload = JSON.stringify({
+                event,
+                conversationId: meta?.conversationId || '',
+                contactName: meta?.contactName || '',
+                phone: meta?.phone || '',
+                copiedText: meta?.copiedText || '',
+            })
+            if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+                const blob = new Blob([payload], { type: 'application/json' })
+                const ok = navigator.sendBeacon('/api/whatsapp/crm-audit', blob)
+                if (ok) return
+            }
+            fetch('/api/whatsapp/crm-audit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: payload,
+                keepalive: true,
+            }).catch(() => {})
+        } catch {
+            // Silent fail: never interrupt CRM workflow
+        }
+    }, [])
+
+    const fetchCrmAudit = useCallback(async (days = 14) => {
+        if (!isAdmin) return
+        setAuditLoading(true)
+        try {
+            const res = await fetch(`/api/whatsapp/crm-audit?days=${days}`, { cache: 'no-store' })
+            if (res.ok) {
+                const data = await res.json()
+                setAuditData(data)
+            }
+        } catch {
+            // ignore
+        } finally {
+            setAuditLoading(false)
+        }
+    }, [isAdmin])
+
+    useEffect(() => {
+        const onCopy = () => {
+            try {
+                // Skip duplicate right after clicking the explicit Copy Phone button
+                if (Date.now() - lastBtnCopyAtRef.current < 450) return
+                const sel = typeof window !== 'undefined' ? (window.getSelection()?.toString() || '').trim() : ''
+                if (!sel) return
+                const digits = sel.replace(/\D/g, '')
+                // Trigger whenever copied selection looks like a phone number (>= 7 digits)
+                if (digits.length < 7) return
+                const phoneMatch = sel.match(/(?:\+?\d[\d\s\-().]{6,}\d)/)
+                const extractedPhone = phoneMatch ? phoneMatch[0].replace(/\D/g, '') : digits.slice(0, 15)
+                const currentActive = chatsRef.current.find(c => c.id === activeChatIdRef.current)
+                const tail = extractedPhone.slice(-9)
+                const matchedChat = chatsRef.current.find(c => c.phone.replace(/\D/g, '').includes(tail)) || currentActive
+                logCrmAudit('COPY_PHONE_SELECT', {
+                    conversationId: matchedChat?.id || '',
+                    contactName: matchedChat?.name || '',
+                    phone: extractedPhone || matchedChat?.phone || '',
+                    copiedText: sel.slice(0, 140),
+                })
+            } catch {
+                // silent
+            }
+        }
+        document.addEventListener('copy', onCopy)
+        return () => document.removeEventListener('copy', onCopy)
+    }, [logCrmAudit])
 
     // Synthesized Sound Alerts via Web Audio API (Zero external assets needed)
     const playIncomingSound = useCallback(() => {
@@ -1726,8 +1836,15 @@ export default function WhatsAppCrmClient() {
     // INTELLIGENT RETRY & RESUSCITATE CHAT HANDLERS
     // ═══════════════════════════════════════════════════════════
     const handleCopyPhone = (phone: string) => {
-        if (!navigator?.clipboard) return;
         const clean = phone.replace(/\D/g, '');
+        lastBtnCopyAtRef.current = Date.now();
+        logCrmAudit('COPY_PHONE_BUTTON', {
+            conversationId: activeChat?.id || '',
+            contactName: activeChat?.name || '',
+            phone: clean,
+            copiedText: clean,
+        });
+        if (!navigator?.clipboard) return;
         navigator.clipboard.writeText(clean);
         setCopiedPhone(true);
         setTimeout(() => setCopiedPhone(false), 2000);
@@ -2164,6 +2281,22 @@ export default function WhatsAppCrmClient() {
                         <span className="hidden lg:inline">Difusión</span>
                     </button>
 
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => { setIsAuditModalOpen(true); fetchCrmAudit(14); }}
+                            className={`h-8 px-2.5 sm:px-3 rounded-full border transition-all text-xs flex items-center gap-1.5 cursor-pointer font-semibold ${
+                                isLightTheme
+                                    ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
+                                    : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-300'
+                            }`}
+                            title="Monitor de copias de números y clics en wa.me / llamadas (Solo Administración)"
+                        >
+                            <Eye size={14} />
+                            <span className="hidden lg:inline">Auditoría</span>
+                        </button>
+                    )}
+
                     <button
                         onClick={() => setIsSettingsModalOpen(true)}
                         className={`h-8 px-2.5 rounded-full border transition-colors text-xs flex items-center gap-1.5 font-medium cursor-pointer ${
@@ -2193,6 +2326,12 @@ export default function WhatsAppCrmClient() {
                             href={`https://wa.me/${activeChat.phone.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => logCrmAudit('OPEN_WA_LINK', {
+                                conversationId: activeChat.id,
+                                contactName: activeChat.name,
+                                phone: activeChat.phone.replace(/\D/g, ''),
+                                copiedText: `wa.me/${activeChat.phone.replace(/\D/g, '')}`,
+                            })}
                             className="h-8 bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] font-semibold text-xs px-3 rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
                             title="Abrir este número en WhatsApp Web oficial"
                         >
@@ -2722,6 +2861,12 @@ export default function WhatsAppCrmClient() {
                                                 </button>
                                                 <a
                                                     href={`tel:${activeChat.phone.replace(/\D/g, "")}`}
+                                                    onClick={() => logCrmAudit('CLICK_TEL_LINK', {
+                                                        conversationId: activeChat.id,
+                                                        contactName: activeChat.name,
+                                                        phone: activeChat.phone.replace(/\D/g, ""),
+                                                        copiedText: `tel:${activeChat.phone.replace(/\D/g, "")}`,
+                                                    })}
                                                     className="hover:text-[#00a884] transition-colors inline-flex items-center"
                                                     title="Llamar teléfono"
                                                 >
@@ -2800,6 +2945,12 @@ export default function WhatsAppCrmClient() {
                                             href={`https://wa.me/${activeChat.phone.replace(/\D/g, '')}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            onClick={() => logCrmAudit('OPEN_WA_LINK', {
+                                                conversationId: activeChat.id,
+                                                contactName: activeChat.name,
+                                                phone: activeChat.phone.replace(/\D/g, ''),
+                                                copiedText: `wa.me/${activeChat.phone.replace(/\D/g, '')}`,
+                                            })}
                                             className="h-8 bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] font-semibold text-xs px-2.5 rounded-full transition-colors flex items-center gap-1 cursor-pointer"
                                             title="Abrir en WhatsApp Web oficial"
                                         >
@@ -5299,6 +5450,162 @@ export default function WhatsAppCrmClient() {
                     }`} />
                 </button>
             </div>
+
+            {/* Admin-Only CRM Copy / Extraction Audit Modal */}
+            {isAdmin && isAuditModalOpen && (
+                <div className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+                    <div className={`w-full max-w-4xl max-h-[88vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${
+                        isLightTheme ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#111b21] border-[#2a3942] text-[#e9edef]'
+                    }`}>
+                        <div className={`px-5 py-4 border-b flex items-center justify-between gap-3 ${
+                            isLightTheme ? 'border-slate-200 bg-slate-50' : 'border-[#2a3942] bg-[#202c33]'
+                        }`}>
+                            <div>
+                                <h3 className="font-bold text-base flex items-center gap-2">
+                                    <Eye size={17} className="text-amber-400" />
+                                    Monitor de Copias y Accesos a Números (Solo Admin)
+                                </h3>
+                                <p className={`text-xs mt-0.5 ${isLightTheme ? 'text-slate-500' : 'text-[#8696a0]'}`}>
+                                    Registra clics en Copiar número, selección + Ctrl+C de teléfonos, aperturas de wa.me y clics en llamada.
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => fetchCrmAudit(14)}
+                                    className={`h-8 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                                        isLightTheme ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-700' : 'bg-[#2a3942] border-[#374751] hover:bg-[#374751] text-[#e9edef]'
+                                    }`}
+                                >
+                                    <RefreshCw size={13} className={auditLoading ? 'animate-spin' : ''} />
+                                    Actualizar
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsAuditModalOpen(false)}
+                                    className={`h-8 px-3 rounded-lg border text-xs font-bold cursor-pointer ${
+                                        isLightTheme ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-700' : 'bg-[#2a3942] border-[#374751] hover:bg-rose-500/20 text-[#e9edef]'
+                                    }`}
+                                >
+                                    ✕ Cerrar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="p-4 overflow-y-auto space-y-4">
+                            {/* Summary per User */}
+                            <div>
+                                <div className="flex items-center justify-between mb-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                                        Resumen por Usuario (Últimos {auditData?.days ?? 14} días · {auditData?.totalEvents ?? 0} eventos)
+                                    </span>
+                                    {auditFilterEmail && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setAuditFilterEmail('')}
+                                            className="text-xs text-cyan-400 hover:underline cursor-pointer"
+                                        >
+                                            Quitar filtro ({auditFilterEmail})
+                                        </button>
+                                    )}
+                                </div>
+                                {!auditData || auditData.summaryByUser.length === 0 ? (
+                                    <div className={`rounded-xl border p-4 text-xs text-center ${
+                                        isLightTheme ? 'bg-slate-50 border-slate-200 text-slate-500' : 'bg-[#202c33] border-[#2a3942] text-[#8696a0]'
+                                    }`}>
+                                        {auditLoading ? 'Cargando registros de auditoría...' : 'Sin copias de números ni clics externos registrados en este período.'}
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                        {auditData.summaryByUser.map(u => {
+                                            const active = auditFilterEmail === u.userEmail;
+                                            return (
+                                                <button
+                                                    key={u.userEmail}
+                                                    type="button"
+                                                    onClick={() => setAuditFilterEmail(active ? '' : u.userEmail)}
+                                                    className={`text-left rounded-xl border p-3 transition-all cursor-pointer ${
+                                                        active
+                                                            ? 'border-amber-400 bg-amber-500/10'
+                                                            : isLightTheme
+                                                                ? 'border-slate-200 bg-slate-50 hover:border-slate-400'
+                                                                : 'border-[#2a3942] bg-[#202c33] hover:border-amber-400/50'
+                                                    }`}
+                                                >
+                                                    <div className="font-bold text-sm truncate">{u.userName}</div>
+                                                    <div className={`text-[11px] truncate ${isLightTheme ? 'text-slate-500' : 'text-[#8696a0]'}`}>{u.userEmail}</div>
+                                                    <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
+                                                        <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">{u.totalEvents} eventos</span>
+                                                        <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">{u.uniquePhones} núm. únicos</span>
+                                                        {u.byEvent.COPY_PHONE_BUTTON ? <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Botón: {u.byEvent.COPY_PHONE_BUTTON}</span> : null}
+                                                        {u.byEvent.COPY_PHONE_SELECT ? <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Ctrl+C: {u.byEvent.COPY_PHONE_SELECT}</span> : null}
+                                                        {u.byEvent.OPEN_WA_LINK ? <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">wa.me: {u.byEvent.OPEN_WA_LINK}</span> : null}
+                                                        {u.byEvent.CLICK_TEL_LINK ? <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">Tel: {u.byEvent.CLICK_TEL_LINK}</span> : null}
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Event Table */}
+                            <div className={`rounded-xl border overflow-hidden ${
+                                isLightTheme ? 'border-slate-200' : 'border-[#2a3942]'
+                            }`}>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-xs">
+                                        <thead className={isLightTheme ? 'bg-slate-100 text-slate-600' : 'bg-[#202c33] text-[#aebac1]'}>
+                                            <tr>
+                                                <th className="text-left px-3 py-2 font-bold">Hora Ecuador</th>
+                                                <th className="text-left px-3 py-2 font-bold">Usuario</th>
+                                                <th className="text-left px-3 py-2 font-bold">Acción</th>
+                                                <th className="text-left px-3 py-2 font-bold">Contacto</th>
+                                                <th className="text-left px-3 py-2 font-bold">Teléfono / Texto</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {(auditData?.events || [])
+                                                .filter(ev => !auditFilterEmail || ev.userEmail === auditFilterEmail)
+                                                .map(ev => {
+                                                    const badge =
+                                                        ev.event === 'COPY_PHONE_BUTTON' ? { label: 'Botón Copiar', cls: 'bg-cyan-500/20 text-cyan-300' } :
+                                                        ev.event === 'COPY_PHONE_SELECT' ? { label: 'Selección Ctrl+C', cls: 'bg-purple-500/20 text-purple-300' } :
+                                                        ev.event === 'OPEN_WA_LINK' ? { label: 'Abrió wa.me', cls: 'bg-emerald-500/20 text-emerald-300' } :
+                                                        { label: 'Clic Llamar', cls: 'bg-blue-500/20 text-blue-300' };
+                                                    const ecTime = new Date(ev.createdAt).toLocaleString('es-EC', {
+                                                        timeZone: 'America/Guayaquil',
+                                                        day: '2-digit',
+                                                        month: '2-digit',
+                                                        hour: '2-digit',
+                                                        minute: '2-digit',
+                                                        second: '2-digit',
+                                                    });
+                                                    return (
+                                                        <tr key={ev.id} className={`border-t ${isLightTheme ? 'border-slate-200' : 'border-[#2a3942]'}`}>
+                                                            <td className="px-3 py-2 font-mono whitespace-nowrap">{ecTime}</td>
+                                                            <td className="px-3 py-2">
+                                                                <div className="font-semibold">{ev.userName}</div>
+                                                                <div className={`text-[10px] ${isLightTheme ? 'text-slate-500' : 'text-[#8696a0]'}`}>{ev.userEmail}</div>
+                                                            </td>
+                                                            <td className="px-3 py-2 whitespace-nowrap">
+                                                                <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${badge.cls}`}>{badge.label}</span>
+                                                            </td>
+                                                            <td className="px-3 py-2">{ev.contactName}</td>
+                                                            <td className="px-3 py-2 font-mono text-[11px] max-w-[260px] truncate" title={ev.copiedText || ev.phone}>
+                                                                {ev.phone || '—'}{ev.copiedText && ev.copiedText !== ev.phone ? ` · "${ev.copiedText}"` : ''}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

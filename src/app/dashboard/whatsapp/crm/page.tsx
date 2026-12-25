@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import WhatsAppCrmClient from "./WhatsAppCrmClient"
-import { hasCrmAccess } from "@/lib/auth/crmAccess"
+import { hasCrmAccess, isAdministrativeUser } from "@/lib/auth/crmAccess"
 
 export const metadata: Metadata = {
     title: "WhatsApp CRM Cloud | Atomic ERP",
@@ -18,10 +18,11 @@ export default async function WhatsappCrmPage() {
         redirect("/login")
     }
 
-    // Acceso habilitado para Administrativos, Coordinación, Kevin y usuarios con acceso CRM (ej. Mariela Becerra)
+    // Acceso habilitado para Administrativos, Coordinación, Kevin y usuarios con acceso CRM (ej. Mariela Becerra, Andrés Rosales)
     if (!hasCrmAccess(session.user as any)) {
         redirect("/dashboard/asistencia")
     }
 
-    return <WhatsAppCrmClient />
+    const isAdmin = isAdministrativeUser(session.user as any)
+    return <WhatsAppCrmClient isAdmin={isAdmin} />
 }
