@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOMIC Ecuador — Checklists de Calidad Comercial & Examen Oficial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0f172a;
+    --surface-2: #162033;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #0ea5e9;
+    --accent-2: #10b981;
+    --amber: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    color-scheme: dark;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 14px 64px; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #111c33 60%, #0a2239 100%);
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #38bdf8;
+    background: rgba(14,165,233,0.12);
+    border: 1px solid rgba(56,189,248,0.3);
+    padding: 4px 10px; border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(20px, 4vw, 27px); font-weight: 800; margin: 0 0 6px; letter-spacing: -0.4px; }
+  .hero p { font-size: 13.5px; color: #cbd5e1; margin: 0; max-width: 780px; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #cbd5e1;
+    border-radius: 12px;
+    padding: 11px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  .tab-btn:hover { border-color: rgba(56,189,248,0.5); color: #fff; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(16,185,129,0.12));
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(14,165,233,0.16);
+  }
+  .tab-btn.exam-tab.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(239,68,68,0.14));
+    border-color: #fbbf24;
+  }
+  .tab-k { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #38bdf8; display: block; }
+  .tab-btn.exam-tab .tab-k { color: #fbbf24; }
+  .tab-t { font-size: 13px; font-weight: 700; display: block; margin-top: 2px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .card-head h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+  .card-head p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .b-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .b-bad { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+  .b-info { background: rgba(14,165,233,0.16); color: #7dd3fc; border: 1px solid rgba(14,165,233,0.35); }
+
+  .meta-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .meta-row { grid-template-columns: 1fr; } }
+  input, select {
+    width: 100%; background: #09101f; color: #f8fafc;
+    border: 1px solid rgba(148,163,184,0.28); border-radius: 10px;
+    padding: 9px 11px; font-family: inherit; font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: #38bdf8; }
+
+  .prog-wrap { margin-bottom: 14px; }
+  .prog-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .prog-bar { height: 9px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width 0.2s ease; }
+
+  .chk-list { display: flex; flex-direction: column; gap: 7px; }
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .chk-item:hover { border-color: rgba(56,189,248,0.45); }
+  .chk-item.done { background: rgba(16,185,129,0.09); border-color: rgba(16,185,129,0.4); }
+  .chk-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: #10b981; flex-shrink: 0; cursor: pointer; }
+  .chk-cat { font-size: 10px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; }
+  .chk-txt { font-size: 13px; color: #f1f5f9; font-weight: 600; }
+  .chk-sub { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+  .chk-pts { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #64748b; white-space: nowrap; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 15px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+  .btn-ghost { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148,163,184,0.25); }
+
+  /* Exam styles */
+  .q-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .q-card.correct { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.06); }
+  .q-card.wrong { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.06); }
+  .q-title { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+  .q-num { color: #fbbf24; font-family: monospace; margin-right: 5px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 8px 10px; margin-bottom: 6px;
+    background: #0b1220; border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 9px; cursor: pointer; font-size: 12.6px;
+  }
+  .opt:hover { border-color: #38bdf8; }
+  .opt input { width: 16px; height: 16px; margin-top: 2px; accent-color: #f59e0b; flex-shrink: 0; }
+  .q-exp {
+    margin-top: 8px; padding: 8px 10px;
+    border-radius: 8px; font-size: 12px;
+    background: rgba(14,165,233,0.1); border-left: 3px solid #38bdf8; color: #e0f2fe;
+  }
+  .timer-pill {
+    font-family: monospace; font-size: 14px; font-weight: 800;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d;
+  }
+  .timer-pill.low { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
+  .cert-box {
+    background: linear-gradient(135deg, #0b1a2e, #0d2b2a);
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    padding: 20px; text-align: center; margin-bottom: 14px;
+  }
+  .cert-box.fail { background: linear-gradient(135deg, #271015, #1f172a); border-color: #ef4444; }
+  .cert-box.mid { background: linear-gradient(135deg, #271f0e, #111c33); border-color: #f59e0b; }
+  .cert-score { font-size: 40px; font-weight: 800; line-height: 1; margin: 6px 0; }
+  .cert-code { font-family: monospace; font-size: 13px; background: rgba(0,0,0,0.4); display: inline-block; padding: 5px 12px; border-radius: 8px; margin-top: 6px; letter-spacing: 1px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #10b981; color: #052e16; font-weight: 800; font-size: 12.5px;
+    padding: 9px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 999; display: none;
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .tabs, .actions, .no-print { display: none !important; }
+    .card, .hero, .chk-item, .q-card { background: #fff !important; color: #000 !important; border-color: #ccc !important; box-shadow: none !important; }
+    .chk-sub, .hero p, .card-head p { color: #333 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">● ATOMIC Ecuador · Centro Oficial de Calidad Comercial</div>
+    <h1>Checklists de Proceso de Venta &amp; Examen Oficial (Nivel Difícil)</h1>
+    <p>Estándar real de operación para asesores, coordinación y supervisión. Incluye <strong>3 versiones del Checklist Comercial</strong> (diaria, auditoría QA y B2B High-Ticket) más la <strong>Evaluación Digital Oficial de 20 preguntas</strong> basada en casos reales de ATOMIC.</p>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('vA', this)">
+      <span class="tab-k">Versión A · Diaria</span>
+      <span class="tab-t">Rápida (10 Puntos)</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('vB', this)">
+      <span class="tab-k">Versión B · QA / Supervisión</span>
+      <span class="tab-t">Auditoría Pro (20 Pts)</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('vC', this)">
+      <span class="tab-k">Versión C · High-Ticket</span>
+      <span class="tab-t">Venta B2B (15 Pts)</span>
+    </button>
+    <button class="tab-btn exam-tab" onclick="switchTab('exam', this)">
+      <span class="tab-k">★ Certificación Oficial</span>
+      <span class="tab-t">Examen Difícil (20 Preg.)</span>
+    </button>
+  </div>
+
+  <!-- CHECKLIST PANELS -->
+  <div id="panel-vA" class="panel"></div>
+  <div id="panel-vB" class="panel hidden"></div>
+  <div id="panel-vC" class="panel hidden"></div>
+
+  <!-- EXAM PANEL -->
+  <div id="panel-exam" class="panel hidden">
+    <div id="exam-intro" class="card">
+      <div class="card-head">
+        <div>
+          <h2>Examen Digital Oficial ATOMIC — Nivel Difícil</h2>
+          <p>20 preguntas de opción múltiple sobre casos reales de ventas, márgenes, logística, proformas, SRI, Meta WABA y protocolo técnico. <strong>Orden de opciones aleatorio en cada intento.</strong></p>
+        </div>
+        <span class="badge b-warn">Mínimo Certificación: 16/20 (80%)</span>
+      </div>
+      <div class="meta-row">
+        <div><label style="font-size:11px;color:#94a3b8;font-weight:700;">Nombre Completo *</label><input id="ex-name" placeholder="Ej. Andrés Rosales / Mariela Becerra"></div>
+        <div><label style="font-size:11px;color:#94a3b8;font-weight:700;">WhatsApp *</label><input id="ex-phone" placeholder="Ej. 099XXXXXXX"></div>
+        <div><label style="font-size:11px;color:#94a3b8;font-weight:700;">Cargo / Ciudad *</label><input id="ex-role" placeholder="Ej. Asesor Comercial · Quito"></div>
+      </div>
+      <ul style="font-size:12.5px;color:#cbd5e1;margin:6px 0 14px;padding-left:18px;">
+        <li><strong>Duración:</strong> 18 minutos (se envía automáticamente al llegar a 00:00).</li>
+        <li><strong>Niveles:</strong> <strong>16–20 (80–100%)</strong> = Asesor Certificado Pro · <strong>13–15 (65–75%)</strong> = Aprobado con Refuerzo · <strong>0–12</strong> = Reentrenamiento obligatorio.</li>
+        <li>Al finalizar obtendrás un <strong>Código de Verificación</strong> y el botón para copiar y enviar tu resultado directo al WhatsApp de Coordinación.</li>
+      </ul>
+      <button class="btn btn-amber" onclick="startExam()">Comenzar Examen Oficial (18:00)</button>
+    </div>
+
+    <div id="exam-running" class="hidden">
+      <div class="card" style="position:sticky;top:8px;z-index:20;padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong id="ex-cand-label" style="font-size:13px;"></strong>
+            <span id="ex-answered-label" style="font-size:12px;color:#94a3b8;margin-left:8px;">0 / 20 respondidas</span>
+          </div>
+          <span id="ex-timer" class="timer-pill">18:00</span>
+        </div>
+      </div>
+      <div id="ex-questions"></div>
+      <div class="actions">
+        <button class="btn btn-green" onclick="submitExam(false)">Finalizar y Calificar Examen</button>
+      </div>
+    </div>
+
+    <div id="exam-result" class="hidden">
+      <div id="ex-cert"></div>
+      <div class="actions" style="justify-content:center;margin-bottom:14px;">
+        <button class="btn btn-green" onclick="copyExamResult()">Copiar Certificado para WhatsApp</button>
+        <button class="btn btn-ghost" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button class="btn btn-amber" onclick="resetExam()">Nuevo Intento</button>
+      </div>
+      <div id="ex-review"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Copiado al portapapeles</div>
+
+<script>
+const CHECKLISTS = {
+  vA: {
+    title: "Versión A — Checklist Operativo Rápido (Uso Diario en Cada Lead)",
+    desc: "10 controles mínimos que todo asesor debe cumplir antes de enviar precio, proforma o cerrar un chat de WhatsApp.",
+    badge: "Uso Diario · 10 Pts",
+    items: [
+      { cat: "Velocidad", t: "Respondí en menos de 5 minutos (horario laboral) con saludo humano", s: "Sin bloques eternos de texto ni audios de más de 45 segundos.", pts: 1 },
+      { cat: "Diagnóstico", t: "Escuché e hice mínimo 2 preguntas filtro antes de dar precio en B2B", s: "En barreras/porteros/cámaras múltiples, nunca soltar tarifa fría sin contexto.", pts: 1 },
+      { cat: "Claridad", t: "Confirmé disponibilidad real de stock, modelo e IVA incluido", s: "Cero inventar precios, juegos de consola o fechas de entrega.", pts: 1 },
+      { cat: "Calificación", t: "Separé claramente si es lead de Ventas vs. Técnico Afiliado vs. Empleo", s: "No enviar flyers de trabajo a clientes ni proformas a postulantes.", pts: 1 },
+      { cat: "Visita Técnica", t: "Recopilé los 5 datos obligatorios antes de agendar visita", s: "1) Pin Maps · 2) Nombre · 3) Teléfono · 4) Caso breve · 5) Día/Hora.", pts: 1 },
+      { cat: "Logística", t: "Apliqué regla cero contraentrega a provincia sin reserva previa", s: "Contraentrega directa solo en Quito validado; provincia con abono o courier formal.", pts: 1 },
+      { cat: "Proforma", t: "Revisé cédula/RUC, correo y total correcto antes de enviar PDF", s: "Verificar que no haya #VALUE!, modelos duplicados ni sumas erróneas.", pts: 1 },
+      { cat: "Control Calidad", t: "Confirmé estado físico, cargador/accesorios y valor exacto de envío", s: "Evita quejas como entregas incompletas o cobros extra del motorizado.", pts: 1 },
+      { cat: "CRM", t: "Actualicé estado y siguiente paso en el CRM (no solo en mi memoria)", s: "Ningún lead caliente queda sin fecha de seguimiento.", pts: 1 },
+      { cat: "Seguimiento", t: "Programé el próximo toque (24h / 72h / 7d) con pregunta útil", s: "Evitar '¿ya revisó?' vacío o mensajes con tono desesperado.", pts: 1 }
+    ]
+  },
+  vB: {
+    title: "Versión B — Auditoría Pro de Control de Calidad (Supervisión / Coordinación)",
+    desc: "20 puntos basados en fallos reales detectados en auditorías de WhatsApp, proformas, Zoom y entregas. Califica cada gestión sobre 100 pts.",
+    badge: "QA Supervisión · 100 Pts",
+    items: [
+      { cat: "Respuesta", t: "Primer contacto <= 5 min con nombre del asesor y tono ecuatoriano natural", s: "Sin frases robóticas ni copiar/pegar desalineado.", pts: 5 },
+      { cat: "Escucha", t: "No interrumpe ni suelta catálogo/PDF genérico sin escuchar la necesidad", s: "Regla de los 3 segundos en llamada.", pts: 5 },
+      { cat: "Filtro Precio", t: "Aclaró rango correcto (ej. Anker $105 vs $380+) antes de seguir", s: "Evita perder tiempo con curiosos sin presupuesto.", pts: 5 },
+      { cat: "Técnica Comunicación", t: "Evitó usar la palabra 'PERO' al manejar objeciones", s: "Valida primero y redirige a solución.", pts: 5 },
+      { cat: "Audiovisual", t: "Audios claros y cortos (<= 45 s) o resumen escrito en viñetas", s: "Los clientes B2B no escuchan audios de 3 minutos.", pts: 5 },
+      { cat: "Veracidad Stock", t: "Validó stock físico real / proveedor antes de prometer entrega", s: "Especialmente PS4, laptops y equipos de importación.", pts: 5 },
+      { cat: "Proforma Cero Errores", t: "Sin errores de fórmula (#VALUE!) ni campos rotos en Excel/PDF", s: "Caso real detectado en auditoría TMIT.", pts: 5 },
+      { cat: "Opciones Limpias", t: "Máx. 2–3 opciones separadas (ej. Smart vs Audio), nunca todo sumado", s: "Prohibido sumar 7 modelos distintos en un solo total.", pts: 5 },
+      { cat: "Datos SRI", t: "Ficha completa: Nombre/Razón social, CI/RUC, Correo, Ciudad, Sector", s: "Si pide factura, validar si aplica retención.", pts: 5 },
+      { cat: "Garantía Escrita", t: "Explicó cobertura real (3 meses mano de obra / hasta 3 años equipo)", s: "No exagerar garantías fuera de contrato.", pts: 5 },
+      { cat: "Ficha Visita (5 Datos)", t: "Ticket completo antes de derivar al técnico (Maps, Tel, Hora, etc.)", s: "Sin ficha completa no se despacha personal.", pts: 5 },
+      { cat: "Protocolo Técnico", t: "Confirmó que técnico conoce SOP-TEC-001 (8 fotos + video hablado)", s: "Daños previos fotografiados antes de intervenir.", pts: 5 },
+      { cat: "Logística Provincia", t: "Exigió abono/reserva previa antes de despachar fuera de Quito", s: "Lección operativa PS4 Santa Elena.", pts: 5 },
+      { cat: "QA Despacho Local", t: "Verificó equipo encendido, cargador completo y tarifa exacta de courier", s: "Cero cobros sorpresa al cliente final (caso reloj $40).", pts: 5 },
+      { cat: "Coordinación Equipo", t: "Informó al instante cambios de horario/entrega al asesor asignado", s: "Cero clientes plantados por falta de aviso interno.", pts: 5 },
+      { cat: "Cobranza Firme", t: "Acordó fecha exacta de pago por escrito sin rodeos ni evasión", s: "Profesionalismo comercial en saldos pendientes.", pts: 5 },
+      { cat: "Prioridad Margen", t: "Priorizó tickets altos (Barreras/Porteros) sobre usados de bajo margen", s: "Cuidado de ROI de pauta MOTOR 3.", pts: 5 },
+      { cat: "Uso Zoom / Llamada", t: "Participación activa real (llamadas reales, no solo sala encendida)", s: "Auditoría CAPCUT detectó 8.19% de habla activa.", pts: 5 },
+      { cat: "Cuidado WABA", t: "Usó plantillas solo en segmentos pertinentes cuidando calidad GREEN", s: "No mezclar branding B2B con compradores de consolas.", pts: 5 },
+      { cat: "Cierre / Feedback", t: "Registró motivo exacto de compra o pérdida en el CRM", s: "Retroalimenta pauta de Marketing y stock.", pts: 5 }
+    ]
+  },
+  vC: {
+    title: "Versión C — Matriz Consultiva B2B / High-Ticket (Barreras, Edificios y Constructoras)",
+    desc: "15 pasos obligatorios para proyectos de $500 a $5,000+ (barreras vehiculares, multiporteros IP, biométricos, obra civil y alianzas).",
+    badge: "B2B High-Ticket · 15 Pts",
+    items: [
+      { cat: "Autoridad", t: "Me presenté con enfoque consultivo/técnico, nunca como call-center", s: "El decisor B2B compra criterio de ingeniería.", pts: 1 },
+      { cat: "Decisor", t: "Identifiqué quién aprueba (Administrador, Directiva, Ingeniero, Dueño)", s: "Evita cotizar en el aire a intermediarios sin voto.", pts: 1 },
+      { cat: "Ingeniería Barrera", t: "Levanté carril, largo brazo (3m/4m/6m), flujo diario y sentido entrada/salida", s: "Define motor, resorte y ciclo de trabajo.", pts: 1 },
+      { cat: "Control Acceso", t: "Definí método: TAG UHF, LPR placas, QR, facial/huella o control remoto", s: "Evita re-cotizar todo al final.", pts: 1 },
+      { cat: "Obra Civil / Energía", t: "Verifiqué base hormigón, acometida 110V/220V, drenaje y red internet", s: "Delimita explícitamente qué incluye y qué no.", pts: 1 },
+      { cat: "Intercom Edificios", t: "Confirmé # de dptos y si existe ductería/cableado previo", s: "Define Smart Wi-Fi/App vs cableado 2-hilos/audio.", pts: 1 },
+      { cat: "Alcance vs Daños", t: "Delimitado por escrito lo previo vs lo nuevo (ej. reactivación proyectos)", s: "No asumir culpas ni regalar reparaciones fuera de alcance.", pts: 1 },
+      { cat: "Visita Agendada", t: "Cerré fecha y hora de inspección técnica con 2 opciones concretas", s: "Ej. '¿Le acomoda martes 10:00 o miércoles 15:00?'", pts: 1 },
+      { cat: "Proforma 2 Escenarios", t: "Envié Opción Recomendada + Opción Económica/Base en PDF limpio", s: "Facilita aprobación de directiva sin parálisis.", pts: 1 },
+      { cat: "Margen Protegido", t: "Cero descuentos improvisados ni envío/obra gratis sin aprobación gerencial", s: "Bonos solo sobre tickets que protegen margen.", pts: 1 },
+      { cat: "Garantía & Respaldo", t: "Adjunté garantías claras, factura SRI, ficha técnica y caso de éxito", s: "Muestra respaldo de oficina Quito Norte y red nacional.", pts: 1 },
+      { cat: "Anticipo / Hitos", t: "Establecí forma de pago clara (ej. 50% anticipo / 50% entrega con acta)", s: "Cero iniciar obra sin orden o anticipo confirmado.", pts: 1 },
+      { cat: "RUC Proveedor", t: "Si subcontrato técnico/obra civil, verifiqué RUC/RIMPE antes de empezar", s: "Blindaje tributario y exigencia real de garantía.", pts: 1 },
+      { cat: "Entrega Formal", t: "Respaldé entrega con video técnico, manuales y acta sin ambigüedades", s: "Estándar DOMUM Manta.", pts: 1 },
+      { cat: "Postventa / Upsell", t: "Agendé seguimiento 15–30 días para mantenimiento o fases adicionales", s: "Convierte clientes únicos en cuentas recurrentes.", pts: 1 }
+    ]
+  }
+};
+
+const EXAM_QUESTIONS = [
+  {
+    q: "Un administrador de conjunto escribe por primera vez únicamente: 'Precio de barreras vehiculares'. ¿Cuál es la respuesta correcta según el estándar ATOMIC?",
+    opts: [
+      "Hacer 2 preguntas breves de descubrimiento (ancho/número de carriles y flujo diario o método de apertura) y ofrecer inspección técnica para darle un valor exacto.",
+      "Enviar de inmediato el PDF con los 7 modelos de barreras y el total sumado al final para que el cliente elija.",
+      "Decir el precio más barato sin mencionar instalación, obra civil ni brazo para engancharlo rápido.",
+      "Enviar un audio de 2 minutos explicando toda la historia de la empresa y esperar que responda."
+    ],
+    ans: 0,
+    exp: "En B2B nunca se lanza precio frío ni se suman 7 modelos distintos. Primero se levantan datos clave (carril, brazo, flujo, método TAG/LPR) para pasar a visita técnica o 2 opciones limpias."
+  },
+  {
+    q: "¿Qué error financiero grave se evita al NO dar 'descuento de gerencia + envío gratis + visita gratis' indiscriminadamente en cualquier línea?",
+    opts: [
+      "Destruir el margen en tickets bajos (ej. cámaras Wi-Fi de $86 o accesorios), donde el bono/visita solo se justifica en tickets medios/altos como Barreras o Porteros.",
+      "Que Meta Ads pause la campaña automáticamente por bajar precios.",
+      "Que el cliente ya no necesite factura electrónica del SRI.",
+      "Que el sistema Softres bloquee el usuario del vendedor."
+    ],
+    ans: 0,
+    exp: "Los incentivos deben proteger el margen bruto: visita gratis/bono tienen sentido en B2B/Barreras ($1,000+) o proyectos, jamás regalando margen en tickets de $86."
+  },
+  {
+    q: "Sobre el portero biométrico SenseFace 2A (ZKTeco) de la pauta POR-01 ($189.95 IVA inc.), ¿cuál afirmación es EXACTA?",
+    opts: [
+      "Funciona con videollamada y apertura remota por App ZKBio Zlink sin mensualidades, con capacidad de 1,500 rostros y 3,000 huellas.",
+      "Requiere obligatoriamente pagar $25 mensuales de licencia cloud y cableado UTP independiente a cada apartamento.",
+      "Solo soporta tarjetas RFID y no tiene huella ni reconocimiento facial.",
+      "El precio de $189.95 es sin IVA y no incluye aplicación móvil."
+    ],
+    ans: 0,
+    exp: "SenseFace 2A (POR-01) cuesta $189.95 IVA incluido, usa App ZKBio Zlink gratis sin mensualidades y soporta 1,500 rostros, 3,000 huellas y 3,000 tarjetas RFID."
+  },
+  {
+    q: "Un cliente de Santa Elena quiere una consola PS4 contraentrega urgente por cooperativa hoy mismo. ¿Qué dicta la política operativa actual tras las lecciones aprendidas?",
+    opts: [
+      "Cero contraentrega a provincia sin reserva previa / abono confirmado y verificación de courier formal, informando al asesor en todo momento.",
+      "Pagar a un conocido en esa ciudad para que se la lleve a la puerta sin abono y confiar en que el cliente llegue puntual.",
+      "Confirmar juegos no verificados para asegurar que el cliente no cancele.",
+      "Prometer envío por Servientrega en feriado aunque las agencias no laboren."
+    ],
+    ans: 0,
+    exp: "Fuera de Quito no se hacen contraentregas sin abono/reserva previa ni se improvisa logística sin coordinar con el asesor del cliente."
+  },
+  {
+    q: "En una entrega local contraentrega en Quito (ej. smartwatch $40), ¿qué fallo crítico de calidad postventa debes prevenir ANTES de despachar?",
+    opts: [
+      "Encendido probado, cargador/accesorios completos y tarifa exacta acordada por escrito con el motorizado para evitar cobros extra.",
+      "Mandar la caja cerrada sin revisar para que el cliente sea el primero en abrirla aunque no encienda.",
+      "Dejar que el motorizado negocie propina o recargo de distancia directamente en la puerta del cliente.",
+      "No enviar factura ni comprobante para ahorrar tiempo."
+    ],
+    ans: 0,
+    exp: "Antes de despachar cualquier equipo: probar encendido, verificar accesorios completos y fijar tarifa exacta con el repartidor. Un recargo sorpresa destruye la reputación de marca."
+  },
+  {
+    q: "¿Cuáles son los 5 datos OBLIGATORIOS que todo asesor debe recopilar antes de derivar una visita técnica al técnico?",
+    opts: [
+      "1) Ubicación Maps, 2) Nombre, 3) Teléfono, 4) Contexto breve del caso, 5) Día y Hora.",
+      "1) Nombre, 2) Presupuesto máximo, 3) Color favorito, 4) Marca del celular, 5) Fecha de cumpleaños.",
+      "1) Solo dirección escrita, 2) Nombre, 3) RUC (obligatorio en visita), 4) Foto de cédula, 5) Anticipo de $500.",
+      "Basta con enviar el número telefónico del cliente al grupo de técnicos para que ellos pregunten."
+    ],
+    ans: 0,
+    exp: "La ficha oficial de cita exige: 1) Pin Maps, 2) Nombre, 3) Teléfono, 4) Contexto breve del caso y 5) Día/Hora confirmada."
+  },
+  {
+    q: "Según el Protocolo Oficial de Visita Técnica (SOP-TEC-001), ¿qué foto protege legalmente a ATOMIC ante reclamos injustos de muros rotos o tapas dañadas (lección Manta)?",
+    opts: [
+      "Foto 7 — Daños preexistentes fotografiados ANTES de tocar o intervenir nada en el sitio.",
+      "Solo la foto final del equipo encendido.",
+      "No se deben fotografiar daños previos porque molesta al cliente.",
+      "Basta con mencionarlo de palabra al día siguiente por teléfono."
+    ],
+    ans: 0,
+    exp: "La Foto 7 documenta daños preexistentes (muros, tapas, humedad, cables sueltos) ANTES de intervenir, blindando legalmente a la empresa."
+  },
+  {
+    q: "¿En qué plazo máximo y bajo qué condición se libera el pago de una visita técnica afiliada según el SOP-TEC-001?",
+    opts: [
+      "En máximo 2 horas post-visita, únicamente tras enviar las 8 fotos, el video hablado (60–120 s), pin GPS y Acta con nombre/cargo de quien recibió.",
+      "50% antes de salir y 50% al llegar aunque no envíe fotos ni nombre de quien atendió.",
+      "Cuando el cliente finalmente apruebe la proforma semanas después.",
+      "Solo con un audio breve diciendo 'todo bien, sí hay luz'."
+    ],
+    ans: 0,
+    exp: "Sin evidencia completa (8 fotos + video hablado 60–120 s + Acta + pin GPS en <= 2 horas), no se libera el pago de la visita."
+  },
+  {
+    q: "Un edificio necesita citofonía/portero para 10 departamentos y pregunta por opción de audio tradicional. Si el equipo cableado estándar viene en configuraciones de 6, 8 y 12 intercomunicadores, ¿qué es lo correcto?",
+    opts: [
+      "Presentar 2 opciones claras: una opción Smart/IP y una opción cableada de 12 intercomunicadores dejando 2 inhabilitados, en proformas separadas.",
+      "Cotizar solo 8 y decirle que 2 departamentos usen el teléfono del vecino.",
+      "Sumar ambos modelos en el mismo total para cubrir cualquier eventualidad.",
+      "Rechazar la venta porque no existe modelo exacto de 10."
+    ],
+    ans: 0,
+    exp: "Exactamente como en el caso real de Rodrigo Haro (Pifo): presentar opción Smart y opción audio de 12 dejando 2 inhabilitados, en documentos/opciones separadas."
+  },
+  {
+    q: "Sobre Meta WhatsApp Cloud API (WABA) en Ecuador: tienes tope TIER_250 y tarifa ~$0.0740 por mensaje de MARKETING entregado. ¿Cuál decisión destruye más ROI y arriesga tu calidad GREEN?",
+    opts: [
+      "Enviar una plantilla masiva de 'branding B2B' a compradores de consolas PS4 y saludos vacíos que no pidieron eso.",
+      "Enviar retargeting de seguridad únicamente a los leads de CAT:SEGURIDAD que sí consultaron cámaras/barreras.",
+      "Enviar la invitación al grupo oficial de técnicos únicamente a los contactos filtrados en CAT:TECNICO.",
+      "Enviar mensajes únicamente en horario comercial diurno y no de madrugada."
+    ],
+    ans: 0,
+    exp: "Mandar marketing B2B fuera de contexto a compradores de consolas o chats muertos provoca bloqueos/reportes de spam, daña la calidad GREEN y quema presupuesto."
+  },
+  {
+    q: "Tienes 1 hora productiva y 3 leads pendientes: (A) PS4 usada $285, (B) 1 cámara Wi-Fi $114, (C) Barrera vehicular de conjunto residencial $1,800 con visita posible mañana. ¿Cuál es el orden de prioridad correcto?",
+    opts: [
+      "1.º C (Barrera $1,800), 2.º B (Cámara $114 nueva con margen/upsell), 3.º A (PS4 usada logística compleja).",
+      "1.º A (PS4 porque responde rápido), 2.º C, 3.º B.",
+      "Responder primero a los 20 curiosos de empleo en vez de clientes compradores.",
+      "Atender todos al azar según el último chat que llegó."
+    ],
+    ans: 0,
+    exp: "Por valor y retorno de pauta, el foco siempre prioriza tickets B2B de alto margen (Barreras/Porteros), luego productos nuevos de cierre rápido y al final usados de baja eficiencia operativa."
+  },
+  {
+    q: "Detectas un error '#VALUE!' o un total sumando 7 modelos distintos en una proforma que salió del sistema. ¿Qué corresponde hacer ANTES de llamar al cliente?",
+    opts: [
+      "Corregir la proforma primero, verificar subtotales/IVA y presentarla limpia con 2 opciones claras.",
+      "Llamar rápido igual y decir 'no haga caso al total, luego le mando bien'.",
+      "Dejarla así porque el cliente se dará cuenta solo.",
+      "Culpar al vendedor anterior delante del cliente."
+    ],
+    ans: 0,
+    exp: "La auditoría detectó #VALUE! en TMIT-00058/060 y sumas de 7 modelos en TMIT-00073/074. Jamás se marca al cliente sobre un documento roto: se corrige antes de contactar."
+  },
+  {
+    q: "Un subcontratista/albañil de obra no tiene RUC, botó las facturas de materiales y además dejó bloques mal alineados. ¿Qué política aplica para proteger a ATOMIC?",
+    opts: [
+      "Exigir corrección de los defectos sin costo como garantía, prohibir reembolsos sin comprobante real y exigir RUC/RIMPE antes de contratar futuras obras.",
+      "Pagarle de nuevo para que arregle los bloques que él mismo puso mal.",
+      "Aceptar cualquier monto de palabra por taxis y materiales sin recibo.",
+      "Dejar que use la tarjeta personal del asesor para comprar arena."
+    ],
+    ans: 0,
+    exp: "Lección real de Manta: sin factura/RUC no hay garantía legal ni sustento tributario ante el SRI. Todo reembolso requiere foto de factura el mismo día, y los defectos se corrigen sin costo."
+  },
+  {
+    q: "En el contexto tributario de Ecuador (SRI), ¿cuál afirmación sobre comprobantes de gastos de viaje/alimentación es correcta?",
+    opts: [
+      "Un ticket emitido a 'Consumidor Final' NO es deducible ante el SRI; debe emitirse con el RUC correspondiente (y validar si corresponde retención).",
+      "Cualquier ticket de supermercado a Consumidor Final sirve para deducir IVA empresarial.",
+      "Un reporte interno de ingresos de hotel equivale a factura electrónica deducible.",
+      "Las proformas de proveedores ya descuentan impuestos antes de facturar."
+    ],
+    ans: 0,
+    exp: "Ante el SRI solo sustentan gasto/crédito tributario las facturas o notas de venta autorizadas emitidas con el RUC correspondiente — nunca Consumidor Final, cotizaciones ni reportes internos."
+  },
+  {
+    q: "Un cliente corporativo lleva días postergando un pago diciendo 'recuérdeme el jueves'. ¿Cómo debe manejarse la cobranza según liderazgo comercial maduro?",
+    opts: [
+      "Seguimiento respetuoso, directo y por escrito recordando el compromiso acordado y solicitando confirmación de fecha/comprobante, sin sonar desesperado ni evadir el cobro.",
+      "Hacerse el loco y mandar solo memes o actualizaciones indirectas esperando que se acuerde solo.",
+      "Escribir en mayúsculas reclamando a medianoche por falta de seriedad.",
+      "Dejar pasar el mes entero sin volver a escribir para no incomodar."
+    ],
+    ans: 0,
+    exp: "Evadir cobrar directo genera iliquidez y estrés. La cobranza ejecutiva es cordial, clara, sin rodeos y con fecha de compromiso explícita."
+  },
+  {
+    q: "En una llamada de ventas, el cliente dice: 'Me parece un poco caro'. Según las sesiones de entrenamiento ATOMIC, ¿qué práctica mejora el cierre?",
+    opts: [
+      "Aplicar la regla de los 3 segundos (no interrumpir), evitar la palabra 'PERO', validar la inquietud y reenfocar hacia garantía, respaldo técnico y 2 opciones de presupuesto.",
+      "Responder enseguida: 'Pero es que otros venden barato sin garantía' y bajar 20% sin preguntar nada.",
+      "Cortar la llamada y no volver a insistir.",
+      "Decir 'si quiere más barato compre por internet' en tono defensivo."
+    ],
+    ans: 0,
+    exp: "Las sesiones Zoom enfatizan la regla de los 3 segundos y eliminar la palabra 'PERO' para sostener autoridad consultiva sin regalar margen."
+  },
+  {
+    q: "¿Qué significa la cláusula de 'No-Bypassing' para técnicos afiliados y asesores externos de ATOMIC?",
+    opts: [
+      "Prohibición de entregar tarjeta personal, contacto privado o cotizar por fuera a cualquier cliente referido por ATOMIC (sanción: bloqueo de la red).",
+      "No usar el correo corporativo los fines de semana.",
+      "No hacer llamadas antes de las 10:00 AM.",
+      "No poder trabajar con cámaras IP fuera de Quito."
+    ],
+    ans: 0,
+    exp: "El No-Bypassing protege la inversión en pauta y cartera de ATOMIC durante 12 meses: ningún técnico o colaborador puede llevarse clientes por fuera."
+  },
+  {
+    q: "Al retomar un cliente donde quedó un proyecto antiguo incompleto (ej. caso Aqua Park / torniquete), ¿cuál es el enfoque estratégico correcto?",
+    opts: [
+      "Delimitar claramente qué corresponde al antecedente anterior y qué constituye una actualización/ecosistema nuevo, presentando una solución integral sin regalar alcance nuevo gratis.",
+      "Hacer todo el ecosistema nuevo gratis pidiendo perdón indefinidamente.",
+      "Ignorar que existió el caso anterior y fingir que nunca hubo contacto.",
+      "Cobrarle multas antes de explicarle la propuesta de solución."
+    ],
+    ans: 0,
+    exp: "La retoma estratégica separa pasado vs. nueva actualización con tecnología actual, proyecta solución integral y protege la rentabilidad."
+  },
+  {
+    q: "Si un vendedor necesita revisar si un cliente de la campaña Anker pidió la estación de ~$105 o la Solix de ~$380–$437, ¿por qué es crítico aclararlo en los primeros 20 segundos?",
+    opts: [
+      "Porque filtra inmediatamente capacidad real de inversión y evita perder llamadas enteras cotizando al segmento equivocado.",
+      "Porque el IVA cambia dependiendo del color del equipo.",
+      "Porque Meta prohíbe vender baterías portátiles por WhatsApp.",
+      "Porque no existen diferencias de capacidad entre ambas."
+    ],
+    ans: 0,
+    exp: "En auditoría real se detectó confusión entre el rango $105 vs $380+. Validar rango de presupuesto y uso en 20 segundos multiplica la tasa de cierre."
+  },
+  {
+    q: "Un candidato nuevo entra al grupo ATOMIC GRUPO GENERAL y escribe 'No entiendo'. ¿Cuál es la acción que previene deserción de talento y pérdida de pauta?",
+    opts: [
+      "Tener fijado un mensaje guía de 30 segundos (líneas y tickets, método de 3 pasos, 5 datos de visita) y canalizar dudas con Coordinación en horario laboral.",
+      "Mandarle un archivo ZIP de 15 MB con chats antiguos sin explicación.",
+      "Ignorarlo hasta que aprenda solo viendo links de Zoom.",
+      "Activarlo inmediatamente en el CRM sin prueba ni supervisión."
+    ],
+    ans: 0,
+    exp: "Sin inducción clara fijada en el grupo, los nuevos se confunden y abandonan el equipo (exactamente lo ocurrido el 23 dic). Claridad primero, acceso después."
+  }
+];
+
+function renderChecklist(key) {
+  const data = CHECKLISTS[key];
+  const saved = JSON.parse(localStorage.getItem('atomic_chk_' + key) || '{}');
+  const el = document.getElementById('panel-' + key);
+  const totalPts = data.items.reduce((a, b) => a + b.pts, 0);
+  const checkedPts = data.items.reduce((a, b, i) => a + (saved[i] ? b.pts : 0), 0);
+  const pct = Math.round((checkedPts / totalPts) * 100);
+  const verdict = pct >= 85 ? ['b-ok', 'CALIDAD ÓPTIMA'] : pct >= 60 ? ['b-warn', 'REFUERZO'] : ['b-bad', 'CRÍTICO / INCOMPLETO'];
+  const metaName = localStorage.getItem('atomic_meta_name_' + key) || '';
+  const metaCase = localStorage.getItem('atomic_meta_case_' + key) || '';
+  const metaDate = localStorage.getItem('atomic_meta_date_' + key) || new Date().toISOString().slice(0,10);
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>${data.title}</h2>
+          <p>${data.desc}</p>
+        </div>
+        <span class="badge ${verdict[0]}">${data.badge} · ${pct}% (${verdict[1]})</span>
+      </div>
+      <div class="meta-row no-print">
+        <input value="${metaName.replace(/"/g,'&quot;')}" oninput="saveMeta('${key}','name',this.value)" placeholder="Nombre del asesor / evaluador">
+        <input value="${metaCase.replace(/"/g,'&quot;')}" oninput="saveMeta('${key}','case',this.value)" placeholder="Cliente / Lead / Ticket">
+        <input type="date" value="${metaDate}" oninput="saveMeta('${key}','date',this.value)">
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-top"><span>Progreso verificado</span><span>${checkedPts} / ${totalPts} pts (${pct}%)</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="chk-list">
+        ${data.items.map((it, i) => `
+          <label class="chk-item ${saved[i] ? 'done' : ''}">
+            <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="toggleChk('${key}', ${i}, this.checked)">
+            <div style="flex:1;min-width:0;">
+              <div class="chk-cat">${it.cat}</div>
+              <div class="chk-txt">${i + 1}. ${it.t}</div>
+              <div class="chk-sub">${it.s}</div>
+            </div>
+            <span class="chk-pts">${it.pts} pt${it.pts > 1 ? 's' : ''}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="actions no-print">
+        <button class="btn btn-green" onclick="copyChecklist('${key}')">Copiar Resumen para WhatsApp</button>
+        <button class="btn btn-primary" onclick="window.print()">Imprimir / PDF</button>
+        <button class="btn btn-ghost" onclick="clearChecklist('${key}')">Reiniciar Checks</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleChk(key, idx, val) {
+  const saved = JSON.parse(localStorage.getItem('atomic_chk_' + key) || '{}');
+  saved[idx] = val;
+  localStorage.setItem('atomic_chk_' + key, JSON.stringify(saved));
+  renderChecklist(key);
+}
+function saveMeta(key, field, val) {
+  localStorage.setItem('atomic_meta_' + field + '_' + key, val);
+}
+function clearChecklist(key) {
+  localStorage.removeItem('atomic_chk_' + key);
+  renderChecklist(key);
+}
+function copyChecklist(key) {
+  const data = CHECKLISTS[key];
+  const saved = JSON.parse(localStorage.getItem('atomic_chk_' + key) || '{}');
+  const totalPts = data.items.reduce((a, b) => a + b.pts, 0);
+  const checkedPts = data.items.reduce((a, b, i) => a + (saved[i] ? b.pts : 0), 0);
+  const pct = Math.round((checkedPts / totalPts) * 100);
+  const name = localStorage.getItem('atomic_meta_name_' + key) || 'Sin nombre';
+  const ref = localStorage.getItem('atomic_meta_case_' + key) || 'General';
+  const dt = localStorage.getItem('atomic_meta_date_' + key) || new Date().toISOString().slice(0,10);
+  const missing = data.items.filter((_, i) => !saved[i]).map((it, i) => `• ${it.cat}: ${it.t}`);
+  const msg = `*CHECKLIST CALIDAD ATOMIC (${data.badge})*\nAsesor/Eval.: ${name}\nCaso/Cliente: ${ref}\nFecha: ${dt}\nPuntaje: *${checkedPts}/${totalPts} (${pct}%)*\n` + (missing.length ? `\n*Pendientes por corregir:*\n${missing.slice(0,8).join('\n')}` : '\n✅ Todo cumplido al 100%.');
+  navigator.clipboard?.writeText(msg).then(() => toast('Resumen copiado para WhatsApp'));
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.remove('hidden');
+  btn.classList.add('active');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2300);
+}
+
+// ══════════ EXAM ENGINE (SHUFFLED OPTIONS + TIMER + CERT HASH) ══════════
+let examState = null;
+let examTimerInt = null;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam() {
+  const name = document.getElementById('ex-name').value.trim();
+  const phone = document.getElementById('ex-phone').value.trim();
+  const role = document.getElementById('ex-role').value.trim();
+  if (!name || !phone || !role) {
+    alert('Completa tu Nombre, WhatsApp y Cargo/Ciudad para iniciar el examen oficial.');
+    return;
+  }
+  const qs = EXAM_QUESTIONS.map((q, qi) => {
+    const mapped = q.opts.map((text, oi) => ({ text, isCorrect: oi === q.ans }));
+    return { qi, q: q.q, exp: q.exp, opts: shuffle(mapped), chosen: null };
+  });
+  examState = { name, phone, role, qs, secondsLeft: 18 * 60, startedAt: Date.now(), lastResultText: '' };
+  document.getElementById('exam-intro').classList.add('hidden');
+  document.getElementById('exam-result').classList.add('hidden');
+  document.getElementById('exam-running').classList.remove('hidden');
+  document.getElementById('ex-cand-label').textContent = `${name} · ${role}`;
+  renderExamQuestions();
+  updateTimerUI();
+  clearInterval(examTimerInt);
+  examTimerInt = setInterval(() => {
+    examState.secondsLeft--;
+    updateTimerUI();
+    if (examState.secondsLeft <= 0) submitExam(true);
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const s = Math.max(0, examState.secondsLeft);
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  const el = document.getElementById('ex-timer');
+  el.textContent = `${mm}:${ss}`;
+  el.classList.toggle('low', s <= 120);
+}
+
+function renderExamQuestions() {
+  const box = document.getElementById('ex-questions');
+  box.innerHTML = examState.qs.map((item, idx) => `
+    <div class="q-card">
+      <div class="q-title"><span class="q-num">${String(idx + 1).padStart(2,'0')}.</span>${item.q}</div>
+      ${item.opts.map((opt, oi) => `
+        <label class="opt">
+          <input type="radio" name="q_${idx}" value="${oi}" ${item.chosen === oi ? 'checked' : ''} onchange="pickOpt(${idx}, ${oi})">
+          <span>${opt.text}</span>
+        </label>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function pickOpt(qi, oi) {
+  examState.qs[qi].chosen = oi;
+  const done = examState.qs.filter(x => x.chosen !== null).length;
+  document.getElementById('ex-answered-label').textContent = `${done} / ${examState.qs.length} respondidas`;
+}
+
+function makeHashCode(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'ATC-EX-' + ((h >>> 0).toString(36).toUpperCase().padStart(7, '0')).slice(0, 7);
+}
+
+function submitExam(auto) {
+  if (!auto) {
+    const unanswered = examState.qs.filter(x => x.chosen === null).length;
+    if (unanswered > 0 && !confirm(`Te faltan ${unanswered} preguntas sin responder. ¿Calificar ahora?`)) return;
+  }
+  clearInterval(examTimerInt);
+  let correct = 0;
+  examState.qs.forEach(item => {
+    if (item.chosen !== null && item.opts[item.chosen]?.isCorrect) correct++;
+  });
+  const total = examState.qs.length;
+  const pct = Math.round((correct / total) * 100);
+  const verdict = correct >= 16
+    ? { cls: '', label: 'ASESOR CERTIFICADO PRO ✅', desc: 'Dominio sólido de ventas consultivas, márgenes, protocolo técnico y operación ATOMIC.' }
+    : correct >= 13
+    ? { cls: 'mid', label: 'APROBADO CON REFUERZO ⚠️', desc: 'Base aceptable, pero revisa abajo las explicaciones marcadas en rojo antes de atender leads B2B.' }
+    : { cls: 'fail', label: 'REENTRENAMIENTO OBLIGATORIO ❌', desc: 'No habilitado aún para atender pauta MOTOR 3 solo. Repasa las explicaciones y vuelve a rendir.' };
+
+  const elapsed = Math.round((Date.now() - examState.startedAt) / 1000);
+  const durStr = `${Math.floor(elapsed/60)}m ${elapsed%60}s`;
+  const code = makeHashCode(`${examState.name}|${examState.phone}|${correct}|${new Date().toISOString().slice(0,13)}`);
+
+  examState.lastResultText = `*RESULTADO EXAMEN OFICIAL ATOMIC (Nivel Difícil)*\nCódigo: ${code}\nNombre: ${examState.name}\nWhatsApp: ${examState.phone}\nCargo/Ciudad: ${examState.role}\nNota: *${correct}/${total} (${pct}%)*\nTiempo: ${durStr}\nResultado: ${verdict.label}`;
+
+  document.getElementById('exam-running').classList.add('hidden');
+  document.getElementById('exam-result').classList.remove('hidden');
+  document.getElementById('ex-cert').innerHTML = `
+    <div class="cert-box ${verdict.cls}">
+      <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;">Resultado Oficial · ATOMIC Ecuador</div>
+      <div class="cert-score">${correct} / ${total} (${pct}%)</div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${verdict.label}</div>
+      <div style="font-size:12.5px;color:#cbd5e1;">${examState.name} · ${examState.role} · Tiempo: ${durStr}</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">${verdict.desc}</div>
+      <div class="cert-code">${code}</div>
+    </div>
+  `;
+  document.getElementById('ex-review').innerHTML = examState.qs.map((item, idx) => {
+    const ok = item.chosen !== null && item.opts[item.chosen]?.isCorrect;
+    const chosenTxt = item.chosen !== null ? item.opts[item.chosen].text : 'Sin responder';
+    const rightTxt = item.opts.find(o => o.isCorrect).text;
+    return `
+      <div class="q-card ${ok ? 'correct' : 'wrong'}">
+        <div class="q-title"><span class="q-num">${String(idx+1).padStart(2,'0')}.</span>${ok ? '✅' : '❌'} ${item.q}</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:4px;"><strong>Tu respuesta:</strong> ${chosenTxt}</div>
+        ${!ok ? `<div style="font-size:12px;color:#6ee7b7;margin-bottom:4px;"><strong>Respuesta correcta:</strong> ${rightTxt}</div>` : ''}
+        <div class="q-exp"><strong>Por qué:</strong> ${item.exp}</div>
+      </div>
+    `;
+  }).join('');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyExamResult() {
+  if (!examState?.lastResultText) return;
+  navigator.clipboard?.writeText(examState.lastResultText).then(() => toast('Certificado copiado para WhatsApp'));
+}
+function resetExam() {
+  clearInterval(examTimerInt);
+  document.getElementById('exam-result').classList.add('hidden');
+  document.getElementById('exam-intro').classList.remove('hidden');
+}
+
+// Init checklists
+['vA', 'vB', 'vC'].forEach(renderChecklist);
+</script>
+</body>
+</html>
