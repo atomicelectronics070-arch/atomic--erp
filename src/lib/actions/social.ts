@@ -2,6 +2,9 @@
 
 import { prisma } from "../prisma"
 import { revalidatePath } from "next/cache"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { isAdministrativeUser } from "@/lib/auth/crmAccess"
 
 export async function fetchFeed(page = 1, limit = 20) {
     try {
@@ -124,8 +127,10 @@ export async function getUsersForTagging() {
     }
 }
 
-export async function getSalesRanking() {
+export async function getSalesRanking(_ignored?: boolean) {
     try {
+        const session = await getServerSession(authOptions)
+        const includePrivateSales = isAdministrativeUser(session?.user as any)
         const [users, attendanceRows, waMsgGroups, waConvGroups, quoteGroups] = await Promise.all([
             prisma.user.findMany({
                 where: {
@@ -145,7 +150,16 @@ export async function getSalesRanking() {
                     },
                     transactions: {
                         where: { status: "PAGADO" },
-                        select: { amount: true, profit: true, date: true }
+                        orderBy: { date: "desc" },
+                        select: {
+                            id: true,
+                            amount: true,
+                            profit: true,
+                            date: true,
+                            type: true,
+                            client: true,
+                            quoteNumber: true,
+                        }
                     }
                 }
             }),
@@ -221,7 +235,16 @@ export async function getSalesRanking() {
             const waMsgsCount = waMsgByUser[user.id]?.count || 0
             const attendanceCount = attByUser[user.id]?.count || 0
 
-            // Calculate transparent point breakdown
+            const salesItems = user.transactions.map((tx) => ({
+                id: tx.id,
+                amount: Number(tx.amount || 0),
+                date: tx.date ? new Date(tx.date).toISOString().slice(0, 10) : "",
+                summary: tx.type || "Venta de equipo",
+                ...(includePrivateSales
+                    ? { client: tx.client || "", quoteNumber: tx.quoteNumber || "" }
+                    : {}),
+            }))
+
             let salesPoints = 0
             user.transactions.forEach(tx => {
                 const val = Number(tx.amount || tx.profit || 0)
@@ -253,6 +276,7 @@ export async function getSalesRanking() {
                 role: user.role,
                 salesCount,
                 salesAmount,
+                salesItems,
                 totalProfit,
                 quotesCount: quotesInfo.count,
                 quotesTotal: quotesInfo.total,

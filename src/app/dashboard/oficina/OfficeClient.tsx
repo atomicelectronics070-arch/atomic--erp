@@ -191,9 +191,28 @@ export default function OfficeClient({
     const [transcriptFilter, setTranscriptFilter] = useState<"ALL" | "TRONCO" | "RAMA">("ALL");
     const [manualNote, setManualNote] = useState("");
     const [copiedTranscript, setCopiedTranscript] = useState(false);
+    const [sttRetryNonce, setSttRetryNonce] = useState(0);
     const transcriptEndRef = useRef<HTMLDivElement | null>(null);
     const recognitionRef = useRef<any>(null);
     const transcriptPermDeniedRef = useRef(false);
+    const transcriptNetworkFailedRef = useRef(false);
+
+    // Quito Server Clock, Schedule (09:30–17:00, lunch 13:00–14:00), Admin Overrides & 1h15m Break Prompt
+    const [schedule, setSchedule] = useState<{
+        isOpen: boolean;
+        reason: string;
+        label: string;
+        quitoTime: string;
+        quitoDate: string;
+        openUntilMs: number | null;
+        breakUntilMs: number | null;
+    } | null>(null);
+    const serverOffsetMsRef = useRef<number>(0);
+    const [sessionStartedAtMs, setSessionStartedAtMs] = useState<number | null>(null);
+    const [breakPromptDismissedAt, setBreakPromptDismissedAt] = useState<number>(0);
+    const [breakPromptOpen, setBreakPromptOpen] = useState(false);
+    const [customExtendMin, setCustomExtendMin] = useState<string>("30");
+    const [controlBusy, setControlBusy] = useState(false);
 
     // Refs for audio, video, WebRTC mesh & MediaRecorder
     const streamRef = useRef<MediaStream | null>(null);
@@ -733,6 +752,10 @@ export default function OfficeClient({
                 setClips(data.clips || []);
                 setSpokenByUser(data.spokenByUser || {});
                 setLivekitConfigured(Boolean(data.livekitConfigured));
+                if (typeof data.serverNowMs === "number") {
+                    serverOffsetMsRef.current = data.serverNowMs - Date.now();
+                }
+                if (data.schedule) setSchedule(data.schedule);
                 if (!dateFilter && data.date) setDateFilter(data.date);
                 const mine = data.spokenByUser?.[meId];
                 if (mine) setMySpokenToday({ troncoSec: Math.round(mine.troncoSec || 0), ramaSec: Math.round(mine.ramaSec || 0) });
@@ -883,7 +906,7 @@ export default function OfficeClient({
             return;
         }
 
-        if (transcriptPermDeniedRef.current) {
+        if (transcriptPermDeniedRef.current || transcriptNetworkFailedRef.current) {
             setTranscriptStatus("error");
             return;
         }
@@ -924,17 +947,21 @@ export default function OfficeClient({
                 transcriptPermDeniedRef.current = true;
                 setTranscriptStatus("error");
                 setTranscriptError("Permiso de reconocimiento de voz denegado en el navegador.");
+            } else if (code === "network") {
+                transcriptNetworkFailedRef.current = true;
+                setTranscriptStatus("error");
+                setTranscriptError("El motor de voz del navegador (Google Speech) no está accesible en esta red/navegador. Usa Google Chrome con HTTPS o escribe tus acuerdos en el campo de abajo.");
             } else if (code === "no-speech" || code === "aborted") {
                 // normal pauses in meeting
             } else {
-                setTranscriptError(`Estado STT: ${code}`);
+                setTranscriptError(`Aviso STT: ${code}`);
             }
         };
 
         rec.onend = () => {
             if (!active) return;
             setInterimText("");
-            if (joinedRef.current && !mutedRef.current && !transcriptPermDeniedRef.current) {
+            if (joinedRef.current && !mutedRef.current && !transcriptPermDeniedRef.current && !transcriptNetworkFailedRef.current) {
                 setTimeout(() => {
                     if (!active) return;
                     try { rec.start(); } catch { /* ignore */ }
@@ -955,7 +982,68 @@ export default function OfficeClient({
             if (recognitionRef.current === rec) recognitionRef.current = null;
             setInterimText("");
         };
-    }, [joined, muted, transcriptEnabled, transcriptLang, submitTranscriptLine]);
+    }, [joined, muted, transcriptEnabled, transcriptLang, sttRetryNonce, submitTranscriptLine]);
+
+    // Track session start time for 1h 15m (75 min) break prompt
+    useEffect(() => {
+        if (joined && sessionStartedAtMs === null) {
+            setSessionStartedAtMs(Date.now() + serverOffsetMsRef.current);
+        } else if (!joined) {
+            setSessionStartedAtMs(null);
+            setBreakPromptOpen(false);
+        }
+    }, [joined, sessionStartedAtMs]);
+
+    // Prompt every 1h 15m of continuous active session (10 min or 15 min standby break)
+    useEffect(() => {
+        if (!joined || !sessionStartedAtMs || schedule?.reason === "BREAK") return;
+        const interval = setInterval(() => {
+            const serverNow = Date.now() + serverOffsetMsRef.current;
+            const elapsedMs = serverNow - sessionStartedAtMs;
+            const sinceDismiss = serverNow - breakPromptDismissedAt;
+            if (elapsedMs >= 75 * 60 * 1000 && sinceDismiss >= 75 * 60 * 1000) {
+                setBreakPromptOpen(true);
+            }
+        }, 15000);
+        return () => clearInterval(interval);
+    }, [joined, sessionStartedAtMs, breakPromptDismissedAt, schedule?.reason]);
+
+    const sendScheduleControl = async (action: "extend" | "start_test" | "clear_override" | "start_break" | "end_break", minutes?: number) => {
+        setControlBusy(true);
+        try {
+            const res = await fetch("/api/oficina/state", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action, minutes }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.schedule) {
+                setSchedule(data.schedule);
+                if (action === "start_break") {
+                    setBreakPromptOpen(false);
+                    setBreakPromptDismissedAt(Date.now() + serverOffsetMsRef.current);
+                    if (!mutedRef.current) {
+                        setMuted(true);
+                        applyAudioRouting(modeRef.current, true, keepLowTrunkRef.current);
+                    }
+                }
+                if (action === "end_break") {
+                    setSessionStartedAtMs(Date.now() + serverOffsetMsRef.current);
+                }
+            }
+        } finally {
+            setControlBusy(false);
+        }
+    };
+
+    const serverNowLiveMs = nowMs + serverOffsetMsRef.current;
+    const quitoLiveClock = (() => {
+        const d = new Date(serverNowLiveMs - 5 * 60 * 60 * 1000);
+        return d.toISOString().slice(11, 16);
+    })();
+    const canEnterRoom = isAdmin || (schedule ? schedule.isOpen : true);
+    const isStandbyBreak = schedule?.reason === "BREAK" && Boolean(schedule.breakUntilMs && schedule.breakUntilMs > serverNowLiveMs);
+    const breakRemainingSec = isStandbyBreak && schedule?.breakUntilMs ? Math.max(0, Math.floor((schedule.breakUntilMs - serverNowLiveMs) / 1000)) : 0;
 
     const visibleTranscript = transcriptEntries.filter((e) =>
         transcriptFilter === "ALL" ? true : e.mode === transcriptFilter
@@ -1034,21 +1122,23 @@ export default function OfficeClient({
                                     <Radio size={17} className="text-emerald-400" />
                                     Oficina Virtual ATOMIC · Sala Zoom Propia
                                 </h1>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                    livekitConfigured
-                                        ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"
-                                        : "bg-sky-500/15 border-sky-400/35 text-sky-300"
-                                }`}>
-                                    {livekitConfigured ? "LiveKit SFU Conectado" : "WebRTC Directo + Grabación Multitrack"}
+                                {(joined || schedule?.isOpen) && !isStandbyBreak && (
+                                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 inline-flex items-center gap-1.5">
+                                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                                        SESIÓN ABIERTA Y GRABANDO
+                                    </span>
+                                )}
+                                <span className="text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-sky-300">
+                                    Quito {quitoLiveClock} (UTC-5)
                                 </span>
                             </div>
                             <p className="text-[11px] text-slate-400">
-                                Sala siempre encendida · Switch <strong className="text-emerald-300">SALA</strong> ↔ <strong className="text-amber-300">ESCRITORIO</strong> sin cortar ni interferir · Conteo automático de segundos hablados.
+                                Horario: <strong className="text-slate-200">09:30–13:00</strong> · Almuerzo <strong className="text-slate-200">13:00–14:00</strong> · <strong className="text-slate-200">14:00–17:00</strong> (Quito). {schedule?.label || ""}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                         {embedded && (
                             <Link
                                 href="/dashboard/oficina"
@@ -1066,6 +1156,131 @@ export default function OfficeClient({
                         )}
                     </div>
                 </div>
+
+                {/* Admin Schedule Extension & Test Mode Bar */}
+                {isAdmin && (
+                    <div className="rounded-2xl border border-sky-500/30 bg-[#0d1629] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-extrabold text-sky-300 uppercase tracking-wider text-[10.5px]">Control Horario (Admin):</span>
+                            <button
+                                type="button"
+                                disabled={controlBusy}
+                                onClick={() => sendScheduleControl("extend", 10)}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer"
+                            >
+                                +10 min
+                            </button>
+                            <button
+                                type="button"
+                                disabled={controlBusy}
+                                onClick={() => sendScheduleControl("extend", 60)}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer"
+                            >
+                                +1 hora
+                            </button>
+                            <div className="inline-flex items-center gap-1">
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={480}
+                                    value={customExtendMin}
+                                    onChange={(e) => setCustomExtendMin(e.target.value)}
+                                    className="w-14 bg-[#09101f] border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-white"
+                                />
+                                <button
+                                    type="button"
+                                    disabled={controlBusy}
+                                    onClick={() => sendScheduleControl("extend", Math.max(1, Number(customExtendMin) || 15))}
+                                    className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold cursor-pointer"
+                                >
+                                    +min
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                disabled={controlBusy}
+                                onClick={() => sendScheduleControl("start_test", 60)}
+                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold cursor-pointer"
+                            >
+                                Abrir Sesión de Prueba
+                            </button>
+                            {(schedule?.reason === "EXTENDED" || schedule?.reason === "TEST_MODE") && (
+                                <button
+                                    type="button"
+                                    disabled={controlBusy}
+                                    onClick={() => sendScheduleControl("clear_override")}
+                                    className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-bold cursor-pointer"
+                                >
+                                    Cerrar extensión
+                                </button>
+                            )}
+                        </div>
+                        {schedule?.openUntilMs && schedule.openUntilMs > serverNowLiveMs && (
+                            <span className="font-mono text-[11px] text-emerald-300">
+                                Abierta hasta {new Date(schedule.openUntilMs - 5 * 3600 * 1000).toISOString().slice(11, 16)} (Quito)
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                {/* Standby Break Banner */}
+                {isStandbyBreak && (
+                    <div className="rounded-2xl border-2 border-amber-400 bg-amber-500/15 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="text-amber-100 text-sm font-bold flex items-center gap-2">
+                            <Clock size={18} className="text-amber-400" />
+                            <span>Sesión en <strong>STANDBY (Descanso)</strong> · Regresamos en <span className="font-mono">{fmtClock(breakRemainingSec)}</span></span>
+                        </div>
+                        {isAdmin && (
+                            <button
+                                type="button"
+                                onClick={() => sendScheduleControl("end_break")}
+                                className="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+                            >
+                                Reanudar ahora
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                {/* 1h 15m Break Prompt Modal */}
+                {breakPromptOpen && (
+                    <div className="fixed inset-0 z-[95] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+                        <div className="bg-[#0f172a] border border-amber-400/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-white">
+                            <h3 className="text-base font-extrabold flex items-center gap-2 text-amber-300">
+                                <Clock size={18} /> Tiempo de sesión completado (1h 15m)
+                            </h3>
+                            <p className="text-xs text-slate-300 leading-relaxed">
+                                ¿Deseas tomar un descanso de <strong>10</strong> o <strong>15 minutos</strong>? La sesión entrará en modo <strong>Standby</strong> sin cerrarse.
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => sendScheduleControl("start_break", 10)}
+                                    className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+                                >
+                                    Descanso 10 min
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => sendScheduleControl("start_break", 15)}
+                                    className="flex-1 py-2.5 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+                                >
+                                    Descanso 15 min
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setBreakPromptOpen(false);
+                                        setBreakPromptDismissedAt(Date.now() + serverOffsetMsRef.current);
+                                    }}
+                                    className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                                >
+                                    Continuar en sesión
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Recall ping banner */}
                 {pendingPing && (
@@ -1097,12 +1312,19 @@ export default function OfficeClient({
                                 <div>
                                     <h2 className="text-lg font-extrabold">Entrar a la Sala Siempre Encendida</h2>
                                     <p className="text-xs text-slate-400 max-w-md mx-auto mt-1">
-                                        Conéctate una sola vez al iniciar tu turno. Cuando atiendas un cliente o grabes un audio, desliza el switch a <strong className="text-amber-300">RAMA</strong> para hablar aislado sin interrumpir al grupo — todo queda registrado por pistas separadas.
+                                        Horario oficial: <strong>09:30–13:00</strong> y <strong>14:00–17:00</strong> hora de <strong>Quito, Ecuador</strong> (1 hora de almuerzo).
+                                        {!canEnterRoom ? " Ahora mismo está fuera de horario." : " Desliza entre SALA y ESCRITORIO sin interrumpir."}
                                     </p>
                                 </div>
-                                <button onClick={joinOffice} className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:opacity-95 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer shadow-lg">
-                                    <Mic size={17} /> Conectar Micrófono y Entrar al Tronco
-                                </button>
+                                {canEnterRoom ? (
+                                    <button onClick={joinOffice} className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:opacity-95 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer shadow-lg">
+                                        <Mic size={17} /> {isAdmin && !schedule?.isOpen ? "Entrar en Modo Prueba (Admin)" : "Conectar Micrófono y Entrar a la Sala"}
+                                    </button>
+                                ) : (
+                                    <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300 font-bold">
+                                        <Clock size={14} className="text-amber-400" /> {schedule?.label || "Sala cerrada fuera de horario"}
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             <>
@@ -1446,8 +1668,20 @@ export default function OfficeClient({
                     </div>
 
                     {transcriptError && (
-                        <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
-                            {transcriptError}
+                        <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
+                            <span>{transcriptError}</span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    transcriptPermDeniedRef.current = false;
+                                    transcriptNetworkFailedRef.current = false;
+                                    setTranscriptError("");
+                                    setSttRetryNonce((n) => n + 1);
+                                }}
+                                className="px-2 py-0.5 rounded-md border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 font-bold text-[10.5px] cursor-pointer shrink-0"
+                            >
+                                Reintentar STT
+                            </button>
                         </div>
                     )}
 

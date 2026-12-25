@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react"
 import {
     ImageIcon, Send, Heart, MessageSquare, X, Trophy, Trash2,
     Plus, Users, FileText, DollarSign, Phone, CheckCircle2,
-    RotateCcw, UserX, FolderOpen, ArrowUpRight, ShieldAlert, BarChart3
+    RotateCcw, UserX, FolderOpen, ArrowUpRight, ShieldAlert, BarChart3, ChevronDown, ChevronUp
 } from "lucide-react"
 import { createPost, toggleLike, addComment, fetchFeed, getSalesRanking, deletePost } from "@/lib/actions/social"
 import { motion, AnimatePresence } from "framer-motion"
@@ -55,8 +55,9 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
     // Ranking controls
     const [rankingSort, setRankingSort] = useState<"points" | "salesAmount" | "quotesCount" | "attendanceCount" | "waMsgsCount" | "contactsCount">("points")
     const [onlyActiveUsers, setOnlyActiveUsers] = useState(true)
+    const [expandedSalesUserId, setExpandedSalesUserId] = useState<string | null>(null)
     const [isQuickSaleOpen, setIsQuickSaleOpen] = useState(false)
-    const [quickSaleData, setQuickSaleData] = useState({ amount: 0, salespersonId: "", client: "Venta Directa Ranking", quoteNumber: "" })
+    const [quickSaleData, setQuickSaleData] = useState({ amount: 0, salespersonId: "", client: "Venta Directa Ranking", quoteNumber: "", type: "Venta de sistema (equipo)" })
 
     // Admin Users Trash / Inactive Purge panel
     const [trashOpen, setTrashOpen] = useState(false)
@@ -125,13 +126,13 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
                     ...quickSaleData,
                     profit: quickSaleData.amount,
                     status: "PAGADO",
-                    type: "Venta Directa",
+                    type: quickSaleData.type || "Venta de sistema (equipo)",
                     date: new Date().toISOString().split("T")[0],
                 })
             })
             if (res.ok) {
                 setIsQuickSaleOpen(false)
-                setQuickSaleData({ amount: 0, salespersonId: "", client: "Venta Directa Ranking", quoteNumber: "" })
+                setQuickSaleData({ amount: 0, salespersonId: "", client: "Venta Directa Ranking", quoteNumber: "", type: "Venta de sistema (equipo)" })
                 await refreshData()
             }
         } finally {
@@ -204,9 +205,14 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
         }
     }
 
-    // Ranking aggregates
-    const totalSalesAmount = ranking.reduce((s, u) => s + Number(u.salesAmount || 0), 0)
-    const totalSalesCount = ranking.reduce((s, u) => s + Number(u.salesCount || 0), 0)
+    // Ranking aggregates (exclude Supervisor collaboration mirrors from global revenue so sales are never double-counted)
+    const directSales = ranking.flatMap((u) =>
+        (Array.isArray(u.salesItems) ? u.salesItems : []).filter(
+            (s: any) => !String(s.summary || "").toLowerCase().startsWith("colaboración")
+        )
+    )
+    const totalSalesAmount = directSales.reduce((s: number, it: any) => s + Number(it.amount || 0), 0)
+    const totalSalesCount = directSales.length
     const totalQuotesCount = ranking.reduce((s, u) => s + Number(u.quotesCount || 0), 0)
     const totalQuotesAmount = ranking.reduce((s, u) => s + Number(u.quotesTotal || 0), 0)
     const totalContacts = ranking.reduce((s, u) => s + Number(u.contactsCount || 0), 0)
@@ -555,6 +561,8 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
                                     const medals = ["🥇", "🥈", "🥉"]
                                     const metricVal = Number(user[rankingSort] || 0)
                                     const barPct = Math.max(2, Math.round((metricVal / maxMetricVal) * 100))
+                                    const salesList = Array.isArray(user.salesItems) ? user.salesItems : []
+                                    const salesExpanded = expandedSalesUserId === user.id
                                     return (
                                         <div key={user.id} className="erp-card-alt border rounded-xl p-3.5 space-y-2">
                                             <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -598,6 +606,40 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
                                                     style={{ width: `${barPct}%`, background: "var(--theme-button-gradient, #008069)" }}
                                                 />
                                             </div>
+
+                                            {salesList.length > 0 && (
+                                                <div className="pt-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setExpandedSalesUserId(salesExpanded ? null : user.id)}
+                                                        className="text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer hover:underline"
+                                                        style={{ color: "var(--theme-primary)" }}
+                                                    >
+                                                        {salesExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                                                        Ver ventas ({salesList.length})
+                                                    </button>
+                                                    {salesExpanded && (
+                                                        <ul className="mt-2 space-y-1.5 pl-4 border-l-2" style={{ borderColor: "var(--theme-primary)" }}>
+                                                            {salesList.map((sale: any) => (
+                                                                <li key={sale.id} className="text-xs flex flex-wrap items-center justify-between gap-2 erp-card border rounded-lg px-3 py-1.5">
+                                                                    <div className="min-w-0">
+                                                                        <span className="font-semibold">• {sale.summary}</span>
+                                                                        {isAdmin && sale.client && (
+                                                                            <span className="block text-[10.5px] erp-muted font-mono">
+                                                                                Cliente (Solo Admin): {sale.client}{sale.quoteNumber ? ` · Ref: ${sale.quoteNumber}` : ""}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                    <div className="text-right font-mono text-[11px] shrink-0">
+                                                                        <span className="font-bold text-emerald-500">${Number(sale.amount || 0).toFixed(2)}</span>
+                                                                        {sale.date && <span className="erp-muted ml-2">{sale.date}</span>}
+                                                                    </div>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     )
                                 })}
@@ -780,7 +822,16 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-[10.5px] font-bold uppercase erp-muted block mb-1">Cliente / Referencia</label>
+                                    <label className="text-[10.5px] font-bold uppercase erp-muted block mb-1">Descripción general (visible al equipo)</label>
+                                    <input
+                                        className="erp-input w-full border p-2.5 rounded-xl text-sm"
+                                        placeholder="Ej. Venta de sistema de acceso (Barrera 4m + TAG)"
+                                        value={quickSaleData.type}
+                                        onChange={(e) => setQuickSaleData({ ...quickSaleData, type: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[10.5px] font-bold uppercase erp-muted block mb-1">Cliente / Referencia (Solo Admin)</label>
                                     <input
                                         className="erp-input w-full border p-2.5 rounded-xl text-sm"
                                         value={quickSaleData.client}

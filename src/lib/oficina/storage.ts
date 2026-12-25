@@ -105,3 +105,34 @@ export async function writeOfficeTranscript(dateKey: string, entries: OfficeTran
         create: { key, value: JSON.stringify(trimmed), description: `Transcripción Oficina Virtual ${dateKey}` },
     });
 }
+
+import type { OfficeControlConfig } from '@/lib/time/quito';
+
+export const CONTROL_KEY = 'OFFICE_CONTROL_CONFIG';
+
+export async function readOfficeControl(): Promise<OfficeControlConfig> {
+    const row = await prisma.systemSetting.findUnique({ where: { key: CONTROL_KEY } });
+    if (!row?.value) {
+        return { extendedUntilMs: null, testModeUntilMs: null, breakUntilMs: null };
+    }
+    try {
+        const p = JSON.parse(row.value);
+        return {
+            extendedUntilMs: typeof p.extendedUntilMs === 'number' ? p.extendedUntilMs : null,
+            testModeUntilMs: typeof p.testModeUntilMs === 'number' ? p.testModeUntilMs : null,
+            breakUntilMs: typeof p.breakUntilMs === 'number' ? p.breakUntilMs : null,
+            updatedBy: p.updatedBy,
+            updatedAt: p.updatedAt,
+        };
+    } catch {
+        return { extendedUntilMs: null, testModeUntilMs: null, breakUntilMs: null };
+    }
+}
+
+export async function writeOfficeControl(cfg: OfficeControlConfig): Promise<void> {
+    await prisma.systemSetting.upsert({
+        where: { key: CONTROL_KEY },
+        update: { value: JSON.stringify(cfg), description: 'Control de horario, extensiones y descansos Oficina Virtual' },
+        create: { key: CONTROL_KEY, value: JSON.stringify(cfg), description: 'Control de horario, extensiones y descansos Oficina Virtual' },
+    });
+}

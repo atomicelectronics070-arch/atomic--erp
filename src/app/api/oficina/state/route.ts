@@ -11,7 +11,10 @@ import {
     quitoDateKey,
     readOfficeDay,
     writeOfficeDay,
+    readOfficeControl,
+    writeOfficeControl,
 } from '@/lib/oficina/storage';
+import { evaluateOfficeSchedule } from '@/lib/time/quito';
 
 export async function GET(req: Request) {
     try {
@@ -21,17 +24,19 @@ export async function GET(req: Request) {
         }
         const user = session.user as any;
         const isAdmin = isAdministrativeUser(user);
+        const nowMs = Date.now();
         const url = new URL(req.url);
         const reqDate = (url.searchParams.get('date') || '').trim();
-        const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(reqDate) ? reqDate : quitoDateKey();
+        const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(reqDate) ? reqDate : quitoDateKey(new Date(nowMs));
 
-        const [presenceRows, day, pingRow] = await Promise.all([
+        const [presenceRows, day, pingRow, controlCfg] = await Promise.all([
             prisma.systemSetting.findMany({ where: { key: { startsWith: USER_PREFIX } } }),
             readOfficeDay(dateKey),
             prisma.systemSetting.findUnique({ where: { key: `${PING_PREFIX}${user.id}` } }),
+            readOfficeControl(),
         ]);
 
-        const nowMs = Date.now();
+        const schedule = evaluateOfficeSchedule(nowMs, controlCfg);
         const participants: any[] = [];
         for (const r of presenceRows) {
             try {
@@ -64,6 +69,8 @@ export async function GET(req: Request) {
         return NextResponse.json({
             ok: true,
             date: dateKey,
+            serverNowMs: nowMs,
+            schedule,
             me: { id: user.id, name: user.name || user.email || 'Asesor', isAdmin },
             participants,
             events: isAdmin ? day.events : day.events.filter((e) => e.userId === user.id || e.mode === 'TRONCO'),
@@ -95,6 +102,36 @@ export async function POST(req: Request) {
         const dateKey = quitoDateKey();
         const nowIso = new Date().toISOString();
         const nowMs = Date.now();
+
+        if (action === 'extend' || action === 'start_test' || action === 'clear_override' || action === 'start_break' || action === 'end_break') {
+            if (!isAdministrativeUser(user)) {
+                return NextResponse.json({ error: 'Solo administración puede controlar el horario de la sala' }, { status: 403 });
+            }
+            const cur = await readOfficeControl();
+            if (action === 'extend') {
+                const mins = Math.max(1, Math.min(480, Number(body?.minutes) || 10));
+                const base = cur.extendedUntilMs && cur.extendedUntilMs > nowMs ? cur.extendedUntilMs : nowMs;
+                cur.extendedUntilMs = base + mins * 60 * 1000;
+                cur.breakUntilMs = null;
+            } else if (action === 'start_test') {
+                const mins = Math.max(5, Math.min(240, Number(body?.minutes) || 60));
+                cur.testModeUntilMs = nowMs + mins * 60 * 1000;
+                cur.breakUntilMs = null;
+            } else if (action === 'start_break') {
+                const mins = Math.max(1, Math.min(60, Number(body?.minutes) || 10));
+                cur.breakUntilMs = nowMs + mins * 60 * 1000;
+            } else if (action === 'end_break') {
+                cur.breakUntilMs = null;
+            } else if (action === 'clear_override') {
+                cur.extendedUntilMs = null;
+                cur.testModeUntilMs = null;
+                cur.breakUntilMs = null;
+            }
+            cur.updatedBy = userName;
+            cur.updatedAt = nowIso;
+            await writeOfficeControl(cur);
+            return NextResponse.json({ ok: true, schedule: evaluateOfficeSchedule(nowMs, cur) });
+        }
 
         if (action === 'ping') {
             if (!isAdministrativeUser(user)) {

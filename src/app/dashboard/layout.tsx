@@ -27,6 +27,7 @@ export default function DashboardLayout({
 }) {
     const { data: session, status } = useSession()
     const [sidebarOpen, setSidebarOpen] = useState(false)
+    const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(false)
     const [isToolsModalOpen, setIsToolsModalOpen] = useState(false)
     const [showCredentialsModal, setShowCredentialsModal] = useState(false)
     const [toolsInitialTab, setToolsInitialTab] = useState<any>("grid")
@@ -225,7 +226,10 @@ export default function DashboardLayout({
                     rounded-[28px] border-[1.5px]
                     backdrop-blur-[32px]
                     transition-transform duration-300 ease-out
-                    ${sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+28px)]'} ${isCrmRoute ? '' : 'lg:translate-x-0'}
+                    ${isCrmRoute
+                        ? (sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+28px)]')
+                        : `${sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+28px)]'} ${desktopSidebarCollapsed ? 'lg:-translate-x-[calc(100%+28px)]' : 'lg:translate-x-0'}`
+                    }
                 `}
             >
                 {/* ── HEADER: LOGO + ATOMIC.AI ──────────────────────── */}
@@ -251,9 +255,15 @@ export default function DashboardLayout({
                     </button>
                     
                     {!isCrmRoute && (
-                        <div className="hidden lg:flex items-center text-white/40">
+                        <button
+                            type="button"
+                            onClick={() => setDesktopSidebarCollapsed((prev) => !prev)}
+                            className="hidden lg:flex items-center justify-center p-1.5 rounded-xl text-white/60 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                            title="Contraer / Expandir menú lateral"
+                            aria-label="Contraer menú lateral"
+                        >
                             <Menu size={18} />
-                        </div>
+                        </button>
                     )}
                 </header>
 
@@ -455,15 +465,24 @@ export default function DashboardLayout({
             {/* ═══════════════════════════════════════════════════════════
                 MAIN CONTENT CANVAS (ADAPTED FOR FLOATING SIDEBAR)
             ═══════════════════════════════════════════════════════════ */}
-            <main className={`flex-1 flex flex-col h-full overflow-x-hidden relative z-10 transition-all duration-300 ${isCrmRoute ? 'overflow-hidden lg:pl-0' : 'overflow-y-auto lg:pl-[306px]'}`}>
+            <main className={`flex-1 flex flex-col h-full overflow-x-hidden relative z-10 transition-all duration-300 ${isCrmRoute ? 'overflow-hidden lg:pl-0' : `overflow-y-auto ${desktopSidebarCollapsed ? 'lg:pl-0' : 'lg:pl-[306px]'}`}`}>
                 
                 {/* Modern Glass Navbar Header (integrado directamente en la barra superior de WhatsApp en /crm) */}
                 {!isCrmRoute && (
                 <header className="erp-shell-header h-16 lg:h-20 bg-transparent flex items-center justify-between px-6 lg:px-10 shrink-0 z-40 relative">
                     <div className="flex items-center gap-4">
                         <button
-                            onClick={() => setSidebarOpen(!sidebarOpen)}
-                            className="p-2.5 bg-white/[0.06] border border-white/[0.1] rounded-2xl text-white/80 hover:text-white hover:bg-white/[0.1] transition-all lg:hidden shadow-lg"
+                            type="button"
+                            onClick={() => {
+                                if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                                    setDesktopSidebarCollapsed((prev) => !prev)
+                                } else {
+                                    setSidebarOpen(!sidebarOpen)
+                                }
+                            }}
+                            className={`p-2.5 bg-white/[0.06] border border-white/[0.1] rounded-2xl text-white/80 hover:text-white hover:bg-white/[0.1] transition-all shadow-lg cursor-pointer ${desktopSidebarCollapsed ? '' : 'lg:hidden'}`}
+                            title="Abrir menú lateral"
+                            aria-label="Abrir menú lateral"
                         >
                             <Menu size={20} />
                         </button>

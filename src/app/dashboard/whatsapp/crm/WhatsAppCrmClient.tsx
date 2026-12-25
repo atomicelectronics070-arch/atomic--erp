@@ -1391,8 +1391,16 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
         isFetchingConvsRef.current = true;
         try {
             const url = activeCrmTab === 'TRASH' ? '/api/whatsapp/conversations?status=TRASH' : '/api/whatsapp/conversations';
-            const res = await fetch(url);
+            let res = await fetch(url);
+            if ([502, 503, 504].includes(res.status)) {
+                await new Promise((r) => setTimeout(r, 2200));
+                res = await fetch(url);
+            }
             if (!res.ok) {
+                if ([502, 503, 504].includes(res.status) && chats.length > 0) {
+                    // Transient gateway hiccup during Render deploy — keep existing chats silently
+                    return;
+                }
                 const errText = await res.text().catch(() => '');
                 setConvsError(`Error cargando chats (HTTP ${res.status})${errText ? ': ' + errText.slice(0, 90) : ''}`);
                 return;
@@ -2815,9 +2823,17 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                         </div>
                     </div>
 
-                    {/* CRM View Tabs: Cápsulas redondeadas idénticas a los filtros de WhatsApp Web */}
+                    {/* CRM View Tabs: Cápsulas redondeadas con auto-centrado suave al hacer clic */}
                     <div className={`px-3 py-1.5 ${currentTheme.tabsBg}`}>
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+                        <div
+                            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide scroll-smooth"
+                            onClickCapture={(e) => {
+                                const btn = (e.target as HTMLElement)?.closest('button');
+                                if (btn) {
+                                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                                }
+                            }}
+                        >
                             {/* SIN RESPONDER */}
                             <button
                                 type="button"
@@ -2966,8 +2982,16 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                         </div>
                     </div>
 
-                    {/* Filtro por Categoría de Chat (Solo Áreas / Presentación de Áreas + Empleo + Técnico) */}
-                    <div className={`px-3 pb-2 border-b ${currentTheme.rowDivider} ${currentTheme.tabsBg} flex gap-1.5 overflow-x-auto shrink-0 scrollbar-none`}>
+                    {/* Filtro por Categoría de Chat (auto-centrado suave al seleccionar) */}
+                    <div
+                        className={`px-3 pb-2 border-b ${currentTheme.rowDivider} ${currentTheme.tabsBg} flex gap-1.5 overflow-x-auto shrink-0 scrollbar-hide scroll-smooth`}
+                        onClickCapture={(e) => {
+                            const btn = (e.target as HTMLElement)?.closest('button');
+                            if (btn) {
+                                btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                            }
+                        }}
+                    >
                         {([
                             { id: 'all' as const, label: '✦ Todas' },
                             ...CRM_AREA_CATEGORIES.map((cat) => ({

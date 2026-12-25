@@ -250,6 +250,52 @@ export async function recordCartTelemetry(data: CartTelemetryInput): Promise<voi
  */
 export async function getTelemetryReport(days: number = 7) {
     try {
+        const safeDays = Math.max(1, Math.min(90, Math.floor(Number(days) || 7)))
+
+        // Self-healing table creation in case environment DB was initialized without telemetry migration
+        await prisma.$executeRawUnsafe(`
+            CREATE TABLE IF NOT EXISTS visitor_logs (
+                id TEXT PRIMARY KEY,
+                visitor_id TEXT NOT NULL,
+                user_id TEXT,
+                user_email TEXT,
+                user_name TEXT,
+                user_role TEXT DEFAULT 'GUEST',
+                path TEXT NOT NULL,
+                referrer TEXT,
+                utm_source TEXT,
+                utm_medium TEXT,
+                utm_campaign TEXT,
+                utm_content TEXT,
+                campaign_tag TEXT DEFAULT 'CATALOGO_GENERAL',
+                device TEXT DEFAULT 'desktop',
+                browser TEXT,
+                os TEXT,
+                ip TEXT,
+                city TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        `).catch(() => {})
+        await prisma.$executeRawUnsafe(`
+            CREATE TABLE IF NOT EXISTS cart_telemetry (
+                id TEXT PRIMARY KEY,
+                visitor_id TEXT UNIQUE NOT NULL,
+                user_id TEXT,
+                user_email TEXT,
+                user_name TEXT,
+                user_phone TEXT,
+                items_data JSONB DEFAULT '[]'::jsonb,
+                total_amount DOUBLE PRECISION DEFAULT 0,
+                items_count INTEGER DEFAULT 0,
+                source_url TEXT,
+                campaign_tag TEXT DEFAULT 'CATALOGO_GENERAL',
+                status TEXT DEFAULT 'ABANDONADO',
+                last_action TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                updated_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        `).catch(() => {})
+
         // 1. Estadísticas de Visitas por Día
         const dailyVisits = await prisma.$queryRawUnsafe<any[]>(`
             SELECT 
@@ -258,10 +304,10 @@ export async function getTelemetryReport(days: number = 7) {
                 COUNT(*)::int as total_views,
                 COUNT(DISTINCT visitor_id)::int as unique_visitors
             FROM visitor_logs
-            WHERE created_at >= NOW() - INTERVAL '${days} days'
+            WHERE created_at >= NOW() - INTERVAL '${safeDays} days'
             GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD'), TO_CHAR(created_at, 'Dy DD/MM')
             ORDER BY date_str ASC
-        `)
+        `).catch(() => [])
 
         // 2. Visitas Totales de Hoy
         const todayStats = await prisma.$queryRawUnsafe<any[]>(`
@@ -282,10 +328,10 @@ export async function getTelemetryReport(days: number = 7) {
                 COUNT(*)::int as total_hits,
                 COUNT(DISTINCT visitor_id)::int as unique_visitors
             FROM visitor_logs
-            WHERE created_at >= NOW() - INTERVAL '${days} days'
+            WHERE created_at >= NOW() - INTERVAL '${safeDays} days'
             GROUP BY campaign_tag
             ORDER BY total_hits DESC
-        `)
+        `).catch(() => [])
 
         // 4. Últimos Visitantes en Vivo (Mapeo exacto de ruta, origen y usuario)
         const recentVisitors = await prisma.$queryRawUnsafe<any[]>(`

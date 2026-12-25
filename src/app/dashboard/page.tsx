@@ -13,17 +13,17 @@ export default async function SocialDashboardPage() {
     const email = (session.user?.email || "").toLowerCase()
     const name = (session.user?.name || "").toLowerCase()
     const role = ((session.user as any)?.role || "").toUpperCase()
-    const isAdmin = role.includes("ADMIN") || role.includes("COORDINATOR") || role.includes("MANAGEMENT")
+    const isAdmin = role.includes("ADMIN") || role.includes("COORDINATOR") || role.includes("MANAGEMENT") || role.includes("SUPERVISOR") || email.includes("kevin") || name.includes("kevin")
     const isStefyOrEdicion = email.includes("stefy") || name.includes("stefy") || email.includes("edicion")
 
     if (isStefyOrEdicion && !isAdmin) {
         redirect("/dashboard/flash")
     }
 
-    // Fetch initial data on server for hyper-speed
+    // Fetch initial data on server for hyper-speed (client names stripped for non-admin!)
     const [feedRes, rankRes] = await Promise.all([
         fetchFeed(1, 20),
-        getSalesRanking()
+        getSalesRanking(isAdmin)
     ])
 
     const initialPosts = JSON.parse(JSON.stringify(feedRes.posts || []))
