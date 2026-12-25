@@ -12,5 +12,8 @@ export default async function FichasTecnicasPage() {
         redirect("/login?callbackUrl=/dashboard/fichas-tecnicas");
     }
     const isAdmin = isAdministrativeUser(session.user as any);
+    if (!isAdmin) {
+        redirect("/dashboard");
+    }
     return <FichasClient isAdmin={isAdmin} />;
 }

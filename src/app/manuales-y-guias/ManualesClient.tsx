@@ -180,73 +180,6 @@ const RESOURCES: DocResource[] = [
         tags: ["Short", "Administración", "Respaldo"],
     },
 
-    // --- FICHAS TÉCNICAS Y PROTOCOLOS EXISTENTES ---
-    {
-        id: "ficha-ditec-domum",
-        title: "Informe Técnico — Barreras Vehiculares DITEC (Domum)",
-        kind: "FICHA",
-        category: "Barreras Vehiculares",
-        brand: "DITEC",
-        url: "/documentos/INFORME_TECNICO_DOMUM_BARRERAS_DITEC_2026.pdf",
-        meta: "PDF · Ficha Técnica",
-        description: "Dimensionamiento de carril, brazo y criterios de obra civil para barreras vehiculares DITEC.",
-        tags: ["DITEC", "Barreras", "Obra civil"],
-    },
-    {
-        id: "ficha-ditec-plan",
-        title: "Plan de Propuestas y Configuraciones DITEC",
-        kind: "FICHA",
-        category: "Barreras Vehiculares",
-        brand: "DITEC",
-        url: "/documentos/PLAN_DE_PROPUESTAS_DITEC.pdf",
-        meta: "PDF · Guía B2B",
-        description: "Escenarios y comparativa técnica para soluciones de acceso vehicular en urbanizaciones y parqueaderos.",
-        tags: ["DITEC", "B2B", "Acceso"],
-    },
-    {
-        id: "ficha-manta-entrega",
-        title: "Informe Técnico de Entrega — Proyecto Manta 2026",
-        kind: "FICHA",
-        category: "Protocolos & Garantías",
-        brand: "ATOMIC Campo",
-        url: "/documentos/manta/01_INFORME_TECNICO_ENTREGA_MANTA_2026.pdf",
-        meta: "PDF · Entrega",
-        description: "Modelo oficial de informe técnico de cierre y entrega en sitio con evidencias y alcance ejecutado.",
-        tags: ["Manta", "Entrega", "SOP"],
-    },
-    {
-        id: "ficha-manta-garantia",
-        title: "Garantía y Coberturas — Proyecto Manta 2026",
-        kind: "FICHA",
-        category: "Protocolos & Garantías",
-        brand: "ATOMIC Garantía",
-        url: "/documentos/manta/02_GARANTIA_Y_COBERTURAS_MANTA_2026.pdf",
-        meta: "PDF · Garantías",
-        description: "Condiciones de garantía, exclusiones y coberturas de soporte post-instalación.",
-        tags: ["Garantía", "Postventa", "Respaldo"],
-    },
-    {
-        id: "ficha-manta-propuesta",
-        title: "Propuesta Técnica de Trabajos — Manta 2026",
-        kind: "FICHA",
-        category: "Protocolos & Garantías",
-        brand: "ATOMIC Campo",
-        url: "/documentos/manta/03_PROPUESTA_TRABAJOS_MANTA_2026.pdf",
-        meta: "PDF · Propuesta",
-        description: "Estructura formal para presentar propuestas técnicas de instalación y mantenimiento.",
-        tags: ["Propuesta", "Manta", "Plantilla"],
-    },
-    {
-        id: "ficha-bloques",
-        title: "Catálogo Técnico — Máquinas de Bloques",
-        kind: "FICHA",
-        category: "Maquinaria & Obras",
-        brand: "Industrial",
-        url: "/catalogo-maquinas-de-bloques.pdf",
-        meta: "PDF · Catálogo",
-        description: "Catálogo técnico de maquinaria industrial para fabricación de bloques y proyectos de construcción.",
-        tags: ["Maquinaria", "Bloques", "Industrial"],
-    },
 ];
 
 const KIND_TABS: { key: "ALL" | ResourceKind; label: string }[] = [
@@ -254,7 +187,6 @@ const KIND_TABS: { key: "ALL" | ResourceKind; label: string }[] = [
     { key: "MANUAL", label: "Manuales" },
     { key: "GUIA", label: "Guías Visuales" },
     { key: "VIDEO", label: "Videos Tutoriales" },
-    { key: "FICHA", label: "Fichas Técnicas" },
 ];
 
 export default function ManualesClient() {
@@ -320,22 +252,16 @@ export default function ManualesClient() {
                                 ATOMIC Ecuador · Centro Documental
                             </div>
                             <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
-                                Repositorio de Manuales, Guías y Fichas Técnicas
+                                Repositorio de Manuales, Guías y Tutoriales
                             </h1>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
                         <Link
                             href="/web"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
-                        >
-                            <ArrowLeft size={14} /> Portal Web
-                        </Link>
-                        <Link
-                            href="/dashboard/fichas-tecnicas"
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 transition"
                         >
-                            <ShieldCheck size={14} /> Panel Interno
+                            <ArrowLeft size={14} /> Portal Web
                         </Link>
                     </div>
                 </div>
@@ -349,23 +275,22 @@ export default function ManualesClient() {
                             <p className="text-sm text-slate-700 leading-relaxed">
                                 Consulta y descarga en un solo lugar los{" "}
                                 <strong className="text-slate-900">manuales oficiales ZKTeco ATOMIC</strong>, la{" "}
-                                <strong className="text-slate-900">guía visual de vinculación facial en ZKBio Zlink</strong>,{" "}
-                                <strong className="text-slate-900">fichas técnicas de ingeniería</strong> y los{" "}
+                                <strong className="text-slate-900">guía visual de vinculación facial en ZKBio Zlink</strong> y los{" "}
                                 <strong className="text-slate-900">9 videos tutoriales</strong> publicados por el equipo técnico.
                             </p>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                             <div className="rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-center shadow-xs">
-                                <div className="text-lg font-extrabold text-orange-600">{counts.MANUAL + counts.GUIA}</div>
-                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Manuales/Guías</div>
+                                <div className="text-lg font-extrabold text-orange-600">{counts.MANUAL}</div>
+                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Manuales</div>
+                            </div>
+                            <div className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-center shadow-xs">
+                                <div className="text-lg font-extrabold text-emerald-600">{counts.GUIA}</div>
+                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Guías Visuales</div>
                             </div>
                             <div className="rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-center shadow-xs">
                                 <div className="text-lg font-extrabold text-orange-500">{counts.VIDEO}</div>
                                 <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Tutoriales</div>
-                            </div>
-                            <div className="rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-center shadow-xs">
-                                <div className="text-lg font-extrabold text-emerald-600">{counts.FICHA}</div>
-                                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Fichas</div>
                             </div>
                         </div>
                     </div>
