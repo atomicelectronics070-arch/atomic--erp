@@ -14,7 +14,8 @@ import { createPost, toggleLike, addComment, fetchFeed, getSalesRanking, deleteP
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 
-import VirtualOfficeWorkspace from "@/components/dashboard/VirtualOfficeWorkspace"
+import OfficeClient from "@/app/dashboard/oficina/OfficeClient"
+import { isAdministrativeUser } from "@/lib/auth/crmAccess"
 import MultiSocialPublisher from "@/components/dashboard/MultiSocialPublisher"
 import LiveTradingChart from "@/components/LiveTradingChart"
 
@@ -143,11 +144,16 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
         }
     }
 
+    const officeUser = session?.user as any
+    const officeMeId = String(officeUser?.id || officeUser?.email || "user")
+    const officeMeName = String(officeUser?.name || officeUser?.email || "Asesor")
+    const officeIsAdmin = isAdministrativeUser(officeUser)
+
     return (
-        <div className="w-full min-h-screen bg-[#050505] text-white pb-32 space-y-8">
+        <div className="w-full min-h-screen bg-transparent pb-32 space-y-6">
             
             {/* MASTER SWITCH: EXACTLY 3 TABS WITHOUT ADORNMENTS */}
-            <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 p-2.5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl sticky top-20 z-40">
+            <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 p-2.5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl sticky top-4 z-30">
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <button
                         type="button"
@@ -187,10 +193,15 @@ export default function SocialFeedClient({ initialPosts, initialRanking, session
                 </div>
             </div>
 
-            {/* TAB 1: OFICINA VIRTUAL */}
+            {/* TAB 1: OFICINA VIRTUAL (Sala Zoom Propia Always-On) */}
             {masterMode === "OFICINA VIRTUAL" && (
-                <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
-                    <VirtualOfficeWorkspace currentModule="ventas" />
+                <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+                    <OfficeClient
+                        meId={officeMeId}
+                        meName={officeMeName}
+                        isAdmin={officeIsAdmin}
+                        embedded
+                    />
                 </div>
             )}
 

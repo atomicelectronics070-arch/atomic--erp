@@ -137,10 +137,12 @@ export default function OfficeClient({
     meId,
     meName,
     isAdmin,
+    embedded = false,
 }: {
     meId: string;
     meName: string;
     isAdmin: boolean;
+    embedded?: boolean;
 }) {
     const [joined, setJoined] = useState(false);
     const [mode, setMode] = useState<"TRONCO" | "RAMA">("TRONCO");
@@ -789,37 +791,48 @@ export default function OfficeClient({
     const troncoClips = clips.filter((c) => c.mode === "TRONCO");
 
     return (
-        <div className="min-h-screen bg-[#070b14] text-slate-100 px-3 py-5 sm:px-6">
+        <div className={embedded ? "w-full text-slate-100 rounded-3xl overflow-hidden" : "min-h-screen bg-[#070b14] text-slate-100 px-3 py-5 sm:px-6"}>
             <div ref={audioContainerRef} className="hidden" />
 
-            <div className="max-w-6xl mx-auto space-y-4">
+            <div className={embedded ? "w-full space-y-4" : "max-w-6xl mx-auto space-y-4"}>
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0f172a] border border-slate-700/70 rounded-2xl px-4 py-3.5">
                     <div className="flex items-center gap-3 min-w-0">
-                        <Link href="/dashboard/whatsapp/crm" className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0" title="Volver al CRM">
-                            <ArrowLeft size={16} />
-                        </Link>
+                        {!embedded && (
+                            <Link href="/dashboard/whatsapp/crm" className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0" title="Volver al CRM">
+                                <ArrowLeft size={16} />
+                            </Link>
+                        )}
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h1 className="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2">
                                     <Radio size={17} className="text-emerald-400" />
-                                    Oficina Virtual ATOMIC
+                                    Oficina Virtual ATOMIC · Sala Zoom Propia
                                 </h1>
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                     livekitConfigured
                                         ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"
                                         : "bg-sky-500/15 border-sky-400/35 text-sky-300"
                                 }`}>
-                                    {livekitConfigured ? "LiveKit SFU Conectado" : "WebRTC Mesh Directo (Piloto) + Grabación Multitrack"}
+                                    {livekitConfigured ? "LiveKit SFU Conectado" : "WebRTC Directo + Grabación Multitrack"}
                                 </span>
                             </div>
                             <p className="text-[11px] text-slate-400">
-                                Sala siempre encendida · Switch <strong className="text-emerald-300">TRONCO</strong> ↔ <strong className="text-amber-300">RAMA</strong> sin cortar ni interferir · Conteo automático de segundos hablados.
+                                Sala siempre encendida · Switch <strong className="text-emerald-300">SALA</strong> ↔ <strong className="text-amber-300">ESCRITORIO</strong> sin cortar ni interferir · Conteo automático de segundos hablados.
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2">
+                        {embedded && (
+                            <Link
+                                href="/dashboard/oficina"
+                                className="px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-bold inline-flex items-center gap-1"
+                                title="Abrir la sala en pantalla completa"
+                            >
+                                Pantalla completa
+                            </Link>
+                        )}
                         <span className="text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-full font-semibold">{meName}</span>
                         {joined && (
                             <button onClick={leaveOffice} className="px-3 py-1.5 rounded-full bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
