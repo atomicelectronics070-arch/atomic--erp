@@ -5406,8 +5406,8 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                 </div>
             )}
 
-            {/* BOTÓN FLOTANTE KAREN: JEFA DE MENSAJERÍA & AUDITORÍA EN VIVO */}
-            <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+            {/* BOTÓN FLOTANTE KAREN: JEFA DE MENSAJERÍA & AUDITORÍA EN VIVO (Solo escritorio; en móvil ya está arriba en la barra) */}
+            <div className="hidden lg:flex fixed bottom-5 right-16 z-40 items-center gap-3">
                 {/* Badge informativo / Tooltip visible */}
                 <div
                     onClick={() => { setKarenModalOpen(true); fetchKarenAudit(); }}

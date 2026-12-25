@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, Share2, ChevronRight, ChevronUp, Check, X, PhoneCall, Bot, UserCheck, Wrench, ClipboardList, Film } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ATOMIC_WHATSAPP_CONTACTS, buildWhatsAppUrl, PRIMARY_WHATSAPP_E164 } from "@/lib/contacts";
@@ -31,6 +32,7 @@ export default function PermanentSocialBar({
   variant = "floating",
   className = ""
 }: PermanentSocialBarProps) {
+  const pathname = usePathname();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,11 @@ export default function PermanentSocialBar({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isExpanded]);
+
+  // Ocultar completamente el botón flotante Contacto dentro del CRM de WhatsApp
+  if (variant === "floating" && pathname?.startsWith("/dashboard/whatsapp/crm")) {
+    return null;
+  }
 
   const handleShare = async () => {
     if (typeof window !== "undefined") {
@@ -70,23 +77,23 @@ export default function PermanentSocialBar({
     }
   };
 
-  // 1. MODO FLOTANTE: Botón Desplegable "Contacto" con los 5 canales oficiales de WhatsApp en orden
+  // 1. MODO FLOTANTE: Puntito verde minimalista que despliega los 5 canales oficiales de WhatsApp
   if (variant === "floating") {
     return (
       <aside
         ref={dropdownRef}
         aria-label="Contacto Directo por WhatsApp ATOMIC"
-        className={`fixed left-3 sm:left-6 bottom-5 z-50 transition-all duration-300 ${className}`}
+        className={`fixed left-2.5 sm:left-4 bottom-[76px] lg:bottom-4 z-40 transition-all duration-300 ${className}`}
       >
         <div className="relative">
           <AnimatePresence>
             {isExpanded && (
               <motion.div
-                initial={{ opacity: 0, y: 15, scale: 0.95 }}
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 15, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="absolute bottom-full left-0 mb-3 w-80 sm:w-96 rounded-3xl bg-[#070b18]/95 backdrop-blur-2xl border border-white/20 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.9)] text-white text-left space-y-4"
+                exit={{ opacity: 0, y: 12, scale: 0.95 }}
+                transition={{ duration: 0.18 }}
+                className="absolute bottom-full left-0 mb-2.5 w-72 sm:w-96 rounded-3xl bg-[#070b18]/95 backdrop-blur-2xl border border-white/20 p-4 sm:p-5 shadow-[0_20px_60px_rgba(0,0,0,0.9)] text-white text-left space-y-4"
               >
                 {/* Header Card */}
                 <div className="flex items-center justify-between pb-3 border-b border-white/10">
@@ -168,20 +175,22 @@ export default function PermanentSocialBar({
             )}
           </AnimatePresence>
 
-          {/* Trigger Pill Button */}
+          {/* Mini Trigger: Puntito verde discreto */}
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-950/90 hover:bg-slate-900 text-white border border-emerald-500/40 hover:border-emerald-400 shadow-[0_8px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer group"
-            title="Contacto Directo por WhatsApp ATOMIC"
+            aria-label="Contacto Directo por WhatsApp ATOMIC"
+            title="Contacto Directo WhatsApp"
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-950/80 hover:bg-slate-900 border ${isExpanded ? "border-emerald-400 scale-105" : "border-emerald-500/40 hover:border-emerald-400"} shadow-[0_4px_16px_rgba(0,0,0,0.55)] backdrop-blur-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer`}
           >
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-100 group-hover:text-emerald-300 transition-colors">
-              Contacto
-            </span>
-            <ChevronUp
-              size={14}
-              className={`text-emerald-400 transition-transform duration-300 ${isExpanded ? "rotate-180" : "group-hover:-translate-y-0.5"}`}
-            />
+            {isExpanded ? (
+              <X size={13} className="text-emerald-300" />
+            ) : (
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-50" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+              </span>
+            )}
           </button>
         </div>
       </aside>

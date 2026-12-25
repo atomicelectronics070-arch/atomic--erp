@@ -9,7 +9,7 @@ import {
     ShoppingBag, Users, Map, Smartphone, DollarSign, Palette, 
     FileSpreadsheet, Bot, GraduationCap, ArrowRight, Table,
     Settings, Sliders, CalendarCheck, ShieldAlert, Globe, Monitor,
-    Building2, MessageSquare, Plus, CheckCircle2, Crown
+    Building2, MessageSquare, Plus, CheckCircle2, Crown, Atom
 } from "lucide-react"
 
 interface BotMessage {
@@ -203,6 +203,21 @@ export default function PersonalBotBubble() {
         (userRole.includes("EDICION") || userEmail.includes("stefy") || userName.includes("stefy") || userEmail.includes("edicion")) &&
         !isSupervisor
     )
+
+    // ── MINI ÁTOMO DESPLEGABLE (INICIA SIEMPRE COLAPSADO PARA NO ESTORBAR) ──
+    const [isMiniMenuOpen, setIsMiniMenuOpen] = useState(false)
+    const miniMenuRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!isMiniMenuOpen) return
+        const handleOutside = (e: MouseEvent) => {
+            if (miniMenuRef.current && !miniMenuRef.current.contains(e.target as Node)) {
+                setIsMiniMenuOpen(false)
+            }
+        }
+        document.addEventListener("mousedown", handleOutside)
+        return () => document.removeEventListener("mousedown", handleOutside)
+    }, [isMiniMenuOpen])
 
     // ── CONFIGURABLE FLOATING SHORTCUTS (UP TO 4 BUTTONS ABOVE BOT) ──
     const [activeShortcutIds, setActiveShortcutIds] = useState<string[]>(["landings", "ruta_dia", "suicide_squad", "quotes"])
@@ -454,80 +469,107 @@ export default function PersonalBotBubble() {
 
         <>
             {/* ═══════════════════════════════════════════════════════════════════════════
-                STACK VERTICAL DE ATAJOS FLOTANTES + BOTÓN GUÍA (ABOVE DOCK ON MOBILE)
+                MINI ÁTOMO DESPLEGABLE (OCULTA BOTS Y ATAJOS HASTA HACER CLIC)
             ═══════════════════════════════════════════════════════════════════════════ */}
             <div 
-                className="fixed bottom-28 lg:bottom-8 right-4 sm:right-6 z-40 flex flex-col-reverse items-center gap-2.5 pointer-events-none"
+                ref={miniMenuRef}
+                className="fixed bottom-[76px] lg:bottom-5 right-3 sm:right-5 z-40 flex flex-col-reverse items-end gap-2 pointer-events-none"
                 style={{ display: isOpen ? "none" : "flex" }}
             >
-                {/* 1. BOTÓN PRINCIPAL GUÍA DE ATOMIC / ALFRED SUPERVISOR */}
+                {/* BOTÓN MINI ÁTOMO (ÚNICO ELEMENTO VISIBLE POR DEFECTO) */}
                 <motion.button
-                    onClick={() => { setIsOpen(true); setHasNewMessage(false) }}
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-[0_0_35px_${isSupervisor ? "rgba(16,185,129,0.65)" : "rgba(6,182,212,0.55)"}] group cursor-pointer border-2 ${isSupervisor ? "border-emerald-400/70" : "border-cyan-400/50"} pointer-events-auto relative`}
+                    type="button"
+                    onClick={() => setIsMiniMenuOpen(prev => !prev)}
                     whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.95 }}
-                    title={isSupervisor ? "Alfred — Copiloto Ejecutivo Supervisor" : "Abrir Guía de ATOMIC"}
+                    whileTap={{ scale: 0.92 }}
+                    aria-label={isMiniMenuOpen ? "Cerrar menú de bots y atajos" : "Abrir bots y atajos"}
+                    title={isMiniMenuOpen ? "Cerrar menú" : "Bots y Atajos ATOMIC"}
+                    className={`pointer-events-auto relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-xl border shadow-[0_6px_20px_rgba(0,0,0,0.6)] transition-all duration-200 cursor-pointer ${
+                        isSupervisor
+                            ? "bg-slate-950/90 border-emerald-400/55 text-emerald-300 hover:border-emerald-300"
+                            : "bg-slate-950/90 border-cyan-400/55 text-cyan-300 hover:border-cyan-300"
+                    }`}
                 >
-                    <div className={`absolute inset-0 rounded-full ${isSupervisor ? "bg-emerald-500" : "bg-cyan-500"} opacity-25 animate-ping`} />
-                    <div className={`absolute inset-1 rounded-full bg-gradient-to-br ${isSupervisor ? "from-emerald-400 via-teal-600 to-green-700 shadow-[0_0_30px_rgba(16,185,129,0.7)]" : "from-cyan-400 via-indigo-600 to-teal-500 shadow-[0_0_30px_rgba(6,182,212,0.6)]"}`} />
-                    <div className="relative z-10 flex flex-col items-center justify-center text-white">
-                        {isSupervisor ? (
-                            <Crown size={25} className="drop-shadow-[0_0_8px_rgba(255,255,255,0.9)] group-hover:scale-110 transition-transform text-amber-200" />
-                        ) : (
-                            <Bot size={26} className="drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] group-hover:scale-110 transition-transform" />
-                        )}
-                        <span className={`text-[8px] font-mono font-black uppercase tracking-tighter ${isSupervisor ? "text-emerald-200" : "text-cyan-200"} -mt-0.5`}>
-                            {isSupervisor ? "ALFRED" : "GUÍA"}
-                        </span>
-                        {hasNewMessage && (
-                            <div className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 rounded-full border-2 border-slate-950 animate-bounce" />
-                        )}
-                    </div>
+                    {isMiniMenuOpen ? (
+                        <X size={16} />
+                    ) : (
+                        <Atom size={18} className={isSupervisor ? "text-emerald-300" : "text-cyan-300"} />
+                    )}
+                    {!isMiniMenuOpen && hasNewMessage && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-rose-500 rounded-full border border-slate-950 animate-pulse" />
+                    )}
                 </motion.button>
 
-                {/* 2. LOS HASTA 4 BOTONES DE ACCESO RÁPIDO CONFIGURADOS */}
-                <div className="flex flex-col-reverse items-center gap-2 pointer-events-auto">
-                    {activeShortcuts.map((shortcut, idx) => {
-                        const isStefyRuta = isStefyOnly && shortcut.id === "ruta_dia"
-                        const targetPath = isStefyRuta ? "/dashboard/flash" : shortcut.path
-                        const displayLabel = isStefyRuta ? "Ruta del Día (Flash Studio)" : shortcut.label
-                        const displayShort = isStefyRuta ? "Flash Día" : shortcut.shortLabel
-                        return (
-                        <motion.button
-                            key={shortcut.id}
-                            onClick={() => router.push(targetPath)}
-                            whileHover={{ scale: 1.12, x: -3 }}
-                            whileTap={{ scale: 0.92 }}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.05 }}
-                            className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr ${shortcut.gradient} border ${shortcut.border} shadow-lg shadow-black/60 flex flex-col items-center justify-center text-white cursor-pointer group relative`}
-                            title={displayLabel}
+                {/* MENÚ DESPLEGABLE (SOLO VISIBLE AL HACER CLIC EN EL MINI ÁTOMO) */}
+                <AnimatePresence>
+                    {isMiniMenuOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.92 }}
+                            transition={{ duration: 0.16 }}
+                            className="flex flex-col-reverse items-center gap-2 pointer-events-auto p-1.5 rounded-full bg-slate-950/85 backdrop-blur-xl border border-white/15 shadow-[0_14px_38px_rgba(0,0,0,0.75)]"
                         >
-                            <span className="text-base sm:text-lg leading-none">{shortcut.icon}</span>
-                            <span className="text-[7.5px] font-mono font-black uppercase tracking-tight text-white/90 drop-shadow mt-0.5">
-                                {displayShort}
-                            </span>
-                            
-                            {/* Hover Tooltip */}
-                            <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-xl bg-slate-950/95 border border-slate-800 text-white text-[10px] font-mono whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl">
-                                {displayLabel}
-                            </span>
-                        </motion.button>
-                        )
-                    })}
+                            {/* 1. BOTÓN PRINCIPAL GUÍA DE ATOMIC / ALFRED SUPERVISOR */}
+                            <motion.button
+                                onClick={() => { setIsMiniMenuOpen(false); setIsOpen(true); setHasNewMessage(false) }}
+                                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center group cursor-pointer border-2 ${isSupervisor ? "border-emerald-400/70" : "border-cyan-400/50"} relative`}
+                                whileHover={{ scale: 1.08 }}
+                                whileTap={{ scale: 0.95 }}
+                                title={isSupervisor ? "Alfred — Copiloto Ejecutivo Supervisor" : "Abrir Guía de ATOMIC"}
+                            >
+                                <div className={`absolute inset-0.5 rounded-full bg-gradient-to-br ${isSupervisor ? "from-emerald-400 via-teal-600 to-green-700" : "from-cyan-400 via-indigo-600 to-teal-500"}`} />
+                                <div className="relative z-10 flex flex-col items-center justify-center text-white">
+                                    {isSupervisor ? (
+                                        <Crown size={18} className="text-amber-200" />
+                                    ) : (
+                                        <Bot size={19} />
+                                    )}
+                                    <span className={`text-[7px] font-mono font-black uppercase tracking-tighter ${isSupervisor ? "text-emerald-100" : "text-cyan-100"} -mt-0.5`}>
+                                        {isSupervisor ? "ALFRED" : "GUÍA"}
+                                    </span>
+                                </div>
+                            </motion.button>
 
-                    {/* 3. BOTÓN PARA CONFIGURAR ATAJOS (GEAR MINI ICON) */}
-                    <motion.button
-                        onClick={handleOpenShortcutConfig}
-                        whileHover={{ scale: 1.15, rotate: 45 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="w-7 h-7 rounded-full bg-slate-950/90 border border-slate-700/80 hover:border-cyan-400 text-slate-400 hover:text-cyan-300 flex items-center justify-center cursor-pointer shadow-md transition-colors"
-                        title="Configurar Atajos Flotantes (Hasta 4)"
-                    >
-                        <Settings size={13} />
-                    </motion.button>
-                </div>
+                            {/* 2. LOS HASTA 4 BOTONES DE ACCESO RÁPIDO CONFIGURADOS */}
+                            {activeShortcuts.map((shortcut) => {
+                                const isStefyRuta = isStefyOnly && shortcut.id === "ruta_dia"
+                                const targetPath = isStefyRuta ? "/dashboard/flash" : shortcut.path
+                                const displayLabel = isStefyRuta ? "Ruta del Día (Flash Studio)" : shortcut.label
+                                const displayShort = isStefyRuta ? "Flash Día" : shortcut.shortLabel
+                                return (
+                                    <motion.button
+                                        key={shortcut.id}
+                                        onClick={() => { setIsMiniMenuOpen(false); router.push(targetPath) }}
+                                        whileHover={{ scale: 1.1, x: -2 }}
+                                        whileTap={{ scale: 0.92 }}
+                                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr ${shortcut.gradient} border ${shortcut.border} shadow-md flex flex-col items-center justify-center text-white cursor-pointer group relative`}
+                                        title={displayLabel}
+                                    >
+                                        <span className="text-sm sm:text-base leading-none">{shortcut.icon}</span>
+                                        <span className="text-[7px] font-mono font-black uppercase tracking-tight text-white/95 drop-shadow mt-0.5">
+                                            {displayShort}
+                                        </span>
+                                        <span className="absolute right-full mr-2.5 px-2.5 py-1 rounded-xl bg-slate-950/95 border border-slate-800 text-white text-[10px] font-mono whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl">
+                                            {displayLabel}
+                                        </span>
+                                    </motion.button>
+                                )
+                            })}
+
+                            {/* 3. BOTÓN PARA CONFIGURAR ATAJOS */}
+                            <motion.button
+                                onClick={(e) => { setIsMiniMenuOpen(false); handleOpenShortcutConfig(e) }}
+                                whileHover={{ scale: 1.15, rotate: 45 }}
+                                whileTap={{ scale: 0.9 }}
+                                className="w-7 h-7 rounded-full bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-cyan-300 flex items-center justify-center cursor-pointer shadow transition-colors"
+                                title="Configurar Atajos Flotantes (Hasta 4)"
+                            >
+                                <Settings size={13} />
+                            </motion.button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
 
             {/* ═══════════════════════════════════════════════════════════════════════════
