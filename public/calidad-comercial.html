@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ATOMIC Ecuador — Checklists de Calidad Comercial & Examen Oficial</title>
+<title>ATOMIC Ecuador — Evaluación Comercial de Ventas & Examen Oficial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -298,22 +298,27 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="kicker">● ATOMIC Ecuador · Centro Oficial de Calidad Comercial</div>
-    <h1>Checklists de Calidad, Palacios Mentales &amp; Examen Oficial (Nivel Difícil)</h1>
-    <p>Estándar real de operación para asesores, coordinación y supervisión. Incluye <strong>3 versiones del Checklist Comercial</strong>, el <strong>ADN Comercial &amp; Informe Zoom (4 Palacios Mentales + 9 Reglas de Campo)</strong> y la <strong>Evaluación Digital Oficial de 25 preguntas</strong> basada en casos reales de ATOMIC.</p>
+    <div class="kicker">● ATOMIC Ecuador · Ecosistema de Evaluación Comercial (Ventas)</div>
+    <h1>Evaluación Comercial, Criterios de Auditoría &amp; Examen Oficial de Ventas</h1>
+    <p>Portal oficial enfocado 100% en <strong>evaluación y estándar de ventas</strong>: incluye criterios de calidad de atención, <strong>ADN Comercial &amp; Palacios Mentales</strong> y el <strong>Examen Oficial de 25 preguntas</strong>. Para la operación diaria en cada chat usa el checklist interactivo en <strong>/checklist</strong> o el botón visto dentro del CRM.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;" class="no-print">
+      <a href="/checklist" style="font-size:11.5px;font-weight:700;color:#7dd3fc;background:rgba(14,165,233,0.14);border:1px solid rgba(56,189,248,0.35);padding:5px 11px;border-radius:8px;text-decoration:none;">Checklist Atención Ventas (/checklist) →</a>
+      <a href="/checklist-tecnicos" style="font-size:11.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,0.12);border:1px solid rgba(251,191,36,0.32);padding:5px 11px;border-radius:8px;text-decoration:none;">Ecosistema Técnicos (/checklist-tecnicos) →</a>
+      <a href="/tecnicos/evaluacion" style="font-size:11.5px;font-weight:700;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);padding:5px 11px;border-radius:8px;text-decoration:none;">Evaluación Técnicos (/tecnicos/evaluacion) →</a>
+    </div>
   </div>
 
   <div class="tabs no-print">
     <button class="tab-btn active" onclick="switchTab('vA', this)">
-      <span class="tab-k">Versión A · Diaria</span>
+      <span class="tab-k">Evaluación A · Base</span>
       <span class="tab-t">Rápida (10 Puntos)</span>
     </button>
     <button class="tab-btn" onclick="switchTab('vB', this)">
-      <span class="tab-k">Versión B · QA / Supervisión</span>
-      <span class="tab-t">Auditoría Pro (20 Pts)</span>
+      <span class="tab-k">Evaluación B · Auditoría</span>
+      <span class="tab-t">Ventas Pro (85 Pts)</span>
     </button>
     <button class="tab-btn" onclick="switchTab('vC', this)">
-      <span class="tab-k">Versión C · High-Ticket</span>
+      <span class="tab-k">Evaluación C · High-Ticket</span>
       <span class="tab-t">Venta B2B (15 Pts)</span>
     </button>
     <button class="tab-btn adn-tab" onclick="switchTab('adn', this)">
@@ -530,53 +535,50 @@
 <script>
 const CHECKLISTS = {
   vA: {
-    title: "Versión A — Checklist Operativo Rápido (Uso Diario en Cada Lead)",
-    desc: "10 controles mínimos que todo asesor debe cumplir antes de enviar precio, proforma o cerrar un chat de WhatsApp.",
-    badge: "Uso Diario · 10 Pts",
+    title: "Evaluación A — Matriz Rápida de Atención en Ventas (10 Puntos)",
+    desc: "10 controles clave para evaluar si el asesor cumplió lo mínimo en cada interacción de WhatsApp.",
+    badge: "Evaluación Base · 10 Pts",
     items: [
       { cat: "Velocidad", t: "Respondí en menos de 5 minutos (horario laboral) con saludo humano", s: "Sin bloques eternos de texto ni audios de más de 45 segundos.", pts: 1 },
       { cat: "Diagnóstico", t: "Escuché e hice mínimo 2 preguntas filtro antes de dar precio en B2B", s: "En barreras/porteros/cámaras múltiples, nunca soltar tarifa fría sin contexto.", pts: 1 },
-      { cat: "Claridad", t: "Confirmé disponibilidad real de stock, modelo e IVA incluido", s: "Cero inventar precios, juegos de consola o fechas de entrega.", pts: 1 },
+      { cat: "Claridad", t: "Validé stock con Supervisión o Coordinación y confirmé IVA incluido", s: "Cero inventar precios, juegos de consola o fechas de entrega.", pts: 1 },
       { cat: "Calificación", t: "Separé claramente si es lead de Ventas vs. Técnico Afiliado vs. Empleo", s: "No enviar flyers de trabajo a clientes ni proformas a postulantes.", pts: 1 },
       { cat: "Visita Técnica", t: "Recopilé los 5 datos obligatorios antes de agendar visita", s: "1) Pin Maps · 2) Nombre · 3) Teléfono · 4) Caso breve · 5) Día/Hora.", pts: 1 },
       { cat: "Logística", t: "Apliqué regla cero contraentrega a provincia sin reserva previa", s: "Contraentrega directa solo en Quito validado; provincia con abono o courier formal.", pts: 1 },
-      { cat: "Proforma", t: "Revisé cédula/RUC, correo y total correcto antes de enviar PDF", s: "Verificar que no haya #VALUE!, modelos duplicados ni sumas erróneas.", pts: 1 },
+      { cat: "Proforma", t: "Revisé cédula/RUC, correo y total correcto e informé cualquier error", s: "Reportar de inmediato a Supervisión/Coordinación si hay #VALUE! o campos rotos.", pts: 1 },
       { cat: "Control Calidad", t: "Confirmé estado físico, cargador/accesorios y valor exacto de envío", s: "Evita quejas como entregas incompletas o cobros extra del motorizado.", pts: 1 },
-      { cat: "CRM", t: "Actualicé estado y siguiente paso en el CRM (no solo en mi memoria)", s: "Ningún lead caliente queda sin fecha de seguimiento.", pts: 1 },
+      { cat: "CRM", t: "Llené la Ficha del Cliente en el CRM y el siguiente paso (auto-guardado)", s: "Abre la ventana flotante 'Ficha' dentro del chat en CRM (sin botón Guardar, cierra con X). Ningún lead caliente queda sin fecha.", pts: 1 },
       { cat: "Seguimiento", t: "Programé el próximo toque (24h / 72h / 7d) con pregunta útil", s: "Evitar '¿ya revisó?' vacío o mensajes con tono desesperado.", pts: 1 }
     ]
   },
   vB: {
-    title: "Versión B — Auditoría Pro de Control de Calidad (Supervisión / Coordinación)",
-    desc: "20 puntos basados en fallos reales detectados en auditorías de WhatsApp, proformas, Zoom y entregas. Califica cada gestión sobre 100 pts.",
-    badge: "QA Supervisión · 100 Pts",
+    title: "Evaluación B — Auditoría Pro de Ventas (17 Ítems · 85 Pts)",
+    desc: "Criterios de auditoría enfocados 100% en calidad real de atención y cierre de ventas.",
+    badge: "Auditoría Ventas · 85 Pts",
     items: [
-      { cat: "Respuesta", t: "Primer contacto <= 5 min con nombre del asesor y tono ecuatoriano natural", s: "Sin frases robóticas ni copiar/pegar desalineado.", pts: 5 },
+      { cat: "Respuesta", t: "Primer contacto <= 5 min con nombre del asesor y tono natural, sereno y concentrado", s: "Sin frases robóticas ni copiar/pegar desalineado.", pts: 5 },
       { cat: "Escucha", t: "No interrumpe ni suelta catálogo/PDF genérico sin escuchar la necesidad", s: "Regla de los 3 segundos en llamada.", pts: 5 },
       { cat: "Filtro Precio", t: "Aclaró rango correcto (ej. Anker $105 vs $380+) antes de seguir", s: "Evita perder tiempo con curiosos sin presupuesto.", pts: 5 },
       { cat: "Técnica Comunicación", t: "Evitó usar la palabra 'PERO' al manejar objeciones", s: "Valida primero y redirige a solución.", pts: 5 },
-      { cat: "Audiovisual", t: "Audios claros y cortos (<= 45 s) o resumen escrito en viñetas", s: "Los clientes B2B no escuchan audios de 3 minutos.", pts: 5 },
-      { cat: "Veracidad Stock", t: "Validó stock físico real / proveedor antes de prometer entrega", s: "Especialmente PS4, laptops y equipos de importación.", pts: 5 },
-      { cat: "Proforma Cero Errores", t: "Sin errores de fórmula (#VALUE!) ni campos rotos en Excel/PDF", s: "Caso real detectado en auditoría TMIT.", pts: 5 },
+      { cat: "Audiovisual", t: "Sí o sí envió audio claro y corto (<= 45 s) y respaldó la info bien escrita", s: "Sin amontonar ni transcribir todo el audio en texto; solo puntos clave claros y ordenados.", pts: 5 },
+      { cat: "Veracidad Stock", t: "Validó stock con Supervisión o Coordinación", s: "Confirmar disponibilidad y plazo real antes de prometer entrega.", pts: 5 },
+      { cat: "Proforma Cero Errores", t: "Revisó y SIEMPRE informó errores de cotización antes de enviar al cliente", s: "Si detecta #VALUE!, totales raros o campos rotos en Excel/PDF, reportar de inmediato a Supervisión/Coordinación (cero enviar proformas dañadas).", pts: 5 },
       { cat: "Opciones Limpias", t: "Máx. 2–3 opciones separadas (ej. Smart vs Audio), nunca todo sumado", s: "Prohibido sumar 7 modelos distintos en un solo total.", pts: 5 },
-      { cat: "Datos SRI", t: "Ficha completa: Nombre/Razón social, CI/RUC, Correo, Ciudad, Sector", s: "Si pide factura, validar si aplica retención.", pts: 5 },
+      { cat: "Datos SRI", t: "Intentó sacar datos completos durante la interacción (Nombre, CI/RUC, Correo, Ciudad, Sector)", s: "Si no se lograron en la charla, pedirlos luego de forma expresa y directa con la misión de afiliarlos a ATOMIC para darles mejores precios. Si pide factura, validar retención.", pts: 5 },
       { cat: "Garantía Escrita", t: "Explicó cobertura real (3 meses mano de obra / hasta 3 años equipo)", s: "No exagerar garantías fuera de contrato.", pts: 5 },
       { cat: "Ficha Visita (5 Datos)", t: "Ticket completo antes de derivar al técnico (Maps, Tel, Hora, etc.)", s: "Sin ficha completa no se despacha personal.", pts: 5 },
-      { cat: "Protocolo Técnico", t: "Confirmó que técnico conoce SOP-TEC-001 (8 fotos + video hablado)", s: "Daños previos fotografiados antes de intervenir.", pts: 5 },
+      { cat: "Reporte Técnico", t: "Envió el reporte técnico oportunamente, validó que el cliente lo vio y lo conversó para definir el siguiente paso", s: "Apoyado en evidencia SOP-TEC-001 (8 fotos + video hablado + daños previos).", pts: 5 },
       { cat: "Logística Provincia", t: "Exigió abono/reserva previa antes de despachar fuera de Quito", s: "Lección operativa PS4 Santa Elena.", pts: 5 },
       { cat: "QA Despacho Local", t: "Verificó equipo encendido, cargador completo y tarifa exacta de courier", s: "Cero cobros sorpresa al cliente final (caso reloj $40).", pts: 5 },
-      { cat: "Coordinación Equipo", t: "Informó al instante cambios de horario/entrega al asesor asignado", s: "Cero clientes plantados por falta de aviso interno.", pts: 5 },
-      { cat: "Cobranza Firme", t: "Acordó fecha exacta de pago por escrito sin rodeos ni evasión", s: "Profesionalismo comercial en saldos pendientes.", pts: 5 },
       { cat: "Prioridad Margen", t: "Priorizó tickets altos (Barreras/Porteros) sobre usados de bajo margen", s: "Cuidado de ROI de pauta MOTOR 3.", pts: 5 },
-      { cat: "Uso Zoom / Llamada", t: "Participación activa real (llamadas reales, no solo sala encendida)", s: "Auditoría CAPCUT detectó 8.19% de habla activa.", pts: 5 },
-      { cat: "Cuidado WABA", t: "Usó plantillas solo en segmentos pertinentes cuidando calidad GREEN", s: "No mezclar branding B2B con compradores de consolas.", pts: 5 },
-      { cat: "Cierre / Feedback", t: "Registró motivo exacto de compra o pérdida en el CRM", s: "Retroalimenta pauta de Marketing y stock.", pts: 5 }
+      { cat: "Cuidado WABA", t: "Usó plantillas aprobadas de recontacto / branding (lunes) solo en segmentos pertinentes cuidando calidad GREEN", s: "No mezclar branding B2B con compradores de consolas.", pts: 5 },
+      { cat: "Cierre / Feedback", t: "Registró motivo exacto de compra o pérdida en la Ficha del CRM", s: "Retroalimenta pauta de Marketing y stock.", pts: 5 }
     ]
   },
   vC: {
-    title: "Versión C — Matriz Consultiva B2B / High-Ticket (Barreras, Edificios y Constructoras)",
-    desc: "15 pasos obligatorios para proyectos de $500 a $5,000+ (barreras vehiculares, multiporteros IP, biométricos, obra civil y alianzas).",
-    badge: "B2B High-Ticket · 15 Pts",
+    title: "Evaluación C — Matriz Consultiva B2B / High-Ticket (Barreras, Edificios y Constructoras)",
+    desc: "15 criterios obligatorios para proyectos de $500 a $5,000+ (barreras vehiculares, multiporteros IP, biométricos, obra civil y alianzas).",
+    badge: "Evaluación B2B · 15 Pts",
     items: [
       { cat: "Autoridad", t: "Me presenté con enfoque consultivo/técnico, nunca como call-center", s: "El decisor B2B compra criterio de ingeniería.", pts: 1 },
       { cat: "Decisor", t: "Identifiqué quién aprueba (Administrador, Directiva, Ingeniero, Dueño)", s: "Evita cotizar en el aire a intermediarios sin voto.", pts: 1 },
@@ -1079,8 +1081,37 @@ function submitExam(auto) {
       <div style="font-size:12.5px;color:#cbd5e1;">${examState.name} · ${examState.role} · Tiempo: ${durStr}</div>
       <div style="font-size:12px;color:#94a3b8;margin-top:4px;">${verdict.desc}</div>
       <div class="cert-code">${code}</div>
+      <div id="ex-sync-status" style="font-size:11px;color:#94a3b8;margin-top:8px;">Registrando resultado en ATOMIC...</div>
     </div>
   `;
+  fetch('/api/atomic-evaluations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: 'VENDOR_EXAM',
+      code,
+      name: examState.name,
+      phone: examState.phone,
+      roleOrCity: examState.role,
+      score: correct,
+      maxScore: total,
+      verdict: verdict.label,
+      duration: durStr,
+      details: {
+        answers: examState.qs.map(item => ({
+          question: item.q,
+          chosen: item.chosen !== null ? item.opts[item.chosen].text : 'Sin responder',
+          correct: item.chosen !== null && Boolean(item.opts[item.chosen]?.isCorrect)
+        }))
+      }
+    })
+  }).then(r => {
+    const el = document.getElementById('ex-sync-status');
+    if (el) el.innerHTML = r.ok ? '✅ Registrado oficialmente en el panel de Administración.' : '⚠️ No se pudo sincronizar; usa "Copiar Certificado" y envíalo por WhatsApp.';
+  }).catch(() => {
+    const el = document.getElementById('ex-sync-status');
+    if (el) el.innerHTML = '⚠️ Sin conexión al servidor; copia tu certificado y envíalo por WhatsApp.';
+  });
   document.getElementById('ex-review').innerHTML = examState.qs.map((item, idx) => {
     const ok = item.chosen !== null && item.opts[item.chosen]?.isCorrect;
     const chosenTxt = item.chosen !== null ? item.opts[item.chosen].text : 'Sin responder';

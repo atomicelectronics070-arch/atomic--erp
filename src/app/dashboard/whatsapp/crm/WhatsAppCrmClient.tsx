@@ -11,6 +11,8 @@ import {
 } from "lucide-react"
 import { hasCrmAccess } from "@/lib/auth/crmAccess"
 import { CRM_AREA_CATEGORIES, CRM_AREA_CATEGORY_MAP, classifyChatByArea, CrmAreaCategoryId } from "@/lib/whatsapp/crmCategories"
+import ClientCardModal from "@/components/crm/ClientCardModal"
+import ChatChecklistModal from "@/components/crm/ChatChecklistModal"
 
 interface ReferralData {
     sourceUrl?: string
@@ -253,6 +255,9 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     chatsRef.current = chats
 
     const [isAuditModalOpen, setIsAuditModalOpen] = useState(false)
+    const [isClientCardOpen, setIsClientCardOpen] = useState(false)
+    const [isChatChecklistOpen, setIsChatChecklistOpen] = useState(false)
+    const [chatChecklistBadge, setChatChecklistBadge] = useState<{ convId: string; done: number; total: number } | null>(null)
     const [auditLoading, setAuditLoading] = useState(false)
     const [auditData, setAuditData] = useState<{
         days: number;
@@ -2926,6 +2931,40 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                             </span>
                                         </button>
 
+                                        {/* Botón Flotante Ficha del Cliente (Auto-guardado) */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsClientCardOpen(true)}
+                                            className={`h-8 font-medium text-xs px-2.5 rounded-full transition-all flex items-center gap-1 cursor-pointer border ${
+                                                isLightTheme
+                                                    ? 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100'
+                                                    : 'bg-sky-950/60 border-sky-500/40 text-sky-300 hover:bg-sky-900/60'
+                                            }`}
+                                            title="Abrir Ficha del Cliente (guardado automático, sin botón Guardar)"
+                                        >
+                                            <FileText size={13} />
+                                            <span className="hidden md:inline">Ficha</span>
+                                        </button>
+
+                                        {/* Icono Mini Visto — Checklist de Atención por Chat (Auto-guardado) */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsChatChecklistOpen(true)}
+                                            className={`h-8 w-8 rounded-full transition-all flex items-center justify-center cursor-pointer border relative ${
+                                                isLightTheme
+                                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                                    : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60'
+                                            }`}
+                                            title="Abrir Checklist de Atención de este chat (auto-guardado)"
+                                        >
+                                            <CheckCircle2 size={15} />
+                                            {chatChecklistBadge && chatChecklistBadge.convId === activeChat.id && (
+                                                <span className="absolute -top-1.5 -right-1.5 text-[8.5px] font-extrabold bg-emerald-500 text-slate-950 rounded-full px-1 leading-tight shadow">
+                                                    {chatChecklistBadge.done}
+                                                </span>
+                                            )}
+                                        </button>
+
                                         {/* Reactivar con Disculpa */}
                                         <button
                                             onClick={handleOpenReengageModal}
@@ -5450,6 +5489,26 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                     }`} />
                 </button>
             </div>
+
+            {/* Ventanas Flotantes Auto-Guardado: Ficha del Cliente & Checklist de Atención */}
+            <ClientCardModal
+                open={isClientCardOpen}
+                conversationId={activeChat?.id || null}
+                fallbackName={activeChat?.name}
+                phone={activeChat?.phone}
+                onClose={() => setIsClientCardOpen(false)}
+            />
+            <ChatChecklistModal
+                open={isChatChecklistOpen}
+                conversationId={activeChat?.id || null}
+                contactName={activeChat?.name}
+                onClose={() => setIsChatChecklistOpen(false)}
+                onProgressChange={(done, total) => {
+                    if (activeChat?.id) {
+                        setChatChecklistBadge({ convId: activeChat.id, done, total })
+                    }
+                }}
+            />
 
             {/* Admin-Only CRM Copy / Extraction Audit Modal */}
             {isAdmin && isAuditModalOpen && (
