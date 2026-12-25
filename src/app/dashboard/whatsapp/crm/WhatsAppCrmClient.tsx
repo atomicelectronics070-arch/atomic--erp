@@ -2286,6 +2286,21 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                         <span className="hidden lg:inline">Difusión</span>
                     </button>
 
+                    <a
+                        href="/dashboard/oficina"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`h-8 px-2.5 sm:px-3 rounded-full border transition-all text-xs flex items-center gap-1.5 font-semibold ${
+                            isLightTheme
+                                ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
+                                : 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300'
+                        }`}
+                        title="Abrir Oficina Virtual Always-On (Switch TRONCO ↔ RAMA + Grabación Multitrack)"
+                    >
+                        <Mic size={14} />
+                        <span className="hidden lg:inline">Oficina</span>
+                    </a>
+
                     {isAdmin && (
                         <button
                             type="button"
