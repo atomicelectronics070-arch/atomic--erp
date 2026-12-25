@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireManager } from '@/lib/auth/guards';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const budget = await prisma.marketingMasterBudget.findFirst({
             orderBy: { createdAt: 'desc' }
         });
@@ -16,6 +20,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const { totalAmount } = await req.json();
         
         let budget = await prisma.marketingMasterBudget.findFirst({

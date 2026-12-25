@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     try {
         if (view === 'providers') {
             // Provider summary view
-            const providers = await (prisma as any).$queryRawUnsafe(`
+            const providers = await prisma.$queryRaw`
                 SELECT 
                     COALESCE(provider, 'Sin proveedor') as provider,
                     COUNT(*) as product_count,
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
                 AND (provider IS NOT NULL AND provider != '')
                 GROUP BY provider
                 ORDER BY product_count DESC
-            `)
+            `
             return NextResponse.json({ view: 'providers', data: providers })
         }
 
@@ -91,18 +91,18 @@ export async function GET(req: Request) {
         }))
 
         // Get unique providers for the filter dropdown
-        const allProviders = await (prisma as any).$queryRawUnsafe(`
+        const allProviders = await prisma.$queryRaw<{ provider: string }[]>`
             SELECT DISTINCT provider FROM "Product"
             WHERE "isDeleted" = false AND "isActive" = true
             AND provider IS NOT NULL AND provider != ''
             ORDER BY provider ASC
-        `)
+        `
 
         return NextResponse.json({
             view: 'products',
             data,
             total: data.length,
-            providers: allProviders.map((r: any) => r.provider),
+            providers: allProviders.map((r) => r.provider),
         })
 
     } catch (error: any) {

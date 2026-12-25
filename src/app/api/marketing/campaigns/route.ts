@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireManager } from '@/lib/auth/guards';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const campaigns = await prisma.marketingCampaign.findMany({
             include: { spendLogs: true },
             orderBy: { createdAt: 'desc' }
@@ -17,6 +21,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const data = await req.json();
         const campaign = await prisma.marketingCampaign.create({
             data: {

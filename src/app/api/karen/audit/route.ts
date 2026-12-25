@@ -2,12 +2,16 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { karenState, checkInactivityAndAlertJuan, checkAndSendMorningBriefingToJuan } from '@/lib/karen/karenBrain';
+import { requireManager } from '@/lib/auth/guards';
 
 /**
  * Endpoint de Auditoría en Vivo y Diagnóstico de Mensajería de Karen
  */
 export async function GET() {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         // 1. Saludo matutino diario de Karen a Juan (si es horario AM)
         await checkAndSendMorningBriefingToJuan().catch(() => {});
 

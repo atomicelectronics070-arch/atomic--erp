@@ -1,9 +1,13 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireManager } from '@/lib/auth/guards';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const { id } = await params;
         const data = await req.json();
         
@@ -35,6 +39,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const { id } = await params;
         await prisma.marketingCampaign.delete({
             where: { id }
