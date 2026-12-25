@@ -140,6 +140,7 @@ export async function POST(req: Request) {
 
         const mode: 'TRONCO' | 'RAMA' = body?.mode === 'RAMA' ? 'RAMA' : 'TRONCO';
         const muted = Boolean(body?.muted);
+        const cameraOn = Boolean(body?.cameraOn);
         const isSpeaking = Boolean(body?.isSpeaking);
         const clientLabel = String(body?.clientLabel || '').trim().slice(0, 100);
         const modeSinceMs = Number(body?.modeSinceMs) || nowMs;
@@ -168,6 +169,7 @@ export async function POST(req: Request) {
             role: String(user.role || ''),
             mode,
             muted,
+            cameraOn,
             isSpeaking,
             clientLabel: mode === 'RAMA' ? clientLabel : '',
             modeSinceMs: finalModeSinceMs,

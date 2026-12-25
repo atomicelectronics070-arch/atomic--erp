@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import {
     Mic, MicOff, PhoneCall, Users, Radio, BellRing, Download,
-    Volume2, VolumeX, ArrowLeft, LogOut, Play, ShieldCheck, AlertTriangle, Clock
+    Volume2, VolumeX, ArrowLeft, LogOut, Play, ShieldCheck, AlertTriangle, Clock,
+    Video, VideoOff
 } from "lucide-react";
 
 interface Participant {
@@ -13,6 +14,7 @@ interface Participant {
     role: string;
     mode: "TRONCO" | "RAMA";
     muted: boolean;
+    cameraOn?: boolean;
     isSpeaking: boolean;
     clientLabel?: string;
     modeSinceMs: number;
@@ -77,6 +79,60 @@ function quitoTimeStr(iso: string): string {
     }
 }
 
+function RemotePeerTile({
+    stream,
+    label,
+    isRama,
+    hasVideo,
+    volume,
+}: {
+    stream: MediaStream;
+    label: string;
+    isRama: boolean;
+    hasVideo: boolean;
+    volume: number;
+}) {
+    const vidRef = useRef<HTMLVideoElement | null>(null);
+    useEffect(() => {
+        const el = vidRef.current;
+        if (!el) return;
+        el.srcObject = stream;
+        el.volume = volume;
+        el.play().catch(() => {});
+    }, [stream, volume]);
+
+    return (
+        <div className={`relative rounded-xl overflow-hidden border bg-[#09101f] aspect-video flex items-center justify-center ${
+            isRama ? "border-amber-400/60" : "border-slate-700/80"
+        }`}>
+            <video
+                ref={vidRef}
+                autoPlay
+                playsInline
+                className={`w-full h-full object-cover ${hasVideo && !isRama ? "opacity-100" : "opacity-0 absolute"}`}
+            />
+            {(!hasVideo || isRama) && (
+                <div className="flex flex-col items-center gap-1 text-slate-400">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold ${
+                        isRama ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"
+                    }`}>
+                        {label.slice(0, 2).toUpperCase()}
+                    </div>
+                    <span className="text-[10px] font-bold">
+                        {isRama ? "En RAMA (privado)" : "Solo audio"}
+                    </span>
+                </div>
+            )}
+            <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between">
+                <span className="text-[10px] font-bold bg-black/65 text-white px-2 py-0.5 rounded-full truncate">
+                    {label}
+                </span>
+                <span className={`w-2 h-2 rounded-full ${isRama ? "bg-amber-400" : "bg-emerald-400"}`} />
+            </div>
+        </div>
+    );
+}
+
 export default function OfficeClient({
     meId,
     meName,
@@ -89,6 +145,7 @@ export default function OfficeClient({
     const [joined, setJoined] = useState(false);
     const [mode, setMode] = useState<"TRONCO" | "RAMA">("TRONCO");
     const [muted, setMuted] = useState(false);
+    const [cameraOn, setCameraOn] = useState(false);
     const [keepLowTrunk, setKeepLowTrunk] = useState(false);
     const [clientLabel, setClientLabel] = useState("");
     const [micError, setMicError] = useState("");
@@ -98,6 +155,7 @@ export default function OfficeClient({
     const [nowMs, setNowMs] = useState(Date.now());
     const [mySpokenToday, setMySpokenToday] = useState({ troncoSec: 0, ramaSec: 0 });
     const [localClips, setLocalClips] = useState<LocalClip[]>([]);
+    const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
 
     // Server synced data
     const [dateFilter, setDateFilter] = useState("");
@@ -110,8 +168,10 @@ export default function OfficeClient({
     const [playingClipUrl, setPlayingClipUrl] = useState<string | null>(null);
     const [selectedBranchClip, setSelectedBranchClip] = useState<OfficeClip | null>(null);
 
-    // Refs for audio, WebRTC mesh & MediaRecorder
+    // Refs for audio, video, WebRTC mesh & MediaRecorder
     const streamRef = useRef<MediaStream | null>(null);
+    const videoStreamRef = useRef<MediaStream | null>(null);
+    const localVideoRef = useRef<HTMLVideoElement | null>(null);
     const recorderRef = useRef<MediaRecorder | null>(null);
     const recChunksRef = useRef<Blob[]>([]);
     const recMetaRef = useRef<{ mode: "TRONCO" | "RAMA"; clientLabel: string; startedAt: string; spokenSec: number }>({
@@ -126,6 +186,7 @@ export default function OfficeClient({
     const pendingSpokenRef = useRef(0);
     const modeRef = useRef<"TRONCO" | "RAMA">("TRONCO");
     const mutedRef = useRef(false);
+    const cameraOnRef = useRef(false);
     const clientLabelRef = useRef("");
     const isSpeakingRef = useRef(false);
     const joinedRef = useRef(false);
@@ -138,6 +199,7 @@ export default function OfficeClient({
 
     modeRef.current = mode;
     mutedRef.current = muted;
+    cameraOnRef.current = cameraOn;
     clientLabelRef.current = clientLabel;
     isSpeakingRef.current = isSpeaking;
     joinedRef.current = joined;
@@ -179,9 +241,12 @@ export default function OfficeClient({
                 if (sender.track && sender.track.kind === "audio") {
                     sender.track.enabled = nextMode === "TRONCO" && !nextMuted;
                 }
+                if (sender.track && sender.track.kind === "video") {
+                    sender.track.enabled = nextMode === "TRONCO" && cameraOnRef.current;
+                }
             });
         });
-        // Incoming group audio volume: 100% in TRONCO, 0% (or 15% whisper) in RAMA
+        // Incoming group audio volume is applied reactively in RemotePeerTile
         Object.values(remoteAudioElsRef.current).forEach((el) => {
             el.volume = nextMode === "TRONCO" ? 1.0 : lowTrunk ? 0.15 : 0.0;
         });
@@ -279,6 +344,19 @@ export default function OfficeClient({
         }).catch(() => {});
     };
 
+    const capVideoBitrate = async (sender: RTCRtpSender) => {
+        try {
+            const params = sender.getParameters();
+            if (!params.encodings || params.encodings.length === 0) {
+                params.encodings = [{}];
+            }
+            params.encodings[0].maxBitrate = 180000; // ~180 kbps ultra-low bandwidth
+            await sender.setParameters(params);
+        } catch {
+            // Browser may not support setParameters yet
+        }
+    };
+
     const ensurePeer = useCallback((remoteId: string, createOffer: boolean) => {
         if (peersRef.current[remoteId]) return peersRef.current[remoteId];
         const pc = new RTCPeerConnection(RTC_CONFIG);
@@ -294,32 +372,49 @@ export default function OfficeClient({
             });
         }
 
+        const vStream = videoStreamRef.current;
+        if (vStream) {
+            vStream.getVideoTracks().forEach((vTrack) => {
+                const sender = pc.addTrack(vTrack, vStream);
+                if (sender.track) {
+                    sender.track.enabled = modeRef.current === "TRONCO" && cameraOnRef.current;
+                }
+                capVideoBitrate(sender);
+            });
+        }
+
         pc.onicecandidate = (e) => {
             if (e.candidate) sendSignal(remoteId, "ice", e.candidate);
         };
 
         pc.ontrack = (e) => {
-            if (!remoteAudioElsRef.current[remoteId] && audioContainerRef.current) {
-                const el = document.createElement("audio");
-                el.autoplay = true;
-                el.setAttribute("playsinline", "true");
-                audioContainerRef.current.appendChild(el);
-                remoteAudioElsRef.current[remoteId] = el;
-            }
-            const el = remoteAudioElsRef.current[remoteId];
-            if (el) {
-                el.srcObject = e.streams[0];
-                el.volume = modeRef.current === "TRONCO" ? 1.0 : keepLowTrunkRef.current ? 0.15 : 0.0;
-                el.play().catch(() => {});
-            }
+            setRemoteStreams((prev) => {
+                const existing = prev[remoteId];
+                const merged = existing ? new MediaStream(existing.getTracks()) : new MediaStream();
+                if (!merged.getTracks().some((t) => t.id === e.track.id)) {
+                    merged.addTrack(e.track);
+                }
+                e.track.onended = () => {
+                    setRemoteStreams((p2) => {
+                        const cur = p2[remoteId];
+                        if (!cur) return p2;
+                        const cleaned = new MediaStream(cur.getTracks().filter((t) => t.id !== e.track.id));
+                        return { ...p2, [remoteId]: cleaned };
+                    });
+                };
+                return { ...prev, [remoteId]: merged };
+            });
         };
 
         pc.onconnectionstatechange = () => {
             if (pc.connectionState === "failed" || pc.connectionState === "closed") {
                 try { pc.close(); } catch { /* ignore */ }
                 delete peersRef.current[remoteId];
-                const el = remoteAudioElsRef.current[remoteId];
-                if (el) { el.remove(); delete remoteAudioElsRef.current[remoteId]; }
+                setRemoteStreams((prev) => {
+                    const copy = { ...prev };
+                    delete copy[remoteId];
+                    return copy;
+                });
             }
         };
 
@@ -422,11 +517,17 @@ export default function OfficeClient({
             streamRef.current.getTracks().forEach((t) => t.stop());
             streamRef.current = null;
         }
+        if (videoStreamRef.current) {
+            videoStreamRef.current.getTracks().forEach((t) => t.stop());
+            videoStreamRef.current = null;
+        }
+        setRemoteStreams({});
         if (audioCtxRef.current) {
             try { await audioCtxRef.current.close(); } catch { /* ignore */ }
             audioCtxRef.current = null;
         }
         setJoined(false);
+        setCameraOn(false);
         setAudioLevel(0);
         setIsSpeaking(false);
         await fetch("/api/oficina/state", {
@@ -468,6 +569,75 @@ export default function OfficeClient({
         applyAudioRouting(mode, muted, next);
     };
 
+    const toggleCamera = async () => {
+        if (!joined) return;
+        if (cameraOn) {
+            if (videoStreamRef.current) {
+                videoStreamRef.current.getTracks().forEach((t) => t.stop());
+                videoStreamRef.current = null;
+            }
+            if (localVideoRef.current) localVideoRef.current.srcObject = null;
+            Object.values(peersRef.current).forEach((pc) => {
+                pc.getSenders().forEach((s) => {
+                    if (s.track && s.track.kind === "video") {
+                        s.track.enabled = false;
+                        try { pc.removeTrack(s); } catch { /* ignore */ }
+                    }
+                });
+                pc.createOffer()
+                    .then((offer) => {
+                        const peerId = Object.keys(peersRef.current).find((k) => peersRef.current[k] === pc);
+                        if (!peerId) return;
+                        return pc.setLocalDescription(offer).then(() => sendSignal(peerId, "offer", offer));
+                    })
+                    .catch(() => {});
+            });
+            setCameraOn(false);
+            cameraOnRef.current = false;
+            return;
+        }
+
+        try {
+            const vStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    width: { ideal: 320, max: 426 },
+                    height: { ideal: 240, max: 240 },
+                    frameRate: { ideal: 12, max: 15 },
+                },
+                audio: false,
+            });
+            videoStreamRef.current = vStream;
+            setCameraOn(true);
+            cameraOnRef.current = true;
+            setTimeout(() => {
+                if (localVideoRef.current && videoStreamRef.current) {
+                    localVideoRef.current.srcObject = videoStreamRef.current;
+                    localVideoRef.current.play().catch(() => {});
+                }
+            }, 50);
+
+            const vTrack = vStream.getVideoTracks()[0];
+            if (vTrack) {
+                vTrack.enabled = modeRef.current === "TRONCO";
+                for (const [peerId, pc] of Object.entries(peersRef.current)) {
+                    const existingVideoSender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
+                    if (existingVideoSender) {
+                        await existingVideoSender.replaceTrack(vTrack);
+                        await capVideoBitrate(existingVideoSender);
+                    } else {
+                        const sender = pc.addTrack(vTrack, vStream);
+                        await capVideoBitrate(sender);
+                    }
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    await sendSignal(peerId, "offer", offer);
+                }
+            }
+        } catch {
+            setMicError("No se pudo encender la cámara (verifica permisos o si Zoom la tiene ocupada).");
+        }
+    };
+
     const sendRecallPing = async (targetUserId: string) => {
         await fetch("/api/oficina/state", {
             method: "POST",
@@ -491,6 +661,18 @@ export default function OfficeClient({
         return () => clearInterval(t);
     }, []);
 
+    // Keep local preview video element synced cleanly
+    useEffect(() => {
+        const el = localVideoRef.current;
+        if (!el) return;
+        if (cameraOn && videoStreamRef.current) {
+            el.srcObject = videoStreamRef.current;
+            el.play().catch(() => {});
+        } else {
+            el.srcObject = null;
+        }
+    }, [cameraOn, mode, joined]);
+
     // State polling + Heartbeat + WebRTC signaling loop
     useEffect(() => {
         let stopped = false;
@@ -506,6 +688,7 @@ export default function OfficeClient({
                             action: "heartbeat",
                             mode: modeRef.current,
                             muted: mutedRef.current,
+                            cameraOn: cameraOnRef.current,
                             isSpeaking: isSpeakingRef.current,
                             clientLabel: clientLabelRef.current,
                             modeSinceMs: modeSinceRef.current,
@@ -559,6 +742,13 @@ export default function OfficeClient({
                 for (const msg of data.messages || []) {
                     const pc = ensurePeer(msg.fromId, false);
                     if (msg.type === "offer") {
+                        if (pc.signalingState !== "stable") {
+                            if (meId > msg.fromId) {
+                                // Polite tie-breaker: rollback own pending offer? Higher ID wins -> ignore incoming
+                                continue;
+                            }
+                            await pc.setLocalDescription({ type: "rollback" } as RTCSessionDescriptionInit).catch(() => {});
+                        }
                         await pc.setRemoteDescription(new RTCSessionDescription(msg.payload));
                         const answer = await pc.createAnswer();
                         await pc.setLocalDescription(answer);
@@ -737,12 +927,25 @@ export default function OfficeClient({
                                             }`}
                                         >
                                             {muted ? <MicOff size={14} /> : <Mic size={14} />}
-                                            {muted ? "Silenciado" : "Mic Activo"}
+                                            {muted ? "Silenciado" : "Mic"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={toggleCamera}
+                                            className={`flex-1 py-2 px-3 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                                                cameraOn
+                                                    ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                                                    : "bg-slate-800 border-slate-700 text-slate-300"
+                                            }`}
+                                            title="Video ligero 320×240 @ 12 fps (~180 kbps). Se pausa automáticamente al pasar a RAMA."
+                                        >
+                                            {cameraOn ? <Video size={14} /> : <VideoOff size={14} />}
+                                            {cameraOn ? "240p ON" : "Cámara"}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={toggleKeepLow}
-                                            className={`py-2 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                                            className={`py-2 px-3 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                                                 keepLowTrunk
                                                     ? "bg-sky-500/20 border-sky-400/40 text-sky-300"
                                                     : "bg-slate-800 border-slate-700 text-slate-400"
@@ -754,6 +957,55 @@ export default function OfficeClient({
                                         </button>
                                     </div>
                                 </div>
+
+                                {/* Compact Low-Bandwidth Video Grid (320x240 @ 12fps) */}
+                                {(cameraOn || Object.keys(remoteStreams).length > 0) && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                        <div className={`relative rounded-xl overflow-hidden border bg-[#09101f] aspect-video flex items-center justify-center ${
+                                            mode === "RAMA" ? "border-amber-400/60" : "border-emerald-500/40"
+                                        }`}>
+                                            <video
+                                                ref={localVideoRef}
+                                                muted
+                                                autoPlay
+                                                playsInline
+                                                className={`w-full h-full object-cover scale-x-[-1] ${cameraOn && mode === "TRONCO" ? "opacity-100" : "opacity-0 absolute"}`}
+                                            />
+                                            {(!cameraOn || mode === "RAMA") && (
+                                                <div className="flex flex-col items-center gap-1 text-slate-400">
+                                                    <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-sm font-extrabold text-slate-200">
+                                                        {meName.slice(0, 2).toUpperCase()}
+                                                    </div>
+                                                    <span className="text-[10px] font-bold">
+                                                        {mode === "RAMA" ? "Cámara pausada (RAMA)" : "Tu cámara apagada"}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between">
+                                                <span className="text-[10px] font-bold bg-black/65 text-white px-2 py-0.5 rounded-full truncate">
+                                                    Tú · {cameraOn && mode === "TRONCO" ? "240p" : "Audio"}
+                                                </span>
+                                                <span className={`w-2 h-2 rounded-full ${mode === "RAMA" ? "bg-amber-400" : "bg-emerald-400"}`} />
+                                            </div>
+                                        </div>
+
+                                        {Object.entries(remoteStreams).map(([peerId, rStream]) => {
+                                            const info = participants.find((p) => p.userId === peerId);
+                                            const isRamaPeer = info?.mode === "RAMA";
+                                            const hasVideoTrack = rStream.getVideoTracks().some((t) => t.readyState === "live") && Boolean(info?.cameraOn);
+                                            return (
+                                                <RemotePeerTile
+                                                    key={peerId}
+                                                    stream={rStream}
+                                                    label={info?.userName || "Asesor"}
+                                                    isRama={Boolean(isRamaPeer)}
+                                                    hasVideo={hasVideoTrack}
+                                                    volume={mode === "TRONCO" ? 1.0 : keepLowTrunk ? 0.15 : 0.0}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                )}
 
                                 {/* Live Mic Visualizer + Spoken Seconds Today */}
                                 <div className="rounded-xl bg-[#09101f] border border-slate-800 p-3.5 space-y-2">
@@ -810,6 +1062,9 @@ export default function OfficeClient({
                                                     p.mode === "RAMA" ? "bg-amber-400" : p.isSpeaking ? "bg-emerald-400 animate-ping" : "bg-emerald-400"
                                                 }`} />
                                                 {p.userName}
+                                                {p.cameraOn && p.mode === "TRONCO" && (
+                                                    <Video size={11} className="text-emerald-400 shrink-0" />
+                                                )}
                                             </div>
                                             <div className="text-[10.5px] text-slate-400 font-mono truncate">
                                                 {p.mode === "RAMA" ? `EN RAMA · ${fmtClock((nowMs - p.modeSinceMs) / 1000)}${p.clientLabel ? ` · ${p.clientLabel}` : ""}` : p.muted ? "TRONCO (Mute)" : "TRONCO"}
