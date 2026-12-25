@@ -221,6 +221,122 @@ html[data-theme="oled-black"] {
   --theme-bg-ambient: radial-gradient(ellipse at top right, rgba(255, 255, 255, 0.08), #000000 85%);
   --theme-sidebar-bg: rgba(10, 10, 10, 0.9);
   --theme-button-gradient: linear-gradient(135deg, #334155, #1e293b);
+  --theme-root-bg: #000000;
+  --theme-root-fg: rgba(241, 245, 249, 0.95);
+}
+
+html[data-theme="whatsapp-dark"] {
+  --background: #0b141a;
+  --foreground: #e9edef;
+  --theme-primary: #00a884;
+  --theme-accent: #25d366;
+  --theme-glow: rgba(0, 168, 132, 0.38);
+  --theme-border: #2a3942;
+  --theme-bg-subtle: rgba(0, 168, 132, 0.12);
+  --theme-bg-ambient: #0b141a;
+  --theme-sidebar-bg: rgba(17, 27, 33, 0.96);
+  --theme-button-gradient: linear-gradient(135deg, #00a884, #008069);
+  --theme-root-bg: #0b141a;
+  --theme-root-fg: #e9edef;
+}
+
+html[data-theme="whatsapp-light"] {
+  --background: #f0f2f5;
+  --foreground: #111b21;
+  --theme-primary: #008069;
+  --theme-accent: #25d366;
+  --theme-glow: rgba(0, 128, 105, 0.22);
+  --theme-border: #d1d7db;
+  --theme-bg-subtle: rgba(0, 128, 105, 0.08);
+  --theme-bg-ambient: #eae6df;
+  --theme-sidebar-bg: rgba(255, 255, 255, 0.98);
+  --theme-button-gradient: linear-gradient(135deg, #008069, #00a884);
+  --theme-root-bg: #f0f2f5;
+  --theme-root-fg: #111b21;
+}
+
+/* Global Light Sync when WhatsApp Claro is active */
+html[data-theme="whatsapp-light"] body {
+  background-color: #f0f2f5 !important;
+  color: #111b21 !important;
+}
+html[data-theme="whatsapp-light"] ::-webkit-scrollbar-track {
+  background: #f0f2f5;
+}
+html[data-theme="whatsapp-light"] ::-webkit-scrollbar-thumb {
+  background: #c5cdd2;
+}
+html[data-theme="whatsapp-light"] ::-webkit-scrollbar-thumb:hover {
+  background: #a4b0b7;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+  border-color: #d1d7db !important;
+  box-shadow: 0 20px 60px rgba(17, 27, 33, 0.18) !important;
+  color: #111b21 !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar header {
+  border-bottom-color: #e9edef !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar h1,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar a,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar button {
+  color: #111b21;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar a[aria-current="page"] {
+  background-color: rgba(0, 128, 105, 0.12) !important;
+  color: #008069 !important;
+  box-shadow: none !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar a:hover:not([aria-current="page"]) {
+  background-color: #f0f2f5 !important;
+  color: #111b21 !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-white\/40,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-white\/70,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-white\/80,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-white\/85,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-white\/95 {
+  color: #3b4a54 !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-cyan-400\/80,
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-emerald-400\/80 {
+  color: #008069 !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .bg-black\/20 {
+  background-color: #f0f2f5 !important;
+  border-top-color: #d1d7db !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .bg-white\/\[0\.08\] {
+  background-color: #e7fce3 !important;
+  border-color: #b7e4c7 !important;
+}
+html[data-theme="whatsapp-light"] aside.erp-shell-sidebar .text-amber-200 {
+  color: #92400e !important;
+}
+html[data-theme="whatsapp-light"] header.erp-shell-header {
+  color: #111b21 !important;
+}
+html[data-theme="whatsapp-light"] header.erp-shell-header .text-white\/80,
+html[data-theme="whatsapp-light"] header.erp-shell-header .text-white\/90,
+html[data-theme="whatsapp-light"] header.erp-shell-header .text-white\/70 {
+  color: #111b21 !important;
+}
+html[data-theme="whatsapp-light"] header.erp-shell-header .bg-white\/\[0\.05\],
+html[data-theme="whatsapp-light"] header.erp-shell-header .bg-white\/\[0\.06\] {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border-color: #d1d7db !important;
+}
+html[data-theme="whatsapp-light"] nav[aria-label="Navegación Rápida Expandida ATOMIC"] > div {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #d1d7db !important;
+  box-shadow: 0 12px 35px rgba(17, 27, 33, 0.16) !important;
+}
+html[data-theme="whatsapp-light"] nav[aria-label="Navegación Rápida Expandida ATOMIC"] .text-slate-400 {
+  color: #54656f !important;
+}
+html[data-theme="whatsapp-light"] nav[aria-label="Navegación Rápida Expandida ATOMIC"] .text-white {
+  color: #111b21 !important;
 }
 
 /* Theme-reactive utility classes */

@@ -35,6 +35,7 @@ export default function DashboardLayout({
     const router = useRouter()
     const pathname = usePathname()
     const isStandalonePage = pathname === "/dashboard/ecosistema-tomc" || pathname === "/web/matriz-precios"
+    const isCrmRoute = Boolean(pathname && pathname.startsWith("/dashboard/whatsapp/crm"))
     const isDashboard = Boolean(pathname && pathname.startsWith("/dashboard") && !isStandalonePage)
 
     // Role definitions
@@ -100,29 +101,42 @@ export default function DashboardLayout({
         }
     }, [session, isDashboard, isStandalonePage])
 
-    // Dynamic Theme Listener (Por defecto Dark Cyber Neon)
+    // Dynamic Theme Listener (Sincronizado globalmente con WhatsApp CRM y todo el ERP)
     const [themeState, setThemeState] = useState('cyber-neon')
     useEffect(() => {
-        let initial = (typeof window !== 'undefined' ? localStorage.getItem('atomic_theme') : null) || 'cyber-neon'
-        if (initial === 'ticketmaster-white' || initial === 'blanco-tomate' || initial === 'white') {
-            initial = 'cyber-neon'
-            try { localStorage.setItem('atomic_theme', 'cyber-neon') } catch (e) {}
+        const normalizeTheme = (t: string | null) => {
+            if (!t) return 'cyber-neon'
+            if (t === 'ticketmaster-white' || t === 'blanco-tomate' || t === 'white') return 'whatsapp-light'
+            return t
         }
+        const initial = normalizeTheme(typeof window !== 'undefined' ? localStorage.getItem('atomic_theme') : null)
         setThemeState(initial)
         if (typeof document !== 'undefined') {
             document.documentElement.setAttribute('data-theme', initial)
         }
         const handleThemeChange = (e: any) => {
-            let nextTheme = e.detail || localStorage.getItem('atomic_theme') || 'cyber-neon'
-            if (nextTheme === 'ticketmaster-white' || nextTheme === 'blanco-tomate' || nextTheme === 'white') {
-                nextTheme = 'cyber-neon'
-            }
+            const nextTheme = normalizeTheme(e?.detail || localStorage.getItem('atomic_theme'))
             setThemeState(nextTheme)
             document.documentElement.setAttribute('data-theme', nextTheme)
         }
+        const handleToggleSidebar = () => setSidebarOpen((prev) => !prev)
+        const handleOpenSidebar = () => setSidebarOpen(true)
+        const handleCloseSidebar = () => setSidebarOpen(false)
         window.addEventListener('theme-changed', handleThemeChange)
-        return () => window.removeEventListener('theme-changed', handleThemeChange)
+        window.addEventListener('toggle-erp-sidebar', handleToggleSidebar)
+        window.addEventListener('open-erp-sidebar', handleOpenSidebar)
+        window.addEventListener('close-erp-sidebar', handleCloseSidebar)
+        return () => {
+            window.removeEventListener('theme-changed', handleThemeChange)
+            window.removeEventListener('toggle-erp-sidebar', handleToggleSidebar)
+            window.removeEventListener('open-erp-sidebar', handleOpenSidebar)
+            window.removeEventListener('close-erp-sidebar', handleCloseSidebar)
+        }
     }, [])
+
+    useEffect(() => {
+        if (isCrmRoute) setSidebarOpen(false)
+    }, [pathname, isCrmRoute])
 
     if (isStandalonePage) {
         return (
@@ -156,29 +170,32 @@ export default function DashboardLayout({
     }
 
     return (
-        <div className="flex h-screen bg-[#070a14] text-white/95 overflow-hidden font-sans relative selection:bg-cyan-500/30 selection:text-white">
+        <div
+            style={{
+                backgroundColor: 'var(--theme-root-bg, #070a14)',
+                color: 'var(--theme-root-fg, rgba(255, 255, 255, 0.95))',
+            }}
+            className="flex h-screen overflow-hidden font-sans relative selection:bg-cyan-500/30 selection:text-white transition-colors duration-200"
+        >
             
             {/* Background Ambient Depth */}
-            <div className="fixed inset-0 theme-ambient-bg pointer-events-none z-0 transition-all duration-500"></div>
+            <div className={`fixed inset-0 theme-ambient-bg pointer-events-none z-0 transition-all duration-500 ${isCrmRoute ? 'opacity-40' : ''}`}></div>
             
-            {/* Mobile Bottom Dock (Cotizar, Precios, CRM, Perfil, Temas) */}
-            <MobileBottomDock />
-            
-            {/* Mobile Overlay */}
+            {/* Mobile/CRM Overlay Backdrop */}
             <AnimatePresence>
                 {sidebarOpen && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 lg:hidden"
+                        className={`fixed inset-0 bg-black/55 backdrop-blur-sm ${isCrmRoute ? 'z-[70]' : 'z-40 lg:hidden'}`}
                         onClick={() => setSidebarOpen(false)}
                     />
                 )}
             </AnimatePresence>
 
-            {/* Único Bot Flotante en Pantalla: Bot Guía de ATOMIC (Exclusivo para tutorial y orientación) */}
-            <PersonalBotBubble />
+            {/* Único Bot Flotante en Pantalla: Bot Guía de ATOMIC (oculto en CRM para no tapar el botón Enviar) */}
+            {!isCrmRoute && <PersonalBotBubble />}
 
             {/* Modal Flotante de Herramientas (Descargador YouTube/Redes y Bot Personal de cada colaborador) */}
             <ToolsModal
@@ -194,25 +211,26 @@ export default function DashboardLayout({
             />
 
             {/* ═══════════════════════════════════════════════════════════
-                AI GLASS FLOATING SIDEBAR (QUBE.AI / FIGMA STYLE)
+                AI GLASS FLOATING SIDEBAR (OVERLAY EN CRM, FIJO EN DESKTOP)
             ═══════════════════════════════════════════════════════════ */}
             <aside 
                 style={{
                     backgroundColor: 'var(--theme-sidebar-bg, rgba(9, 13, 30, 0.75))',
                     borderColor: 'var(--theme-border, rgba(255, 255, 255, 0.08))',
-                    boxShadow: '0 20px 60px rgba(0,0,0,0.7), 0 0 35px var(--theme-glow, rgba(6,182,212,0.15))'
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.45), 0 0 35px var(--theme-glow, rgba(6,182,212,0.12))'
                 }}
                 className={`
-                    fixed top-4 left-4 bottom-4 w-[270px] z-50 flex flex-col
-                    rounded-[34px] border-[2px]
+                    erp-shell-sidebar
+                    fixed top-3 left-3 bottom-3 w-[270px] ${isCrmRoute ? 'z-[80]' : 'z-50'} flex flex-col
+                    rounded-[28px] border-[1.5px]
                     backdrop-blur-[32px]
-                    transition-all duration-400 ease-out
-                    ${sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+24px)]'} lg:translate-x-0
+                    transition-transform duration-300 ease-out
+                    ${sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+28px)]'} ${isCrmRoute ? '' : 'lg:translate-x-0'}
                 `}
             >
                 {/* ── HEADER: LOGO + ATOMIC.AI ──────────────────────── */}
-                <header className="h-[72px] px-5 flex items-center justify-between shrink-0 border-b border-white/[0.06]">
-                    <Link href="/dashboard" className="flex items-center gap-3 group">
+                <header className="h-[68px] px-5 flex items-center justify-between shrink-0 border-b border-white/[0.06]">
+                    <Link href="/dashboard" onClick={() => isCrmRoute && setSidebarOpen(false)} className="flex items-center gap-3 group">
                         {/* Hexagon AI Logo mark */}
                         <div className="w-9 h-9 rounded-2xl bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-white shadow-inner group-hover:scale-105 transition-transform">
                             <Hexagon size={20} className="stroke-[1.8]" style={{ color: 'var(--theme-primary)' }} />
@@ -223,19 +241,31 @@ export default function DashboardLayout({
                     </Link>
 
                     <button
+                        type="button"
                         onClick={() => setSidebarOpen(false)}
-                        className="p-1.5 text-white/70 hover:text-white rounded-xl hover:bg-white/[0.06] transition-colors lg:hidden"
+                        className={`p-1.5 text-white/70 hover:text-white rounded-xl hover:bg-white/[0.08] transition-colors cursor-pointer ${isCrmRoute ? '' : 'lg:hidden'}`}
+                        title="Cerrar menú"
+                        aria-label="Cerrar menú"
                     >
                         <X size={18} />
                     </button>
                     
-                    <div className="hidden lg:flex items-center text-white/40">
-                        <Menu size={18} />
-                    </div>
+                    {!isCrmRoute && (
+                        <div className="hidden lg:flex items-center text-white/40">
+                            <Menu size={18} />
+                        </div>
+                    )}
                 </header>
 
                 {/* ── NAV ITEMS (FIXED / ALL VISIBLE / NO COLLAPSE) ─── */}
-                <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 custom-scrollbar">
+                <nav
+                    className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 custom-scrollbar"
+                    onClickCapture={(e) => {
+                        if (isCrmRoute && (e.target as HTMLElement)?.closest('a')) {
+                            setSidebarOpen(false)
+                        }
+                    }}
+                >
                     
                     {isStefyOnly ? (
                         <>
@@ -424,10 +454,11 @@ export default function DashboardLayout({
             {/* ═══════════════════════════════════════════════════════════
                 MAIN CONTENT CANVAS (ADAPTED FOR FLOATING SIDEBAR)
             ═══════════════════════════════════════════════════════════ */}
-            <main className="flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden relative z-10 transition-all duration-300 lg:pl-[306px]">
+            <main className={`flex-1 flex flex-col h-full overflow-x-hidden relative z-10 transition-all duration-300 ${isCrmRoute ? 'overflow-hidden lg:pl-0' : 'overflow-y-auto lg:pl-[306px]'}`}>
                 
-                {/* Modern Glass Navbar Header */}
-                <header className="h-16 lg:h-20 bg-transparent flex items-center justify-between px-6 lg:px-10 shrink-0 z-40 relative">
+                {/* Modern Glass Navbar Header (integrado directamente en la barra superior de WhatsApp en /crm) */}
+                {!isCrmRoute && (
+                <header className="erp-shell-header h-16 lg:h-20 bg-transparent flex items-center justify-between px-6 lg:px-10 shrink-0 z-40 relative">
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -636,17 +667,18 @@ export default function DashboardLayout({
                         </Link>
                     </div>
                 </header>
+                )}
 
                 {/* Dashboard Page View */}
-                <div className="flex-1 overflow-y-auto relative z-0">
-                    <div className="mx-auto max-w-[1700px] p-4 lg:p-8 min-h-full">
+                <div className={`flex-1 relative z-0 ${isCrmRoute ? 'overflow-hidden h-full' : 'overflow-y-auto'}`}>
+                    <div className={isCrmRoute ? 'w-full h-full p-0' : 'mx-auto max-w-[1700px] p-4 lg:p-8 min-h-full'}>
                         {children}
                     </div>
                 </div>
             </main>
 
-            {/* Mobile Bottom Dock */}
-            <MobileBottomDock />
+            {/* Mobile Bottom Dock (oculto en CRM para dejar la barra de escritura libre y full-height) */}
+            {!isCrmRoute && <MobileBottomDock />}
 
             {/* Central Tools Modal Hub */}
             <ToolsModal

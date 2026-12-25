@@ -7,7 +7,8 @@ import {
     Sparkles, Plus, ExternalLink, ShieldCheck, Tag, RefreshCw, ChevronLeft,
     Settings, Image as ImageIcon, ShoppingBag, Download, Check, Save, X, Globe, Mail, MapPin,
     Volume2, Mic, Film, FileText, Megaphone, Eye, Key, AlertCircle, Copy, Paperclip, Loader2,
-    UserCheck, UserPlus, Lock, Users, Filter, CheckCircle2, Flame, Bot, Zap, Bell, Camera, Upload, Palette, Trash2, RotateCcw, Smile
+    UserCheck, UserPlus, Lock, Users, Filter, CheckCircle2, Flame, Bot, Zap, Bell, Camera, Upload, Palette, Trash2, RotateCcw, Smile,
+    Menu, PanelLeftClose, PanelLeftOpen, ChevronDown, GripVertical
 } from "lucide-react"
 import { hasCrmAccess } from "@/lib/auth/crmAccess"
 import { CRM_AREA_CATEGORIES, CRM_AREA_CATEGORY_MAP, classifyChatByArea, CrmAreaCategoryId } from "@/lib/whatsapp/crmCategories"
@@ -444,27 +445,168 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
         }
     }, [])
 
-    // 🎨 Sistema de Temas Visuales: WhatsApp Web Oficial por defecto + Temas CRM
+    // 🎨 Sistema de Temas Visuales: Sincronizado GLOBALMENTE con todo el ERP Atomic
     type CrmThemeId = 'whatsapp-dark' | 'whatsapp-light' | 'cyber-emerald' | 'midnight-sapphire' | 'deep-slate' | 'amethyst-glass';
+    const CRM_TO_ERP_THEME: Record<CrmThemeId, string> = {
+        'whatsapp-dark': 'whatsapp-dark',
+        'whatsapp-light': 'whatsapp-light',
+        'cyber-emerald': 'emerald-matrix',
+        'midnight-sapphire': 'cyber-neon',
+        'deep-slate': 'oled-black',
+        'amethyst-glass': 'midnight-purple',
+    };
+    const ERP_TO_CRM_THEME: Record<string, CrmThemeId> = {
+        'whatsapp-dark': 'whatsapp-dark',
+        'whatsapp-light': 'whatsapp-light',
+        'ticketmaster-white': 'whatsapp-light',
+        'blanco-tomate': 'whatsapp-light',
+        'white': 'whatsapp-light',
+        'emerald-matrix': 'cyber-emerald',
+        'cyber-neon': 'midnight-sapphire',
+        'oled-black': 'deep-slate',
+        'midnight-purple': 'amethyst-glass',
+    };
+
     const [crmTheme, setCrmTheme] = useState<CrmThemeId>('whatsapp-dark');
     const [themeMenuOpen, setThemeMenuOpen] = useState(false);
     const [isEmojiBarOpen, setIsEmojiBarOpen] = useState(false);
 
+    // 📐 Límites redimensionables (estilo WhatsApp Business Desktop) + menú hamburguesa de chats
+    const workspaceRef = useRef<HTMLDivElement | null>(null);
+    const chatsDropdownRef = useRef<HTMLDivElement | null>(null);
+    const [chatListWidth, setChatListWidth] = useState<number>(380);
+    const [isChatListCollapsed, setIsChatListCollapsed] = useState<boolean>(false);
+    const [chatWindowMaxWidth, setChatWindowMaxWidth] = useState<number | null>(null);
+    const [activeResize, setActiveResize] = useState<'list' | 'chat' | null>(null);
+    const [chatsDropdownOpen, setChatsDropdownOpen] = useState<boolean>(false);
+    const [quickChatSearch, setQuickChatSearch] = useState<string>('');
+
+    const applyGlobalTheme = useCallback((th: CrmThemeId, emitEvent = true) => {
+        const erpTheme = CRM_TO_ERP_THEME[th] || 'whatsapp-dark';
+        try {
+            localStorage.setItem('atomic_crm_theme_v2', th);
+            localStorage.setItem('atomic_theme', erpTheme);
+        } catch (_) {}
+        if (typeof document !== 'undefined') {
+            document.documentElement.setAttribute('data-theme', erpTheme);
+        }
+        if (emitEvent && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('theme-changed', { detail: erpTheme }));
+        }
+    }, []);
+
     useEffect(() => {
         try {
-            const saved = localStorage.getItem('atomic_crm_theme_v2') as CrmThemeId;
-            if (saved && ['whatsapp-dark', 'whatsapp-light', 'cyber-emerald', 'midnight-sapphire', 'deep-slate', 'amethyst-glass'].includes(saved)) {
-                setCrmTheme(saved);
+            const savedCrm = localStorage.getItem('atomic_crm_theme_v2') as CrmThemeId;
+            const savedErp = localStorage.getItem('atomic_theme');
+            let initial: CrmThemeId = 'whatsapp-dark';
+            if (savedCrm && Object.prototype.hasOwnProperty.call(CRM_TO_ERP_THEME, savedCrm)) {
+                initial = savedCrm;
+            } else if (savedErp && ERP_TO_CRM_THEME[savedErp]) {
+                initial = ERP_TO_CRM_THEME[savedErp];
+            }
+            setCrmTheme(initial);
+            applyGlobalTheme(initial, true);
+
+            const savedListW = Number(localStorage.getItem('atomic_crm_list_width') || '');
+            if (Number.isFinite(savedListW) && savedListW >= 240 && savedListW <= 760) {
+                setChatListWidth(savedListW);
+            }
+            if (localStorage.getItem('atomic_crm_list_collapsed') === '1') {
+                setIsChatListCollapsed(true);
+            }
+            const savedChatW = Number(localStorage.getItem('atomic_crm_chat_width') || '');
+            if (Number.isFinite(savedChatW) && savedChatW >= 460 && savedChatW <= 2600) {
+                setChatWindowMaxWidth(savedChatW);
             }
         } catch (_) {}
-    }, []);
+
+        const onExternalTheme = (e: any) => {
+            const nextErp = String(e?.detail || '');
+            const mapped = ERP_TO_CRM_THEME[nextErp];
+            if (mapped) setCrmTheme(mapped);
+        };
+        window.addEventListener('theme-changed', onExternalTheme);
+        return () => window.removeEventListener('theme-changed', onExternalTheme);
+    }, [applyGlobalTheme]);
 
     const handleChangeTheme = (th: CrmThemeId) => {
         setCrmTheme(th);
-        try {
-            localStorage.setItem('atomic_crm_theme_v2', th);
-        } catch (_) {}
+        applyGlobalTheme(th, true);
     };
+
+    const toggleChatListCollapsed = useCallback(() => {
+        setIsChatListCollapsed((prev) => {
+            const next = !prev;
+            try { localStorage.setItem('atomic_crm_list_collapsed', next ? '1' : '0'); } catch (_) {}
+            return next;
+        });
+    }, []);
+
+    // Pointer drag handlers for resizable chat list & chat window boundaries (accounts for html zoom: 0.75)
+    const startResize = useCallback((target: 'list' | 'chat', e: React.MouseEvent) => {
+        e.preventDefault();
+        const startX = e.clientX;
+        const startListW = chatListWidth;
+        const containerRect = workspaceRef.current?.getBoundingClientRect();
+        const zoom = (typeof window !== 'undefined' ? parseFloat(getComputedStyle(document.documentElement).zoom) : 1) || 1;
+        const logicalContainerW = containerRect ? containerRect.width / zoom : 1400;
+        const currentChatW = chatWindowMaxWidth ?? Math.max(520, logicalContainerW - (isChatListCollapsed ? 0 : chatListWidth));
+
+        setActiveResize(target);
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+
+        const onMove = (ev: MouseEvent) => {
+            const dx = (ev.clientX - startX) / zoom;
+            if (target === 'list') {
+                const maxW = Math.max(420, Math.min(760, Math.floor(logicalContainerW * 0.6)));
+                const nextW = Math.round(Math.max(240, Math.min(maxW, startListW + dx)));
+                setChatListWidth(nextW);
+                try { localStorage.setItem('atomic_crm_list_width', String(nextW)); } catch (_) {}
+            } else {
+                const availableW = Math.max(480, logicalContainerW - (isChatListCollapsed ? 0 : chatListWidth));
+                const nextChatW = Math.round(Math.max(460, Math.min(availableW, currentChatW + dx)));
+                if (nextChatW >= availableW - 14) {
+                    setChatWindowMaxWidth(null);
+                    try { localStorage.removeItem('atomic_crm_chat_width'); } catch (_) {}
+                } else {
+                    setChatWindowMaxWidth(nextChatW);
+                    try { localStorage.setItem('atomic_crm_chat_width', String(nextChatW)); } catch (_) {}
+                }
+            }
+        };
+
+        const onUp = () => {
+            setActiveResize(null);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+        };
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+    }, [chatListWidth, chatWindowMaxWidth, isChatListCollapsed]);
+
+    // Close direct chats dropdown on outside click or Escape
+    useEffect(() => {
+        if (!chatsDropdownOpen) return;
+        const onDocClick = (e: MouseEvent) => {
+            if (chatsDropdownRef.current && !chatsDropdownRef.current.contains(e.target as Node)) {
+                setChatsDropdownOpen(false);
+            }
+        };
+        const onEsc = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setChatsDropdownOpen(false);
+        };
+        document.addEventListener('mousedown', onDocClick);
+        window.addEventListener('keydown', onEsc);
+        return () => {
+            document.removeEventListener('mousedown', onDocClick);
+            window.removeEventListener('keydown', onEsc);
+        };
+    }, [chatsDropdownOpen]);
 
     // Diccionario de configuración visual de temas
     const THEMES_CONFIG: Record<CrmThemeId, {
@@ -2221,25 +2363,206 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     }, [activeChatId, previewImageUrl, filteredChats, handleBackToChats, handleSelectChat]);
 
     return (
-        <div className={`w-full h-[calc(100vh-4rem)] ${currentTheme.bgRoot} ${currentTheme.textPrimary} flex flex-col font-sans transition-colors duration-200 relative overflow-hidden selection:bg-[#00a884] selection:text-[#111b21]`}>
+        <div className={`w-full h-full ${currentTheme.bgRoot} ${currentTheme.textPrimary} flex flex-col font-sans transition-colors duration-200 relative overflow-hidden selection:bg-[#00a884] selection:text-[#111b21]`}>
 
-            {/* Header Superior Estilo WhatsApp Desktop + Herramientas CRM */}
-            <div className={`px-3 sm:px-4 h-[52px] border-b ${currentTheme.headerBg} flex justify-between items-center shrink-0 z-20`}>
-                <div className="flex items-center gap-2.5 min-w-0">
-                    <WhatsAppLogoIcon className="w-7 h-7 shrink-0" />
-                    <div className="flex items-center gap-2 min-w-0">
-                        <h1 className={`text-[15px] font-semibold tracking-tight truncate ${currentTheme.textPrimary}`}>
+            {/* Header Superior Unificado (Atomic ERP + WhatsApp Business Desktop) */}
+            <div className={`px-2.5 sm:px-4 h-[52px] border-b ${currentTheme.headerBg} flex justify-between items-center shrink-0 z-30 gap-2`}>
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    {/* ☰ Menú Hamburguesa del Ecosistema ERP (se abre ENCIMA de WhatsApp) */}
+                    <button
+                        type="button"
+                        onClick={() => window.dispatchEvent(new Event('toggle-erp-sidebar'))}
+                        className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                            isLightTheme
+                                ? 'bg-white hover:bg-[#e9edef] border-[#d1d7db] text-[#111b21]'
+                                : 'bg-[#2a3942] hover:bg-[#374751] border-[#374751] text-[#e9edef]'
+                        }`}
+                        title="Abrir / Cerrar menú principal Atomic ERP"
+                        aria-label="Abrir menú principal Atomic ERP"
+                    >
+                        <Menu size={16} />
+                    </button>
+
+                    {/* Toggle Lista Lateral de Chats (Desktop) */}
+                    <button
+                        type="button"
+                        onClick={toggleChatListCollapsed}
+                        className={`hidden md:flex w-8 h-8 rounded-lg border items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                            isLightTheme
+                                ? 'bg-white hover:bg-[#e9edef] border-[#d1d7db] text-[#54656f]'
+                                : 'bg-[#2a3942] hover:bg-[#374751] border-[#374751] text-[#aebac1] hover:text-white'
+                        }`}
+                        title={isChatListCollapsed ? "Mostrar panel lateral de chats" : "Ocultar panel lateral de chats"}
+                    >
+                        {isChatListCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+                    </button>
+
+                    {/* ☰ Menú Desplegable Hamburguesa Directo de Chats */}
+                    <div className="relative" ref={chatsDropdownRef}>
+                        <button
+                            type="button"
+                            onClick={() => setChatsDropdownOpen((prev) => !prev)}
+                            className={`h-8 px-2 sm:px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                                chatsDropdownOpen
+                                    ? 'bg-[#00a884] border-[#00a884] text-[#111b21]'
+                                    : isLightTheme
+                                    ? 'bg-white hover:bg-[#e9edef] border-[#d1d7db] text-[#111b21]'
+                                    : 'bg-[#2a3942] hover:bg-[#374751] border-[#374751] text-[#e9edef]'
+                            }`}
+                            title="Menú desplegable rápido de chats"
+                        >
+                            <MessageSquare size={13} />
+                            <span className="hidden sm:inline">Chats</span>
+                            <ChevronDown size={12} className={`transition-transform ${chatsDropdownOpen ? 'rotate-180' : ''}`} />
+                        </button>
+
+                        {chatsDropdownOpen && (
+                            <div
+                                className={`absolute left-0 top-10 z-50 w-[300px] sm:w-[330px] border rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150 ${
+                                    isLightTheme ? 'bg-white border-[#d1d7db]' : 'bg-[#202c33] border-[#374751]'
+                                }`}
+                            >
+                                <div className={`p-2 border-b space-y-2 ${isLightTheme ? 'border-[#e9edef] bg-[#f0f2f5]' : 'border-[#2a3942] bg-[#111b21]'}`}>
+                                    <div className="flex items-center justify-between px-1">
+                                        <span className={`text-[11px] font-bold uppercase tracking-wider ${currentTheme.textSecondary}`}>
+                                            Acceso rápido a Chats ({filteredChats.length})
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setChatsDropdownOpen(false)}
+                                            className={`p-0.5 rounded ${currentTheme.textSecondary} hover:text-[#00a884] cursor-pointer`}
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </div>
+                                    <div className={`relative flex items-center rounded-lg h-8 px-2.5 ${isLightTheme ? 'bg-white border border-[#d1d7db]' : 'bg-[#202c33] border border-[#2a3942]'}`}>
+                                        <Search size={13} className={`${currentTheme.textSecondary} shrink-0 mr-2`} />
+                                        <input
+                                            type="text"
+                                            value={quickChatSearch}
+                                            onChange={(e) => setQuickChatSearch(e.target.value)}
+                                            placeholder="Buscar cliente o número..."
+                                            autoFocus
+                                            className={`w-full bg-transparent text-xs focus:outline-none ${currentTheme.textPrimary}`}
+                                        />
+                                        {quickChatSearch && (
+                                            <button type="button" onClick={() => setQuickChatSearch('')} className={`${currentTheme.textSecondary} cursor-pointer`}>
+                                                <X size={12} />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="flex gap-1 overflow-x-auto scrollbar-none pb-0.5">
+                                        {([
+                                            { id: 'UNANSWERED', label: `Sin resp. (${unansweredCount})` },
+                                            { id: 'ALL_WHATSAPP', label: `Entrantes (${allWhatsAppCount})` },
+                                            { id: 'HOT_LEADS', label: `Alta int. (${hotLeadsCount})` },
+                                            { id: 'MY_LEADS', label: `Míos (${myLeadsCount})` },
+                                        ] as const).map((tab) => (
+                                            <button
+                                                key={tab.id}
+                                                type="button"
+                                                onClick={() => setActiveCrmTab(tab.id)}
+                                                className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                                                    activeCrmTab === tab.id ? currentTheme.tabActive : currentTheme.tabInactive
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="max-h-[320px] overflow-y-auto divide-y divide-black/5">
+                                    {filteredChats
+                                        .filter((c) => {
+                                            const q = quickChatSearch.trim().toLowerCase();
+                                            if (!q) return true;
+                                            return c.name.toLowerCase().includes(q) || c.phone.includes(q);
+                                        })
+                                        .slice(0, 15)
+                                        .map((c) => {
+                                            const selected = c.id === activeChatId;
+                                            return (
+                                                <button
+                                                    key={c.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        handleSelectChat(c);
+                                                        setChatsDropdownOpen(false);
+                                                    }}
+                                                    className={`w-full px-3 py-2 flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                                                        selected ? currentTheme.chatCardActive : currentTheme.chatCardHover
+                                                    }`}
+                                                >
+                                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                                                        isLightTheme ? 'bg-[#dfe5e7] text-[#54656f]' : 'bg-[#6a7175]/40 text-[#e9edef]'
+                                                    }`}>
+                                                        {c.name.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-center justify-between gap-1">
+                                                            <span className={`text-xs font-semibold truncate ${currentTheme.textPrimary}`}>{c.name}</span>
+                                                            <span className={`text-[9.5px] shrink-0 ${currentTheme.textSecondary}`}>{c.time}</span>
+                                                        </div>
+                                                        <p className={`text-[10.5px] truncate ${currentTheme.textSecondary}`}>{c.lastMessage}</p>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    {filteredChats.length === 0 && (
+                                        <div className={`p-4 text-center text-xs ${currentTheme.textSecondary}`}>Sin chats en este filtro</div>
+                                    )}
+                                </div>
+
+                                <div className={`p-2 border-t flex items-center justify-between gap-2 ${isLightTheme ? 'border-[#e9edef] bg-[#f0f2f5]' : 'border-[#2a3942] bg-[#111b21]'}`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            toggleChatListCollapsed();
+                                            setChatsDropdownOpen(false);
+                                        }}
+                                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                                            isLightTheme ? 'bg-white border border-[#d1d7db] text-[#111b21] hover:bg-[#e9edef]' : 'bg-[#2a3942] text-[#e9edef] hover:bg-[#374751]'
+                                        }`}
+                                    >
+                                        {isChatListCollapsed ? 'Mostrar lista lateral' : 'Ocultar lista lateral'}
+                                    </button>
+                                    {(chatListWidth !== 380 || chatWindowMaxWidth !== null) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setChatListWidth(380);
+                                                setChatWindowMaxWidth(null);
+                                                try {
+                                                    localStorage.removeItem('atomic_crm_list_width');
+                                                    localStorage.removeItem('atomic_crm_chat_width');
+                                                } catch (_) {}
+                                                setChatsDropdownOpen(false);
+                                            }}
+                                            className="px-2.5 py-1.5 rounded-lg text-[10.5px] font-semibold bg-[#00a884]/15 text-[#00a884] hover:bg-[#00a884]/25 cursor-pointer"
+                                        >
+                                            Restablecer ancho
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <WhatsAppLogoIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 ml-0.5" />
+                    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <h1 className={`text-[14px] sm:text-[15px] font-semibold tracking-tight truncate ${currentTheme.textPrimary}`}>
                             WhatsApp
                         </h1>
-                        <span className={`hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${isLightTheme ? 'bg-[#e7fce3] text-[#008069]' : 'bg-[#00a884]/15 text-[#00a884]'}`}>
+                        <span className={`hidden lg:inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${isLightTheme ? 'bg-[#e7fce3] text-[#008069]' : 'bg-[#00a884]/15 text-[#00a884]'}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${currentTheme.dot}`} />
                             ATOMIC Business
                         </span>
-                        <span className={`hidden xl:inline-flex text-[10px] ${currentTheme.textSecondary} items-center gap-1`}>
+                        <span className={`hidden 2xl:inline-flex text-[10px] ${currentTheme.textSecondary} items-center gap-1`}>
                             · Meta Cloud API
                         </span>
                         <span
-                            className={`inline-flex items-center gap-1 text-[10.5px] font-normal px-2 py-0.5 rounded-full shrink-0 ${
+                            className={`hidden sm:inline-flex items-center gap-1 text-[10.5px] font-normal px-2 py-0.5 rounded-full shrink-0 ${
                                 isLightTheme
                                     ? 'bg-black/[0.045] text-[#54656f]'
                                     : 'bg-white/[0.05] text-[#8696a0]'
@@ -2249,14 +2572,14 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                             <span className="font-mono font-medium tabular-nums">
                                 {messages30dCount.toLocaleString()}
                             </span>
-                            <span className="hidden sm:inline">msgs (30d)</span>
-                            <span className="sm:hidden">· 30d</span>
+                            <span className="hidden md:inline">msgs (30d)</span>
+                            <span className="md:hidden">· 30d</span>
                         </span>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                    {/* Selector de Temas Visuales (WhatsApp Oscuro / Claro + Temas CRM) */}
+                    {/* Selector de Tema GLOBAL (cambia WhatsApp + todo el sistema ERP) */}
                     <div className="relative">
                         <button
                             type="button"
@@ -2266,13 +2589,15 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                     ? 'bg-white hover:bg-[#e9edef] border-[#d1d7db] text-[#54656f]'
                                     : 'bg-[#2a3942] hover:bg-[#374751] border-[#374751] text-[#d1d7db]'
                             }`}
-                            title="Cambiar tema visual"
+                            title="Cambiar tema global (WhatsApp + Atomic ERP)"
                         >
                             <Palette size={13} className="text-[#00a884]" />
                             <span className="hidden md:inline">{currentTheme.name}</span>
                         </button>
 
                         {themeMenuOpen && (
+                            <>
+                            <div className="fixed inset-0 z-40" onClick={() => setThemeMenuOpen(false)} />
                             <div
                                 className={`absolute right-0 top-10 z-50 w-64 border rounded-xl p-2 shadow-2xl space-y-1 animate-in fade-in slide-in-from-top-2 duration-150 ${
                                     isLightTheme ? 'bg-white border-[#d1d7db]' : 'bg-[#233138] border-[#374751]'
@@ -2281,8 +2606,8 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                 <div className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 border-b flex items-center justify-between ${
                                     isLightTheme ? 'text-[#54656f] border-[#e9edef]' : 'text-[#8696a0] border-[#2a3942]'
                                 }`}>
-                                    <span>Apariencia WhatsApp</span>
-                                    <span className="text-[9px] text-[#00a884]">Guardado</span>
+                                    <span>Tema Global · ERP + WA</span>
+                                    <span className="text-[9px] text-[#00a884]">Sincronizado</span>
                                 </div>
                                 {Object.entries(THEMES_CONFIG).map(([thId, th]) => (
                                     <button
@@ -2309,6 +2634,7 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                     </button>
                                 ))}
                             </div>
+                            </>
                         )}
                     </div>
 
@@ -2427,11 +2753,18 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                 </div>
             </div>
 
-            {/* Main Chat Interface */}
-            <div className="flex-1 flex overflow-hidden relative">
+            {/* Main Chat Interface (límites arrastrables estilo WhatsApp Business Desktop) */}
+            <div
+                ref={workspaceRef}
+                style={{
+                    '--crm-list-w': `${chatListWidth}px`,
+                    '--crm-chat-max-w': chatWindowMaxWidth ? `${chatWindowMaxWidth}px` : 'none',
+                } as React.CSSProperties}
+                className={`flex-1 flex overflow-hidden relative ${isLightTheme ? 'bg-[#e6e9ec]' : 'bg-[#080f14]'}`}
+            >
 
-                {/* Left Sidebar: Chat List (WhatsApp Web Layout) */}
-                <div className={`w-full md:w-[375px] lg:w-[410px] xl:w-[430px] border-r ${currentTheme.sidebarBg} flex flex-col shrink-0 transition-colors duration-200 ${activeChatId ? 'hidden md:flex' : 'flex'}`}>
+                {/* Left Sidebar: Chat List (WhatsApp Web Layout · Redimensionable & Colapsable) */}
+                <div className={`w-full ${isChatListCollapsed ? 'md:hidden' : 'md:w-[var(--crm-list-w,380px)]'} border-r ${currentTheme.sidebarBg} flex flex-col shrink-0 transition-colors duration-200 ${activeChatId ? (isChatListCollapsed ? 'hidden' : 'hidden md:flex') : 'flex'}`}>
 
                     {/* WhatsApp Sidebar Title Row */}
                     <div className="px-4 pt-3 pb-1.5 flex items-center justify-between">
@@ -2849,11 +3182,37 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                     </div>
                 </div>
 
-                {/* Right Main Chat Area (WhatsApp Web Canvas + Doodle Wallpaper) */}
+                {/* Divisor arrastrable entre Lista de Chats y Ventana de Chat */}
+                {!isChatListCollapsed && (
+                    <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label="Redimensionar lista de chats"
+                        title="Arrastra para ajustar el ancho de los chats · Doble clic para restablecer"
+                        onMouseDown={(e) => startResize('list', e)}
+                        onDoubleClick={() => {
+                            setChatListWidth(380);
+                            try { localStorage.removeItem('atomic_crm_list_width'); } catch (_) {}
+                        }}
+                        className={`hidden md:flex w-[7px] -ml-[3px] -mr-[4px] z-20 cursor-col-resize items-center justify-center group shrink-0 select-none ${
+                            activeResize === 'list' ? 'bg-[#00a884]/25' : 'hover:bg-[#00a884]/15'
+                        } transition-colors`}
+                    >
+                        <div className={`w-[2px] h-14 rounded-full transition-all ${
+                            activeResize === 'list'
+                                ? 'bg-[#00a884] h-24'
+                                : isLightTheme
+                                ? 'bg-[#b8c4cb] group-hover:bg-[#008069]'
+                                : 'bg-[#3b4a54] group-hover:bg-[#00a884]'
+                        }`} />
+                    </div>
+                )}
+
+                {/* Right Main Chat Area (WhatsApp Web Canvas + Doodle Wallpaper · Límite derecho arrastrable) */}
                 <div
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}
-                    className={`flex-1 flex flex-col ${currentTheme.chatMainBg} relative overflow-hidden transition-colors duration-200 ${!activeChatId ? 'hidden md:flex' : 'flex'}`}
+                    className={`flex-1 min-w-0 lg:max-w-[var(--crm-chat-max-w,none)] flex flex-col ${currentTheme.chatMainBg} relative overflow-hidden transition-colors duration-200 ${chatWindowMaxWidth !== null ? (isLightTheme ? 'lg:border-r lg:border-[#c9d2d8] lg:shadow-lg' : 'lg:border-r lg:border-[#2a3942] lg:shadow-2xl') : ''} ${!activeChatId ? (isChatListCollapsed ? 'flex' : 'hidden md:flex') : 'flex'}`}
                 >
                     {/* Fondo Wallpaper Oficial con Doodles de WhatsApp */}
                     <div
@@ -2884,6 +3243,20 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                         >
                                             <ChevronLeft size={20} />
                                         </button>
+
+                                        {/* Botón Mostrar Lista de Chats (Desktop cuando está oculta) */}
+                                        {isChatListCollapsed && (
+                                            <button
+                                                type="button"
+                                                onClick={toggleChatListCollapsed}
+                                                className={`hidden md:flex items-center justify-center p-1.5 rounded-lg shrink-0 cursor-pointer ${
+                                                    isLightTheme ? 'text-[#54656f] hover:bg-[#e9edef]' : 'text-[#aebac1] hover:bg-[#2a3942]'
+                                                }`}
+                                                title="Abrir lista lateral de chats"
+                                            >
+                                                <PanelLeftOpen size={17} />
+                                            </button>
+                                        )}
 
                                         {/* Avatar Circular WhatsApp 40px */}
                                         <div className="relative shrink-0">
@@ -3893,6 +4266,56 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                     )}
 
                 </div>
+
+                {/* Divisor arrastrable del borde derecho de la Ventana de Chat (Desktop) */}
+                <div
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Redimensionar ventana de chat"
+                    title="Arrastra para ajustar el ancho de la ventana de chat · Doble clic para ocupar todo el ancho"
+                    onMouseDown={(e) => startResize('chat', e)}
+                    onDoubleClick={() => {
+                        setChatWindowMaxWidth(null);
+                        try { localStorage.removeItem('atomic_crm_chat_width'); } catch (_) {}
+                    }}
+                    className={`hidden lg:flex w-[8px] -ml-[4px] z-20 cursor-col-resize items-center justify-center group shrink-0 select-none ${
+                        activeResize === 'chat' ? 'bg-[#00a884]/25' : 'hover:bg-[#00a884]/15'
+                    } transition-colors`}
+                >
+                    <GripVertical
+                        size={12}
+                        className={`transition-colors ${
+                            activeResize === 'chat'
+                                ? 'text-[#00a884]'
+                                : isLightTheme
+                                ? 'text-[#9aa7b0] group-hover:text-[#008069]'
+                                : 'text-[#4c5c66] group-hover:text-[#00a884]'
+                        }`}
+                    />
+                </div>
+
+                {chatWindowMaxWidth !== null && (
+                    <div
+                        className={`hidden lg:flex flex-1 min-w-[60px] flex-col items-center justify-center text-center p-4 select-none ${
+                            isLightTheme ? 'text-[#667781]' : 'text-[#8696a0]'
+                        }`}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setChatWindowMaxWidth(null);
+                                try { localStorage.removeItem('atomic_crm_chat_width'); } catch (_) {}
+                            }}
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                                isLightTheme
+                                    ? 'bg-white hover:bg-[#f0f2f5] border-[#d1d7db] text-[#54656f]'
+                                    : 'bg-[#111b21] hover:bg-[#202c33] border-[#2a3942] text-[#aebac1]'
+                            }`}
+                        >
+                            Expandir ventana completa
+                        </button>
+                    </div>
+                )}
 
             </div>
 
