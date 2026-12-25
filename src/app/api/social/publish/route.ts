@@ -1,9 +1,13 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
+import { requireManager } from "@/lib/auth/guards";
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireManager();
+    if (!auth.ok) return auth.response;
+
     const body = await req.json();
     const { 
       platforms = [], 

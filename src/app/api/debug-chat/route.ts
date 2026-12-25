@@ -1,7 +1,11 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/guards";
 
 export async function GET() {
+    const auth = await requireAdmin();
+    if (!auth.ok) return auth.response;
+
     const results: any = {};
 
     const GOOGLE_API_KEY = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;

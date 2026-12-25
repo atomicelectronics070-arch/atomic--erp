@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireStaff } from "@/lib/auth/guards"
 
 export const maxDuration = 30;
 
@@ -27,6 +28,9 @@ const SOFTRES_CONTEXT = `
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireStaff()
+        if (!auth.ok) return auth.response
+
         let message = ""
         let vendedor_id = "Unknown"
         let role = "vendedor"

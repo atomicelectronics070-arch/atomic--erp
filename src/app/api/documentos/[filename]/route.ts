@@ -61,9 +61,16 @@ export async function GET(
             } catch {}
         }
     } 
-    // Caso C: Cualquier otro documento en public/documentos
+    // Caso C: Cualquier otro documento PDF en public/documentos
     else {
-        const targetPath = path.join(publicDir, safeFilename)
+        if (!safeFilename.toLowerCase().endsWith(".pdf")) {
+            return new NextResponse("Tipo de documento no permitido", { status: 400 })
+        }
+        const resolvedPublicDir = path.resolve(publicDir)
+        const targetPath = path.resolve(resolvedPublicDir, safeFilename)
+        if (!targetPath.startsWith(resolvedPublicDir + path.sep)) {
+            return new NextResponse("Ruta no permitida", { status: 403 })
+        }
         try {
             if (fs.existsSync(targetPath)) {
                 fileBuffer = fs.readFileSync(targetPath)

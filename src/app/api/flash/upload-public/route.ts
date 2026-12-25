@@ -31,15 +31,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Archivo demasiado grande (máx 15MB)' }, { status: 400 })
     }
 
+    const ALLOWED_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'])
+    const BLOCKED_MIMES = new Set(['text/html', 'application/xhtml+xml', 'image/svg+xml', 'application/javascript', 'text/javascript'])
+
+    const rawExt = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || ''
+    const fileMime = (file.type || '').toLowerCase().split(';')[0].trim()
+    if (!ALLOWED_EXTS.has(rawExt) || BLOCKED_MIMES.has(fileMime)) {
+      return NextResponse.json(
+        { error: 'Tipo de archivo no permitido. Solo imágenes (JPG, PNG, WEBP, GIF) o PDF.' },
+        { status: 400 }
+      )
+    }
+
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
-    const rawExt = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
     const uniqueId = crypto.randomBytes(6).toString('hex')
     const safeName = `entrega-${Date.now()}-${uniqueId}.${rawExt}`
 
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'flash')
+    const uploadDir = path.resolve(process.cwd(), 'public', 'uploads', 'flash')
     await mkdir(uploadDir, { recursive: true })
-    await writeFile(path.join(uploadDir, safeName), buffer)
+    const destPath = path.resolve(uploadDir, safeName)
+    if (!destPath.startsWith(uploadDir + path.sep)) {
+      return NextResponse.json({ error: 'Nombre de archivo inválido' }, { status: 400 })
+    }
+    await writeFile(destPath, buffer)
 
     return NextResponse.json({
       success: true,

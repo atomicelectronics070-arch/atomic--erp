@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireManager } from '@/lib/auth/guards';
 
 // Default initial clearance items if none configured in database yet
 const DEFAULT_STOCK_REMATE_ITEMS = [
@@ -168,6 +169,9 @@ export async function GET(req: Request) {
 // POST: Add or assign a product to Stock de Remate
 export async function POST(req: Request) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const body = await req.json();
         const { 
             id, 
@@ -307,6 +311,9 @@ export async function POST(req: Request) {
 // PATCH: Adjust stock or toggle clearance status
 export async function PATCH(req: Request) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const body = await req.json();
         const { id, stockDelta, newStock, removeFromRemate, addToRemate } = body;
 
@@ -358,6 +365,9 @@ export async function PATCH(req: Request) {
 // DELETE: Remove product from Stock de Remate
 export async function DELETE(req: Request) {
     try {
+        const auth = await requireManager();
+        if (!auth.ok) return auth.response;
+
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');
 

@@ -2,10 +2,14 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import axios from 'axios';
 import { getWhatsAppCredentials } from '@/lib/whatsapp/service';
+import { requireAdmin } from '@/lib/auth/guards';
 
 const API_VERSION = 'v21.0';
 
 export async function GET(req: Request) {
+    const auth = await requireAdmin();
+    if (!auth.ok) return auth.response;
+
     const { searchParams } = new URL(req.url);
     const testPhone = searchParams.get('phone') || '593969043453';
     const sendTestMsg = searchParams.get('send') === 'true';

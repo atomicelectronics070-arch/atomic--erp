@@ -2,12 +2,14 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import axios from "axios"
-import { exec } from "child_process"
+import { execFile } from "child_process"
 import { promisify } from "util"
 import path from "path"
 import fs from "fs"
+import { requireAdmin } from "@/lib/auth/guards"
 
-const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
+const TIMESTAMP_RE = /^\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?$/
 
 const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY
 const NVIDIA_BASE_URL = process.env.NVIDIA_BASE_URL
@@ -15,6 +17,9 @@ const WORKER_MODEL = process.env.WORKER_MODEL
 
 export async function POST(req: Request) {
     try {
+        const auth = await requireAdmin()
+        if (!auth.ok) return auth.response
+
         const { action, videoPath, segments, courseData } = await req.json()
 
         if (action === "PLAN") {
@@ -55,17 +60,35 @@ export async function POST(req: Request) {
         }
 
         if (action === "CUT") {
-            const outputDir = path.join(process.cwd(), "public", "courses", "temp")
+            if (!videoPath || typeof videoPath !== "string" || !Array.isArray(segments) || segments.length === 0) {
+                return NextResponse.json({ error: "Parámetros inválidos para corte de video" }, { status: 400 })
+            }
+            const allowedInputRoot = path.resolve(process.cwd(), "public")
+            const resolvedInput = path.resolve(allowedInputRoot, videoPath.replace(/^\/+/, ""))
+            if (!resolvedInput.startsWith(allowedInputRoot + path.sep) || !fs.existsSync(resolvedInput)) {
+                return NextResponse.json({ error: "Ruta de video fuera del directorio permitido o inexistente" }, { status: 400 })
+            }
+
+            const outputDir = path.resolve(process.cwd(), "public", "courses", "temp")
             if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true })
 
-            for (let i = 0; i < segments.length; i++) {
+            for (let i = 0; i < Math.min(segments.length, 30); i++) {
                 const s = segments[i]
+                const start = String(s?.start || "").trim()
+                const end = String(s?.end || "").trim()
+                if (!TIMESTAMP_RE.test(start) || !TIMESTAMP_RE.test(end)) {
+                    return NextResponse.json({ error: `Marca de tiempo inválida en módulo ${i + 1}` }, { status: 400 })
+                }
                 const outputName = `module_${i + 1}.mp4`
-                const outputPath = path.join(outputDir, outputName)
-                
-                // ffmpeg -i input.mp4 -ss start -to end -c copy output.mp4
-                const cmd = `ffmpeg -y -i "${videoPath}" -ss ${s.start} -to ${s.end} -c copy "${outputPath}"`
-                await execAsync(cmd)
+                const outputPath = path.resolve(outputDir, outputName)
+                await execFileAsync("ffmpeg", [
+                    "-y",
+                    "-i", resolvedInput,
+                    "-ss", start,
+                    "-to", end,
+                    "-c", "copy",
+                    outputPath,
+                ])
             }
             return NextResponse.json({ success: true })
         }

@@ -44,6 +44,12 @@ export async function middleware(req: NextRequest) {
     path.startsWith("/api/admin") ||
     path.startsWith("/api/marketing") ||
     path.startsWith("/api/debug") ||
+    path === "/api/debug-chat" ||
+    path === "/api/whatsapp-test" ||
+    path.startsWith("/api/academy") ||
+    path.startsWith("/api/icaro") ||
+    path.startsWith("/api/social") ||
+    path.startsWith("/api/retro") ||
     path.startsWith("/api/users") ||
     path.startsWith("/api/crm") ||
     path.startsWith("/api/karen") ||
@@ -87,8 +93,14 @@ export const config = {
     "/admin/:path*",
     "/academy/:path*",
     "/api/admin/:path*",
+    "/api/academy/:path*",
     "/api/marketing/:path*",
     "/api/debug/:path*",
+    "/api/debug-chat",
+    "/api/whatsapp-test",
+    "/api/icaro/:path*",
+    "/api/social/:path*",
+    "/api/retro/:path*",
     "/api/karen/:path*",
     "/api/products/:path*",
     "/api/users/:path*",
