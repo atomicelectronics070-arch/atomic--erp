@@ -261,6 +261,8 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     const [chatChecklistBadge, setChatChecklistBadge] = useState<{ convId: string; done: number; total: number } | null>(null)
     const isFetchingConvsRef = useRef(false)
     const [convsError, setConvsError] = useState<string | null>(null)
+    const [messagesLoading, setMessagesLoading] = useState(false)
+    const [messagesError, setMessagesError] = useState<string | null>(null)
     const fullMsgsByConvRef = useRef<Record<string, MessageItem[]>>({})
     const [auditLoading, setAuditLoading] = useState(false)
     const [auditData, setAuditData] = useState<{
@@ -1129,7 +1131,11 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
 
     useEffect(() => {
         fetchKarenAudit()
-        const interval = setInterval(fetchKarenAudit, 30000)
+        const interval = setInterval(() => {
+            if (typeof document === 'undefined' || !document.hidden) {
+                fetchKarenAudit()
+            }
+        }, 45000)
         return () => clearInterval(interval)
     }, [fetchKarenAudit])
 
@@ -1386,19 +1392,44 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
         }
     };
 
+    const fetchWithTimeoutRetry = useCallback(async (
+        url: string,
+        timeoutMs = 15000,
+        retries = 2
+    ): Promise<Response> => {
+        let lastErr: any = null;
+        for (let attempt = 0; attempt <= retries; attempt++) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if ([502, 503, 504].includes(res.status) && attempt < retries) {
+                    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+                    continue;
+                }
+                return res;
+            } catch (err: any) {
+                clearTimeout(timer);
+                lastErr = err;
+                if (attempt < retries) {
+                    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+                    continue;
+                }
+            }
+        }
+        throw lastErr || new Error('Timeout de red');
+    }, []);
+
     const fetchConversations = useCallback(async () => {
         if (isFetchingConvsRef.current) return;
         isFetchingConvsRef.current = true;
         try {
             const url = activeCrmTab === 'TRASH' ? '/api/whatsapp/conversations?status=TRASH' : '/api/whatsapp/conversations';
-            let res = await fetch(url);
-            if ([502, 503, 504].includes(res.status)) {
-                await new Promise((r) => setTimeout(r, 2200));
-                res = await fetch(url);
-            }
+            const res = await fetchWithTimeoutRetry(url, 18000, 2);
             if (!res.ok) {
-                if ([502, 503, 504].includes(res.status) && chats.length > 0) {
-                    // Transient gateway hiccup during Render deploy — keep existing chats silently
+                if ([502, 503, 504].includes(res.status) && chatsRef.current.length > 0) {
+                    // Transient gateway hiccup — keep existing loaded chats silently
                     return;
                 }
                 const errText = await res.text().catch(() => '');
@@ -1406,23 +1437,20 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                 return;
             }
             setConvsError(null);
-            if (res.ok) {
-                const tHeader = res.headers.get('X-Trash-Count');
-                if (tHeader !== null) setTrashCount(parseInt(tHeader, 10) || 0);
-                const m30Header = res.headers.get('X-Messages-30d-Count');
-                if (m30Header !== null) {
-                    setMessages30dCount(parseInt(m30Header, 10) || 0);
-                }
+            const tHeader = res.headers.get('X-Trash-Count');
+            if (tHeader !== null) setTrashCount(parseInt(tHeader, 10) || 0);
+            const m30Header = res.headers.get('X-Messages-30d-Count');
+            if (m30Header !== null) {
+                setMessages30dCount(parseInt(m30Header, 10) || 0);
             }
-            if (res.ok) {
-                const data = await res.json()
-                if (Array.isArray(data)) {
-                    const formattedChats: Chat[] = data
-                        .filter((conv: any) => {
-                            const rawId = (conv.contact?.whatsappId || '').replace(/\D/g, '');
-                            return !rawId.endsWith('969043453');
-                        })
-                        .map((conv: any) => {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+                const formattedChats: Chat[] = data
+                    .filter((conv: any) => {
+                        const rawId = (conv.contact?.whatsappId || '').replace(/\D/g, '');
+                        return !rawId.endsWith('969043453');
+                    })
+                    .map((conv: any) => {
                         const rawMessages = conv.messages || [];
                         let isFromAd = conv.status === 'LEAD_PAUTA' || Boolean(conv.isFromAd);
                         let adHeadline = conv.adHeadline || '';
@@ -1506,20 +1534,21 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                         };
                     });
 
-                    setChats(formattedChats);
-                    if (formattedChats.length > 0 && !activeChatId && !userClosedChatRef.current && window.innerWidth >= 768) {
-                        setActiveChatId(formattedChats[0].id);
-                    }
+                setChats(formattedChats);
+                if (formattedChats.length > 0 && !activeChatIdRef.current && !userClosedChatRef.current && window.innerWidth >= 768) {
+                    setActiveChatId(formattedChats[0].id);
                 }
             }
         } catch (e: any) {
             console.error('Error fetching conversations:', e);
-            setConvsError(`Sin conexión con chats: ${e?.message || 'error de red'}`);
+            if (chatsRef.current.length === 0) {
+                setConvsError(`Sin conexión con chats: ${e?.name === 'AbortError' ? 'el servidor está despertando (intenta nuevamente)' : (e?.message || 'error de red')}`);
+            }
         } finally {
             isFetchingConvsRef.current = false;
             setLoading(false);
         }
-    }, [activeChatId, activeCrmTab]);
+    }, [activeCrmTab, fetchWithTimeoutRetry]);
 
     const fetchWhatsAppProfile = async () => {
         try {
@@ -1571,12 +1600,17 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
         }
     };
 
+    // Load auxiliary metadata ONCE on mount (never re-fired on every chat click!)
     useEffect(() => {
-        fetchConversations();
         fetchWhatsAppProfile();
         fetchCredentials();
         fetchAdvisors();
         fetchCatalogSettings();
+    }, []);
+
+    // Load & poll conversations cleanly (depends only on activeCrmTab!)
+    useEffect(() => {
+        fetchConversations();
         const interval = setInterval(() => {
             if (typeof document === 'undefined' || !document.hidden) {
                 fetchConversations();
@@ -1585,39 +1619,68 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
         return () => clearInterval(interval);
     }, [fetchConversations]);
 
-    // Lazy-load full message history (up to 200 msgs) when opening a chat
+    // Resilient lazy-loader for full message history (up to 200 msgs)
+    const loadActiveMessages = useCallback(async (convId: string) => {
+        if (!convId) return;
+        const cached = fullMsgsByConvRef.current[convId];
+        if (!cached || cached.length === 0) {
+            setMessagesLoading(true);
+        }
+        setMessagesError(null);
+        try {
+            const res = await fetchWithTimeoutRetry(`/api/whatsapp/messages?conversationId=${encodeURIComponent(convId)}`, 15000, 2);
+            if (!res.ok) {
+                if (activeChatIdRef.current === convId) {
+                    setMessagesError(`No se pudieron cargar los mensajes (HTTP ${res.status}).`);
+                }
+                return;
+            }
+            const rows = await res.json();
+            if (!Array.isArray(rows)) return;
+            // Never wipe non-empty cached messages with an unexpected empty payload
+            if (rows.length === 0 && cached && cached.length > 0) return;
+
+            const parsed: MessageItem[] = rows.map((m: any) => {
+                const { cleanText, referral, mediaUrl, type } = parseMessageBody(m.body, m.mediaUrl, m.type);
+                return {
+                    id: m.id,
+                    text: cleanText,
+                    sender: m.direction === 'OUTBOUND' ? 'me' : 'them',
+                    time: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    type: type || 'text',
+                    mediaUrl: mediaUrl,
+                    referral: referral,
+                    status: m.status,
+                    errorMessage: m.errorMessage || null,
+                    createdAt: m.createdAt,
+                };
+            });
+            fullMsgsByConvRef.current[convId] = parsed;
+            setChats((prev) =>
+                prev.map((c) => (c.id === convId ? { ...c, messages: parsed } : c))
+            );
+            if (activeChatIdRef.current === convId) {
+                setMessagesError(null);
+            }
+        } catch (err: any) {
+            if (activeChatIdRef.current === convId) {
+                setMessagesError(
+                    err?.name === 'AbortError'
+                        ? 'Tiempo agotado cargando mensajes. Reintenta en unos segundos.'
+                        : 'Sin conexión al cargar el historial de mensajes.'
+                );
+            }
+        } finally {
+            if (activeChatIdRef.current === convId) {
+                setMessagesLoading(false);
+            }
+        }
+    }, [fetchWithTimeoutRetry]);
+
     useEffect(() => {
         if (!activeChatId) return;
-        let cancelled = false;
-        fetch(`/api/whatsapp/messages?conversationId=${encodeURIComponent(activeChatId)}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((rows) => {
-                if (cancelled || !Array.isArray(rows)) return;
-                const parsed: MessageItem[] = rows.map((m: any) => {
-                    const { cleanText, referral, mediaUrl, type } = parseMessageBody(m.body, m.mediaUrl, m.type);
-                    return {
-                        id: m.id,
-                        text: cleanText,
-                        sender: m.direction === 'OUTBOUND' ? 'me' : 'them',
-                        time: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        type: type || 'text',
-                        mediaUrl: mediaUrl,
-                        referral: referral,
-                        status: m.status,
-                        errorMessage: m.errorMessage || null,
-                        createdAt: m.createdAt,
-                    };
-                });
-                fullMsgsByConvRef.current[activeChatId] = parsed;
-                setChats((prev) =>
-                    prev.map((c) => (c.id === activeChatId ? { ...c, messages: parsed } : c))
-                );
-            })
-            .catch(() => {});
-        return () => {
-            cancelled = true;
-        };
-    }, [activeChatId]);
+        loadActiveMessages(activeChatId);
+    }, [activeChatId, loadActiveMessages]);
 
     const activeChat = chats.find(c => c.id === activeChatId) || null;
 
@@ -2162,7 +2225,8 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     // ═══════════════════════════════════════════════════════════
     useEffect(() => {
         const globalRescueTimer = setInterval(async () => {
-            const hasAnyFailed = chats.some(c => c.hasFailedMessage);
+            if (typeof document !== 'undefined' && document.hidden) return;
+            const hasAnyFailed = chatsRef.current.some(c => c.hasFailedMessage);
             if (!hasAnyFailed) return;
 
             try {
@@ -2179,10 +2243,10 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                     }
                 }
             } catch (_) {}
-        }, 20000);
+        }, 25000);
 
         return () => clearInterval(globalRescueTimer);
-    }, [chats, playOutgoingSound, fetchConversations]);
+    }, [playOutgoingSound, fetchConversations]);
 
     const handleResuscitateChat = async () => {
         if (!activeChat) return;
@@ -3744,10 +3808,40 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                     </div>
                                 )}
 
-                                {activeChat.messages.length === 0 ? (
-                                    <div className={`text-center text-xs py-10 ${currentTheme.textSecondary}`}>No hay mensajes en este chat.</div>
+                                {messagesLoading && activeChat.messages.length === 0 ? (
+                                    <div className={`text-center text-xs py-10 ${currentTheme.textSecondary}`}>
+                                        Cargando historial de mensajes...
+                                    </div>
+                                ) : activeChat.messages.length === 0 ? (
+                                    <div className="text-center py-10 space-y-2">
+                                        <div className={`text-xs ${currentTheme.textSecondary}`}>
+                                            {messagesError || 'No hay mensajes en este chat.'}
+                                        </div>
+                                        {messagesError && (
+                                            <button
+                                                type="button"
+                                                onClick={() => activeChatId && loadActiveMessages(activeChatId)}
+                                                className="px-3 py-1.5 rounded-lg bg-[#00a884] text-white text-xs font-bold hover:opacity-90 cursor-pointer"
+                                            >
+                                                Reintentar carga
+                                            </button>
+                                        )}
+                                    </div>
                                 ) : (
-                                    activeChat.messages.map((msg, msgIdx) => {
+                                    <>
+                                        {messagesError && (
+                                            <div className="mx-auto max-w-md mb-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] flex items-center justify-between gap-2">
+                                                <span>{messagesError}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => activeChatId && loadActiveMessages(activeChatId)}
+                                                    className="font-bold underline shrink-0 cursor-pointer"
+                                                >
+                                                    Reintentar
+                                                </button>
+                                            </div>
+                                        )}
+                                        {activeChat.messages.map((msg, msgIdx) => {
                                         const isMe = msg.sender === 'me';
                                         const prevMsg = msgIdx > 0 ? activeChat.messages[msgIdx - 1] : null;
                                         const showTail = !prevMsg || prevMsg.sender !== msg.sender;
@@ -4025,7 +4119,8 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                                 </div>
                                             </div>
                                         );
-                                    })
+                                    })}
+                                    </>
                                 )}
                                 <div ref={messagesEndRef} />
                             </div>

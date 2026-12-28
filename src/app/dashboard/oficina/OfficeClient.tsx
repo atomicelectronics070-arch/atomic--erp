@@ -818,8 +818,14 @@ export default function OfficeClient({
         };
 
         pollState();
-        const sInt = setInterval(pollState, 5000);
-        const wInt = setInterval(pollSignals, 2200);
+        const sInt = setInterval(() => {
+            if (typeof document !== "undefined" && document.hidden) return;
+            pollState();
+        }, 8000);
+        const wInt = setInterval(() => {
+            if (typeof document !== "undefined" && document.hidden) return;
+            pollSignals();
+        }, 2500);
         return () => {
             stopped = true;
             clearInterval(sInt);
@@ -854,11 +860,12 @@ export default function OfficeClient({
         }
     }, []);
 
-    // Poll shared meeting transcript every 3.5s
+    // Poll shared meeting transcript (pauses when tab is hidden)
     useEffect(() => {
         let stopped = false;
         const pollTranscript = async () => {
             if (stopped) return;
+            if (typeof document !== "undefined" && document.hidden) return;
             try {
                 const q = dateFilter ? `?date=${encodeURIComponent(dateFilter)}` : "";
                 const res = await fetch(`/api/oficina/transcript${q}`);
@@ -872,7 +879,7 @@ export default function OfficeClient({
             }
         };
         pollTranscript();
-        const tInt = setInterval(pollTranscript, 3500);
+        const tInt = setInterval(pollTranscript, 6000);
         return () => {
             stopped = true;
             clearInterval(tInt);

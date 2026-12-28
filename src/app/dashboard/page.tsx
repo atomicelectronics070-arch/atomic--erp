@@ -20,11 +20,14 @@ export default async function SocialDashboardPage() {
         redirect("/dashboard/flash")
     }
 
-    // Fetch initial data on server for hyper-speed (client names stripped for non-admin!)
-    const [feedRes, rankRes] = await Promise.all([
+    // Fetch initial data on server with resilient fallbacks so transient DB hiccups never crash Home
+    const [feedSettled, rankSettled] = await Promise.allSettled([
         fetchFeed(1, 20),
         getSalesRanking(isAdmin)
     ])
+
+    const feedRes = feedSettled.status === "fulfilled" ? feedSettled.value : { posts: [] }
+    const rankRes = rankSettled.status === "fulfilled" ? rankSettled.value : { ranking: [] }
 
     const initialPosts = JSON.parse(JSON.stringify(feedRes.posts || []))
     const initialRanking = JSON.parse(JSON.stringify(rankRes.ranking || []))

@@ -4,13 +4,19 @@ import { prisma } from '@/lib/prisma';
 import { parseRetryMetadata } from '@/lib/whatsapp/auto-retry';
 import { extractPautaFromMessage, MAX_BOT_ITERATIONS, SalesSessionState } from '@/lib/whatsapp/salesSpecialist';
 import { classifyChatByArea } from '@/lib/whatsapp/crmCategories';
+import { requireStaff } from '@/lib/auth/guards';
+import { getConvsCacheMap, getConvsInFlightMap, invalidateConversationsCache } from '@/lib/whatsapp/cache';
+
+const CACHE_TTL_MS = 8000;
 
 export async function GET(req: Request) {
     try {
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+
         const { searchParams } = new URL(req.url);
         const status = searchParams.get('status');
-
-        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        const forceRefresh = searchParams.get('fresh') === '1';
 
         const statusFilter =
             status === 'TRASH'
@@ -19,65 +25,100 @@ export async function GET(req: Request) {
                 ? status
                 : null;
         const includeAll = status === 'ALL';
+        const cacheKey = includeAll ? 'ALL' : statusFilter || 'ACTIVE';
 
-        const [rawRows, countRows] = await Promise.all([
-            prisma.$queryRaw<any[]>`
-                SELECT
-                    c.id,
-                    c."contactId",
-                    c.status,
-                    c.priority,
-                    c."ownerId",
-                    c."lastMessageAt",
-                    c."createdAt",
-                    c."updatedAt",
-                    ct."whatsappId",
-                    ct.name AS "contactName",
-                    ct."profilePic",
-                    u.name AS "ownerName",
-                    (SELECT coalesce(json_agg(t), '[]'::json) FROM (
-                        SELECT tg.id, tg.name, tg.color
-                        FROM "WATag" tg
-                        JOIN "_WAConversationToWATag" j ON j."B" = tg.id
-                        WHERE j."A" = c.id
-                    ) t) AS tags,
-                    (SELECT n.content FROM "WANote" n
-                     WHERE n."conversationId" = c.id AND n."authorId" = 'ATOMIC_SALES_BOT_STATE'
-                     ORDER BY n."createdAt" DESC LIMIT 1) AS "botNote",
-                    (SELECT coalesce(json_agg(m), '[]'::json) FROM (
-                        SELECT msg.id,
-                               msg.body,
-                               msg.type,
-                               msg.direction,
-                               msg.status,
-                               msg."mediaUrl",
-                               msg."errorMessage",
-                               to_char(msg."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
-                        FROM "WAMessage" msg
-                        WHERE msg."conversationId" = c.id
-                        ORDER BY msg."createdAt" DESC
-                        LIMIT 4
-                    ) m) AS messages
-                FROM "WAConversation" c
-                JOIN "WAContact" ct ON ct.id = c."contactId"
-                LEFT JOIN "User" u ON u.id = c."ownerId"
-                WHERE ct."whatsappId" NOT LIKE '%969043453%'
-                  AND (
-                    ${includeAll}::boolean = true
-                    OR (${statusFilter}::text IS NOT NULL AND c.status = ${statusFilter}::text)
-                    OR (${statusFilter}::text IS NULL AND c.status != 'TRASH')
-                  )
-                ORDER BY c."lastMessageAt" DESC NULLS LAST, c."updatedAt" DESC
-            `,
-            prisma.$queryRaw<{ trashCount: number; messages30dCount: number }[]>`
-                SELECT
-                    (SELECT count(*)::int FROM "WAConversation" WHERE status = 'TRASH') AS "trashCount",
-                    (SELECT count(*)::int FROM "WAMessage" WHERE "createdAt" >= ${thirtyDaysAgo}) AS "messages30dCount"
-            `,
-        ]);
+        const cacheMap = getConvsCacheMap();
+        const cached = cacheMap.get(cacheKey);
+        if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
+            const resp = NextResponse.json(cached.payload);
+            resp.headers.set('X-Trash-Count', cached.trashCount.toString());
+            resp.headers.set('X-Messages-30d-Count', cached.messages30dCount.toString());
+            resp.headers.set('X-Cache', 'HIT');
+            return resp;
+        }
 
-        const trashCount = Number(countRows?.[0]?.trashCount || 0);
-        const messages30dCount = Number(countRows?.[0]?.messages30dCount || 0);
+        const inFlightMap = getConvsInFlightMap();
+        let pending = inFlightMap.get(cacheKey);
+        if (!pending) {
+            pending = (async () => {
+                const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+                const [rawRows, countRows] = await Promise.all([
+                    prisma.$queryRaw<any[]>`
+                        SELECT
+                            c.id,
+                            c."contactId",
+                            c.status,
+                            c.priority,
+                            c."ownerId",
+                            c."lastMessageAt",
+                            c."createdAt",
+                            c."updatedAt",
+                            ct."whatsappId",
+                            ct.name AS "contactName",
+                            ct."profilePic",
+                            u.name AS "ownerName",
+                            EXISTS (
+                                SELECT 1 FROM "WAMessage" fm
+                                WHERE fm."conversationId" = c.id AND fm.status = 'FAILED'
+                            ) AS "hasFailed",
+                            (SELECT coalesce(json_agg(t), '[]'::json) FROM (
+                                SELECT tg.id, tg.name, tg.color
+                                FROM "WATag" tg
+                                JOIN "_WAConversationToWATag" j ON j."B" = tg.id
+                                WHERE j."A" = c.id
+                            ) t) AS tags,
+                            (SELECT n.content FROM "WANote" n
+                             WHERE n."conversationId" = c.id AND n."authorId" = 'ATOMIC_SALES_BOT_STATE'
+                             ORDER BY n."createdAt" DESC LIMIT 1) AS "botNote",
+                            (SELECT coalesce(json_agg(m), '[]'::json) FROM (
+                                SELECT msg.id,
+                                       CASE
+                                           WHEN msg.body LIKE '%[PAUTA_META:%' THEN left(msg.body, 750)
+                                           ELSE left(msg.body, 280)
+                                       END AS body,
+                                       msg.type,
+                                       msg.direction,
+                                       msg.status,
+                                       msg."mediaUrl",
+                                       left(msg."errorMessage", 240) AS "errorMessage",
+                                       to_char(msg."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
+                                FROM "WAMessage" msg
+                                WHERE msg."conversationId" = c.id
+                                ORDER BY msg."createdAt" DESC
+                                LIMIT 2
+                            ) m) AS messages
+                        FROM "WAConversation" c
+                        JOIN "WAContact" ct ON ct.id = c."contactId"
+                        LEFT JOIN "User" u ON u.id = c."ownerId"
+                        WHERE ct."whatsappId" NOT LIKE '%969043453%'
+                          AND (
+                            ${includeAll}::boolean = true
+                            OR (${statusFilter}::text IS NOT NULL AND c.status = ${statusFilter}::text)
+                            OR (${statusFilter}::text IS NULL AND c.status != 'TRASH')
+                          )
+                        ORDER BY c."lastMessageAt" DESC NULLS LAST, c."updatedAt" DESC
+                    `,
+                    prisma.$queryRaw<{ trashCount: number; messages30dCount: number }[]>`
+                        SELECT
+                            (SELECT count(*)::int FROM "WAConversation" WHERE status = 'TRASH') AS "trashCount",
+                            (SELECT count(*)::int FROM "WAMessage" WHERE "createdAt" >= ${thirtyDaysAgo}) AS "messages30dCount"
+                    `,
+                ]);
+
+                const trashCount = Number(countRows?.[0]?.trashCount || 0);
+                const messages30dCount = Number(countRows?.[0]?.messages30dCount || 0);
+
+                return { payload: rawRows, trashCount, messages30dCount };
+            })();
+            inFlightMap.set(cacheKey, pending);
+            pending.finally(() => {
+                if (inFlightMap.get(cacheKey) === pending) {
+                    inFlightMap.delete(cacheKey);
+                }
+            });
+        }
+
+        const { payload: rawRows, trashCount, messages30dCount } = await pending;
 
         const compactSidebarBody = (body: string): string => {
             if (!body) return '';
@@ -231,15 +272,23 @@ export async function GET(req: Request) {
                 botSummary,
                 botTurnCount,
                 isBotActive,
-                hasFailedMessage: Boolean(failedMessage),
+                hasFailedMessage: Boolean(row.hasFailed) || Boolean(failedMessage),
                 failedMessage,
                 messages: cleanedMessages
             };
         });
 
+        cacheMap.set(cacheKey, {
+            expiresAt: Date.now() + CACHE_TTL_MS,
+            payload: sanitized,
+            trashCount,
+            messages30dCount,
+        });
+
         const response = NextResponse.json(sanitized);
         response.headers.set('X-Trash-Count', trashCount.toString());
         response.headers.set('X-Messages-30d-Count', messages30dCount.toString());
+        response.headers.set('X-Cache', 'MISS');
         return response;
     } catch (e: any) {
         return NextResponse.json({ error: e.message }, { status: 500 });
@@ -248,6 +297,9 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
     try {
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+
         const body = await req.json();
         const { conversationId, action } = body;
 
@@ -260,6 +312,7 @@ export async function PATCH(req: Request) {
                 where: { id: conversationId },
                 data: { status: 'TRASH' }
             });
+            invalidateConversationsCache();
             return NextResponse.json({ success: true, conversation: updated, message: 'Chat movido a la papelera' });
         }
 
@@ -268,6 +321,7 @@ export async function PATCH(req: Request) {
                 where: { id: conversationId },
                 data: { status: 'OPEN' }
             });
+            invalidateConversationsCache();
             return NextResponse.json({ success: true, conversation: updated, message: 'Chat restaurado con éxito' });
         }
 
@@ -279,6 +333,9 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
     try {
+        const auth = await requireStaff();
+        if (!auth.ok) return auth.response;
+
         const { searchParams } = new URL(req.url);
         const conversationId = searchParams.get('id');
         const emptyTrash = searchParams.get('emptyTrash') === 'true';
@@ -295,6 +352,7 @@ export async function DELETE(req: Request) {
                 await prisma.wAAssignment.deleteMany({ where: { conversationId: { in: ids } } });
                 await prisma.wAConversation.deleteMany({ where: { id: { in: ids } } });
             }
+            invalidateConversationsCache();
             return NextResponse.json({ success: true, count: ids.length, message: 'Papelera vaciada completamente' });
         }
 
@@ -306,6 +364,7 @@ export async function DELETE(req: Request) {
         await prisma.wANote.deleteMany({ where: { conversationId } });
         await prisma.wAAssignment.deleteMany({ where: { conversationId } });
         await prisma.wAConversation.delete({ where: { id: conversationId } });
+        invalidateConversationsCache();
 
         return NextResponse.json({ success: true, message: 'Chat eliminado permanentemente' });
     } catch (e: any) {

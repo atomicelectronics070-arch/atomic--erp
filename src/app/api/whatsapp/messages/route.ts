@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth/guards';
 import { sendWhatsAppMessage, sendWhatsAppMedia, sanitizeToE164 } from '@/lib/whatsapp/service';
 import { formatRetryMetadata } from '@/lib/whatsapp/auto-retry';
+import { invalidateConversationsCache } from '@/lib/whatsapp/cache';
 
 export async function GET(req: Request) {
     try {
@@ -115,6 +116,7 @@ export async function POST(req: Request) {
                 lastMessageAt: new Date() 
             }
         });
+        invalidateConversationsCache();
 
         if (messageStatus === 'FAILED') {
             return NextResponse.json({
@@ -155,6 +157,7 @@ export async function DELETE(req: Request) {
             const res = await prisma.wAMessage.deleteMany({
                 where: { conversationId }
             });
+            invalidateConversationsCache();
             return NextResponse.json({
                 success: true,
                 clearedCount: res.count,
@@ -192,6 +195,7 @@ export async function DELETE(req: Request) {
                 updatedAt: new Date()
             }
         });
+        invalidateConversationsCache();
 
         return NextResponse.json({
             success: true,
