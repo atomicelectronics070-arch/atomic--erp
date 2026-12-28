@@ -192,6 +192,7 @@ export default function OfficeClient({
     const [manualNote, setManualNote] = useState("");
     const [copiedTranscript, setCopiedTranscript] = useState(false);
     const [sttRetryNonce, setSttRetryNonce] = useState(0);
+    const [sttEngine, setSttEngine] = useState<"browser" | "server">("browser");
     const transcriptEndRef = useRef<HTMLDivElement | null>(null);
     const recognitionRef = useRef<any>(null);
     const transcriptPermDeniedRef = useRef(false);
@@ -885,17 +886,8 @@ export default function OfficeClient({
         }
     }, [transcriptEntries.length, interimText]);
 
-    // Real-time Web Speech API listener (runs when joined, unmuted, and enabled)
+    // Real-time STT listener: native Web Speech API first, automatic server AI fallback (Edge/Brave/Firefox/blocked networks)
     useEffect(() => {
-        const w = typeof window !== "undefined" ? (window as any) : null;
-        const SpeechRec = w ? w.SpeechRecognition || w.webkitSpeechRecognition : null;
-        if (!SpeechRec) {
-            setTranscriptSupported(false);
-            setTranscriptStatus("unsupported");
-            return;
-        }
-        setTranscriptSupported(true);
-
         if (!joined || !transcriptEnabled || muted) {
             if (recognitionRef.current) {
                 try { recognitionRef.current.onend = null; recognitionRef.current.stop(); } catch { /* ignore */ }
@@ -906,11 +898,153 @@ export default function OfficeClient({
             return;
         }
 
-        if (transcriptPermDeniedRef.current || transcriptNetworkFailedRef.current) {
+        if (transcriptPermDeniedRef.current) {
             setTranscriptStatus("error");
             return;
         }
 
+        const w = typeof window !== "undefined" ? (window as any) : null;
+        const SpeechRec = w ? w.SpeechRecognition || w.webkitSpeechRecognition : null;
+
+        // If browser lacks Web Speech API or it failed with network error, switch to server AI engine
+        if (sttEngine === "browser" && (!SpeechRec || transcriptNetworkFailedRef.current)) {
+            setTranscriptSupported(true);
+            setTranscriptError("");
+            setSttEngine("server");
+            return;
+        }
+
+        // --- ENGINE 2: SERVER-SIDE AI TRANSCRIPTION (Works on Edge, Chrome, Brave, Firefox, Mobile) ---
+        if (sttEngine === "server") {
+            setTranscriptSupported(true);
+            const stream = streamRef.current;
+            if (!stream || typeof MediaRecorder === "undefined") {
+                setTranscriptStatus("paused");
+                return;
+            }
+
+            let active = true;
+            let recorder: MediaRecorder | null = null;
+            let loopTimer: any = null;
+            let consecutiveErrors = 0;
+
+            const preferredMime =
+                MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+                    ? "audio/webm;codecs=opus"
+                    : MediaRecorder.isTypeSupported("audio/webm")
+                    ? "audio/webm"
+                    : MediaRecorder.isTypeSupported("audio/ogg;codecs=opus")
+                    ? "audio/ogg;codecs=opus"
+                    : "";
+
+            setTranscriptStatus("listening");
+            setTranscriptError("");
+
+            const runChunk = () => {
+                if (!active || !joinedRef.current || mutedRef.current) return;
+                const liveStream = streamRef.current;
+                if (!liveStream) return;
+
+                const audioTracks = liveStream.getAudioTracks().filter((t) => t.readyState === "live");
+                if (audioTracks.length === 0) return;
+
+                const chunkStream = new MediaStream(audioTracks);
+                const chunks: Blob[] = [];
+                const spokenAtStart = recMetaRef.current.spokenSec;
+
+                try {
+                    recorder = preferredMime
+                        ? new MediaRecorder(chunkStream, { mimeType: preferredMime, audioBitsPerSecond: 32000 })
+                        : new MediaRecorder(chunkStream);
+                } catch {
+                    setTranscriptStatus("error");
+                    setTranscriptError("No se pudo iniciar la captura de audio para transcripción IA.");
+                    return;
+                }
+
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+                };
+
+                recorder.onstop = async () => {
+                    if (!active) return;
+                    const spokenDelta = recMetaRef.current.spokenSec - spokenAtStart;
+                    const blob = new Blob(chunks, { type: preferredMime || "audio/webm" });
+
+                    // Only send chunks with real detected speech to avoid hallucinations and save quota
+                    if (spokenDelta >= 0.15 && blob.size >= 1500) {
+                        setInterimText("Transcribiendo voz (IA)…");
+                        try {
+                            const fd = new FormData();
+                            fd.append("audio", blob, `stt-${Date.now()}.webm`);
+                            fd.append("lang", transcriptLang);
+                            const res = await fetch("/api/oficina/transcribe-audio", {
+                                method: "POST",
+                                body: fd,
+                            });
+                            if (res.ok) {
+                                consecutiveErrors = 0;
+                                const data = await res.json();
+                                const text = String(data?.text || "").trim();
+                                if (text) {
+                                    submitTranscriptLine(text);
+                                }
+                                setTranscriptStatus("listening");
+                                setTranscriptError("");
+                            } else {
+                                consecutiveErrors += 1;
+                                if (consecutiveErrors >= 3) {
+                                    setTranscriptStatus("error");
+                                    setTranscriptError("Servicio IA de transcripción temporalmente no disponible. Puedes reintentar o anotar abajo.");
+                                    active = false;
+                                }
+                            }
+                        } catch {
+                            consecutiveErrors += 1;
+                            if (consecutiveErrors >= 3) {
+                                setTranscriptStatus("error");
+                                setTranscriptError("Error de conexión con la transcripción IA. Puedes reintentar o anotar abajo.");
+                                active = false;
+                            }
+                        } finally {
+                            if (active) setInterimText("");
+                        }
+                    }
+
+                    if (active && joinedRef.current && !mutedRef.current) {
+                        loopTimer = setTimeout(runChunk, 120);
+                    }
+                };
+
+                try {
+                    recorder.start();
+                    loopTimer = setTimeout(() => {
+                        try {
+                            if (recorder && recorder.state === "recording") recorder.stop();
+                        } catch { /* ignore */ }
+                    }, 4500);
+                } catch {
+                    if (active) loopTimer = setTimeout(runChunk, 1000);
+                }
+            };
+
+            runChunk();
+
+            return () => {
+                active = false;
+                if (loopTimer) clearTimeout(loopTimer);
+                try {
+                    if (recorder && recorder.state === "recording") {
+                        recorder.onstop = null;
+                        recorder.stop();
+                    }
+                } catch { /* ignore */ }
+                setInterimText("");
+            };
+        }
+
+        // --- ENGINE 1: BROWSER WEB SPEECH API (instant interim text on Google Chrome) ---
+        setTranscriptSupported(true);
         let active = true;
         const rec = new SpeechRec();
         rec.continuous = true;
@@ -948,9 +1082,10 @@ export default function OfficeClient({
                 setTranscriptStatus("error");
                 setTranscriptError("Permiso de reconocimiento de voz denegado en el navegador.");
             } else if (code === "network") {
+                // Seamless auto-fallback to server-side AI transcription (Edge / Brave / blocked networks)
                 transcriptNetworkFailedRef.current = true;
-                setTranscriptStatus("error");
-                setTranscriptError("El motor de voz del navegador (Google Speech) no está accesible en esta red/navegador. Usa Google Chrome con HTTPS o escribe tus acuerdos en el campo de abajo.");
+                setTranscriptError("");
+                setSttEngine("server");
             } else if (code === "no-speech" || code === "aborted") {
                 // normal pauses in meeting
             } else {
@@ -982,7 +1117,7 @@ export default function OfficeClient({
             if (recognitionRef.current === rec) recognitionRef.current = null;
             setInterimText("");
         };
-    }, [joined, muted, transcriptEnabled, transcriptLang, sttRetryNonce, submitTranscriptLine]);
+    }, [joined, muted, transcriptEnabled, transcriptLang, sttRetryNonce, sttEngine, submitTranscriptLine]);
 
     // Track session start time for 1h 15m (75 min) break prompt
     useEffect(() => {
@@ -1575,13 +1710,15 @@ export default function OfficeClient({
                                     }`}
                                 />
                                 {transcriptStatus === "listening"
-                                    ? "Escuchando tu voz en vivo"
+                                    ? sttEngine === "server"
+                                        ? "Transcribiendo en vivo (IA)"
+                                        : "Escuchando tu voz en vivo"
                                     : transcriptStatus === "paused"
                                     ? "En pausa (mic mute / desactivado)"
                                     : transcriptStatus === "unsupported"
-                                    ? "Sin STT en este navegador (usa Chrome/Edge)"
+                                    ? "Sin STT en este navegador"
                                     : transcriptStatus === "error"
-                                    ? "Error permiso STT"
+                                    ? "Error STT"
                                     : "Entra a la sala para dictar en vivo"}
                             </span>
                         </div>
