@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Informe Técnico de Visita — PREFADEY (Sector Calacalí) | ATOMIC Ecuador</title>
+<style>
+@page {
+  size: A4 portrait;
+  margin: 6mm 7mm 6mm 7mm;
+}
+:root {
+  --navy: #0D2B4E;
+  --blue: #1565C0;
+  --blue-soft: #E8F1FD;
+  --blue-border: #93C5FD;
+  --orange: #EA580C;
+  --orange-soft: #FFF7ED;
+  --slate: #1E293B;
+  --muted: #475569;
+  --bg-light: #F8FAFC;
+  --border: #CBD5E1;
+  --green: #047857;
+  --green-bg: #ECFDF5;
+  --green-border: #6EE7B7;
+  --amber: #9A3412;
+  --amber-bg: #FFF7ED;
+  --amber-border: #FDBA74;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', 'Inter', system-ui, Arial, sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.36;
+  color: var(--slate);
+  background: #E2E8F0;
+}
+.topbar-actions {
+  max-width: 210mm;
+  margin: 12px auto 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 4px;
+}
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--navy);
+  cursor: pointer;
+}
+.btn-pdf {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #FFFFFF;
+}
+.btn-print {
+  background: #FFFFFF;
+  color: var(--navy);
+}
+.sheet {
+  max-width: 210mm;
+  margin: 10px auto 24px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.doc-header {
+  background: linear-gradient(135deg, #0A1E38 0%, #0D2B4E 58%, #1565C0 100%);
+  color: #FFFFFF;
+  padding: 13px 18px 11px;
+  border-bottom: 4px solid var(--orange);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 7.5pt;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: #BAE6FD;
+}
+.brand-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  padding: 2.5px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.doc-header h1 {
+  font-size: 16pt;
+  font-weight: 800;
+  line-height: 1.18;
+  margin-bottom: 4px;
+  letter-spacing: 0.2px;
+}
+.doc-header .subtitle {
+  font-size: 9.4pt;
+  color: #DBEAFE;
+  font-weight: 400;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--blue-soft);
+  border-bottom: 1.5px solid var(--blue-border);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.meta-item {
+  padding: 8px 11px;
+  border-right: 1px solid var(--blue-border);
+}
+.meta-item:last-child { border-right: none; }
+.meta-k {
+  font-size: 6.7pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--blue);
+  margin-bottom: 2px;
+}
+.meta-v {
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: var(--navy);
+}
+.content {
+  padding: 11px 18px 12px;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kpi-card {
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--navy);
+  border-radius: 6px;
+  padding: 8px 10px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.kpi-card.orange { border-top-color: var(--orange); }
+.kpi-card.green { border-top-color: var(--green); }
+.kpi-card.blue { border-top-color: var(--blue); }
+.kpi-lbl {
+  font-size: 6.7pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.4px;
+}
+.kpi-val {
+  font-size: 11.8pt;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 2px 0;
+}
+.kpi-sub {
+  font-size: 7.2pt;
+  color: var(--muted);
+  line-height: 1.25;
+}
+h2.sec-title {
+  font-size: 9.8pt;
+  font-weight: 800;
+  color: var(--navy);
+  border-bottom: 2px solid var(--blue-soft);
+  padding-bottom: 3px;
+  margin: 10px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  page-break-after: avoid;
+}
+.sec-badge {
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 7.5pt;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.callout {
+  background: var(--bg-light);
+  border-left: 4px solid var(--blue);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 10px;
+  font-size: 8.6pt;
+}
+.callout.orange {
+  background: var(--orange-soft);
+  border-left-color: var(--orange);
+  border-color: var(--amber-border);
+}
+.callout.green {
+  background: var(--green-bg);
+  border-left-color: var(--green);
+  border-color: var(--green-border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 7px;
+  font-size: 7.7pt;
+}
+th {
+  background: var(--navy);
+  color: #FFFFFF;
+  text-align: left;
+  padding: 5px 7px;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+td {
+  padding: 4.5px 7px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:nth-child(even) td {
+  background: #F8FAFC;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.pill {
+  display: inline-block;
+  font-size: 6.7pt;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.p-new { background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; }
+.p-rec { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+.p-diag { background: #E8F1FD; color: #1D4ED8; border: 1px solid #93C5FD; }
+.rec-box {
+  display: grid;
+  grid-template-columns: 1fr 145px;
+  gap: 14px;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1.5px solid var(--amber-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 8px 0 10px;
+  page-break-inside: avoid;
+}
+.rec-box ul {
+  margin-left: 16px;
+  margin-top: 4px;
+}
+.rec-box li {
+  margin-bottom: 3.5px;
+}
+.ref-img-wrap {
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px;
+  background: #FFFFFF;
+}
+.ref-img-wrap img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.ref-cap {
+  font-size: 6.6pt;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.25;
+}
+.page-break {
+  page-break-before: always;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-top: 5px;
+}
+.photo-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #FFFFFF;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.photo-card .img-box {
+  width: 100%;
+  height: 120px;
+  background: #0F172A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-card.contain img {
+  object-fit: contain;
+  background: #0F172A;
+}
+.photo-meta {
+  padding: 4px 8px 5px;
+  background: #F8FAFC;
+  border-top: 1px solid var(--border);
+}
+.photo-num {
+  font-size: 6.8pt;
+  font-weight: 800;
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.photo-title {
+  font-size: 8.2pt;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 1px 0 2px;
+}
+.photo-desc {
+  font-size: 7.4pt;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+.mini-card {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  background: var(--bg-light);
+  page-break-inside: avoid;
+}
+.mini-card h3 {
+  font-size: 8.5pt;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+.mini-card ul {
+  margin-left: 15px;
+  font-size: 8pt;
+}
+.mini-card li { margin-bottom: 3px; }
+.sig-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  margin-top: 18px;
+  padding-top: 6px;
+  page-break-inside: avoid;
+}
+.sig-box {
+  border-top: 1.5px solid var(--navy);
+  padding-top: 6px;
+  text-align: center;
+}
+.sig-name {
+  font-size: 9pt;
+  font-weight: 800;
+  color: var(--navy);
+}
+.sig-role {
+  font-size: 7.7pt;
+  color: var(--muted);
+}
+.doc-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding: 8px 22px;
+  background: #F1F5F9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 7.2pt;
+  color: var(--muted);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media (max-width: 720px) {
+  .meta-grid, .kpi-strip, .photo-grid, .two-col, .rec-box, .sig-grid {
+    grid-template-columns: 1fr;
+  }
+  .meta-item { border-right: none; border-bottom: 1px solid var(--blue-border); }
+  .meta-item:last-child { border-bottom: none; }
+  .topbar-actions { justify-content: center; flex-wrap: wrap; }
+}
+@media print {
+  body { background: #FFFFFF; font-size: 7.6pt; line-height: 1.26; }
+  .topbar-actions { display: none !important; }
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0;
+    max-width: 100%;
+  }
+  .doc-header { padding: 10px 16px 9px; }
+  .doc-header h1 { font-size: 13.8pt; margin-bottom: 2px; }
+  .doc-header .subtitle { font-size: 8.3pt; }
+  .meta-item { padding: 5px 9px; }
+  .content { padding: 8px 14px 8px; }
+  .kpi-strip { gap: 6px; margin-bottom: 7px; }
+  .kpi-card { padding: 5px 8px; }
+  .kpi-val { font-size: 10.5pt; }
+  h2.sec-title { font-size: 9.2pt; margin: 7px 0 4px; padding-bottom: 2px; }
+  .callout { padding: 5px 9px; margin-bottom: 6px; font-size: 7.5pt; }
+  .callout ul { margin-top: 2px !important; }
+  .callout li { margin-bottom: 1.5px; }
+  .rec-box { padding: 7px 10px; gap: 10px; margin: 4px 0 6px; grid-template-columns: 1fr 122px; }
+  .rec-box p { font-size: 7.5pt !important; }
+  .rec-box li { margin-bottom: 2px; font-size: 7.4pt; }
+  .ref-img-wrap { padding: 4px; }
+  .ref-img-wrap img { width: 92px; height: 92px; }
+  table { font-size: 7.05pt; margin: 3px 0 6px; }
+  th { padding: 3.5px 6px; font-size: 6.5pt; }
+  td { padding: 3.5px 6px; }
+  .photo-grid { gap: 5px; margin-top: 4px; }
+  .photo-card .img-box { height: 103px; }
+  .photo-meta { padding: 3px 7px 3px; }
+  .photo-title { font-size: 7.4pt; margin: 0.5px 0 1px; }
+  .photo-desc { font-size: 6.6pt; line-height: 1.2; }
+  .two-col { gap: 7px; margin-top: 4px; }
+  .mini-card { padding: 6px 8px; }
+  .mini-card h3 { font-size: 7.6pt; margin-bottom: 3px; }
+  .mini-card ul { font-size: 7pt; }
+  .mini-card li { margin-bottom: 1.5px; }
+  .sig-grid { margin-top: 12px; padding-top: 4px; gap: 22px; }
+  .sig-name { font-size: 8.2pt; }
+  .sig-role { font-size: 6.8pt; }
+  .doc-footer { margin-top: 8px; padding: 5px 14px; font-size: 6.7pt; }
+  tr { page-break-inside: avoid; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar-actions">
+  <a class="btn-action btn-pdf" href="./INFORME_TECNICO_PREFADEY_CALACALI_2026.pdf" download>⬇ Descargar PDF Oficial</a>
+  <button class="btn-action btn-print" type="button" onclick="window.print()">🖨 Imprimir</button>
+</div>
+
+<div class="sheet">
+  <header class="doc-header">
+    <div class="brand-row">
+      <span><strong>ATOMIC SOLUTIONS ECUADOR</strong> · Seguridad Electrónica &amp; CCTV</span>
+      <span class="brand-pill">IT-2026-PREFADEY-CALACALI-01</span>
+    </div>
+    <h1>INFORME TÉCNICO DE VISITA E INSPECCIÓN CCTV</h1>
+    <div class="subtitle">Levantamiento de campo, diagnóstico de cámaras/DVR existentes y propuesta recomendada de sistema IMOU</div>
+  </header>
+
+  <section class="meta-grid">
+    <div class="meta-item">
+      <div class="meta-k">Cliente / Empresa</div>
+      <div class="meta-v">PREFADEY</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-k">Ubicación</div>
+      <div class="meta-v">Sector Calacalí, Quito</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-k">Técnico Responsable</div>
+      <div class="meta-v">Juan Pablo Guzmán</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-k">Fecha de Inspección</div>
+      <div class="meta-v">29 de diciembre de 2026</div>
+    </div>
+  </section>
+
+  <div class="content">
+    <div class="kpi-strip">
+      <div class="kpi-card orange">
+        <div class="kpi-lbl">Cámaras IMOU Nuevas</div>
+        <div class="kpi-val">3 Equipos</div>
+        <div class="kpi-sub">1 doble lente + 2 tipo bola compactas</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-lbl">Equipos Existentes</div>
+        <div class="kpi-val">3 – 4 Cám.</div>
+        <div class="kpi-sub">Evaluación, reconexión e integración</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-lbl">Grabador Central</div>
+        <div class="kpi-val">1 DVR</div>
+        <div class="kpi-sub">Revisión de HDD, puertos, fuente y red</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Evidencia Registrada</div>
+        <div class="kpi-val">4 Videos · 8 Fotos</div>
+        <div class="kpi-sub">Fotogramas oficiales de visita en sitio</div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span class="sec-badge">01</span> Objetivo y Requerimiento del Cliente</h2>
+    <div class="callout">
+      Se realizó la visita técnica de inspección en las instalaciones de la empresa <strong>PREFADEY</strong> (sector <strong>Calacalí</strong>, contacto comercial registrado en CRM: <code>+593 99 852 5900</code>), planta de fabricación y acopio de bloques/adoquines. El requerimiento planteado por administración se concentra en la <strong>zona superior donde se ubican los bloques</strong>, con el objetivo de:
+      <ul style="margin-left:18px;margin-top:5px;">
+        <li>Implementar un sistema de videovigilancia confiable marca <strong>IMOU</strong> para control operativo y de seguridad.</li>
+        <li>Instalar <strong>una cámara exterior orientada al tránsito del personal</strong> en el área de bloques/patio.</li>
+        <li>Instalar <strong>una cámara frente a la entrada principal del personal</strong> (acceso hacia la oficina / vivienda).</li>
+        <li><strong>Reconectar y recuperar las cámaras existentes</strong> (aproximadamente <strong>3 a 4 unidades</strong> ya montadas en planta, torre y bodega).</li>
+        <li>Efectuar la <strong>revisión técnica integral del DVR existente</strong>, cableado, fuentes de alimentación y grabación.</li>
+      </ul>
+    </div>
+
+    <h2 class="sec-title"><span class="sec-badge">02</span> Recomendación Técnica Oficial — Arquitectura IMOU Propuesta</h2>
+    <div class="rec-box">
+      <div>
+        <div style="font-size:8pt;font-weight:800;color:#C2410C;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;">
+          Solución Recomendada por ATOMIC Solutions Ecuador
+        </div>
+        <p style="font-size:8.6pt;color:#1E293B;">
+          Tras evaluar las distancias, ángulos muertos, exposición al polvo/lluvia y estado visual del cableado en sitio, recomendamos implementar <strong>tres (3) cámaras IMOU nuevas</strong> complementando la recuperación del circuito actual:
+        </p>
+        <ul>
+          <li><strong>1 Cámara IMOU de Doble Lente (exterior de largo alcance):</strong> instalada en punto elevado estratégico (poste central / muro posterior) para cobertura simultánea fija + panorámica/dirigible sobre el patio de bloques y perímetro. Si las 2 cámaras existentes en ese eje no resultan operativas tras el diagnóstico, esta unidad las sustituye de forma superior y limpia.</li>
+          <li><strong>2 Cámaras Pequeñas Tipo Bola IMOU (compactas):</strong> ubicadas en (a) zona exterior de tránsito del personal y (b) frente a la entrada del personal / oficina-vivienda, optimizando identificación facial y control de ingresos/salidas.</li>
+          <li><strong>Reconexión de 3 a 4 cámaras existentes:</strong> prueba de continuidad, reemplazo de conectores BNC/balun o fuentes defectuosas, limpieza de domos y sellado contra polvo/humedad.</li>
+          <li><strong>Diagnóstico y puesta a punto del DVR actual:</strong> verificación de canales activos, salud del disco duro (HDD), fuente regulada, configuración de fecha/hora Ecuador (UTC-5) y acceso remoto en celular.</li>
+        </ul>
+      </div>
+      <div class="ref-img-wrap">
+        <img src="./fotos/ref_imou.webp" alt="Referencia cámara IMOU exterior">
+        <div class="ref-cap"><strong>Referencia visual IMOU</strong><br>Línea exterior con iluminación Full-Color y disuasión activa.</div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span class="sec-badge">03</span> Hallazgos del Levantamiento Técnico en Campo</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">Zona / Referencia</th>
+          <th style="width:44%;">Hallazgo Observado en Video y Visita</th>
+          <th style="width:24%;">Acción Recomendada</th>
+          <th style="width:12%;">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Perímetro Externo y Acceso Casa/Oficina</strong><br><span style="font-size:7pt;color:#64748B;">Video 1 (14.1 s)</span></td>
+          <td>Área abierta desde la parte superior/lateral hacia la edificación principal. La clienta solicita priorizar quién ingresa y sale hacia la vivienda/oficina y cubrir el perímetro longitudinal.</td>
+          <td>Instalar cámara pequeña tipo bola IMOU apuntando al ingreso exterior de personal y perímetro inmediato.</td>
+          <td><span class="pill p-new">NUEVA IMOU</span></td>
+        </tr>
+        <tr>
+          <td><strong>Entrada del Personal y Parqueadero</strong><br><span style="font-size:7pt;color:#64748B;">Video 2 (42.2 s)</span></td>
+          <td>Frente principal de atención/ingreso del personal con acceso vehicular cubierto contiguo y circulación constante de trabajadores y despacho de carga.</td>
+          <td>Instalar segunda cámara pequeña tipo bola IMOU frente a la entrada de personal para registro facial y control diario.</td>
+          <td><span class="pill p-new">NUEVA IMOU</span></td>
+        </tr>
+        <tr>
+          <td><strong>Patio de Bloques, Poste Central y Muro Posterior</strong><br><span style="font-size:7pt;color:#64748B;">Video 2 (42.2 s) · Video 3</span></td>
+          <td>Patio amplio con estibas de bloques y circulación de camión pesado. Existe poste central y estructura elevada posterior expuestos a sol, lluvia y polvo cementicio; se requieren cubiertas protectoras superiores.</td>
+          <td>Evaluar cámaras existentes; si fallan, retirar 2 unidades e instalar <strong>1 cámara IMOU de doble lente</strong> con techo protector.</td>
+          <td><span class="pill p-new">DOBLE LENTE</span></td>
+        </tr>
+        <tr>
+          <td><strong>Torre Elevada (Áridos y Maquinaria)</strong><br><span style="font-size:7pt;color:#64748B;">Video 3 (15.9 s)</span></td>
+          <td>Estructura metálica elevada con cámaras existentes montadas sobre soporte azul. Zona crítica de áridos, montacargas y carga; requiere revisión de fijación, orientación y viseras/techos protectores.</td>
+          <td>Reconexión, prueba de video, limpieza de lente y reemplazo/refuerzo de techo protector en los 2 puntos altos.</td>
+          <td><span class="pill p-rec">RECONEXIÓN</span></td>
+        </tr>
+        <tr>
+          <td><strong>Bodega Techada de Adoquines (Cámara Domo)</strong><br><span style="font-size:7pt;color:#64748B;">Video 4 (14.0 s)</span></td>
+          <td>Área de curado/secado de adoquines con cubierta metálica. Se verifica <strong>1 cámara domo existente instalada</strong> con tramo de cableado aéreo/expuesto proveniente de la vivienda/oficina principal.</td>
+          <td>Testear señal y voltaje, asegurar canalización/sujeción del cableado existente y reconectar al sistema central.</td>
+          <td><span class="pill p-rec">RECONEXIÓN</span></td>
+        </tr>
+        <tr>
+          <td><strong>Sistema Central de Grabación (DVR)</strong><br><span style="font-size:7pt;color:#64748B;">Alcance Integral</span></td>
+          <td>Punto neurálgico encargado de registrar las 3–4 cámaras existentes. Requiere inspección eléctrica y lógica previa para descartar fallas de disco duro, fuente o entradas de video.</td>
+          <td>Revisión de HDD, puertos BNC, fuente regulada, limpieza interna y prueba de visualización remota en app.</td>
+          <td><span class="pill p-diag">DIAGNÓSTICO</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout green" style="margin-top:6px;">
+      <strong>Criterio de protección e intemperie (Calacalí):</strong> Debido al viento, lluvia, radiación solar y polvo fino de concreto propios de una planta de bloques, todo equipo exterior o en poste deberá instalarse con <strong>visera/techo protector superior</strong>, cajas estancas para empalmes (IP65/IP66) y fijación firme del cableado exterior para evitar fallas prematuras por sulfatación o cortes.
+    </div>
+
+    <!-- PAGE 2: PHOTOGRAPHIC EVIDENCE -->
+    <div class="page-break"></div>
+
+    <h2 class="sec-title" style="margin-top:4px;"><span class="sec-badge">04</span> Evidencia Fotográfica — Fotogramas Oficiales de la Visita Técnica</h2>
+    <p style="font-size:8pt;color:#475569;margin-bottom:4px;">
+      Fotogramas extraídos directamente de los 4 registros de video levantados en planta <strong>PREFADEY (Sector Calacalí)</strong> el 29 de diciembre de 2026:
+    </p>
+
+    <div class="photo-grid">
+      <div class="photo-card contain">
+        <div class="img-box"><img src="./fotos/01_patio_bloques_vista_general.jpg" alt="Patio de bloques vista general"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 01 · Video 1</div>
+          <div class="photo-title">Patio Superior de Bloques y Galpón de Producción</div>
+          <div class="photo-desc">Vista amplia del área superior operativa donde circulan trabajadores y maquinaria de acopio. Base del requerimiento de cobertura exterior.</div>
+        </div>
+      </div>
+
+      <div class="photo-card contain">
+        <div class="img-box"><img src="./fotos/02_perimetro_externo_acceso.jpg" alt="Perímetro externo y acceso"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 02 · Video 1</div>
+          <div class="photo-title">Perímetro Externo y Línea Visual hacia Vivienda/Oficina</div>
+          <div class="photo-desc">Eje perimetral lateral que la administración solicita vigilar para identificar quién ingresa o circula hacia la casa/oficina.</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="img-box"><img src="./fotos/03_patio_camion_y_poste.jpg" alt="Zona de camión y poste central"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 03 · Video 2</div>
+          <div class="photo-title">Zona de Carga (Camión) y Poste Elevado de Referencia</div>
+          <div class="photo-desc">Punto de estiba de bloques y tránsito vehicular pesado. Se identifica poste amplio para integración o montaje de cámara con cubierta superior.</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="img-box"><img src="./fotos/04_entrada_personal_oficina.jpg" alt="Entrada del personal y oficina"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 04 · Video 2</div>
+          <div class="photo-title">Frente de Entrada del Personal y Parqueadero Cubierto</div>
+          <div class="photo-desc">Acceso principal de trabajadores y vehículos. Ubicación clave recomendada para una de las cámaras pequeñas tipo bola IMOU.</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="img-box"><img src="./fotos/08_vista_muro_fondo_y_poste.jpg" alt="Muro posterior y poste central"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 05 · Video 2</div>
+          <div class="photo-title">Muro Posterior, Poste Central y Galpón de Planta</div>
+          <div class="photo-desc">Eje recomendado para <strong>cámara IMOU de doble lente</strong> con techo protector en caso de reemplazo de cámaras existentes deterioradas.</div>
+        </div>
+      </div>
+
+      <div class="photo-card contain">
+        <div class="img-box"><img src="./fotos/05_torre_camara_existente_aridos.jpg" alt="Torre elevada existente zona áridos"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 06 · Video 3</div>
+          <div class="photo-title">Torre Elevada Existente — Zona de Áridos y Materiales</div>
+          <div class="photo-desc">Cámaras ya montadas sobre soporte elevado. Requieren verificación técnica de video, alimentación, cableado y protección superior.</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="img-box"><img src="./fotos/06_bodega_camara_domo_existente.jpg" alt="Cámara domo existente bajo cubierta"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 07 · Video 4</div>
+          <div class="photo-title">Cámara Domo Existente y Acometida en Bodega</div>
+          <div class="photo-desc">Unidad domo instalada bajo cubierta metálica con tendido cableado expuesto proveniente de la edificación principal. Sujeta a reconexión y prueba.</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="img-box"><img src="./fotos/07_area_adoquines_bodega.jpg" alt="Área interior de curado de adoquines"></div>
+        <div class="photo-meta">
+          <div class="photo-num">Fotograma 08 · Video 4</div>
+          <div class="photo-title">Interior de Bodega — Área de Adoquines y Bloques</div>
+          <div class="photo-desc">Área de curado/almacenamiento interior protegida por la cámara domo existente que se propone recuperar y dejar operativa en el sistema.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span class="sec-badge">05</span> Plan de Ejecución Recomendado y Próximos Pasos</h2>
+    <div class="two-col">
+      <div class="mini-card">
+        <h3>Fases Técnicas de Intervención</h3>
+        <ul>
+          <li><strong>Fase 1 — Diagnóstico DVR y existentes:</strong> prueba eléctrica y de video de las 3–4 cámaras actuales, inspección de disco duro (HDD), fuente y conectores del DVR.</li>
+          <li><strong>Fase 2 — Montaje de 3 cámaras IMOU nuevas:</strong> instalación de 1 cámara IMOU de doble lente y 2 cámaras pequeñas tipo bola IMOU en puntos validados con viseras/techos protectores.</li>
+          <li><strong>Fase 3 — Reconexión y saneamiento de red:</strong> asegurar cableado expuesto desde vivienda/oficina a bodega, sellar cajas de paso estancas y reconectar equipos operativos.</li>
+          <li><strong>Fase 4 — Pruebas y entrega:</strong> verificación diurna/nocturna, alertas de movimiento, vinculación en aplicación móvil, capacitación breve al encargado y acta de entrega.</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h3>Requerimientos Previos y Notas</h3>
+        <ul>
+          <li><strong>Energía y protección:</strong> disponer de toma eléctrica estable en el punto del DVR; se recomienda <em>UPS o regulador de voltaje</em> para evitar daños por variaciones.</li>
+          <li><strong>Conectividad Wi-Fi / Red:</strong> confirmar cobertura de señal Wi-Fi o cable de red UTP hasta las ubicaciones de las cámaras IMOU exteriores (parte superior de bloques).</li>
+          <li><strong>Cotización económica:</strong> el desglose de precios (equipos definitivos, metraje de cable UTP/canalización, cajas estancas, mano de obra y HDD si aplica) se adjunta en la <strong>proforma comercial formal</strong> posterior a este informe.</li>
+          <li><strong>Garantía técnica:</strong> cobertura sujeta a instalación con protecciones contra intemperie y uso normal de los equipos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout orange" style="margin-top:10px;">
+      <strong>Conclusión ejecutiva:</strong> La combinación de <strong>3 cámaras IMOU nuevas</strong> (1 de doble lente para el patio/eje amplio + 2 pequeñas tipo bola para acceso exterior y entrada del personal) junto con la <strong>reconexión de las 3–4 cámaras existentes</strong> y la <strong>revisión integral del DVR</strong> ofrece a <strong>PREFADEY</strong> la mejor relación cobertura-inversión, protegiendo las áreas críticas de bloques, personal y maquinaria con mínima obra civil adicional.
+    </div>
+
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-name">Juan Pablo Guzmán</div>
+        <div class="sig-role">Técnico Responsable · Inspección y Diseño CCTV<br>ATOMIC Solutions Ecuador</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-name">PREFADEY</div>
+        <div class="sig-role">Recepción / Conformidad del Cliente<br>Sector Calacalí, Quito · Tel: +593 99 852 5900</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="doc-footer">
+    <span><strong>ATOMIC SOLUTIONS ECUADOR</strong> · División Seguridad Electrónica</span>
+    <span>Código: IT-2026-PREFADEY-CALACALI-01 · Emitido: 29/12/2026</span>
+  </footer>
+</div>
+
+</body>
+</html>
