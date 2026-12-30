@@ -9,7 +9,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
 
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+  const rawToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+  const token = rawToken && (rawToken as any).role !== "BLOCKED" && !(rawToken as any).revoked ? rawToken : null
 
   // Evaluación Comercial de Ventas: visible solo iniciando sesión con perfil ATOMIC
   if (path === "/calidad-comercial.html") {

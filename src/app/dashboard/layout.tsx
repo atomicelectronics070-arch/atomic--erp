@@ -72,10 +72,14 @@ export default function DashboardLayout({
     }, [session?.user?.id, isDashboard])
 
     useEffect(() => {
-        if (status === "unauthenticated" && isDashboard) {
+        if (!isDashboard) return
+        const isRevoked =
+            Boolean((session?.user as any)?.revoked) ||
+            String((session?.user as any)?.role || "").toUpperCase() === "BLOCKED"
+        if (status === "unauthenticated" || (status === "authenticated" && isRevoked)) {
             router.push("/login")
         }
-    }, [status, router, isDashboard])
+    }, [status, session, router, isDashboard])
 
     useEffect(() => {
         if (session?.user?.id && isDashboard && !isStandalonePage) {

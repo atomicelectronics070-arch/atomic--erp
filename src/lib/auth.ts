@@ -189,6 +189,10 @@ export const authOptions: NextAuthOptions = {
                         throw new Error("Credenciales inválidas")
                     }
 
+                    if (user.status === "SUSPENDED") {
+                        throw new Error("Su cuenta ha sido suspendida temporalmente por administración.")
+                    }
+
                     if (user.status !== "APPROVED" && user.status !== "ACTIVE") {
                         throw new Error("Su cuenta está pendiente de aprobación.")
                     }
@@ -209,6 +213,7 @@ export const authOptions: NextAuthOptions = {
                     const known = [
                         "Credenciales inválidas",
                         "Credenciales incompletas",
+                        "Su cuenta ha sido suspendida temporalmente por administración.",
                         "Su cuenta ha sido desactivada por administración.",
                         "Su cuenta está pendiente de aprobación.",
                         "Servicio de base de datos no disponible temporalmente."
@@ -240,6 +245,47 @@ export const authOptions: NextAuthOptions = {
             if (user) {
                 token.role = user.role
                 token.id   = user.id
+                ;(token as any).revoked = false
+            }
+            const uid = token?.id as string | undefined
+            if (uid && !user) {
+                const g = globalThis as unknown as {
+                    __atomicAuthStatusCache?: Map<string, { exp: number; active: boolean; role: string }>
+                }
+                if (!g.__atomicAuthStatusCache) g.__atomicAuthStatusCache = new Map()
+                const cached = g.__atomicAuthStatusCache.get(uid)
+                if (cached && cached.exp > Date.now()) {
+                    if (!cached.active) {
+                        token.role = "BLOCKED"
+                        ;(token as any).revoked = true
+                    } else if (cached.role) {
+                        token.role = cached.role
+                    }
+                } else {
+                    try {
+                        const dbUser = await prisma.user.findUnique({
+                            where: { id: uid },
+                            select: { isActive: true, status: true, role: true },
+                        })
+                        const allowed =
+                            Boolean(dbUser) &&
+                            dbUser!.isActive !== false &&
+                            !["SUSPENDED", "TRASH", "ARCHIVED"].includes(String(dbUser!.status || "").toUpperCase())
+                        g.__atomicAuthStatusCache.set(uid, {
+                            exp: Date.now() + 30000,
+                            active: allowed,
+                            role: dbUser?.role || "",
+                        })
+                        if (!allowed) {
+                            token.role = "BLOCKED"
+                            ;(token as any).revoked = true
+                        } else if (dbUser?.role) {
+                            token.role = dbUser.role
+                        }
+                    } catch {
+                        // Transient DB blip: keep existing token rather than logging out active staff
+                    }
+                }
             }
             return token
         },
@@ -247,6 +293,7 @@ export const authOptions: NextAuthOptions = {
             if (token && session.user) {
                 session.user.role = token.role as string
                 session.user.id   = token.id   as string
+                ;(session.user as any).revoked = Boolean((token as any).revoked)
             }
             return session
         }
