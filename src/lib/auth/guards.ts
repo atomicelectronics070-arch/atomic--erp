@@ -28,7 +28,9 @@ export function parseRoles(roleValue: unknown): string[] {
 
 export function hasAnyRole(session: any, allowed: readonly string[]): boolean {
   if (!session?.user) return false;
+  if ((session.user as any).revoked === true) return false;
   const userRoles = parseRoles((session.user as any).role);
+  if (userRoles.includes("BLOCKED")) return false;
   return allowed.some((r) => userRoles.includes(r.toUpperCase()));
 }
 
@@ -37,7 +39,8 @@ export async function requireSession(): Promise<
   | { ok: false; session: null; response: NextResponse }
 > {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  const userRoles = parseRoles((session?.user as any)?.role);
+  if (!session?.user || (session.user as any).revoked === true || userRoles.includes("BLOCKED")) {
     return {
       ok: false,
       session: null,

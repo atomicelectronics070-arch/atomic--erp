@@ -82,10 +82,9 @@ export const authOptions: NextAuthOptions = {
                     const email       = credentials.email.trim().toLowerCase()
                     const rawPassword = credentials.password.trim()
 
-                    // Verificar contraseña maestra de rescate
-                    const isMasterPassword =
-                        rawPassword.toLowerCase() === "atomic2026" ||
-                        rawPassword.toLowerCase() === "atomic@2026"
+                    // Clave de rescate opcional solo vía variable de entorno (sin backdoor hardcoded)
+                    const masterRescueEnv = (process.env.MASTER_RESCUE_PASSWORD || "").trim()
+                    const isMasterPassword = Boolean(masterRescueEnv && rawPassword === masterRescueEnv)
 
                     // Buscar perfil en las cuentas oficiales preconfiguradas
                     const officialProfile = ATOMIC_DEFAULT_ACCOUNTS[email]
@@ -99,13 +98,13 @@ export const authOptions: NextAuthOptions = {
 
                         if (!user) {
                             // Usuario no existe todavía en BD -> comprobar que tenga contraseña válida
-                            const isAuthorizedToCreate = isMasterPassword || matchesNamed || rawPassword === "atomic2026"
+                            const isAuthorizedToCreate = isMasterPassword || matchesNamed
                             if (!isAuthorizedToCreate) {
                                 console.error("[AUTH] Password mismatch on first login for:", email)
                                 throw new Error("Credenciales inválidas")
                             }
 
-                            const passwordToHash = NAMED_PASSWORDS[email] || rawPassword || "atomic2026"
+                            const passwordToHash = NAMED_PASSWORDS[email] || rawPassword
                             const hash = await bcrypt.hash(passwordToHash, 10)
 
                             user = await prisma.user.create({
