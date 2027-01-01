@@ -258,14 +258,19 @@ export async function POST(req: Request) {
             }
         }
 
-        // Handle Status Updates (sent, delivered, read)
+        // Handle Status Updates (sent, delivered, read, failed)
         if (value.statuses) {
             for (const statusObj of value.statuses) {
                 try {
+                    const firstErr = Array.isArray(statusObj.errors) ? statusObj.errors[0] : null;
+                    const errDetail = firstErr
+                        ? `[${firstErr.code || 'ERR'}] ${firstErr.title || firstErr.message || 'Meta delivery failure'}${firstErr.error_data?.details ? ` · ${firstErr.error_data.details}` : ''}`
+                        : null;
                     await prisma.wAMessage.updateMany({
                         where: { whatsappMessageId: statusObj.id },
                         data: {
-                            status: statusObj.status.toUpperCase()
+                            status: statusObj.status.toUpperCase(),
+                            ...(errDetail ? { errorMessage: errDetail.slice(0, 500) } : {})
                         }
                     });
                 } catch (e) {

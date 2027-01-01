@@ -148,6 +148,21 @@ function isChatInLast30Days(chat: Chat, nowMs: number): boolean {
     return getChatActivityTimestamp(chat) >= nowMs - THIRTY_DAYS_MS;
 }
 
+function getRetargetingDates(chat: Chat): string[] {
+    const tags = chat.tagNames || [];
+    return tags
+        .map((t) => {
+            const m = /^RETARGETING:(\d{4}-\d{2}-\d{2})$/.exec(t);
+            return m ? m[1] : null;
+        })
+        .filter((d): d is string => Boolean(d))
+        .sort((a, b) => b.localeCompare(a));
+}
+
+function isRetargetingChat(chat: Chat): boolean {
+    return Boolean(chat.tagNames?.some((t) => t === 'RETARGETING' || t.startsWith('RETARGETING:')));
+}
+
 // 3. Categoría temática canónica (Áreas / Presentación de Áreas + Empleo + Técnico)
 function categorizarChat(chat: Chat): CrmAreaCategoryId | null {
     if (chat.areaCategory !== undefined) {
@@ -823,8 +838,9 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     const [optimizedTemplateResult, setOptimizedTemplateResult] = useState<any>(null);
 
     // CRM Tabs Filter: Actual (último mes), Histórico (>1 mes hacia atrás) y vistas operativas
-    type CrmTabType = 'ACTUAL' | 'HISTORICAL' | 'UNANSWERED' | 'HOT_LEADS' | 'MY_LEADS' | 'ALL_WHATSAPP' | 'PAUTAS' | 'FAILED' | 'AUTO_REGISTER' | 'TRASH';
+    type CrmTabType = 'ACTUAL' | 'HISTORICAL' | 'UNANSWERED' | 'HOT_LEADS' | 'MY_LEADS' | 'ALL_WHATSAPP' | 'PAUTAS' | 'RETARGETINGS' | 'FAILED' | 'AUTO_REGISTER' | 'TRASH';
     const [activeCrmTab, setActiveCrmTab] = useState<CrmTabType>('ALL_WHATSAPP')
+    const [selectedRetargetingDate, setSelectedRetargetingDate] = useState<string>('ALL')
 
     type CrmCategoryType = 'all' | CrmAreaCategoryId;
     const [activeCategory, setActiveCategory] = useState<CrmCategoryType>('all')
@@ -2357,6 +2373,19 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
     const myLeadsCount = activeMonthChats.filter(c => isMyLead(c) && !isAutoRegister(c)).length;
     const allWhatsAppCount = activeMonthChats.filter(c => !isAutoRegister(c)).length;
 
+    const retargetingChats = nonTrashChats.filter(isRetargetingChat);
+    const retargetingCount = retargetingChats.length;
+    const retargetingDateOptions = Array.from(
+        retargetingChats.reduce((acc, chat) => {
+            for (const d of getRetargetingDates(chat)) {
+                acc.set(d, (acc.get(d) || 0) + 1);
+            }
+            return acc;
+        }, new Map<string, number>())
+    )
+        .map(([date, count]) => ({ date, count }))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
     const filteredChatsBeforeCategory = chats.filter(c => {
         // Tab filter
         if (activeCrmTab === 'TRASH') {
@@ -2366,7 +2395,13 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
 
         const inCurrentMonth = isChatInLast30Days(c, nowMs);
 
-        if (activeCrmTab === 'HISTORICAL') {
+        if (activeCrmTab === 'RETARGETINGS') {
+            if (!isRetargetingChat(c)) return false;
+            if (selectedRetargetingDate !== 'ALL') {
+                const dates = getRetargetingDates(c);
+                if (!dates.includes(selectedRetargetingDate)) return false;
+            }
+        } else if (activeCrmTab === 'HISTORICAL') {
             if (inCurrentMonth) return false;
         } else if (activeCrmTab === 'ACTUAL') {
             if (!inCurrentMonth) return false;
@@ -2528,6 +2563,7 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                             { id: 'UNANSWERED', label: `Sin resp. (${unansweredCount})` },
                                             { id: 'ALL_WHATSAPP', label: `Entrantes (${allWhatsAppCount})` },
                                             { id: 'HOT_LEADS', label: `Alta int. (${hotLeadsCount})` },
+                                            { id: 'RETARGETINGS', label: `Retargetings (${retargetingCount})` },
                                             { id: 'MY_LEADS', label: `Míos (${myLeadsCount})` },
                                         ] as const).map((tab) => (
                                             <button
@@ -2864,6 +2900,7 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                     activeCrmTab === 'HISTORICAL' ? "Buscar en Histórico (>1 mes atrás)..." :
                                     activeCrmTab === 'MY_LEADS' ? "Buscar en mis chats..." :
                                     activeCrmTab === 'PAUTAS' ? "Buscar en pautas Meta..." :
+                                    activeCrmTab === 'RETARGETINGS' ? "Buscar en Retargetings..." :
                                     activeCrmTab === 'FAILED' ? "Buscar en fallos..." :
                                     activeCrmTab === 'AUTO_REGISTER' ? "Buscar en empleo..." :
                                     "Buscar un chat o iniciar uno nuevo ( / )"
@@ -2978,6 +3015,32 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                 <span className="text-[10px] opacity-80">{pautasCount}</span>
                             </button>
 
+                            {/* RETARGETINGS */}
+                            <button
+                                type="button"
+                                onClick={() => setActiveCrmTab('RETARGETINGS')}
+                                className={`h-7 px-3 rounded-full text-[12px] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                                    activeCrmTab === 'RETARGETINGS'
+                                        ? 'bg-violet-600 text-white font-semibold shadow-sm'
+                                        : isLightTheme
+                                        ? 'bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 font-medium'
+                                        : 'bg-violet-500/15 text-violet-300 hover:bg-violet-500/25 border border-violet-500/30 font-medium'
+                                }`}
+                                title="Apartado especial de campañas de Retargeting por fecha"
+                            >
+                                <Megaphone size={11} />
+                                <span>Retargetings</span>
+                                <span className={`text-[10px] px-1.5 rounded-full font-semibold ${
+                                    activeCrmTab === 'RETARGETINGS'
+                                        ? 'bg-white/20 text-white'
+                                        : isLightTheme
+                                        ? 'bg-violet-200 text-violet-800'
+                                        : 'bg-violet-500/30 text-violet-200'
+                                }`}>
+                                    {retargetingCount}
+                                </span>
+                            </button>
+
                             {/* TODO (ACTUAL) — Último Mes (30 días) */}
                             <button
                                 type="button"
@@ -3043,6 +3106,64 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                 <span>Empleo</span>
                                 <span className="text-[10px] opacity-80">{autoRegisterCount}</span>
                             </button>
+                        </div>
+                    </div>
+
+                    {/* Desplegable dedicado de Retargetings por Fecha */}
+                    <div className={`px-3 pb-1.5 ${currentTheme.tabsBg} flex items-center gap-2`}>
+                        <div className={`flex-1 flex items-center gap-2 h-7 px-2.5 rounded-lg border text-[11px] ${
+                            activeCrmTab === 'RETARGETINGS'
+                                ? (isLightTheme ? 'bg-violet-50 border-violet-300 text-violet-900' : 'bg-violet-950/50 border-violet-500/40 text-violet-200')
+                                : (isLightTheme ? 'bg-[#f8fafc] border-[#e2e8f0] text-[#475569]' : 'bg-[#182229] border-[#2a3942] text-[#aebac1]')
+                        }`}>
+                            <span className="font-semibold shrink-0 flex items-center gap-1">
+                                <Megaphone size={11} className={activeCrmTab === 'RETARGETINGS' ? 'text-violet-400' : 'text-[#00a884]'} />
+                                Retargetings:
+                            </span>
+                            <select
+                                aria-label="Filtrar apartado Retargetings por fecha"
+                                value={activeCrmTab === 'RETARGETINGS' ? selectedRetargetingDate : ''}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (!val) {
+                                        if (activeCrmTab === 'RETARGETINGS') {
+                                            setActiveCrmTab('ALL_WHATSAPP');
+                                            setSelectedRetargetingDate('ALL');
+                                        }
+                                        return;
+                                    }
+                                    setActiveCrmTab('RETARGETINGS');
+                                    setSelectedRetargetingDate(val);
+                                }}
+                                className={`flex-1 bg-transparent text-[11px] font-medium focus:outline-none cursor-pointer truncate ${
+                                    isLightTheme ? 'text-[#111b21]' : 'text-[#e9edef]'
+                                }`}
+                            >
+                                <option value="" className={isLightTheme ? 'bg-white text-[#111b21]' : 'bg-[#202c33] text-[#e9edef]'}>
+                                    {retargetingCount > 0 ? `Seleccionar lote (${retargetingCount} contactos)` : 'Sin retargetings enviados'}
+                                </option>
+                                <option value="ALL" className={isLightTheme ? 'bg-white text-[#111b21]' : 'bg-[#202c33] text-[#e9edef]'}>
+                                    Todos los Retargetings ({retargetingCount})
+                                </option>
+                                {retargetingDateOptions.map((grp) => (
+                                    <option key={grp.date} value={grp.date} className={isLightTheme ? 'bg-white text-[#111b21]' : 'bg-[#202c33] text-[#e9edef]'}>
+                                        Retargeting fecha {grp.date} ({grp.count})
+                                    </option>
+                                ))}
+                            </select>
+                            {activeCrmTab === 'RETARGETINGS' && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveCrmTab('ALL_WHATSAPP');
+                                        setSelectedRetargetingDate('ALL');
+                                    }}
+                                    className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/20 hover:bg-violet-500/35 shrink-0 cursor-pointer"
+                                    title="Salir de Retargetings"
+                                >
+                                    ✕
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -3231,6 +3352,11 @@ export default function WhatsAppCrmClient({ isAdmin = false }: { isAdmin?: boole
                                                 {chat.isFromAd && (
                                                     <span className={`px-1.5 py-0.2 rounded truncate max-w-[90px] shrink-0 ${isLightTheme ? 'bg-blue-50 text-blue-700' : 'bg-[#182229] text-[#53bdeb]'}`} title={chat.adHeadline || 'Pauta Meta'}>
                                                         📢 {chat.adHeadline || 'Pauta'}
+                                                    </span>
+                                                )}
+                                                {isRetargetingChat(chat) && (
+                                                    <span className={`px-1.5 py-0.2 rounded shrink-0 font-medium ${isLightTheme ? 'bg-violet-100 text-violet-800' : 'bg-violet-500/20 text-violet-300'}`} title="Incluido en campaña de Retargeting">
+                                                        🎯 {getRetargetingDates(chat)[0] ? `Retargeting ${getRetargetingDates(chat)[0]}` : 'Retargeting'}
                                                     </span>
                                                 )}
                                                 <span className={`px-1.5 py-0.2 rounded shrink-0 flex items-center gap-0.5 ${
